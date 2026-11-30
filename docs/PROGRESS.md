@@ -11,7 +11,7 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | À faire | | Projet déjà créé au commit `25435a1` |
+| [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | En revue | `feat/t01-initialiser-projet` (non poussée) | Nom `dastv` conservé ; CI à confirmer sur GitHub |
 | [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | À faire | | Inclut VIcon et le socle VFocusable |
 | [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | À faire | | iOS vérifié sur simulateur en CI `macos-latest` |
 | [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | À faire | | Inclut la table `settings` |

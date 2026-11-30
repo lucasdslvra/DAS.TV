@@ -1,6 +1,6 @@
 # T01 — Initialiser le projet
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,11 +8,11 @@ Tâche technique : poser le squelette conforme à CLAUDE.md (flutter create pour
 
 ## Critères d'acceptation
 
-- [ ] Le projet cible android, ios, windows et linux, et aucune autre plateforme (ni macOS ni web, hors périmètre de la spec).
-- [ ] `pubspec.yaml` ne déclare que des dépendances de la stack de CLAUDE.md et de l'[ADR 0004](../adr/0004-dependances-hors-stack.md) ; `cupertino_icons` est retiré.
-- [ ] L'arborescence `lib/app/`, `lib/core/{design,database,network,security,l10n,utils}/` et `lib/features/<feature>/{domain,data,presentation}/` existe, avec `test/` en miroir et `test/fixtures/`.
-- [ ] `flutter_localizations` + `intl` sont configurés avec des `.arb` fr et en dans `lib/core/l10n/` ; l'app affiche un texte traduit en français et en anglais.
-- [ ] `analysis_options.yaml` active les lints retenus ; `dart format --set-exit-if-changed .`, `flutter analyze` et `flutter test` sont verts.
+- [x] Le projet cible android, ios, windows et linux, et aucune autre plateforme (ni macOS ni web, hors périmètre de la spec).
+- [x] `pubspec.yaml` ne déclare que des dépendances de la stack de CLAUDE.md et de l'[ADR 0004](../adr/0004-dependances-hors-stack.md) ; `cupertino_icons` est retiré.
+- [x] L'arborescence `lib/app/`, `lib/core/{design,database,network,security,l10n,utils}/` et `lib/features/<feature>/{domain,data,presentation}/` existe, avec `test/` en miroir et `test/fixtures/`.
+- [x] `flutter_localizations` + `intl` sont configurés avec des `.arb` fr et en dans `lib/core/l10n/` ; l'app affiche un texte traduit en français et en anglais.
+- [x] `analysis_options.yaml` active les lints retenus ; `dart format --set-exit-if-changed .`, `flutter analyze` et `flutter test` sont verts.
 - [ ] `.github/workflows/ci.yml` (push, pull request) lance format, analyse, tests et build Android debug, et passe sur `main`.
 
 ## Règles de gestion
@@ -46,6 +46,15 @@ Aucune.
 
 | Critère | Type de test | Fichier |
 | --- | --- | --- |
-| Plateformes, dépendances, arborescence | vérification manuelle au plan + CI | — |
-| l10n fr et en | widget (app démarrée en `fr` puis en `en`) | `test/app/app_l10n_test.dart` |
+| Plateformes, dépendances, arborescence | unitaire | `test/project_structure_test.dart` |
+| Règle `presentation → domain ← data` | unitaire | `test/architecture/domain_layer_test.dart` |
+| l10n fr et en (et repli en français) | widget (app démarrée en `fr`, `en`, système `en`, système `de`) | `test/app/app_l10n_test.dart` |
 | Format, analyse, tests verts ; CI | CI | `.github/workflows/ci.yml` |
+
+## Réalisation
+
+- Nom `dastv` conservé partout (paquet, identifiants, titre affiché, `DastvApp`), décision du 30/11/2026.
+- Dépendances : seules `flutter_localizations` et `intl` sont ajoutées ; le reste de la stack arrive avec les tâches qui l'utilisent.
+- Fichiers l10n générés commités dans `lib/core/l10n/generated/` ; la CI vérifie qu'ils sont à jour.
+- `material_ui` fournit son propre `GlobalMaterialLocalizations` : l'app utilise `GlobalMaterialLocalizations.delegates` de `material_ui`, pas la liste générée par gen-l10n.
+- Dernier critère : `ci.yml` vérifié étape par étape en local (format, analyse, tests, `flutter build apk --debug`) ; reste à le voir passer sur GitHub après le push et la fusion dans `main`.
