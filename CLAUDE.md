@@ -20,6 +20,7 @@ Les fichiers HTML/CSS de `docs/design/` sont une référence visuelle, pas du co
 ## Stack (fixée par la spec)
 
 Flutter / Dart · `media_kit` + `media_kit_video` + `media_kit_libs_video` · `flutter_riverpod` · `drift` + `sqlite3_flutter_libs` · `dio` · `go_router` · `flutter_secure_storage` · `xml` · `wakelock_plus` · `flutter_localizations` + `intl` (fr, en) · `flutter_svg` pour les icônes.
+Dépendances validées en plus : `material_ui`, `file_selector`, `url_launcher`, `shelf`, `network_info_plus`, `qr_flutter` (`docs/adr/0004-dependances-hors-stack.md`).
 Toute autre dépendance se justifie dans le plan et attend ma validation.
 
 ## Arborescence
@@ -72,7 +73,8 @@ Features : `onboarding`, `sources`, `channels`, `player`, `epg`, `home`, `search
 
 ## Règles non négociables
 
-- Identifiants Xtream dans `flutter_secure_storage` uniquement. Jamais dans SQLite, un log, une exception ou un message d'erreur. Les URL Xtream contiennent l'identifiant et le mot de passe : les masquer partout.
+- Identifiants Xtream dans `flutter_secure_storage` uniquement. Jamais dans SQLite, un log, une exception ou un message d'erreur. Les URL Xtream et M3U contiennent l'identifiant et le mot de passe : aucune URL complète dans un log, une exception ou un message d'erreur. Les URL M3U sont stockées telles quelles en base locale, les URL Xtream sans identifiants (`docs/adr/0002-urls-de-flux-et-identifiants.md`).
+- Les décisions qui s'écartent de la spec sont listées dans la section « Écarts validés avec la spec » de `docs/PROGRESS.md` ; elles priment sur la spec.
 - Aucune télémétrie. Aucun appel réseau en dehors du fournisseur de l'utilisateur et de GitHub (Pages, Releases).
 - Aucune playlist, URL de fournisseur, nom ou logo de chaîne réel dans le code, les fixtures, les tests ou les captures. Utiliser les noms fictifs de la charte (Canal Nord, Atlas Info…) et des flux de test libres de droits.
 

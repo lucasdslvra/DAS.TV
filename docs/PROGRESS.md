@@ -3,47 +3,91 @@
 Une ligne par US ou tâche. Un jalon ne démarre que quand le précédent est terminé (portes de la spec).
 Statuts : À faire · En cours · En revue · Terminé · À valider (US candidate).
 
+Les lignes « À valider » ne se lancent pas avec `/us` avant validation.
+
 ## Jalon 0 — Lever les risques techniques
 
-| ID | Titre | Statut | Branche / PR | Notes |
-| --- | --- | --- | --- | --- |
-| T01 | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | À faire | | |
-| T02 | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | À faire | | |
-| T03 | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | À faire | | Lève le risque « HTTP bloqué sur iOS » |
-| T04 | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | À faire | | |
-
-## Jalon 1 — MVP
+Porte : les 4 plateformes lisent un flux HTTP en clair.
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| US01 | Ajouter une playlist M3U | À faire | | |
-| US02 | Regarder une chaîne | À faire | | |
-| US03 | Retrouver mes chaînes (recherche, favoris) | À faire | | |
+| [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | À faire | | Projet déjà créé au commit `25435a1` |
+| [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | À faire | | Inclut VIcon et le socle VFocusable |
+| [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | À faire | | iOS vérifié sur simulateur en CI `macos-latest` |
+| [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | À faire | | Inclut la table `settings` |
+| [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | À faire | | |
+| [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | À faire | | |
+
+## Jalon 1 — MVP (v1.0)
+
+Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé : la porte inclut aussi US11, US13 à US16 et T05.
+
+| ID | Titre | Statut | Branche / PR | Notes |
+| --- | --- | --- | --- | --- |
+| [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | À faire | | Films et séries masqués jusqu'à la v1.2 |
+| [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | À faire | | US ajoutée |
+| [US14](us/US14-accueil.md) | Accueil et navigation principale | À faire | | US ajoutée ; pose le shell de navigation |
+| [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | À faire | | Écrit l'historique |
+| [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | À faire | | |
+| [US16](us/US16-recherche-globale.md) | Recherche globale | À faire | | US ajoutée ; chaînes seulement au MVP |
+| [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | À faire | | US ajoutée |
+| [US15](us/US15-reglages.md) | Régler l'application | À faire | | US ajoutée |
+| [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | À valider | | Emplacement de l'affichage à décider |
+| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À valider | | Version à décider |
+| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | À faire | | Nécessaire à la porte |
 
 ## Jalon 2 — v1.1 : EPG et Xtream
 
+Porte : US4 et US5 validées, guide affiché en moins de 1 s.
+
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| US04 | Voir le programme | À faire | | Dépend du repo `epg-pipeline` |
-| US05 | Se connecter en Xtream | À faire | | |
+| [US04](us/US04-voir-le-programme.md) | Voir le programme | À faire | | Dépend du repo `epg-pipeline` |
+| [US05](us/US05-se-connecter-en-xtream.md) | Se connecter en Xtream | À faire | | |
 
 ## Jalon 3 — v1.2 : films et séries
 
-| ID | Titre | Statut | Branche / PR | Notes |
-| --- | --- | --- | --- | --- |
-| US06 | Parcourir et lancer un film | À faire | | |
-| US07 | Regarder une série épisode par épisode | À faire | | |
-| US08 | Reprendre là où je me suis arrêté | À faire | | |
-
-## Jalon 4 — Version TV
+Porte : US6 à US8 validées, v1.2 publiée.
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| US09 | Ajouter une source depuis mon téléphone (QR code) | À faire | | |
-| US10 | Retrouver ma chaîne en allumant la TV | À faire | | |
+| [US06](us/US06-parcourir-et-lancer-un-film.md) | Parcourir et lancer un film | À faire | | |
+| [US07](us/US07-regarder-une-serie.md) | Regarder une série épisode par épisode | À faire | | |
+| [US08](us/US08-reprendre-la-lecture.md) | Reprendre là où je me suis arrêté | À faire | | |
+
+## Jalon 4 — Version TV (v2)
+
+| ID | Titre | Statut | Branche / PR | Notes |
+| --- | --- | --- | --- | --- |
+| [US09](us/US09-ajouter-source-depuis-telephone.md) | Ajouter une source depuis mon téléphone (QR code) | À faire | | Jumelage aussi sur l'écran Bienvenue, code à 6 chiffres |
+| [US10](us/US10-retrouver-ma-chaine-au-demarrage.md) | Retrouver ma chaîne en allumant la TV | À faire | | |
+
+## Écarts validés avec la spec
+
+Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le document source à la prochaine révision.
+
+| Sujet | Spec | Décision | Où |
+| --- | --- | --- | --- |
+| Périmètre MVP | 6 écrans, sans Accueil peuplé ni écran Recherche | Accueil et Recherche globale ajoutés au MVP | US14, US16 |
+| US manquantes | Plusieurs sources, onboarding, Réglages sans US | US ajoutées au MVP | US11, US13, US15 |
+| Release | Jalon 1 sans tâche dédiée | Tâche `release.yml` ajoutée | T05 |
+| URL de flux | Clé source + URL de flux | M3U : URL stockées telles quelles en local ; Xtream : URL sans identifiants ; aucune URL complète dans les logs | ADR 0002, T04, US01, US05 |
+| Réglages | Pas de stockage prévu | Table `settings` dans drift | ADR 0003, T04 |
+| Modèle `channels` | Pas d'en-têtes par chaîne | Colonnes `user_agent`, `referer` (`#EXTVLCOPT`) | T04, US01 |
+| Films dans une M3U au MVP | RG7 en v1.2 | Masqués (non importés, comptés dans le rapport) | US01 |
+| Jumelage TV | RG12 : seulement sur « Ajouter une source » | Aussi sur l'écran Bienvenue ; code à 6 chiffres pour la saisie de secours | US09 |
+| Réglages des maquettes | Absents de la spec | Thème Système, langue audio préférée, rapports de plantage locaux | US15, ADR 0005 |
+| Prototype iOS | Jalon 0 (plan) / jalon 1 (risques) | Jalon 0, vérifié sur simulateur iOS en CI | T03 |
+| Dépendances | Stack fermée | `material_ui`, `file_selector`, `url_launcher`, `shelf`, `network_info_plus`, `qr_flutter` | ADR 0004 |
 
 ## À traiter
 
-Ce qui a été repéré pendant une US mais sort de son périmètre.
+Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que la spec prévoit hors MVP sans US.
 
-- 
+- Pipeline EPG (repo `epg-pipeline`, GitHub Actions + Pages) : P1 v1.1, aucune US ni tâche ; prérequis de US04.
+- Catch-up / replay : P1 v1.2, aucune US.
+- Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
+- Guide d'installation iOS dans le README et source AltStore : jalon 3.
+- Mention « Cette application ne fournit aucun contenu. » dans le README du repo.
+- Picture-in-picture et synchronisation multi-appareils : P2, plus tard.
+- Questions ouvertes de la spec : IPA iOS dès la v1.0 ? licence GPL-3.0 ou MIT (T06) ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit ?
