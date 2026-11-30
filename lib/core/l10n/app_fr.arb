@@ -7,5 +7,165 @@
   "bootPlaceholder": "L'application est en cours de construction.",
   "@bootPlaceholder": {
     "description": "Texte provisoire de l'écran de démarrage, remplacé par l'accueil (US14)."
+  },
+  "navMain": "Navigation principale",
+  "@navMain": {
+    "description": "Nom de la zone de navigation (pilule PC, barre d'onglets mobile) pour les lecteurs d'écran."
+  },
+  "navHome": "Accueil",
+  "@navHome": {
+    "description": "Entrée de navigation vers l'accueil."
+  },
+  "navLive": "Direct",
+  "@navLive": {
+    "description": "Entrée de navigation vers les chaînes en direct."
+  },
+  "navGuide": "Guide",
+  "@navGuide": {
+    "description": "Entrée de navigation vers le guide des programmes."
+  },
+  "navMovies": "Films",
+  "@navMovies": {
+    "description": "Entrée de navigation vers les films (PC et TV)."
+  },
+  "navSeries": "Séries",
+  "@navSeries": {
+    "description": "Entrée de navigation vers les séries (PC et TV)."
+  },
+  "navLibrary": "Vidéothèque",
+  "@navLibrary": {
+    "description": "Onglet mobile regroupant films et séries."
+  },
+  "actionSearch": "Rechercher",
+  "@actionSearch": {
+    "description": "Bouton icône de recherche."
+  },
+  "actionSettings": "Réglages",
+  "@actionSettings": {
+    "description": "Bouton icône des réglages."
+  },
+  "actionAddFavorite": "Ajouter aux favoris",
+  "@actionAddFavorite": {
+    "description": "Bouton icône pour ajouter une chaîne aux favoris."
+  },
+  "actionPause": "Pause",
+  "@actionPause": {
+    "description": "Bouton icône pause du lecteur."
+  },
+  "actionClosePlayer": "Fermer le lecteur",
+  "@actionClosePlayer": {
+    "description": "Bouton icône pour fermer le lecteur."
+  },
+  "bootOpenGallery": "Galerie de composants",
+  "@bootOpenGallery": {
+    "description": "Bouton de l'écran provisoire ouvrant la galerie (debug uniquement)."
+  },
+  "galleryTitle": "Galerie Verre",
+  "@galleryTitle": {
+    "description": "Titre de la galerie de composants (debug uniquement)."
+  },
+  "galleryThemeDark": "Sombre",
+  "@galleryThemeDark": {
+    "description": "Bascule de la galerie : thème sombre."
+  },
+  "galleryThemeLight": "Clair",
+  "@galleryThemeLight": {
+    "description": "Bascule de la galerie : thème clair."
+  },
+  "galleryTextLarge": "Texte 200 %",
+  "@galleryTextLarge": {
+    "description": "Bascule de la galerie : texte agrandi à 200 %."
+  },
+  "galleryFormAuto": "Auto",
+  "@galleryFormAuto": {
+    "description": "Bascule de la galerie : format déduit de la fenêtre."
+  },
+  "galleryFormMobile": "Mobile",
+  "@galleryFormMobile": {
+    "description": "Bascule de la galerie : format mobile."
+  },
+  "galleryFormDesktop": "PC",
+  "@galleryFormDesktop": {
+    "description": "Bascule de la galerie : format PC."
+  },
+  "galleryFormTv": "TV",
+  "@galleryFormTv": {
+    "description": "Bascule de la galerie : format TV."
+  },
+  "gallerySectionColors": "Couleurs",
+  "@gallerySectionColors": {
+    "description": "Section de la galerie."
+  },
+  "gallerySectionTypography": "Typographie",
+  "@gallerySectionTypography": {
+    "description": "Section de la galerie."
+  },
+  "gallerySectionButton": "Bouton",
+  "@gallerySectionButton": {
+    "description": "Section de la galerie (fiche Button)."
+  },
+  "gallerySectionIconButton": "Bouton icône",
+  "@gallerySectionIconButton": {
+    "description": "Section de la galerie (fiche IconButton)."
+  },
+  "gallerySectionNavPill": "Navigation PC",
+  "@gallerySectionNavPill": {
+    "description": "Section de la galerie (fiche NavPill)."
+  },
+  "gallerySectionTabBar": "Barre d'onglets",
+  "@gallerySectionTabBar": {
+    "description": "Section de la galerie (fiche TabBar)."
+  },
+  "gallerySectionIcons": "Icônes",
+  "@gallerySectionIcons": {
+    "description": "Section de la galerie (fiche Icons)."
+  },
+  "galleryVariants": "Variantes",
+  "@galleryVariants": {
+    "description": "Sous-titre de la galerie."
+  },
+  "gallerySizes": "Tailles",
+  "@gallerySizes": {
+    "description": "Sous-titre de la galerie."
+  },
+  "galleryStates": "États",
+  "@galleryStates": {
+    "description": "Sous-titre de la galerie."
+  },
+  "galleryStateFocused": "Focalisé",
+  "@galleryStateFocused": {
+    "description": "Exemple d'état focalisé dans la galerie."
+  },
+  "galleryStateDisabled": "Désactivé",
+  "@galleryStateDisabled": {
+    "description": "Exemple d'état désactivé dans la galerie."
+  },
+  "gallerySampleWatch": "Regarder",
+  "@gallerySampleWatch": {
+    "description": "Libellé d'exemple du bouton principal."
+  },
+  "gallerySampleFromStart": "Depuis le début",
+  "@gallerySampleFromStart": {
+    "description": "Libellé d'exemple d'un bouton plein."
+  },
+  "gallerySampleCancel": "Annuler",
+  "@gallerySampleCancel": {
+    "description": "Libellé d'exemple d'un petit bouton."
+  },
+  "gallerySampleDeleteSource": "Supprimer la source",
+  "@gallerySampleDeleteSource": {
+    "description": "Libellé d'exemple du bouton danger."
+  },
+  "gallerySampleUseXtream": "Utiliser un compte Xtream",
+  "@gallerySampleUseXtream": {
+    "description": "Libellé d'exemple du bouton lien."
+  },
+  "gallerySampleAddSource": "Ajouter une source",
+  "@gallerySampleAddSource": {
+    "description": "Libellé d'exemple d'un bouton pleine largeur."
+  },
+  "gallerySampleTypography": "Une équipe de guides prépare l'ascension.",
+  "@gallerySampleTypography": {
+    "description": "Texte d'exemple de la typographie."
   }
 }

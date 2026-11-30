@@ -14,4 +14,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bootPlaceholder => 'The app is under construction.';
+
+  @override
+  String get navMain => 'Main navigation';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navLive => 'Live';
+
+  @override
+  String get navGuide => 'Guide';
+
+  @override
+  String get navMovies => 'Movies';
+
+  @override
+  String get navSeries => 'Series';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get actionSearch => 'Search';
+
+  @override
+  String get actionSettings => 'Settings';
+
+  @override
+  String get actionAddFavorite => 'Add to favorites';
+
+  @override
+  String get actionPause => 'Pause';
+
+  @override
+  String get actionClosePlayer => 'Close player';
+
+  @override
+  String get bootOpenGallery => 'Component gallery';
+
+  @override
+  String get galleryTitle => 'Verre gallery';
+
+  @override
+  String get galleryThemeDark => 'Dark';
+
+  @override
+  String get galleryThemeLight => 'Light';
+
+  @override
+  String get galleryTextLarge => 'Text 200%';
+
+  @override
+  String get galleryFormAuto => 'Auto';
+
+  @override
+  String get galleryFormMobile => 'Mobile';
+
+  @override
+  String get galleryFormDesktop => 'Desktop';
+
+  @override
+  String get galleryFormTv => 'TV';
+
+  @override
+  String get gallerySectionColors => 'Colors';
+
+  @override
+  String get gallerySectionTypography => 'Typography';
+
+  @override
+  String get gallerySectionButton => 'Button';
+
+  @override
+  String get gallerySectionIconButton => 'Icon button';
+
+  @override
+  String get gallerySectionNavPill => 'Desktop navigation';
+
+  @override
+  String get gallerySectionTabBar => 'Tab bar';
+
+  @override
+  String get gallerySectionIcons => 'Icons';
+
+  @override
+  String get galleryVariants => 'Variants';
+
+  @override
+  String get gallerySizes => 'Sizes';
+
+  @override
+  String get galleryStates => 'States';
+
+  @override
+  String get galleryStateFocused => 'Focused';
+
+  @override
+  String get galleryStateDisabled => 'Disabled';
+
+  @override
+  String get gallerySampleWatch => 'Watch';
+
+  @override
+  String get gallerySampleFromStart => 'From the start';
+
+  @override
+  String get gallerySampleCancel => 'Cancel';
+
+  @override
+  String get gallerySampleDeleteSource => 'Delete source';
+
+  @override
+  String get gallerySampleUseXtream => 'Use an Xtream account';
+
+  @override
+  String get gallerySampleAddSource => 'Add a source';
+
+  @override
+  String get gallerySampleTypography => 'A team of guides prepares the climb.';
 }

@@ -1,6 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/design/theme/verre_theme_data.dart';
 import '../core/l10n/generated/app_localizations.dart';
+import 'router.dart';
 
 /// Langue utilisée quand celle du système n'est ni le français ni l'anglais.
 const Locale fallbackLocale = Locale('fr');
@@ -27,33 +30,50 @@ Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
   return fallbackLocale;
 }
 
-class DastvApp extends StatelessWidget {
-  const DastvApp({super.key, this.locale});
+class DastvApp extends StatefulWidget {
+  const DastvApp({
+    super.key,
+    this.locale,
+    this.themeMode = ThemeMode.dark,
+    this.router,
+  });
 
   /// Langue imposée ; `null` suit le système (réglage « Système », US15).
   final Locale? locale;
 
+  /// Sombre par défaut ; le réglage du thème arrive avec US15.
+  final ThemeMode themeMode;
+
+  /// Routeur imposé (tests) ; sinon [buildRouter].
+  final GoRouter? router;
+
+  @override
+  State<DastvApp> createState() => _DastvAppState();
+}
+
+class _DastvAppState extends State<DastvApp> {
+  late final GoRouter _ownRouter = buildRouter();
+
+  GoRouter get _router => widget.router ?? _ownRouter;
+
+  @override
+  void dispose() {
+    _ownRouter.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: locale,
+      locale: widget.locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveAppLocale,
-      home: const _BootScreen(),
-    );
-  }
-}
-
-/// Écran provisoire, remplacé par l'accueil (US14).
-class _BootScreen extends StatelessWidget {
-  const _BootScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(child: Text(AppLocalizations.of(context).bootPlaceholder)),
+      theme: buildVerreTheme(Brightness.light),
+      darkTheme: buildVerreTheme(Brightness.dark),
+      themeMode: widget.themeMode,
+      routerConfig: _router,
     );
   }
 }

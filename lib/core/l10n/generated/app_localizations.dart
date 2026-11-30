@@ -109,6 +109,246 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L\'application est en cours de construction.'**
   String get bootPlaceholder;
+
+  /// Nom de la zone de navigation (pilule PC, barre d'onglets mobile) pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation principale'**
+  String get navMain;
+
+  /// Entrée de navigation vers l'accueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// Entrée de navigation vers les chaînes en direct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct'**
+  String get navLive;
+
+  /// Entrée de navigation vers le guide des programmes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide'**
+  String get navGuide;
+
+  /// Entrée de navigation vers les films (PC et TV).
+  ///
+  /// In fr, this message translates to:
+  /// **'Films'**
+  String get navMovies;
+
+  /// Entrée de navigation vers les séries (PC et TV).
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries'**
+  String get navSeries;
+
+  /// Onglet mobile regroupant films et séries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéothèque'**
+  String get navLibrary;
+
+  /// Bouton icône de recherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get actionSearch;
+
+  /// Bouton icône des réglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get actionSettings;
+
+  /// Bouton icône pour ajouter une chaîne aux favoris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter aux favoris'**
+  String get actionAddFavorite;
+
+  /// Bouton icône pause du lecteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get actionPause;
+
+  /// Bouton icône pour fermer le lecteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer le lecteur'**
+  String get actionClosePlayer;
+
+  /// Bouton de l'écran provisoire ouvrant la galerie (debug uniquement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Galerie de composants'**
+  String get bootOpenGallery;
+
+  /// Titre de la galerie de composants (debug uniquement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Galerie Verre'**
+  String get galleryTitle;
+
+  /// Bascule de la galerie : thème sombre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get galleryThemeDark;
+
+  /// Bascule de la galerie : thème clair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get galleryThemeLight;
+
+  /// Bascule de la galerie : texte agrandi à 200 %.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte 200 %'**
+  String get galleryTextLarge;
+
+  /// Bascule de la galerie : format déduit de la fenêtre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get galleryFormAuto;
+
+  /// Bascule de la galerie : format mobile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile'**
+  String get galleryFormMobile;
+
+  /// Bascule de la galerie : format PC.
+  ///
+  /// In fr, this message translates to:
+  /// **'PC'**
+  String get galleryFormDesktop;
+
+  /// Bascule de la galerie : format TV.
+  ///
+  /// In fr, this message translates to:
+  /// **'TV'**
+  String get galleryFormTv;
+
+  /// Section de la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleurs'**
+  String get gallerySectionColors;
+
+  /// Section de la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Typographie'**
+  String get gallerySectionTypography;
+
+  /// Section de la galerie (fiche Button).
+  ///
+  /// In fr, this message translates to:
+  /// **'Bouton'**
+  String get gallerySectionButton;
+
+  /// Section de la galerie (fiche IconButton).
+  ///
+  /// In fr, this message translates to:
+  /// **'Bouton icône'**
+  String get gallerySectionIconButton;
+
+  /// Section de la galerie (fiche NavPill).
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation PC'**
+  String get gallerySectionNavPill;
+
+  /// Section de la galerie (fiche TabBar).
+  ///
+  /// In fr, this message translates to:
+  /// **'Barre d\'onglets'**
+  String get gallerySectionTabBar;
+
+  /// Section de la galerie (fiche Icons).
+  ///
+  /// In fr, this message translates to:
+  /// **'Icônes'**
+  String get gallerySectionIcons;
+
+  /// Sous-titre de la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Variantes'**
+  String get galleryVariants;
+
+  /// Sous-titre de la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tailles'**
+  String get gallerySizes;
+
+  /// Sous-titre de la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'États'**
+  String get galleryStates;
+
+  /// Exemple d'état focalisé dans la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Focalisé'**
+  String get galleryStateFocused;
+
+  /// Exemple d'état désactivé dans la galerie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get galleryStateDisabled;
+
+  /// Libellé d'exemple du bouton principal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder'**
+  String get gallerySampleWatch;
+
+  /// Libellé d'exemple d'un bouton plein.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis le début'**
+  String get gallerySampleFromStart;
+
+  /// Libellé d'exemple d'un petit bouton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get gallerySampleCancel;
+
+  /// Libellé d'exemple du bouton danger.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la source'**
+  String get gallerySampleDeleteSource;
+
+  /// Libellé d'exemple du bouton lien.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser un compte Xtream'**
+  String get gallerySampleUseXtream;
+
+  /// Libellé d'exemple d'un bouton pleine largeur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une source'**
+  String get gallerySampleAddSource;
+
+  /// Texte d'exemple de la typographie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une équipe de guides prépare l\'ascension.'**
+  String get gallerySampleTypography;
 }
 
 class _AppLocalizationsDelegate
