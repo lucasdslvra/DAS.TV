@@ -12,7 +12,7 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
 | [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | En revue | `feat/t01-initialiser-projet` (non poussée) | Nom `dastv` conservé ; CI à confirmer sur GitHub |
-| [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | À faire | | Inclut VIcon et le socle VFocusable |
+| [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | En revue | `feat/t02-theme-verre` (non poussée) | Inclut VIcon et le socle VFocusable ; ADR 0006 ; `accent` clair passé à `#0066cc` |
 | [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | À faire | | iOS vérifié sur simulateur en CI `macos-latest` |
 | [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | À faire | | Inclut la table `settings` |
 | [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | À faire | | |
@@ -79,6 +79,8 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Réglages des maquettes | Absents de la spec | Thème Système, langue audio préférée, rapports de plantage locaux | US15, ADR 0005 |
 | Prototype iOS | Jalon 0 (plan) / jalon 1 (risques) | Jalon 0, vérifié sur simulateur iOS en CI | T03 |
 | Dépendances | Stack fermée | `material_ui`, `file_selector`, `url_launcher`, `shelf`, `network_info_plus`, `qr_flutter` | ADR 0004 |
+| Dimensions des composants | Valeurs de `bundle.css` hors tokens | Constantes de `verre_metrics.dart`, `tokens.json` inchangé ; mobile sous 600 px de petit côté ; libellés d'onglets réduits à 200 % | ADR 0006, T02 |
+| Contraste de l'accent clair | `tokens.json` : `accent` clair `#0071e3` (4,31:1 sur `bg`, sous AA) | `#0066cc` (5,1:1), validé le 30/11/2026 ; `tokens.json` modifié | T02 |
 
 ## À traiter
 
@@ -90,4 +92,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Guide d'installation iOS dans le README et source AltStore : jalon 3.
 - Mention « Cette application ne fournit aucun contenu. » dans le README du repo.
 - Picture-in-picture et synchronisation multi-appareils : P2, plus tard.
+- Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
+- Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
+- Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
 - Questions ouvertes de la spec : IPA iOS dès la v1.0 ? licence GPL-3.0 ou MIT (T06) ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit ?
