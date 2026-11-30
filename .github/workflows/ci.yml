@@ -38,6 +38,9 @@ jobs:
           flutter gen-l10n
           git diff --exit-code -- lib/core/l10n/generated
 
+      - name: Tokens du thème Verre à jour
+        run: dart run tool/gen_tokens.dart --check
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
 
