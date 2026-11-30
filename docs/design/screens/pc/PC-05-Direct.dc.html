@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Direct</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="min-height: 1000px; display: flex; flex-direction: column">
+  <header class="v-topbar">
+    <a class="v-brand" href="PC-04-Accueil.dc.html"><span class="v-brand__mark"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</a>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="PC-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="PC-05-Direct.dc.html" aria-current="page">Direct</a><a class="v-nav__item" href="PC-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="PC-07-Films.dc.html">Films</a><a class="v-nav__item" href="PC-08-Series.dc.html">Séries</a></nav>
+    <div class="v-topbar__actions">
+      <a class="v-icon-btn" href="PC-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="PC-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px 48px 48px">
+    <section aria-label="Chaînes" style="flex: 1 1 380px; max-width: 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h1 class="v-title-2">Direct</h1><span class="v-footnote v-faint">1 284 chaînes</span></div>
+      <label class="v-search"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="v-sr">Rechercher une chaîne</span><input type="search" placeholder="Chaînes, programmes"></label>
+      <div class="v-chips"><button class="v-chip" aria-pressed="true">Favoris</button><button class="v-chip" aria-pressed="false">Toutes</button><button class="v-chip" aria-pressed="false">Généralistes</button><button class="v-chip" aria-pressed="false">Info</button><button class="v-chip" aria-pressed="false">Sport</button><button class="v-chip" aria-pressed="false">Cinéma</button></div>
+      <ul class="v-list-plain" style="display: flex; flex-direction: column; gap: 2px">
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">1</span><span class="v-logo">c<span style="color: #5ac8fa">n</span></span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Canal Nord</span><span>21:10</span></div><div class="v-channel-row__program">Journal du soir</div><div class="v-progress"><span style="width: 70%"></span></div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">3</span><span class="v-logo" style="font-size: 10px; font-weight: 400; letter-spacing: 0.08em">ATLAS</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Atlas Info</span><span>22:30</span></div><div class="v-channel-row__program">Le grand débat</div><div class="v-progress"><span style="width: 22%"></span></div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card is-focused is-playing" href="#" aria-current="true"><span class="v-channel-row__num">7</span><span class="v-logo v-logo--light">DHD</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Découverte HD</span><span>21:45</span></div><div class="v-channel-row__program">Les Sommets du monde</div><div class="v-progress"><span style="width: 38%"></span></div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">12</span><span class="v-logo" style="font-style: italic">H<span style="color: #ffd60a">·</span>S</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Horizon Sport</span><span>21:30</span></div><div class="v-channel-row__program">Grand Prix — Qualifications</div><div class="v-progress"><span style="width: 51%"></span></div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">18</span><span class="v-logo">CC+</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Ciné Club+</span><span>22:40</span></div><div class="v-channel-row__program">Court-métrage : Marée basse</div><div class="v-progress"><span style="width: 80%"></span></div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">24</span><span class="v-logo">M24</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Musique 24</span><span>21:20</span></div><div class="v-channel-row__program">Live session</div><div class="v-progress"><span style="width: 33%"></span></div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">31</span><span class="v-logo">mé</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Méridien</span><span></span></div><div class="v-channel-row__program">Aucune information de programme</div></div></a></li>
+        <li><a class="v-channel-row v-channel-row--card" href="#"><span class="v-channel-row__num">40</span><span class="v-logo">KP</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Kids Planète</span><span>21:15</span></div><div class="v-channel-row__program">Les P'tits Explorateurs</div><div class="v-progress"><span style="width: 60%"></span></div></div></a></li>
+      </ul>
+    </section>
+
+    <section aria-label="Aperçu de la chaîne" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <a href="PC-11-Lecteur-direct.dc.html" style="position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; color: #ffffff; text-decoration: none">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><rect width="1600" height="900" fill="#1a2332"></rect><circle cx="1180" cy="290" r="118" fill="#eadbbd" opacity="0.92"></circle><path d="M0 620 L260 420 L420 520 L640 290 L860 520 L1000 430 L1240 600 L1420 470 L1600 560 L1600 900 L0 900 Z" fill="#2b394c"></path><path d="M0 700 L200 600 L380 680 L560 560 L780 690 L980 600 L1200 720 L1400 640 L1600 700 L1600 900 L0 900 Z" fill="#1e2a3a"></path><path d="M0 790 L300 730 L600 800 L900 740 L1200 810 L1600 760 L1600 900 L0 900 Z" fill="#131b26"></path></svg>
+        <span class="v-badge v-badge--live" style="position: absolute; top: 18px; left: 18px">En direct</span>
+        <span class="v-icon-btn v-icon-btn--lg" style="position: absolute; right: 18px; bottom: 18px" aria-hidden="true"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></span>
+      </a>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 8px; max-width: 620px">
+          <span class="v-callout v-muted">Découverte HD · 20:50 – 21:45</span>
+          <h2 class="v-title-1">Les Sommets du monde</h2>
+          <p class="v-body v-muted">Au Népal, une équipe de guides prépare l'ascension la plus tardive de la saison, entre fenêtre météo étroite et nuits à −30 °C.</p>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <a class="v-btn v-btn--primary" href="PC-11-Lecteur-direct.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg>Plein écran</a>
+          <button class="v-icon-btn v-icon-btn--solid v-icon-btn--lg" aria-label="Retirer des favoris" style="color: var(--text-primary)"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"></path></svg></button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h3 class="v-headline" style="margin-bottom: 8px">Ensuite sur Découverte HD</h3>
+        <div class="v-group__row" style="background: var(--surface-1); border-radius: 16px 16px 0 0"><span class="v-callout v-faint" style="width: 56px">21:45</span><span class="v-group__label">Planète océan<small>Documentaire · 55 min</small></span></div>
+        <div class="v-group__row" style="background: var(--surface-1); border-radius: 0 0 16px 16px; border-bottom: 0"><span class="v-callout v-faint" style="width: 56px">22:40</span><span class="v-group__label">Docs de minuit<small>Magazine · 50 min</small></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

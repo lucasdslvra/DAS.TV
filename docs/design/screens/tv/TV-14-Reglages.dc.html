@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Réglages</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root v-tv">
+  <div class="v-tv-safe" style="display: flex; flex-direction: column; gap: 44px">
+    <h1 class="v-tv-title" style="font-size: 48px; line-height: 56px">Réglages</h1>
+    <div style="flex: 1; display: flex; gap: 64px; min-height: 0">
+      <nav aria-label="Catégories" style="flex: none; width: 520px; display: flex; flex-direction: column; gap: 6px">
+        <a class="v-group__row" href="TV-03-Sources.dc.html" style="border-radius: 18px; border: 0"><span class="v-group__icon" style="width: 44px; height: 44px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg></span><span class="v-group__label">Sources</span><span class="v-group__value">3</span></a>
+        <a class="v-group__row" href="#" style="border-radius: 18px; border: 0"><span class="v-group__icon" style="width: 44px; height: 44px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg></span><span class="v-group__label">Guide des programmes</span></a>
+        <a class="v-group__row" href="#" aria-current="page" style="border-radius: 18px; border: 0; background: rgba(255,255,255,0.2)"><span class="v-group__icon" style="width: 44px; height: 44px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg></span><span class="v-group__label">Lecture</span><span class="v-group__chev"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+        <a class="v-group__row" href="#" style="border-radius: 18px; border: 0"><span class="v-group__icon" style="width: 44px; height: 44px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span><span class="v-group__label">Langue</span><span class="v-group__value">Français</span></a>
+        <a class="v-group__row" href="#" style="border-radius: 18px; border: 0"><span class="v-group__icon" style="width: 44px; height: 44px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"></ellipse><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg></span><span class="v-group__label">Stockage</span><span class="v-group__value">312 Mo</span></a>
+        <a class="v-group__row" href="#" style="border-radius: 18px; border: 0"><span class="v-group__icon" style="width: 44px; height: 44px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg></span><span class="v-group__label">À propos</span><span class="v-group__value">1.0.0</span></a>
+      </nav>
+
+      <section style="flex: 1; display: flex; flex-direction: column; gap: 28px">
+        <div>
+          <h2 class="v-group-title">Lecture</h2>
+          <ul class="v-group">
+            <li><a class="v-group__row is-focused" href="#"><span class="v-group__label">Mémoire tampon<small>Plus long = moins de coupures, démarrage plus lent</small></span><span class="v-group__value">3 s</span><span class="v-group__chev"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a></li>
+            <li><a class="v-group__row" href="#"><span class="v-group__label">User-Agent par défaut</span><span class="v-group__value">PhoneTv/1.0</span><span class="v-group__chev"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a></li>
+            <li><a class="v-group__row" href="#"><span class="v-group__label">Langue audio préférée</span><span class="v-group__value">Français</span><span class="v-group__chev"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></a></li>
+            <li><label class="v-group__row"><span class="v-group__label">Épisode suivant automatique</span><input type="checkbox" class="v-toggle" checked></label></li>
+            <li><label class="v-group__row"><span class="v-group__label">Lancer la dernière chaîne au démarrage<small>Comme un téléviseur classique</small></span><input type="checkbox" class="v-toggle"></label></li>
+          </ul>
+        </div>
+        <p class="v-tv-caption v-faint">PhoneTv ne fournit aucun contenu.</p>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

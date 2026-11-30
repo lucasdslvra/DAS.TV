@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Direct</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root v-tv">
+  <header class="v-topbar">
+    <span class="v-brand"><span class="v-brand__mark"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</span>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="TV-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="TV-05-Direct.dc.html" aria-current="page">Direct</a><a class="v-nav__item" href="TV-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="TV-07-Films.dc.html">Films</a><a class="v-nav__item" href="TV-08-Series.dc.html">Séries</a></nav>
+    <div class="v-topbar__actions" style="gap: 16px">
+      <a class="v-icon-btn" href="TV-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="TV-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 8px">
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-tv-title">Favoris</h2><span class="v-tv-caption v-faint">6 chaînes</span></div>
+      <div class="v-rail">
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #0f2a3d"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="0" y="116" width="320" height="64" fill="#0a1d2b"></rect><rect x="108" y="48" width="104" height="80" rx="6" fill="#163f5c"></rect><rect x="124" y="64" width="72" height="8" rx="4" fill="#5ac8fa"></rect></svg><span class="v-logo v-logo--sm" style="position: absolute; top: 16px; left: 16px">cn</span><div class="v-media-card__bar"><span style="width: 70%"></span></div></div><div class="v-media-card__meta"><span>Journal du soir</span><span>21:10</span></div></a>
+        <a class="v-media-card is-focused" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #1a2332"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="240" cy="58" r="26" fill="#eadbbd"></circle><path d="M0 132 L56 92 L90 112 L138 62 L186 112 L216 94 L262 128 L296 104 L320 116 L320 180 L0 180 Z" fill="#2b394c"></path><path d="M0 156 L80 140 L160 160 L240 144 L320 158 L320 180 L0 180 Z" fill="#131b26"></path></svg><span class="v-logo v-logo--sm v-logo--light" style="position: absolute; top: 16px; left: 16px">DHD</span><span class="v-badge v-badge--live" style="position: absolute; top: 28px; right: 16px">Direct</span><div class="v-media-card__bar"><span style="width: 38%"></span></div></div><div class="v-media-card__meta"><span>Les Sommets du monde</span><span>21:45</span></div></a>
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #2b2b2b"><svg viewBox="0 0 320 180" aria-hidden="true"><path d="M-20 140 C80 80 200 180 340 100" stroke="#444" stroke-width="28" fill="none"></path><path d="M-20 140 C80 80 200 180 340 100" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="12 12" fill="none"></path></svg><span class="v-logo v-logo--sm" style="position: absolute; top: 16px; left: 16px; font-style: italic">H·S</span><div class="v-media-card__bar"><span style="width: 51%"></span></div></div><div class="v-media-card__meta"><span>Grand Prix — Qualifs</span><span>21:30</span></div></a>
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #2a1f1a"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="44" y="60" width="68" height="120" rx="20" fill="#5a3f33"></rect><rect x="208" y="60" width="68" height="120" rx="20" fill="#4a3a52"></rect></svg><span class="v-logo v-logo--sm" style="position: absolute; top: 16px; left: 16px; font-size: 10px; font-weight: 400; letter-spacing: 0.06em">ATLAS</span><div class="v-media-card__bar"><span style="width: 22%"></span></div></div><div class="v-media-card__meta"><span>Le grand débat</span><span>22:30</span></div></a>
+      </div>
+    </section>
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-tv-title">Cinéma</h2><span class="v-tv-caption v-faint">48 chaînes</span></div>
+      <div class="v-rail">
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #3a1d14"><svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="160" cy="92" r="44" fill="#f2b34b"></circle><path d="M0 124 C80 108 200 132 320 112 L320 180 L0 180 Z" fill="#8c4a24"></path></svg><span class="v-logo v-logo--sm" style="position: absolute; top: 16px; left: 16px">CC+</span><div class="v-media-card__bar"><span style="width: 93%"></span></div></div><div class="v-media-card__meta"><span>Marée basse</span><span>21:00</span></div></a>
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #24434f"></div><div class="v-media-card__meta"><span>Ciné Polar · Quai Ouest</span><span>22:05</span></div></a>
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #4b3b5e"></div><div class="v-media-card__meta"><span>Classiques · Orbite basse</span><span>21:50</span></div></a>
+        <a class="v-media-card" href="TV-11-Lecteur-direct.dc.html"><div class="v-media-card__art" style="background: #6b2e4a"></div><div class="v-media-card__meta"><span>Ciné Famille</span><span>21:35</span></div></a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

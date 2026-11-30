@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Lecteur direct</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#000}</style>
+</helmet>
+<div class="v-root v-tv v-player">
+  <svg class="v-player__media" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1600" height="900" fill="#1a2332"></rect><circle cx="1180" cy="290" r="118" fill="#eadbbd" opacity="0.92"></circle><path d="M0 620 L260 420 L420 520 L640 290 L860 520 L1000 430 L1240 600 L1420 470 L1600 560 L1600 900 L0 900 Z" fill="#2b394c"></path><path d="M640 290 L588 344 L614 338 L640 360 L664 340 L694 348 Z" fill="#e6ebf2" opacity="0.9"></path><path d="M0 700 L200 600 L380 680 L560 560 L780 690 L980 600 L1200 720 L1400 640 L1600 700 L1600 900 L0 900 Z" fill="#1e2a3a"></path><path d="M0 790 L300 730 L600 800 L900 740 L1200 810 L1600 760 L1600 900 L0 900 Z" fill="#131b26"></path></svg>
+  <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 45%, rgba(0,0,0,0) 70%)"></div>
+
+  <aside class="v-glass v-glass--strong" aria-label="Chaînes" style="position: absolute; top: 54px; bottom: 54px; left: 96px; width: 640px; padding: 28px; display: flex; flex-direction: column; gap: 20px; border-radius: 32px; color: #f5f5f7; background: rgba(20,20,24,0.82)">
+    <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="v-tv-title">Chaînes</h2><span class="v-tv-caption" style="color: rgba(255,255,255,0.6)">Favoris</span></div>
+    <ul class="v-list-plain" style="display: flex; flex-direction: column; gap: 6px">
+      <li><a class="v-channel-row" href="#"><span class="v-channel-row__num">1</span><span class="v-logo v-logo--sm">cn</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Canal Nord</span><span>21:10</span></div><div class="v-channel-row__program">Journal du soir</div><div class="v-progress"><span style="width: 70%"></span></div></div></a></li>
+      <li><a class="v-channel-row" href="#"><span class="v-channel-row__num">3</span><span class="v-logo v-logo--sm" style="font-size: 10px; font-weight: 400; letter-spacing: 0.06em">ATLAS</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Atlas Info</span><span>22:30</span></div><div class="v-channel-row__program">Le grand débat</div><div class="v-progress"><span style="width: 22%"></span></div></div></a></li>
+      <li><a class="v-channel-row is-playing" href="#" aria-current="true" style="background: rgba(255,255,255,0.08)"><span class="v-channel-row__num">7</span><span class="v-logo v-logo--sm v-logo--light">DHD</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Découverte HD</span><span>21:45</span></div><div class="v-channel-row__program">Les Sommets du monde · en cours</div><div class="v-progress"><span style="width: 38%"></span></div></div></a></li>
+      <li><a class="v-channel-row is-focused" href="#"><span class="v-channel-row__num">12</span><span class="v-logo v-logo--sm" style="font-style: italic">H·S</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Horizon Sport</span><span>21:30</span></div><div class="v-channel-row__program">Grand Prix — Qualifications</div><div class="v-progress"><span style="width: 51%"></span></div></div></a></li>
+      <li><a class="v-channel-row" href="#"><span class="v-channel-row__num">18</span><span class="v-logo v-logo--sm">CC+</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Ciné Club+</span><span>21:00</span></div><div class="v-channel-row__program">Marée basse</div><div class="v-progress"><span style="width: 93%"></span></div></div></a></li>
+      <li><a class="v-channel-row" href="#"><span class="v-channel-row__num">24</span><span class="v-logo v-logo--sm">M24</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Musique 24</span><span>21:20</span></div><div class="v-channel-row__program">Live session</div><div class="v-progress"><span style="width: 33%"></span></div></div></a></li>
+    </ul>
+    <p class="v-tv-caption" style="margin-top: auto; color: rgba(255,255,255,0.6)">OK : regarder · → : fermer la liste</p>
+  </aside>
+
+  <div class="v-transport" style="position: absolute; left: 800px; right: 96px; bottom: 54px">
+    <div class="v-transport__head">
+      <span class="v-logo v-logo--light">DHD</span>
+      <div class="v-transport__titles"><span class="v-transport__kicker">En cours sur Découverte HD · 7</span><span class="v-transport__title">Les Sommets du monde</span></div>
+      <span class="v-badge v-badge--live">Direct</span>
+    </div>
+    <div class="v-scrubber"><span>20:50</span><div class="v-scrubber__track"><div class="v-scrubber__fill" style="width: 38%"></div></div><span>21:45</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

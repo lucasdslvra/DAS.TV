@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Premier lancement</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; padding: 0 20px 40px">
+  <div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+    <div class="v-empty">
+      <div class="v-empty__icon"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 3l4 4 4-4"></path></svg></div>
+      <h1 class="v-title-1">Bienvenue sur PhoneTv</h1>
+      <p class="v-empty__text">Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes.</p>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <a class="v-btn v-btn--primary v-btn--block" href="MO-02-Ajout-source.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Coller une URL M3U</a>
+    <a class="v-btn v-btn--plain v-btn--block" href="MO-02-Ajout-source.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg>Compte Xtream Codes</a>
+    <a class="v-btn v-btn--link" href="MO-02-Ajout-source.dc.html" style="align-self: center; margin-top: 6px">Importer un fichier .m3u</a>
+    <p class="v-note" style="margin: 14px 0 0; text-align: center">PhoneTv ne fournit aucun contenu.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

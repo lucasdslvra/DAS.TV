@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Recherche</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden">
+  <div style="padding: 58px 20px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <label class="v-search" style="flex: 1"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="v-sr">Rechercher</span><input type="search" value="som"></label>
+      <a class="v-btn v-btn--link" href="MO-04-Accueil.dc.html" style="font-size: 17px; font-weight: 500">Annuler</a>
+    </div>
+    <div class="v-chips"><button class="v-chip" aria-pressed="true">Tout</button><button class="v-chip" aria-pressed="false">Chaînes</button><button class="v-chip" aria-pressed="false">Programmes</button><button class="v-chip" aria-pressed="false">Films</button><button class="v-chip" aria-pressed="false">Séries</button></div>
+  </div>
+
+  <div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 18px">
+    <section>
+      <h2 class="v-headline" style="margin-bottom: 2px">Programmes</h2>
+      <ul class="v-list-plain">
+        <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo v-logo--sm v-logo--light">DHD</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Les <mark style="background: none; color: var(--accent)">Som</mark>mets du monde</span><span class="v-badge v-badge--live">Direct</span></div><div class="v-channel-row__program">Découverte HD · jusqu'à 21:45</div></div></a></li>
+        <li><a class="v-channel-row" href="MO-06-Guide.dc.html"><span class="v-logo v-logo--sm">cn</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span><mark style="background: none; color: var(--accent)">Som</mark>meil, le grand mystère</span><span>Demain</span></div><div class="v-channel-row__program">Canal Nord · 14:05</div></div></a></li>
+      </ul>
+    </section>
+    <section>
+      <h2 class="v-headline" style="margin-bottom: 2px">Chaînes</h2>
+      <ul class="v-list-plain">
+        <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo v-logo--sm">SM</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span><mark style="background: none; color: var(--accent)">Som</mark>me TV</span><span>Maison</span></div><div class="v-channel-row__program">Le 19/20 local</div></div></a></li>
+      </ul>
+    </section>
+    <section>
+      <h2 class="v-headline" style="margin-bottom: 10px">Films et séries</h2>
+      <div style="display: flex; gap: 10px">
+        <a class="v-poster v-poster--sm" style="background: #2b394c" href="MO-09-Fiche-film.dc.html">Sommets</a>
+        <a class="v-poster v-poster--sm" style="background: #5a4a7a" href="MO-10-Fiche-serie.dc.html">Somnambules</a>
+        <a class="v-poster v-poster--sm" style="background: #24434f" href="MO-09-Fiche-film.dc.html">La Somme des jours</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

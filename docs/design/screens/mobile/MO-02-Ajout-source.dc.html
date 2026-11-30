@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Ajouter une source</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column">
+  <div class="v-navbar">
+    <a class="v-btn v-btn--link" href="MO-01-Bienvenue.dc.html" style="font-size: 17px; font-weight: 500">Annuler</a>
+    <span class="v-headline">Nouvelle source</span>
+    <a class="v-btn v-btn--link" href="MO-03-Sources.dc.html" style="font-size: 17px">Ajouter</a>
+  </div>
+
+  <form style="flex: 1; padding: 24px 20px; display: flex; flex-direction: column; gap: 22px">
+    <div class="v-segmented" role="group" aria-label="Type de source" style="width: 100%">
+      <button type="button" class="v-segmented__item" aria-pressed="true">M3U</button>
+      <button type="button" class="v-segmented__item" aria-pressed="false">Xtream</button>
+      <button type="button" class="v-segmented__item" aria-pressed="false">Fichier</button>
+    </div>
+    <div class="v-field">
+      <label class="v-field__label" for="m-nom">Nom</label>
+      <input class="v-field__input" id="m-nom" value="Maison">
+    </div>
+    <div class="v-field v-field--error">
+      <label class="v-field__label" for="m-url">URL de la playlist</label>
+      <input class="v-field__input" id="m-url" value="https://exemple.org/liste.txt">
+      <span class="v-field__hint">Ce fichier n'est pas une playlist M3U (pas d'en-tête #EXTM3U). Vérifiez l'URL fournie par votre opérateur.</span>
+    </div>
+    <div class="v-field">
+      <label class="v-field__label" for="m-epg">Guide des programmes (facultatif)</label>
+      <input class="v-field__input" id="m-epg" placeholder="Détecté depuis la playlist">
+      <span class="v-field__hint">L'URL url-tvg de la playlist est proposée automatiquement.</span>
+    </div>
+    <button type="button" class="v-group__row" style="border-radius: 14px; background: var(--surface-1); border: 0; width: 100%; text-align: left; cursor: pointer"><span class="v-group__label">Options avancées<small>User-Agent, Referer</small></span><span class="v-group__chev"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button>
+    <p class="v-note" style="margin: 0">Les identifiants restent sur ce téléphone, dans le trousseau sécurisé.</p>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

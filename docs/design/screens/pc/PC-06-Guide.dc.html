@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Guide</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; min-height: 1000px; display: flex; flex-direction: column">
+  <header class="v-topbar">
+    <a class="v-brand" href="PC-04-Accueil.dc.html"><span class="v-brand__mark"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</a>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="PC-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="PC-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="PC-06-Guide.dc.html" aria-current="page">Guide</a><a class="v-nav__item" href="PC-07-Films.dc.html">Films</a><a class="v-nav__item" href="PC-08-Series.dc.html">Séries</a></nav>
+    <div class="v-topbar__actions">
+      <a class="v-icon-btn" href="PC-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="PC-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 40px 48px 160px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <h1 class="v-title-2">Guide des programmes</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <div class="v-segmented" role="group" aria-label="Jour"><button class="v-segmented__item" aria-pressed="false">Hier</button><button class="v-segmented__item" aria-pressed="true">Aujourd'hui</button><button class="v-segmented__item" aria-pressed="false">Demain</button><button class="v-segmented__item" aria-pressed="false">Dim. 29</button></div>
+        <button class="v-btn v-btn--plain v-btn--sm">Maintenant</button>
+      </div>
+    </div>
+    <div class="v-chips"><button class="v-chip" aria-pressed="true">Favoris</button><button class="v-chip" aria-pressed="false">Toutes</button><button class="v-chip" aria-pressed="false">Info</button><button class="v-chip" aria-pressed="false">Sport</button><button class="v-chip" aria-pressed="false">Cinéma</button><button class="v-chip" aria-pressed="false">Jeunesse</button></div>
+
+    <div style="overflow-x: auto">
+      <div class="v-epg" style="min-width: 1000px">
+        <div></div>
+        <div class="v-epg__times"><span>20:30</span><span>21:00</span><span>21:30</span><span>22:00</span><span>22:30</span><span>23:00</span></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm">cn</span>Canal Nord</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(22.2% - 4px)"><strong>Journal du soir</strong><span>20:30 – 21:10</span></a><a class="v-epg__cell" href="#" style="width: calc(5.6% - 4px)"><strong>Météo</strong><span>21:10</span></a><a class="v-epg__cell" href="#" style="width: calc(38.9% - 4px)"><strong>Les Veilleurs</strong><span>21:20 – 22:30</span></a><a class="v-epg__cell" href="#" style="width: calc(33.3% - 4px)"><strong>Le fil de la nuit</strong><span>22:30 – 23:30</span></a></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm" style="font-size: 9px; font-weight: 400; letter-spacing: 0.06em">ATLAS</span>Atlas Info</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(66.7% - 4px)"><strong>Le grand débat</strong><span>20:00 – 22:30</span></a><a class="v-epg__cell" href="#" style="width: calc(33.3% - 4px)"><strong>Le fil info</strong><span>22:30 – 23:30</span></a></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm v-logo--light">DHD</span>Découverte HD</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--past" href="#" style="width: calc(11.1% - 4px)"><strong>Zoom</strong><span>20:30</span></a><a class="v-epg__cell is-focused" href="#" style="width: calc(30.6% - 4px)"><strong>Les Sommets du monde</strong><span>20:50 – 21:45</span></a><a class="v-epg__cell" href="#" style="width: calc(30.6% - 4px)"><strong>Planète océan</strong><span>21:45 – 22:40</span></a><a class="v-epg__cell" href="#" style="width: calc(27.7% - 4px)"><strong>Docs de minuit</strong><span>22:40 – 23:30</span></a></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm" style="font-style: italic">H·S</span>Horizon Sport</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(33.3% - 4px)"><strong>Grand Prix — Qualifications</strong><span>20:30 – 21:30</span></a><a class="v-epg__cell" href="#" style="width: calc(16.7% - 4px)"><strong>Le débrief</strong><span>21:30</span></a><a class="v-epg__cell" href="#" style="width: calc(50% - 4px)"><strong>Handball — Demi-finale</strong><span>22:00 – 23:30</span></a></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm">CC+</span>Ciné Club+</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(16.7% - 4px)"><strong>Marée basse</strong><span>20:30</span></a><a class="v-epg__cell" href="#" style="width: calc(55.6% - 4px)"><strong>Les Ailes du désert</strong><span>21:00 – 22:40</span></a><a class="v-epg__cell" href="#" style="width: calc(27.7% - 4px)"><strong>Ciné-débat</strong><span>22:40</span></a></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm">M24</span>Musique 24</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(27.8% - 4px)"><strong>Live session</strong><span>20:30 – 21:20</span></a><a class="v-epg__cell" href="#" style="width: calc(38.9% - 4px)"><strong>Top clips</strong><span>21:20 – 22:30</span></a><a class="v-epg__cell" href="#" style="width: calc(33.3% - 4px)"><strong>Nuit électro</strong><span>22:30</span></a></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm">mé</span>Méridien</div>
+        <div class="v-epg__row"><div class="v-epg__cell v-epg__cell--past" style="width: 100%"><span>Aucune information de programme</span></div></div>
+
+        <div class="v-epg__channel"><span class="v-logo v-logo--sm">KP</span>Kids Planète</div>
+        <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(25% - 4px)"><strong>Les P'tits Explorateurs</strong><span>20:30 – 21:15</span></a><a class="v-epg__cell" href="#" style="width: calc(8.3% - 4px)"><strong>Bonne nuit</strong><span>21:15</span></a><a class="v-epg__cell" href="#" style="width: calc(66.7% - 4px)"><strong>Fin des programmes</strong><span>21:30</span></a></div>
+
+        <div class="v-epg__nowline" style="left: calc(200px + (100% - 200px) * 0.156)"></div>
+      </div>
+    </div>
+    <p class="v-note" style="margin: 0">Guide public mis à jour aujourd'hui à 06:17.</p>
+  </main>
+
+  <div class="v-glass" style="position: absolute; left: 48px; right: 48px; bottom: 32px; padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+    <span class="v-logo v-logo--light">DHD</span>
+    <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 4px">
+      <span class="v-footnote v-muted">Découverte HD · 20:50 – 21:45 · Documentaire</span>
+      <span class="v-headline">Les Sommets du monde</span>
+      <span class="v-footnote v-muted" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Au Népal, une équipe de guides prépare l'ascension la plus tardive de la saison.</span>
+    </div>
+    <a class="v-btn v-btn--primary v-btn--sm" href="PC-11-Lecteur-direct.dc.html"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg>Regarder</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

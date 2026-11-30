@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Séries</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root v-tv">
+  <header class="v-topbar">
+    <span class="v-brand"><span class="v-brand__mark"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</span>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="TV-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="TV-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="TV-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="TV-07-Films.dc.html">Films</a><a class="v-nav__item is-focused" href="TV-08-Series.dc.html" aria-current="page">Séries</a></nav>
+    <div class="v-topbar__actions" style="gap: 16px">
+      <a class="v-icon-btn" href="TV-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="TV-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <div style="margin-top: 48px; display: flex; flex-direction: column">
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-tv-title">Reprendre</h2></div>
+      <div class="v-rail">
+        <a class="v-media-card" href="TV-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #7a3b2a"><svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="250" cy="70" r="44" fill="#e8a46a"></circle><path d="M0 140 L320 110 L320 180 L0 180 Z" fill="#5c2a1d"></path></svg><div class="v-media-card__overlay-title">Kilomètre 0</div><div class="v-media-card__bar"><span style="width: 64%"></span></div></div><div class="v-media-card__meta"><span>S1 · É4 — La frontière</span><span>18 min</span></div></a>
+        <a class="v-media-card" href="TV-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #3f4a2c"><svg viewBox="0 0 320 180" aria-hidden="true"><path d="M40 0 L44 180 M110 0 L114 180 M180 0 L184 180 M250 0 L254 180" stroke="#6c7a4a" stroke-width="3"></path></svg><div class="v-media-card__overlay-title">Saison des pluies</div><div class="v-media-card__bar"><span style="width: 12%"></span></div></div><div class="v-media-card__meta"><span>S2 · É1 — Mousson</span><span>39 min</span></div></a>
+        <a class="v-media-card" href="TV-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #5a4a7a"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="40" y="40" width="70" height="100" rx="6" fill="#463a63"></rect><rect x="130" y="60" width="70" height="80" rx="6" fill="#3a3054"></rect><circle cx="250" cy="60" r="18" fill="#d9cdf2"></circle></svg><div class="v-media-card__overlay-title">Les Veilleurs</div></div><div class="v-media-card__meta"><span>S3 · É1 — À suivre</span><span>52 min</span></div></a>
+        <a class="v-media-card" href="TV-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #33363d"><div class="v-media-card__overlay-title">Contre-jour</div><div class="v-media-card__bar"><span style="width: 30%"></span></div></div><div class="v-media-card__meta"><span>S4 · É2</span><span>31 min</span></div></a>
+      </div>
+    </section>
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-tv-title">Toutes les séries</h2><span class="v-tv-caption v-faint">940 séries</span></div>
+      <div class="v-rail">
+        <a class="v-poster" style="background: #7a3b2a" href="TV-10-Fiche-serie.dc.html">Kilomètre 0</a>
+        <a class="v-poster" style="background: #3f4a2c" href="TV-10-Fiche-serie.dc.html">Saison des pluies</a>
+        <a class="v-poster" style="background: #5a4a7a" href="TV-10-Fiche-serie.dc.html">Les Veilleurs</a>
+        <a class="v-poster" style="background: #2b394c" href="TV-10-Fiche-serie.dc.html">Hauts plateaux</a>
+        <a class="v-poster" style="background: #8a6d2f" href="TV-10-Fiche-serie.dc.html"><span class="v-poster__badge v-badge">Nouveau</span>Ligne 9</a>
+        <a class="v-poster" style="background: #33363d" href="TV-10-Fiche-serie.dc.html">Contre-jour</a>
+        <a class="v-poster" style="background: #1e4d3a" href="TV-10-Fiche-serie.dc.html">Le Refuge</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

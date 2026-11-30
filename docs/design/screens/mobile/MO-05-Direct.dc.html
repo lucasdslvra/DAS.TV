@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Direct</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden">
+  <div class="v-mheader">
+    <div class="v-mheader__row">
+      <h1 class="v-title-1">Direct</h1>
+      <a class="v-icon-btn v-icon-btn--solid v-icon-btn--sm" href="MO-03-Sources.dc.html" aria-label="Gérer les sources"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg></a>
+    </div>
+    <label class="v-search"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="v-sr">Rechercher</span><input type="search" placeholder="Chaînes, programmes"></label>
+    <div class="v-chips"><button class="v-chip" aria-pressed="true">Favoris</button><button class="v-chip" aria-pressed="false">Toutes</button><button class="v-chip" aria-pressed="false">Info</button><button class="v-chip" aria-pressed="false">Sport</button><button class="v-chip" aria-pressed="false">Cinéma</button></div>
+  </div>
+
+  <ul class="v-list-plain" style="padding: 8px 20px 0">
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo">c<span style="color: #5ac8fa">n</span></span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Canal Nord</span><span>21:10</span></div><div class="v-channel-row__program">Journal du soir</div><div class="v-progress"><span style="width: 70%"></span></div></div></a></li>
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo" style="font-size: 10px; font-weight: 400; letter-spacing: 0.08em">ATLAS</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Atlas Info</span><span>22:30</span></div><div class="v-channel-row__program">Le grand débat</div><div class="v-progress"><span style="width: 22%"></span></div></div></a></li>
+    <li><a class="v-channel-row is-playing" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo v-logo--light">DHD</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Découverte HD</span><span>21:45</span></div><div class="v-channel-row__program">Les Sommets du monde</div><div class="v-progress"><span style="width: 38%"></span></div></div></a></li>
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo" style="font-style: italic">H<span style="color: #ffd60a">·</span>S</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Horizon Sport</span><span>21:30</span></div><div class="v-channel-row__program">Grand Prix — Qualifications</div><div class="v-progress"><span style="width: 51%"></span></div></div></a></li>
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo">CC+</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Ciné Club+</span><span>21:00</span></div><div class="v-channel-row__program">Court-métrage : Marée basse</div><div class="v-progress"><span style="width: 93%"></span></div></div></a></li>
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo">M24</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Musique 24</span><span>21:20</span></div><div class="v-channel-row__program">Live session</div><div class="v-progress"><span style="width: 33%"></span></div></div></a></li>
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo">mé</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Méridien</span><span></span></div><div class="v-channel-row__program">Aucune information de programme</div></div></a></li>
+    <li><a class="v-channel-row" href="MO-11-Lecteur-direct.dc.html"><span class="v-logo">KP</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Kids Planète</span><span>21:15</span></div><div class="v-channel-row__program">Les P'tits Explorateurs</div><div class="v-progress"><span style="width: 60%"></span></div></div></a></li>
+  </ul>
+
+  <nav class="v-tabbar" aria-label="Navigation principale">
+    <a class="v-tabbar__item" href="MO-04-Accueil.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="v-tabbar__item" href="MO-05-Direct.dc.html" aria-current="page"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 3l4 4 4-4"></path></svg>Direct</a>
+    <a class="v-tabbar__item" href="MO-06-Guide.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg>Guide</a>
+    <a class="v-tabbar__item" href="MO-07-Films.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"></path></svg>Vidéothèque</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

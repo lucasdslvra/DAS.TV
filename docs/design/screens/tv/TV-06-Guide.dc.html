@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Guide</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root v-tv">
+  <div class="v-tv-safe" style="display: flex; flex-direction: column; gap: 26px">
+    <section aria-label="Programme sélectionné" style="display: flex; gap: 56px; align-items: stretch; height: 262px">
+      <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 16px" class="v-tv-caption"><span class="v-badge v-badge--live">En direct</span><span class="v-muted">Découverte HD · 20:50 – 21:45 · Documentaire</span></div>
+        <h1 class="v-tv-display" style="font-size: 58px; line-height: 64px">Les Sommets du monde</h1>
+        <p class="v-tv-body v-muted" style="max-width: 1000px">Au Népal, une équipe de guides prépare l'ascension la plus tardive de la saison, entre fenêtre météo étroite et nuits à −30 °C.</p>
+        <p class="v-tv-caption v-faint">OK pour regarder · ✱ pour ajouter aux favoris</p>
+      </div>
+      <div style="flex: none; width: 466px; border-radius: 22px; overflow: hidden; position: relative">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><rect width="1600" height="900" fill="#1a2332"></rect><circle cx="1180" cy="290" r="118" fill="#eadbbd" opacity="0.92"></circle><path d="M0 620 L260 420 L420 520 L640 290 L860 520 L1000 430 L1240 600 L1420 470 L1600 560 L1600 900 L0 900 Z" fill="#2b394c"></path><path d="M0 790 L300 730 L600 800 L900 740 L1200 810 L1600 760 L1600 900 L0 900 Z" fill="#131b26"></path></svg>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div class="v-chips"><button class="v-chip" aria-pressed="false">Hier</button><button class="v-chip" aria-pressed="true">Aujourd'hui</button><button class="v-chip" aria-pressed="false">Demain</button><button class="v-chip" aria-pressed="false">Dim. 29</button></div>
+      <span class="v-tv-caption v-faint">Favoris · 6 chaînes</span>
+    </div>
+
+    <div class="v-epg">
+      <div></div>
+      <div class="v-epg__times" style="grid-template-columns: repeat(4, minmax(0, 1fr))"><span>20:30</span><span>21:00</span><span>21:30</span><span>22:00</span></div>
+
+      <div class="v-epg__channel"><span class="v-logo v-logo--sm">cn</span>Canal Nord</div>
+      <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(33.3% - 6px)"><strong>Journal du soir</strong><span>20:30 – 21:10</span></a><a class="v-epg__cell" href="#" style="width: calc(8.3% - 6px); padding: 14px 10px"><strong>Mé…</strong></a><a class="v-epg__cell" href="#" style="width: calc(58.4% - 6px)"><strong>Les Veilleurs</strong><span>21:20 – 22:30</span></a></div>
+
+      <div class="v-epg__channel"><span class="v-logo v-logo--sm" style="font-size: 10px; font-weight: 400; letter-spacing: 0.06em">ATLAS</span>Atlas Info</div>
+      <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: 100%"><strong>Le grand débat</strong><span>20:00 – 22:30</span></a></div>
+
+      <div class="v-epg__channel"><span class="v-logo v-logo--sm v-logo--light">DHD</span>Découverte HD</div>
+      <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--past" href="#" style="width: calc(16.7% - 6px)"><strong>Zoom</strong><span>20:30</span></a><a class="v-epg__cell is-focused" href="TV-11-Lecteur-direct.dc.html" style="width: calc(45.8% - 6px)"><strong>Les Sommets du monde</strong><span>20:50 – 21:45</span></a><a class="v-epg__cell" href="#" style="width: calc(37.5% - 6px)"><strong>Planète océan</strong><span>21:45 – 22:40</span></a></div>
+
+      <div class="v-epg__channel"><span class="v-logo v-logo--sm" style="font-style: italic">H·S</span>Horizon Sport</div>
+      <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(50% - 6px)"><strong>Grand Prix — Qualifications</strong><span>20:30 – 21:30</span></a><a class="v-epg__cell" href="#" style="width: calc(25% - 6px)"><strong>Le débrief</strong><span>21:30</span></a><a class="v-epg__cell" href="#" style="width: calc(25% - 6px)"><strong>Handball</strong><span>22:00</span></a></div>
+
+      <div class="v-epg__channel"><span class="v-logo v-logo--sm">CC+</span>Ciné Club+</div>
+      <div class="v-epg__row"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(25% - 6px)"><strong>Marée basse</strong><span>20:30</span></a><a class="v-epg__cell" href="#" style="width: calc(75% - 6px)"><strong>Les Ailes du désert</strong><span>21:00 – 22:40</span></a></div>
+
+      <div class="v-epg__nowline" style="left: calc(320px + (100% - 320px) * 0.233)"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

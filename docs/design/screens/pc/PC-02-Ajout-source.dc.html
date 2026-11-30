@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Ajouter une source</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="min-height: 900px; display: flex; flex-direction: column">
+  <header class="v-topbar">
+    <a class="v-btn v-btn--plain v-btn--sm" href="PC-01-Bienvenue.dc.html"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Retour</a>
+    <h1 class="v-headline">Ajouter une source</h1>
+    <span style="width: 110px"></span>
+  </header>
+
+  <main style="flex: 1; display: flex; justify-content: center; padding: 48px 24px">
+    <form style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 class="v-title-2">Votre source</h2>
+        <p class="v-body v-muted">Les identifiants restent sur cet appareil, dans le coffre sécurisé du système.</p>
+      </div>
+
+      <div class="v-segmented" role="group" aria-label="Type de source" style="width: 100%">
+        <button type="button" class="v-segmented__item" aria-pressed="false">Playlist M3U</button>
+        <button type="button" class="v-segmented__item" aria-pressed="true">Xtream Codes</button>
+        <button type="button" class="v-segmented__item" aria-pressed="false">Fichier local</button>
+      </div>
+
+      <div class="v-field">
+        <label class="v-field__label" for="nom">Nom de la source</label>
+        <input class="v-field__input" id="nom" value="Fournisseur Xtream">
+        <span class="v-field__hint">Doit être unique. Visible dans la liste des sources.</span>
+      </div>
+      <div class="v-field">
+        <label class="v-field__label" for="srv">Serveur</label>
+        <input class="v-field__input is-focused" id="srv" value="http://fournisseur.exemple:8080">
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+        <div class="v-field">
+          <label class="v-field__label" for="usr">Identifiant</label>
+          <input class="v-field__input" id="usr" value="lucas">
+        </div>
+        <div class="v-field">
+          <label class="v-field__label" for="pwd">Mot de passe</label>
+          <input class="v-field__input" id="pwd" type="password" value="motdepasse">
+        </div>
+      </div>
+      <div class="v-field">
+        <label class="v-field__label" for="epg">Guide des programmes (facultatif)</label>
+        <input class="v-field__input" id="epg" placeholder="Utiliser le guide du fournisseur (xmltv.php)">
+        <span class="v-field__hint">Laissez vide pour utiliser le guide fourni par le serveur.</span>
+      </div>
+
+      <details style="border-radius: 16px; background: var(--surface-1); padding: 16px 18px">
+        <summary class="v-callout" style="cursor: pointer">Options avancées : User-Agent et Referer</summary>
+      </details>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end">
+        <a class="v-btn v-btn--plain" href="PC-01-Bienvenue.dc.html">Annuler</a>
+        <a class="v-btn v-btn--primary" href="PC-03-Sources.dc.html">Se connecter</a>
+      </div>
+    </form>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

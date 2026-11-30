@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Accueil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="min-height: 1440px; display: flex; flex-direction: column">
+  <section class="v-hero" style="height: 640px">
+    <svg class="v-hero__art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1600" height="900" fill="#1a2332"></rect><circle cx="1180" cy="290" r="118" fill="#eadbbd" opacity="0.92"></circle><path d="M0 620 L260 420 L420 520 L640 290 L860 520 L1000 430 L1240 600 L1420 470 L1600 560 L1600 900 L0 900 Z" fill="#2b394c"></path><path d="M640 290 L588 344 L614 338 L640 360 L664 340 L694 348 Z" fill="#e6ebf2" opacity="0.9"></path><path d="M0 700 L200 600 L380 680 L560 560 L780 690 L980 600 L1200 720 L1400 640 L1600 700 L1600 900 L0 900 Z" fill="#1e2a3a"></path><path d="M0 790 L300 730 L600 800 L900 740 L1200 810 L1600 760 L1600 900 L0 900 Z" fill="#131b26"></path></svg>
+    <div class="v-hero__scrim"></div>
+    <div class="v-hero__fade"></div>
+    <header class="v-topbar">
+      <a class="v-brand" href="PC-04-Accueil.dc.html"><span class="v-brand__mark"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</a>
+      <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="PC-04-Accueil.dc.html" aria-current="page">Accueil</a><a class="v-nav__item" href="PC-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="PC-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="PC-07-Films.dc.html">Films</a><a class="v-nav__item" href="PC-08-Series.dc.html">Séries</a></nav>
+      <div class="v-topbar__actions">
+        <a class="v-icon-btn" href="PC-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+        <a class="v-icon-btn" href="PC-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+      </div>
+    </header>
+    <div class="v-hero__content">
+      <div class="v-hero__eyebrow"><span class="v-badge v-badge--live">En direct</span>Découverte HD · 20:50 – 21:45</div>
+      <h1 class="v-display">Les Sommets du monde</h1>
+      <p class="v-hero__desc">Au Népal, une équipe de guides prépare l'ascension la plus tardive de la saison, entre fenêtre météo étroite et nuits à −30 °C.</p>
+      <div class="v-hero__progress"><div class="v-progress v-progress--md v-progress--media"><span style="width: 38%"></span></div>34 min restantes</div>
+      <div class="v-hero__actions">
+        <a class="v-btn v-btn--primary" href="PC-11-Lecteur-direct.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg>Regarder</a>
+        <a class="v-btn v-btn--glass" href="PC-06-Guide.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg>Guide</a>
+        <button class="v-icon-btn v-icon-btn--lg" aria-label="Ajouter aux favoris"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 36px; padding-bottom: 56px; margin-top: -48px; position: relative">
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-title-3">Reprendre</h2></div>
+      <div class="v-rail">
+        <a class="v-media-card is-focused" href="PC-12-Lecteur-VOD.dc.html"><div class="v-media-card__art" style="background: #7a3b2a"><svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="250" cy="70" r="44" fill="#e8a46a"></circle><path d="M0 140 L320 110 L320 180 L0 180 Z" fill="#5c2a1d"></path></svg><div class="v-media-card__overlay-title">Kilomètre 0</div><div class="v-media-card__bar"><span style="width: 64%"></span></div></div><div class="v-media-card__meta"><span>S1 · É4 — La frontière</span><span>18 min</span></div></a>
+        <a class="v-media-card" href="PC-09-Fiche-film.dc.html"><div class="v-media-card__art" style="background: #1f3b55"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="214" y="40" width="14" height="90" fill="#e9eef3"></rect><path d="M206 40 L236 40 L221 24 Z" fill="#f2c14e"></path><path d="M0 130 C80 120 160 140 320 126 L320 180 L0 180 Z" fill="#14283b"></path></svg><div class="v-media-card__overlay-title">Le Dernier Phare</div><div class="v-media-card__bar"><span style="width: 41%"></span></div></div><div class="v-media-card__meta"><span>Film</span><span>1 h 02 restante</span></div></a>
+        <a class="v-media-card" href="PC-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #3f4a2c"><svg viewBox="0 0 320 180" aria-hidden="true"><path d="M40 0 L44 180 M110 0 L114 180 M180 0 L184 180 M250 0 L254 180" stroke="#6c7a4a" stroke-width="3"></path></svg><div class="v-media-card__overlay-title">Saison des pluies</div><div class="v-media-card__bar"><span style="width: 12%"></span></div></div><div class="v-media-card__meta"><span>S2 · É1 — Mousson</span><span>39 min</span></div></a>
+        <a class="v-media-card" href="PC-09-Fiche-film.dc.html"><div class="v-media-card__art" style="background: #2d2547"><svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="70" cy="60" r="3" fill="#fff"></circle><circle cx="140" cy="36" r="2" fill="#fff"></circle><circle cx="260" cy="50" r="2.5" fill="#fff"></circle><path d="M0 150 L60 110 L90 130 L150 90 L200 130 L260 100 L320 140 L320 180 L0 180 Z" fill="#1b1630"></path></svg><div class="v-media-card__overlay-title">Nuit blanche</div><div class="v-media-card__bar"><span style="width: 80%"></span></div></div><div class="v-media-card__meta"><span>Film</span><span>21 min restantes</span></div></a>
+      </div>
+    </section>
+
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-title-3">Chaînes favorites</h2><a class="v-section__more" href="PC-05-Direct.dc.html">Tout voir</a></div>
+      <div class="v-rail v-rail--tight">
+        <a class="v-channel-tile" href="PC-11-Lecteur-direct.dc.html"><div class="v-channel-tile__art">canal<span style="color: #5ac8fa">nord</span></div><div class="v-channel-tile__title">Journal du soir</div><div class="v-channel-tile__row"><div class="v-progress"><span style="width: 70%"></span></div>21:10</div></a>
+        <a class="v-channel-tile" href="PC-11-Lecteur-direct.dc.html"><div class="v-channel-tile__art" style="font-weight: 300; letter-spacing: 0.12em">ATLAS</div><div class="v-channel-tile__title">Le grand débat</div><div class="v-channel-tile__row"><div class="v-progress"><span style="width: 22%"></span></div>22:30</div></a>
+        <a class="v-channel-tile" href="PC-11-Lecteur-direct.dc.html"><div class="v-channel-tile__art" style="font-style: italic">Horizon<span style="color: #ffd60a">·</span>S</div><div class="v-channel-tile__title">Grand Prix — Qualifications</div><div class="v-channel-tile__row"><div class="v-progress"><span style="width: 51%"></span></div>21:30</div></a>
+        <a class="v-channel-tile" href="PC-11-Lecteur-direct.dc.html"><div class="v-channel-tile__art" style="font-weight: 600">Ciné<b>Club</b>+</div><div class="v-channel-tile__title">Les Ailes du désert</div><div class="v-channel-tile__row"><div class="v-progress"><span style="width: 9%"></span></div>22:40</div></a>
+        <a class="v-channel-tile" href="PC-11-Lecteur-direct.dc.html"><div class="v-channel-tile__art" style="font-weight: 700">méridien</div><div class="v-channel-tile__title">Météo des neiges</div><div class="v-channel-tile__row"><div class="v-progress"><span style="width: 88%"></span></div>20:55</div></a>
+        <a class="v-channel-tile" href="PC-11-Lecteur-direct.dc.html"><div class="v-channel-tile__art">Musique<span style="color: #ff6482">24</span></div><div class="v-channel-tile__title">Live session</div><div class="v-channel-tile__row"><div class="v-progress"><span style="width: 33%"></span></div>21:20</div></a>
+      </div>
+    </section>
+
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-title-3">Films ajoutés récemment</h2><a class="v-section__more" href="PC-07-Films.dc.html">Tout voir</a></div>
+      <div class="v-rail v-rail--tight">
+        <a class="v-poster" style="background: #1f3b55" href="PC-09-Fiche-film.dc.html">Le Dernier Phare</a>
+        <a class="v-poster" style="background: #b8743a" href="PC-09-Fiche-film.dc.html"><span class="v-poster__badge v-badge">Nouveau</span>Les Ailes du désert</a>
+        <a class="v-poster" style="background: #2d2547" href="PC-09-Fiche-film.dc.html">Nuit blanche</a>
+        <a class="v-poster" style="background: #e9e4da; color: #111111" href="PC-09-Fiche-film.dc.html">Fréquence</a>
+        <a class="v-poster" style="background: #2f5d50" href="PC-09-Fiche-film.dc.html">Basse saison</a>
+        <a class="v-poster" style="background: #4a4e57" href="PC-09-Fiche-film.dc.html">Quai Ouest</a>
+        <a class="v-poster" style="background: #6b2e4a" href="PC-09-Fiche-film.dc.html">Les Heures claires</a>
+        <a class="v-poster" style="background: #24434f" href="PC-09-Fiche-film.dc.html">Marée basse</a>
+      </div>
+    </section>
+
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-title-3">Séries</h2><a class="v-section__more" href="PC-08-Series.dc.html">Tout voir</a></div>
+      <div class="v-rail v-rail--tight">
+        <a class="v-poster" style="background: #7a3b2a" href="PC-10-Fiche-serie.dc.html">Kilomètre 0</a>
+        <a class="v-poster" style="background: #3f4a2c" href="PC-10-Fiche-serie.dc.html">Saison des pluies</a>
+        <a class="v-poster" style="background: #2b394c" href="PC-10-Fiche-serie.dc.html">Hauts plateaux</a>
+        <a class="v-poster" style="background: #5a4a7a" href="PC-10-Fiche-serie.dc.html">Les Veilleurs</a>
+        <a class="v-poster" style="background: #8a6d2f" href="PC-10-Fiche-serie.dc.html">Ligne 9</a>
+        <a class="v-poster" style="background: #33363d" href="PC-10-Fiche-serie.dc.html">Contre-jour</a>
+        <a class="v-poster" style="background: #1e4d3a" href="PC-10-Fiche-serie.dc.html">Le Refuge</a>
+        <a class="v-poster" style="background: #5c2a1d" href="PC-10-Fiche-serie.dc.html">Braises</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1440}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

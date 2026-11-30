@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Guide</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden">
+  <div class="v-mheader" style="gap: 12px">
+    <div class="v-mheader__row">
+      <h1 class="v-title-1">Guide</h1>
+      <button class="v-btn v-btn--plain v-btn--sm" style="height: 36px; padding: 0 14px">Maintenant</button>
+    </div>
+    <div class="v-chips"><button class="v-chip" aria-pressed="false">Hier</button><button class="v-chip" aria-pressed="true">Aujourd'hui</button><button class="v-chip" aria-pressed="false">Demain</button><button class="v-chip" aria-pressed="false">Dim. 29</button></div>
+  </div>
+
+  <div class="v-epg" style="grid-template-columns: 60px 1fr; margin: 14px 0 0 12px">
+    <div></div>
+    <div class="v-epg__times" style="grid-template-columns: repeat(3, minmax(0, 1fr)); height: 32px; font-size: 12px"><span>20:30</span><span>21:00</span><span>21:30</span></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm">cn</span></div>
+    <div class="v-epg__row" style="height: 64px"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(44.4% - 4px); padding: 8px 10px"><strong>Journal du soir</strong><span>21:10</span></a><a class="v-epg__cell" href="#" style="width: calc(11.1% - 4px); padding: 8px 6px"><strong>Mé…</strong></a><a class="v-epg__cell" href="#" style="width: calc(44.5% - 4px); padding: 8px 10px"><strong>Les Veilleurs</strong><span>21:20</span></a></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm" style="font-size: 8px; font-weight: 400; letter-spacing: 0.06em">ATLAS</span></div>
+    <div class="v-epg__row" style="height: 64px"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: 100%; padding: 8px 10px"><strong>Le grand débat</strong><span>20:00 – 22:30</span></a></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm v-logo--light">DHD</span></div>
+    <div class="v-epg__row" style="height: 64px"><a class="v-epg__cell v-epg__cell--past" href="#" style="width: calc(22.2% - 4px); padding: 8px 10px"><strong>Zoom</strong></a><a class="v-epg__cell is-focused" href="#" style="width: calc(61.1% - 4px); padding: 8px 10px"><strong>Les Sommets du monde</strong><span>20:50 – 21:45</span></a><a class="v-epg__cell" href="#" style="width: calc(16.7% - 4px); padding: 8px 6px"><strong>Pla…</strong></a></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm" style="font-style: italic">H·S</span></div>
+    <div class="v-epg__row" style="height: 64px"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(66.7% - 4px); padding: 8px 10px"><strong>Grand Prix — Qualifs</strong><span>21:30</span></a><a class="v-epg__cell" href="#" style="width: calc(33.3% - 4px); padding: 8px 10px"><strong>Le débrief</strong></a></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm">CC+</span></div>
+    <div class="v-epg__row" style="height: 64px"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(33.3% - 4px); padding: 8px 10px"><strong>Marée basse</strong></a><a class="v-epg__cell" href="#" style="width: calc(66.7% - 4px); padding: 8px 10px"><strong>Les Ailes du désert</strong><span>21:00 – 22:40</span></a></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm">M24</span></div>
+    <div class="v-epg__row" style="height: 64px"><a class="v-epg__cell v-epg__cell--now" href="#" style="width: calc(55.6% - 4px); padding: 8px 10px"><strong>Live session</strong><span>21:20</span></a><a class="v-epg__cell" href="#" style="width: calc(44.4% - 4px); padding: 8px 10px"><strong>Top clips</strong></a></div>
+
+    <div class="v-epg__channel" style="height: 64px"><span class="v-logo v-logo--sm">mé</span></div>
+    <div class="v-epg__row" style="height: 64px"><div class="v-epg__cell v-epg__cell--past" style="width: 100%; padding: 8px 10px"><span>Aucune information</span></div></div>
+
+    <div class="v-epg__nowline" style="left: calc(60px + (100% - 60px) * 0.311)"></div>
+  </div>
+
+  <nav class="v-tabbar" aria-label="Navigation principale">
+    <a class="v-tabbar__item" href="MO-04-Accueil.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="v-tabbar__item" href="MO-05-Direct.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 3l4 4 4-4"></path></svg>Direct</a>
+    <a class="v-tabbar__item" href="MO-06-Guide.dc.html" aria-current="page"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg>Guide</a>
+    <a class="v-tabbar__item" href="MO-07-Films.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"></path></svg>Vidéothèque</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

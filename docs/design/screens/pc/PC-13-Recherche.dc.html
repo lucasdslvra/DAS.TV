@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Recherche</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="min-height: 1000px; display: flex; flex-direction: column">
+  <header class="v-topbar">
+    <a class="v-brand" href="PC-04-Accueil.dc.html"><span class="v-brand__mark"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</a>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="PC-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="PC-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="PC-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="PC-07-Films.dc.html">Films</a><a class="v-nav__item" href="PC-08-Series.dc.html">Séries</a></nav>
+    <div class="v-topbar__actions">
+      <a class="v-icon-btn v-icon-btn--primary" href="PC-13-Recherche.dc.html" aria-label="Rechercher" aria-current="page"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="PC-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <main style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 48px 64px; display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-direction: column; gap: 16px; align-items: center">
+      <label class="v-search v-search--lg" style="width: 100%; max-width: 720px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="v-sr">Rechercher</span><input type="search" value="som"><button class="v-icon-btn v-icon-btn--sm" aria-label="Effacer" style="width: 28px; height: 28px; background: var(--surface-2); border: 0"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></label>
+      <div class="v-chips"><button class="v-chip" aria-pressed="true">Tout</button><button class="v-chip" aria-pressed="false">Chaînes</button><button class="v-chip" aria-pressed="false">Programmes</button><button class="v-chip" aria-pressed="false">Films</button><button class="v-chip" aria-pressed="false">Séries</button></div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 40px">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="v-title-3">Programmes</h2>
+        <ul class="v-list-plain">
+          <li><a class="v-channel-row" href="PC-11-Lecteur-direct.dc.html"><span class="v-logo v-logo--light">DHD</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span>Les <mark style="background: none; color: var(--accent)">Som</mark>mets du monde</span><span class="v-badge v-badge--live">Direct</span></div><div class="v-channel-row__program">Découverte HD · 20:50 – 21:45</div><div class="v-progress"><span style="width: 38%"></span></div></div></a></li>
+          <li><a class="v-channel-row" href="PC-06-Guide.dc.html"><span class="v-logo">cn</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span><mark style="background: none; color: var(--accent)">Som</mark>meil, le grand mystère</span><span>Demain 14:05</span></div><div class="v-channel-row__program">Canal Nord · Magazine</div></div></a></li>
+          <li><a class="v-channel-row" href="PC-06-Guide.dc.html"><span class="v-logo" style="font-style: italic">H·S</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span><mark style="background: none; color: var(--accent)">Som</mark>met de la glisse</span><span>Sam. 10:00</span></div><div class="v-channel-row__program">Horizon Sport · Ski</div></div></a></li>
+        </ul>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="v-title-3">Chaînes</h2>
+        <ul class="v-list-plain">
+          <li><a class="v-channel-row" href="PC-11-Lecteur-direct.dc.html"><span class="v-logo">SM</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span><mark style="background: none; color: var(--accent)">Som</mark>me TV</span><span>Maison</span></div><div class="v-channel-row__program">Le 19/20 local</div><div class="v-progress"><span style="width: 92%"></span></div></div></a></li>
+          <li><a class="v-channel-row" href="PC-11-Lecteur-direct.dc.html"><span class="v-logo">SM</span><div class="v-channel-row__body"><div class="v-channel-row__top"><span><mark style="background: none; color: var(--accent)">Som</mark>me TV</span><span>Fournisseur Xtream</span></div><div class="v-channel-row__program">Le 19/20 local</div><div class="v-progress"><span style="width: 92%"></span></div></div></a></li>
+        </ul>
+        <p class="v-note" style="margin: 0">La même chaîne peut venir de deux sources : la source est indiquée à droite.</p>
+      </section>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 class="v-title-3">Films et séries</h2>
+      <div style="display: flex; gap: 18px; flex-wrap: wrap">
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster" style="background: #2b394c">Sommets</span><span class="v-poster-caption"><span>Sommets</span><span>Film · 2022</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster" style="background: #5a4a7a">Somnambules</span><span class="v-poster-caption"><span>Somnambules</span><span>Série · 2 saisons</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster" style="background: #24434f">La Somme des jours</span><span class="v-poster-caption"><span>La Somme des jours</span><span>Film · 2019</span></span></a>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

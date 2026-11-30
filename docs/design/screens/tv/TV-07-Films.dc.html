@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Films</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root v-tv">
+  <header class="v-topbar">
+    <span class="v-brand"><span class="v-brand__mark"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</span>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="TV-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="TV-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="TV-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="TV-07-Films.dc.html" aria-current="page">Films</a><a class="v-nav__item" href="TV-08-Series.dc.html">Séries</a></nav>
+    <div class="v-topbar__actions" style="gap: 16px">
+      <a class="v-icon-btn" href="TV-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="TV-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <div class="v-chips" style="padding: 36px 96px 0; overflow: visible"><button class="v-chip" aria-pressed="true">Récents</button><button class="v-chip" aria-pressed="false">Action</button><button class="v-chip" aria-pressed="false">Aventure</button><button class="v-chip" aria-pressed="false">Comédie</button><button class="v-chip" aria-pressed="false">Drame</button><button class="v-chip" aria-pressed="false">Documentaire</button><button class="v-chip" aria-pressed="false">Jeunesse</button></div>
+
+  <div style="margin-top: 26px; display: flex; flex-direction: column">
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-tv-title">Ajoutés récemment</h2><span class="v-tv-caption v-faint">12 800 films</span></div>
+      <div class="v-rail">
+        <a class="v-poster" style="background: #b8743a" href="TV-09-Fiche-film.dc.html"><span class="v-poster__badge v-badge">Nouveau</span>Les Ailes du désert</a>
+        <a class="v-poster is-focused" style="background: #1f3b55" href="TV-09-Fiche-film.dc.html">Le Dernier Phare<span class="v-poster__bar"><span style="width: 41%"></span></span></a>
+        <a class="v-poster" style="background: #e9e4da; color: #111111" href="TV-09-Fiche-film.dc.html">Fréquence</a>
+        <a class="v-poster" style="background: #2f5d50" href="TV-09-Fiche-film.dc.html">Basse saison</a>
+        <a class="v-poster" style="background: #4a4e57" href="TV-09-Fiche-film.dc.html">Quai Ouest</a>
+        <a class="v-poster" style="background: #6b2e4a" href="TV-09-Fiche-film.dc.html">Les Heures claires</a>
+        <a class="v-poster" style="background: #24434f" href="TV-09-Fiche-film.dc.html">Marée basse</a>
+      </div>
+    </section>
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-tv-title">Aventure</h2></div>
+      <div class="v-rail">
+        <a class="v-poster" style="background: #8a6d2f" href="TV-09-Fiche-film.dc.html">L'Été indien</a>
+        <a class="v-poster" style="background: #7a5c3a" href="TV-09-Fiche-film.dc.html">Le Cartographe</a>
+        <a class="v-poster" style="background: #1e4d3a" href="TV-09-Fiche-film.dc.html">La Forêt d'en haut</a>
+        <a class="v-poster" style="background: #4b3b5e" href="TV-09-Fiche-film.dc.html">Orbite basse</a>
+        <a class="v-poster" style="background: #5c2a1d" href="TV-09-Fiche-film.dc.html">Dernier train</a>
+        <a class="v-poster" style="background: #3d5a80" href="TV-09-Fiche-film.dc.html">Bleu nuit</a>
+        <a class="v-poster" style="background: #2a4d5c" href="TV-09-Fiche-film.dc.html">Mer intérieure</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Sources</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden">
+  <div class="v-navbar">
+    <a class="v-btn v-btn--link" href="MO-14-Reglages.dc.html" style="font-size: 17px; font-weight: 500"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Réglages</a>
+    <a class="v-icon-btn v-icon-btn--solid v-icon-btn--sm" href="MO-02-Ajout-source.dc.html" aria-label="Ajouter une source"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+  </div>
+  <div style="padding: 10px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <h1 class="v-title-1" style="margin-bottom: 8px">Sources</h1>
+    <div class="v-source" style="padding: 14px; gap: 12px">
+      <span class="v-source__icon" style="width: 40px; height: 40px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path></svg></span>
+      <div class="v-source__body"><span class="v-source__name" style="font-size: 16px">Maison</span><div class="v-source__meta" style="font-size: 12px"><span>M3U · 1 284 chaînes</span><span class="v-badge v-badge--success">À jour</span></div></div>
+      <input type="checkbox" class="v-toggle" checked aria-label="Source Maison active">
+    </div>
+    <div class="v-source" style="padding: 14px; gap: 12px; flex-wrap: wrap">
+      <span class="v-source__icon" style="width: 40px; height: 40px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg></span>
+      <div class="v-source__body"><span class="v-source__name" style="font-size: 16px">Fournisseur Xtream</span><div class="v-source__meta" style="font-size: 12px"><span>3 410 chaînes · 12 800 films</span><span class="v-badge v-badge--warning">Expire le 2 déc.</span></div></div>
+      <input type="checkbox" class="v-toggle" checked aria-label="Source Fournisseur Xtream active">
+      <div style="flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; padding-left: 52px"><div class="v-caption v-muted" style="display: flex; justify-content: space-between"><span>Mise à jour du guide…</span><span>72 %</span></div><div class="v-progress v-progress--md v-progress--accent"><span style="width: 72%"></span></div></div>
+    </div>
+    <div class="v-source" style="padding: 14px; gap: 12px">
+      <span class="v-source__icon" style="width: 40px; height: 40px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></span>
+      <div class="v-source__body"><span class="v-source__name" style="font-size: 16px">Chaînes de test</span><div class="v-source__meta" style="font-size: 12px"><span class="v-badge v-badge--danger">Serveur injoignable</span></div></div>
+      <button class="v-btn v-btn--plain v-btn--sm" style="background: var(--surface-2); height: 34px; padding: 0 14px">Réessayer</button>
+    </div>
+    <div class="v-source v-source--off" style="padding: 14px; gap: 12px">
+      <span class="v-source__icon" style="width: 40px; height: 40px"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4"></path></svg></span>
+      <div class="v-source__body"><span class="v-source__name" style="font-size: 16px">Ancienne playlist</span><div class="v-source__meta" style="font-size: 12px"><span>Désactivée</span></div></div>
+      <input type="checkbox" class="v-toggle" aria-label="Source Ancienne playlist active">
+    </div>
+    <p class="v-note" style="margin: 4px 4px 0">Balayez une source vers la gauche pour la modifier ou la supprimer.</p>
+  </div>
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 40px; display: flex; justify-content: center">
+    <div class="v-toast v-toast--success" role="status" style="font-size: 14px"><span class="v-toast__icon"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>1 284 chaînes importées</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

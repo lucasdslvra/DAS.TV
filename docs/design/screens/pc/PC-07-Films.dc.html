@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Films</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="min-height: 1200px; display: flex; flex-direction: column">
+  <header class="v-topbar">
+    <a class="v-brand" href="PC-04-Accueil.dc.html"><span class="v-brand__mark"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</a>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="PC-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="PC-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="PC-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="PC-07-Films.dc.html" aria-current="page">Films</a><a class="v-nav__item" href="PC-08-Series.dc.html">Séries</a></nav>
+    <div class="v-topbar__actions">
+      <a class="v-icon-btn" href="PC-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="PC-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <main style="padding: 40px 0 56px; display: flex; flex-direction: column; gap: 32px">
+    <div style="padding: 0 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><h1 class="v-title-2">Films</h1><span class="v-footnote v-faint">12 800 titres</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <label class="v-search" style="width: 280px"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="v-sr">Rechercher un film</span><input type="search" placeholder="Rechercher un film"></label>
+        <button class="v-btn v-btn--plain v-btn--sm">Genre : Tous<svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <button class="v-btn v-btn--plain v-btn--sm">Année : Toutes<svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+      </div>
+    </div>
+
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-title-3">Reprendre</h2></div>
+      <div class="v-rail">
+        <a class="v-media-card" href="PC-09-Fiche-film.dc.html"><div class="v-media-card__art" style="background: #1f3b55"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="214" y="40" width="14" height="90" fill="#e9eef3"></rect><path d="M206 40 L236 40 L221 24 Z" fill="#f2c14e"></path><path d="M0 130 C80 120 160 140 320 126 L320 180 L0 180 Z" fill="#14283b"></path></svg><div class="v-media-card__overlay-title">Le Dernier Phare</div><div class="v-media-card__bar"><span style="width: 41%"></span></div></div><div class="v-media-card__meta"><span>Reprendre à 42:10</span><span>1 h 02 restante</span></div></a>
+        <a class="v-media-card" href="PC-09-Fiche-film.dc.html"><div class="v-media-card__art" style="background: #2d2547"><svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="70" cy="60" r="3" fill="#fff"></circle><circle cx="140" cy="36" r="2" fill="#fff"></circle><circle cx="260" cy="50" r="2.5" fill="#fff"></circle><path d="M0 150 L60 110 L90 130 L150 90 L200 130 L260 100 L320 140 L320 180 L0 180 Z" fill="#1b1630"></path></svg><div class="v-media-card__overlay-title">Nuit blanche</div><div class="v-media-card__bar"><span style="width: 80%"></span></div></div><div class="v-media-card__meta"><span>Reprendre à 1:24:30</span><span>21 min restantes</span></div></a>
+      </div>
+    </section>
+
+    <section style="padding: 0 48px; display: flex; flex-direction: column; gap: 20px">
+      <div class="v-chips"><button class="v-chip" aria-pressed="true">Ajoutés récemment</button><button class="v-chip" aria-pressed="false">Action</button><button class="v-chip" aria-pressed="false">Aventure</button><button class="v-chip" aria-pressed="false">Comédie</button><button class="v-chip" aria-pressed="false">Drame</button><button class="v-chip" aria-pressed="false">Documentaire</button><button class="v-chip" aria-pressed="false">Jeunesse</button><button class="v-chip" aria-pressed="false">Science-fiction</button></div>
+      <div class="v-grid" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))">
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #b8743a"><span class="v-poster__badge v-badge">Nouveau</span>Les Ailes du désert</span><span class="v-poster-caption"><span>Les Ailes du désert</span><span>2025 · 1 h 48</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #1f3b55">Le Dernier Phare<span class="v-poster__bar"><span style="width: 41%"></span></span></span><span class="v-poster-caption"><span>Le Dernier Phare</span><span>2024 · 1 h 44</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #e9e4da; color: #111111">Fréquence</span><span class="v-poster-caption"><span>Fréquence</span><span>2023 · 1 h 37</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #2f5d50">Basse saison</span><span class="v-poster-caption"><span>Basse saison</span><span>2024 · 1 h 52</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #4a4e57">Quai Ouest</span><span class="v-poster-caption"><span>Quai Ouest</span><span>2022 · 2 h 05</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #6b2e4a">Les Heures claires</span><span class="v-poster-caption"><span>Les Heures claires</span><span>2025 · 1 h 41</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #24434f">Marée basse</span><span class="v-poster-caption"><span>Marée basse</span><span>2021 · 1 h 29</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #2d2547">Nuit blanche<span class="v-poster__bar"><span style="width: 80%"></span></span></span><span class="v-poster-caption"><span>Nuit blanche</span><span>2023 · 1 h 46</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #8a6d2f">L'Été indien</span><span class="v-poster-caption"><span>L'Été indien</span><span>2020 · 1 h 58</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #33363d">Signal faible</span><span class="v-poster-caption"><span>Signal faible</span><span>2024 · 1 h 33</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #1e4d3a">La Forêt d'en haut</span><span class="v-poster-caption"><span>La Forêt d'en haut</span><span>2022 · 1 h 50</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #5c2a1d">Dernier train</span><span class="v-poster-caption"><span>Dernier train</span><span>2019 · 1 h 39</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #3d5a80">Bleu nuit</span><span class="v-poster-caption"><span>Bleu nuit</span><span>2025 · 1 h 44</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #7a5c3a">Le Cartographe</span><span class="v-poster-caption"><span>Le Cartographe</span><span>2021 · 2 h 01</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #4b3b5e">Orbite basse</span><span class="v-poster-caption"><span>Orbite basse</span><span>2024 · 1 h 55</span></span></a>
+        <a href="PC-09-Fiche-film.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #2a4d5c">Mer intérieure</span><span class="v-poster-caption"><span>Mer intérieure</span><span>2023 · 1 h 30</span></span></a>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

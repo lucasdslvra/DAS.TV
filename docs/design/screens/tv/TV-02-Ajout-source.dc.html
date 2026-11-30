@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TV — Ajouter une source</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root v-tv">
+  <div class="v-tv-safe" style="display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 8px"><span class="v-tv-caption v-muted">Nouvelle source · étape 2 sur 3</span><h1 class="v-tv-title" style="font-size: 48px; line-height: 56px">Compte Xtream Codes</h1></div>
+      <a class="v-btn v-btn--glass v-btn--sm" href="TV-01-Bienvenue.dc.html">Utiliser le téléphone à la place</a>
+    </div>
+
+    <div style="flex: 1; display: flex; gap: 96px">
+      <form style="flex: 1; display: flex; flex-direction: column; gap: 28px">
+        <div class="v-field">
+          <label class="v-field__label" for="tv-srv">Serveur</label>
+          <input class="v-field__input is-focused" id="tv-srv" value="http://fournisseur.exem|">
+          <span class="v-field__hint">Adresse fournie par votre opérateur, port compris.</span>
+        </div>
+        <div class="v-field">
+          <label class="v-field__label" for="tv-usr">Identifiant</label>
+          <input class="v-field__input" id="tv-usr" placeholder="Identifiant">
+        </div>
+        <div class="v-field">
+          <label class="v-field__label" for="tv-pwd">Mot de passe</label>
+          <input class="v-field__input" id="tv-pwd" type="password" placeholder="Mot de passe">
+        </div>
+        <div style="display: flex; gap: 20px; margin-top: 12px">
+          <button type="button" class="v-btn v-btn--plain">Retour</button>
+          <button type="button" class="v-btn v-btn--primary" disabled>Se connecter</button>
+        </div>
+      </form>
+
+      <div style="flex: none; display: flex; flex-direction: column; gap: 16px; padding-top: 38px">
+        <div class="v-keyboard" role="group" aria-label="Clavier" style="grid-template-columns: repeat(7, 84px); gap: 12px">
+          <button class="v-key" style="height: 76px">a</button><button class="v-key" style="height: 76px">b</button><button class="v-key" style="height: 76px">c</button><button class="v-key" style="height: 76px">d</button><button class="v-key" style="height: 76px">e</button><button class="v-key" style="height: 76px">f</button><button class="v-key" style="height: 76px">g</button>
+          <button class="v-key" style="height: 76px">h</button><button class="v-key" style="height: 76px">i</button><button class="v-key" style="height: 76px">j</button><button class="v-key" style="height: 76px">k</button><button class="v-key" style="height: 76px">l</button><button class="v-key is-focused" style="height: 76px">m</button><button class="v-key" style="height: 76px">n</button>
+          <button class="v-key" style="height: 76px">o</button><button class="v-key" style="height: 76px">p</button><button class="v-key" style="height: 76px">q</button><button class="v-key" style="height: 76px">r</button><button class="v-key" style="height: 76px">s</button><button class="v-key" style="height: 76px">t</button><button class="v-key" style="height: 76px">u</button>
+          <button class="v-key" style="height: 76px">v</button><button class="v-key" style="height: 76px">w</button><button class="v-key" style="height: 76px">x</button><button class="v-key" style="height: 76px">y</button><button class="v-key" style="height: 76px">z</button><button class="v-key" style="height: 76px">.</button><button class="v-key" style="height: 76px">:</button>
+          <button class="v-key" style="height: 76px">/</button><button class="v-key" style="height: 76px">-</button><button class="v-key" style="height: 76px">_</button><button class="v-key v-key--wide" style="height: 76px">.com</button><button class="v-key v-key--wide" style="height: 76px">⌫</button>
+          <button class="v-key v-key--wide" style="height: 76px">123</button><button class="v-key v-key--wide" style="height: 76px">http://</button><button class="v-key v-key--wide" style="height: 76px">MAJ</button><button class="v-key" style="height: 76px">↵</button>
+        </div>
+        <p class="v-tv-caption v-faint">Astuce : le clavier du système s'ouvre si votre télécommande le permet.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

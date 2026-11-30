@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PC — Séries</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="min-height: 1200px; display: flex; flex-direction: column">
+  <header class="v-topbar">
+    <a class="v-brand" href="PC-04-Accueil.dc.html"><span class="v-brand__mark"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg></span>PhoneTv</a>
+    <nav class="v-nav" aria-label="Navigation principale"><a class="v-nav__item" href="PC-04-Accueil.dc.html">Accueil</a><a class="v-nav__item" href="PC-05-Direct.dc.html">Direct</a><a class="v-nav__item" href="PC-06-Guide.dc.html">Guide</a><a class="v-nav__item" href="PC-07-Films.dc.html">Films</a><a class="v-nav__item" href="PC-08-Series.dc.html" aria-current="page">Séries</a></nav>
+    <div class="v-topbar__actions">
+      <a class="v-icon-btn" href="PC-13-Recherche.dc.html" aria-label="Rechercher"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a class="v-icon-btn" href="PC-14-Reglages.dc.html" aria-label="Réglages"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15.5" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></a>
+    </div>
+  </header>
+
+  <main style="padding: 40px 0 56px; display: flex; flex-direction: column; gap: 32px">
+    <div style="padding: 0 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><h1 class="v-title-2">Séries</h1><span class="v-footnote v-faint">940 séries</span></div>
+      <label class="v-search" style="width: 280px"><svg class="v-icon v-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span class="v-sr">Rechercher une série</span><input type="search" placeholder="Rechercher une série"></label>
+    </div>
+
+    <section class="v-section">
+      <div class="v-section__head"><h2 class="v-title-3">Reprendre</h2></div>
+      <div class="v-rail">
+        <a class="v-media-card" href="PC-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #7a3b2a"><svg viewBox="0 0 320 180" aria-hidden="true"><circle cx="250" cy="70" r="44" fill="#e8a46a"></circle><path d="M0 140 L320 110 L320 180 L0 180 Z" fill="#5c2a1d"></path></svg><div class="v-media-card__overlay-title">Kilomètre 0</div><div class="v-media-card__bar"><span style="width: 64%"></span></div></div><div class="v-media-card__meta"><span>S1 · É4 — La frontière</span><span>18 min</span></div></a>
+        <a class="v-media-card" href="PC-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #3f4a2c"><svg viewBox="0 0 320 180" aria-hidden="true"><path d="M40 0 L44 180 M110 0 L114 180 M180 0 L184 180 M250 0 L254 180" stroke="#6c7a4a" stroke-width="3"></path></svg><div class="v-media-card__overlay-title">Saison des pluies</div><div class="v-media-card__bar"><span style="width: 12%"></span></div></div><div class="v-media-card__meta"><span>S2 · É1 — Mousson</span><span>39 min</span></div></a>
+        <a class="v-media-card" href="PC-10-Fiche-serie.dc.html"><div class="v-media-card__art" style="background: #5a4a7a"><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="40" y="40" width="70" height="100" rx="6" fill="#463a63"></rect><rect x="130" y="60" width="70" height="80" rx="6" fill="#3a3054"></rect><circle cx="250" cy="60" r="18" fill="#d9cdf2"></circle></svg><div class="v-media-card__overlay-title">Les Veilleurs</div><div class="v-media-card__bar"><span style="width: 0%"></span></div></div><div class="v-media-card__meta"><span>S3 · É1 — Épisode suivant</span><span>52 min</span></div></a>
+      </div>
+    </section>
+
+    <section style="padding: 0 48px; display: flex; flex-direction: column; gap: 20px">
+      <div class="v-chips"><button class="v-chip" aria-pressed="true">Toutes</button><button class="v-chip" aria-pressed="false">Drame</button><button class="v-chip" aria-pressed="false">Policier</button><button class="v-chip" aria-pressed="false">Comédie</button><button class="v-chip" aria-pressed="false">Documentaire</button><button class="v-chip" aria-pressed="false">Animation</button></div>
+      <div class="v-grid" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))">
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #7a3b2a">Kilomètre 0<span class="v-poster__bar"><span style="width: 45%"></span></span></span><span class="v-poster-caption"><span>Kilomètre 0</span><span>1 saison · 8 épisodes</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #3f4a2c">Saison des pluies</span><span class="v-poster-caption"><span>Saison des pluies</span><span>2 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #5a4a7a">Les Veilleurs</span><span class="v-poster-caption"><span>Les Veilleurs</span><span>3 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #2b394c">Hauts plateaux</span><span class="v-poster-caption"><span>Hauts plateaux</span><span>1 saison</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #8a6d2f"><span class="v-poster__badge v-badge">Nouveau</span>Ligne 9</span><span class="v-poster-caption"><span>Ligne 9</span><span>1 saison</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #33363d">Contre-jour</span><span class="v-poster-caption"><span>Contre-jour</span><span>4 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #1e4d3a">Le Refuge</span><span class="v-poster-caption"><span>Le Refuge</span><span>2 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #5c2a1d">Braises</span><span class="v-poster-caption"><span>Braises</span><span>1 saison</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #3d5a80">Les Îles</span><span class="v-poster-caption"><span>Les Îles</span><span>3 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #e9e4da; color: #111111">Papier blanc</span><span class="v-poster-caption"><span>Papier blanc</span><span>2 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #4b3b5e">Station 12</span><span class="v-poster-caption"><span>Station 12</span><span>1 saison</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #7a5c3a">Le Domaine</span><span class="v-poster-caption"><span>Le Domaine</span><span>5 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #24434f">Courants</span><span class="v-poster-caption"><span>Courants</span><span>2 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #6b2e4a">Les Absents</span><span class="v-poster-caption"><span>Les Absents</span><span>1 saison</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #2f5d50">Vallée verte</span><span class="v-poster-caption"><span>Vallée verte</span><span>3 saisons</span></span></a>
+        <a href="PC-10-Fiche-serie.dc.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px"><span class="v-poster v-poster--fluid" style="background: #2a4d5c">Nord-Est</span><span class="v-poster-caption"><span>Nord-Est</span><span>2 saisons</span></span></a>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mobile — Fiche film et reprise</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/verre/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0c}</style>
+</helmet>
+<div class="v-root" style="position: relative; width: 390px; height: 844px; overflow: hidden">
+  <div class="v-hero" style="height: 340px">
+    <svg class="v-hero__art" viewBox="0 0 390 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="340" fill="#1f3b55"></rect><path d="M240 120 L390 90 L390 160 Z" fill="#f2c14e" opacity="0.35"></path><rect x="226" y="110" width="22" height="150" fill="#e9eef3"></rect><rect x="226" y="150" width="22" height="16" fill="#c0392b"></rect><rect x="226" y="196" width="22" height="16" fill="#c0392b"></rect><path d="M218 110 L256 110 L237 88 Z" fill="#f2c14e"></path><path d="M0 250 C100 238 200 262 390 244 L390 340 L0 340 Z" fill="#14283b"></path></svg>
+    <div class="v-hero__fade" style="height: 200px"></div>
+    <a class="v-icon-btn v-icon-btn--sm" href="MO-07-Films.dc.html" aria-label="Retour" style="position: absolute; top: 56px; left: 16px; color: #ffffff"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <button class="v-icon-btn v-icon-btn--sm" aria-label="Ajouter aux favoris" style="position: absolute; top: 56px; right: 16px; color: #ffffff"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+  </div>
+  <div style="padding: 0 20px; margin-top: -40px; position: relative; display: flex; flex-direction: column; gap: 12px">
+    <h1 class="v-title-1">Le Dernier Phare</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center" class="v-footnote v-muted"><span>2024</span><span>1 h 44</span><span>Drame</span><span class="v-badge v-badge--outline">4K</span></div>
+    <p class="v-body v-muted" style="font-size: 15px; line-height: 22px">Sur une île de la mer d'Iroise, le dernier gardien de phare refuse l'automatisation. L'hiver qui vient sera son dernier, ou celui de la machine.</p>
+    <a class="v-btn v-btn--primary v-btn--block" href="MO-12-Lecteur-VOD.dc.html"><svg class="v-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"></path></svg>Lecture</a>
+  </div>
+
+  <div class="v-backdrop" style="align-items: flex-end; padding: 0"></div>
+  <div class="v-sheet" role="dialog" aria-labelledby="reprise-titre">
+    <span class="v-sheet__grabber"></span>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h2 class="v-dialog__title" id="reprise-titre">Reprendre la lecture ?</h2>
+      <p class="v-dialog__text">Vous vous êtes arrêté à 42:10 sur 1 h 44.</p>
+    </div>
+    <div class="v-progress v-progress--md"><span style="width: 41%"></span></div>
+    <div class="v-dialog__actions">
+      <a class="v-btn v-btn--primary v-btn--block" href="MO-12-Lecteur-VOD.dc.html">Reprendre à 42:10</a>
+      <a class="v-btn v-btn--plain v-btn--block" href="MO-12-Lecteur-VOD.dc.html" style="background: var(--surface-2)">Depuis le début</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
