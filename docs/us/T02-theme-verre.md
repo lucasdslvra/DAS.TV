@@ -1,6 +1,6 @@
 # T02 — Thème Verre
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,13 +8,13 @@ Tâche technique : traduire le design system « Verre » en Flutter (génératio
 
 ## Critères d'acceptation
 
-- [ ] `dart run tool/gen_tokens.dart` génère `lib/core/design/tokens/verre_tokens.g.dart` depuis `docs/design/tokens.json` ; relancé sans modification des tokens, il ne produit aucun diff.
-- [ ] `VerreTheme` (ThemeExtension) expose couleurs, typographie, espacements, rayons, ombres, flous et durées, en thèmes sombre et clair, accessibles par `context.verre`.
-- [ ] Inter est embarquée dans `assets/fonts/` ; `google_fonts` n'est pas utilisé.
-- [ ] `FormFactor` (mobile, desktop, tv) fournit marges et tailles de cartes de la charte (« Adapter aux écrans »).
-- [ ] La route `/dev/gallery` n'existe qu'en debug et montre chaque widget dans ses variantes, tailles et états, en sombre et en clair.
-- [ ] `VButton`, `VIconButton`, `VNavPill`, `VTabBar`, `VIcon` et le socle `VFocusable` respectent leurs fiches.
-- [ ] Les boutons icône ont `Semantics` ou `tooltip` ; la galerie à 200 % de taille de texte ne déborde pas.
+- [x] `dart run tool/gen_tokens.dart` génère `lib/core/design/tokens/verre_tokens.g.dart` depuis `docs/design/tokens.json` ; relancé sans modification des tokens, il ne produit aucun diff.
+- [x] `VerreTheme` (ThemeExtension) expose couleurs, typographie, espacements, rayons, ombres, flous et durées, en thèmes sombre et clair, accessibles par `context.verre`.
+- [x] Inter est embarquée dans `assets/fonts/` ; `google_fonts` n'est pas utilisé.
+- [x] `FormFactor` (mobile, desktop, tv) fournit marges et tailles de cartes de la charte (« Adapter aux écrans »).
+- [x] La route `/dev/gallery` n'existe qu'en debug et montre chaque widget dans ses variantes, tailles et états, en sombre et en clair.
+- [x] `VButton`, `VIconButton`, `VNavPill`, `VTabBar`, `VIcon` et le socle `VFocusable` respectent leurs fiches.
+- [x] Les boutons icône ont `Semantics` ou `tooltip` ; la galerie à 200 % de taille de texte ne déborde pas.
 
 ## Règles de gestion
 
