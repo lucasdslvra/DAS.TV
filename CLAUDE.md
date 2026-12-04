@@ -19,8 +19,8 @@ Les fichiers HTML/CSS de `docs/design/` sont une référence visuelle, pas du co
 
 ## Stack (fixée par la spec)
 
-Flutter / Dart · `media_kit` + `media_kit_video` + `media_kit_libs_video` · `flutter_riverpod` · `drift` + `sqlite3_flutter_libs` · `dio` · `go_router` · `flutter_secure_storage` · `xml` · `wakelock_plus` · `flutter_localizations` + `intl` (fr, en) · `flutter_svg` pour les icônes.
-Dépendances validées en plus : `material_ui`, `file_selector`, `url_launcher`, `shelf`, `network_info_plus`, `qr_flutter` (`docs/adr/0004-dependances-hors-stack.md`).
+Flutter / Dart · `media_kit` + `media_kit_video` + `media_kit_libs_video` · `flutter_riverpod` · `drift` (SQLite embarquée par `sqlite3`) · `dio` · `go_router` · `flutter_secure_storage` · `xml` · `wakelock_plus` · `flutter_localizations` + `intl` (fr, en) · `flutter_svg` pour les icônes.
+Dépendances validées en plus : `material_ui`, `file_selector`, `url_launcher`, `shelf`, `network_info_plus`, `qr_flutter` (`docs/adr/0004-dependances-hors-stack.md`), `path_provider` (`docs/adr/0009-socle-donnees.md`).
 Toute autre dépendance se justifie dans le plan et attend ma validation.
 
 ## Arborescence
@@ -103,4 +103,4 @@ dart format . && flutter analyze && flutter test
 flutter run -d linux        # ou windows, ou un appareil Android
 ```
 
-Linux : la bibliothèque de développement libmpv est nécessaire pour compiler (`libmpv-dev` sur Ubuntu, `mpv-devel` sur Fedora).
+Linux : les bibliothèques de développement libmpv et libsecret sont nécessaires pour compiler (`libmpv-dev libsecret-1-dev` sur Ubuntu, `mpv-devel libsecret-devel` sur Fedora).

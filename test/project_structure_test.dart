@@ -12,7 +12,6 @@ const _allowedDependencies = {
   'media_kit_libs_video',
   'flutter_riverpod',
   'drift',
-  'sqlite3_flutter_libs',
   'dio',
   'go_router',
   'flutter_secure_storage',
@@ -26,6 +25,8 @@ const _allowedDependencies = {
   'shelf',
   'network_info_plus',
   'qr_flutter',
+  // T04 : dossier privé de l'app pour la base (ADR 0009)
+  'path_provider',
 };
 
 /// Outils de développement liés à la stack (tests, lints, génération drift).
