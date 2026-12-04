@@ -1,0 +1,84 @@
+# Prototype de lecture iOS (T03, ADR 0007).
+#
+# Lancé à la main seulement : sur un repo privé, les minutes macOS comptent
+# 10 fois. Exécute le test d'intégration de lecture sur un simulateur iOS,
+# où l'ATS s'applique comme sur un appareil, puis produit une IPA non signée
+# avec le prototype (`/dev/player`) pour un essai en sideload.
+name: iOS prototype
+
+on:
+  workflow_dispatch:
+    inputs:
+      sans_ats:
+        description: "Relancer aussi le test sans exception ATS (vérifie si elle est nécessaire)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-prototype-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-prototype:
+    name: Lecture sur simulateur iOS (ATS ${{ matrix.ats }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ats: ${{ fromJSON(inputs.sans_ats && '["avec", "sans"]' || '["avec"]') }}
+    # Sans exception ATS, un échec est un résultat attendu possible, pas une
+    # panne du workflow.
+    continue-on-error: ${{ matrix.ats == 'sans' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Retirer l'exception ATS
+        if: matrix.ats == 'sans'
+        run: /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" ios/Runner/Info.plist
+
+      - name: Démarrer un simulateur iPhone
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, ds in sorted(devices.items(), reverse=True)
+                     if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")))
+          ')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Test d'intégration de lecture
+        run: >
+          flutter test integration_test/player_prototype_test.dart
+          -d ${{ steps.simulator.outputs.udid }}
+          --reporter expanded
+
+      - name: IPA non signée avec le prototype
+        if: matrix.ats == 'avec'
+        run: |
+          flutter build ios --release --no-codesign --dart-define=DASTV_DEV_ROUTES=true
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -qr dastv-prototype-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.ats == 'avec'
+        with:
+          name: dastv-prototype-ios-unsigned
+          path: build/ipa/dastv-prototype-unsigned.ipa
+          retention-days: 14
