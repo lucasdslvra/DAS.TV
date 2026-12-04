@@ -349,6 +349,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une équipe de guides prépare l\'ascension.'**
   String get gallerySampleTypography;
+
+  /// Bouton de l'écran provisoire ouvrant le prototype de lecture (routes de développement uniquement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prototype de lecture'**
+  String get bootOpenPlayer;
+
+  /// Titre de l'écran de test du lecteur (T03, routes de développement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prototype de lecture'**
+  String get playerProtoTitle;
+
+  /// Flux de test HLS servi en HTTPS.
+  ///
+  /// In fr, this message translates to:
+  /// **'HLS en HTTPS'**
+  String get playerProtoStreamHttps;
+
+  /// Flux de test HLS servi en HTTP en clair (test ATS iOS et Android).
+  ///
+  /// In fr, this message translates to:
+  /// **'HLS en HTTP en clair'**
+  String get playerProtoStreamHttp;
+
+  /// Bouton de lecture du prototype.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture'**
+  String get playerProtoPlay;
+
+  /// Bouton d'arrêt du prototype.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêt'**
+  String get playerProtoStop;
+
+  /// Bouton de déplacement du prototype.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer de 30 s'**
+  String get playerProtoForward;
+
+  /// Ligne d'état du lecteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'État : {status}'**
+  String playerProtoStatus(String status);
+
+  /// Position de lecture (h:mm:ss).
+  ///
+  /// In fr, this message translates to:
+  /// **'Position : {position}'**
+  String playerProtoPosition(String position);
+
+  /// État du lecteur : rien d'ouvert.
+  ///
+  /// In fr, this message translates to:
+  /// **'arrêté'**
+  String get playerStatusIdle;
+
+  /// État du lecteur : ouverture du flux.
+  ///
+  /// In fr, this message translates to:
+  /// **'ouverture'**
+  String get playerStatusOpening;
+
+  /// État du lecteur : attente de données.
+  ///
+  /// In fr, this message translates to:
+  /// **'mise en mémoire tampon'**
+  String get playerStatusBuffering;
+
+  /// État du lecteur : lecture en cours.
+  ///
+  /// In fr, this message translates to:
+  /// **'lecture'**
+  String get playerStatusPlaying;
+
+  /// État du lecteur : en pause.
+  ///
+  /// In fr, this message translates to:
+  /// **'pause'**
+  String get playerStatusPaused;
+
+  /// État du lecteur : reconnexion après une coupure.
+  ///
+  /// In fr, this message translates to:
+  /// **'reconnexion, tentative {attempt} sur {total}'**
+  String playerStatusReconnecting(int attempt, int total);
+
+  /// État du lecteur : fin du contenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'terminé'**
+  String get playerStatusEnded;
+
+  /// État du lecteur : échec définitif, le détail suit.
+  ///
+  /// In fr, this message translates to:
+  /// **'échec'**
+  String get playerStatusFailed;
+
+  /// Erreur de lecture : coupure réseau après 3 tentatives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le flux est injoignable. Vérifiez la connexion puis réessayez.'**
+  String get playerFailureNetwork;
+
+  /// Erreur de lecture : format ou codec non pris en charge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce format de flux n\'est pas pris en charge.'**
+  String get playerFailureUnsupported;
+
+  /// Erreur de lecture inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'La lecture a échoué.'**
+  String get playerFailureUnknown;
 }
 
 class _AppLocalizationsDelegate

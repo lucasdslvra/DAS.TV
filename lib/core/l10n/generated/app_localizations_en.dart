@@ -134,4 +134,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySampleTypography => 'A team of guides prepares the climb.';
+
+  @override
+  String get bootOpenPlayer => 'Playback prototype';
+
+  @override
+  String get playerProtoTitle => 'Playback prototype';
+
+  @override
+  String get playerProtoStreamHttps => 'HLS over HTTPS';
+
+  @override
+  String get playerProtoStreamHttp => 'HLS over plain HTTP';
+
+  @override
+  String get playerProtoPlay => 'Play';
+
+  @override
+  String get playerProtoStop => 'Stop';
+
+  @override
+  String get playerProtoForward => 'Forward 30 s';
+
+  @override
+  String playerProtoStatus(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String playerProtoPosition(String position) {
+    return 'Position: $position';
+  }
+
+  @override
+  String get playerStatusIdle => 'stopped';
+
+  @override
+  String get playerStatusOpening => 'opening';
+
+  @override
+  String get playerStatusBuffering => 'buffering';
+
+  @override
+  String get playerStatusPlaying => 'playing';
+
+  @override
+  String get playerStatusPaused => 'paused';
+
+  @override
+  String playerStatusReconnecting(int attempt, int total) {
+    return 'reconnecting, attempt $attempt of $total';
+  }
+
+  @override
+  String get playerStatusEnded => 'ended';
+
+  @override
+  String get playerStatusFailed => 'failed';
+
+  @override
+  String get playerFailureNetwork =>
+      'The stream can\'t be reached. Check the connection and try again.';
+
+  @override
+  String get playerFailureUnsupported => 'This stream format isn\'t supported.';
+
+  @override
+  String get playerFailureUnknown => 'Playback failed.';
 }

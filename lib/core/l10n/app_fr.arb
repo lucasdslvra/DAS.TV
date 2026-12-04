@@ -167,5 +167,103 @@
   "gallerySampleTypography": "Une équipe de guides prépare l'ascension.",
   "@gallerySampleTypography": {
     "description": "Texte d'exemple de la typographie."
+  },
+  "bootOpenPlayer": "Prototype de lecture",
+  "@bootOpenPlayer": {
+    "description": "Bouton de l'écran provisoire ouvrant le prototype de lecture (routes de développement uniquement)."
+  },
+  "playerProtoTitle": "Prototype de lecture",
+  "@playerProtoTitle": {
+    "description": "Titre de l'écran de test du lecteur (T03, routes de développement)."
+  },
+  "playerProtoStreamHttps": "HLS en HTTPS",
+  "@playerProtoStreamHttps": {
+    "description": "Flux de test HLS servi en HTTPS."
+  },
+  "playerProtoStreamHttp": "HLS en HTTP en clair",
+  "@playerProtoStreamHttp": {
+    "description": "Flux de test HLS servi en HTTP en clair (test ATS iOS et Android)."
+  },
+  "playerProtoPlay": "Lecture",
+  "@playerProtoPlay": {
+    "description": "Bouton de lecture du prototype."
+  },
+  "playerProtoStop": "Arrêt",
+  "@playerProtoStop": {
+    "description": "Bouton d'arrêt du prototype."
+  },
+  "playerProtoForward": "Avancer de 30 s",
+  "@playerProtoForward": {
+    "description": "Bouton de déplacement du prototype."
+  },
+  "playerProtoStatus": "État : {status}",
+  "@playerProtoStatus": {
+    "description": "Ligne d'état du lecteur.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "playerProtoPosition": "Position : {position}",
+  "@playerProtoPosition": {
+    "description": "Position de lecture (h:mm:ss).",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "playerStatusIdle": "arrêté",
+  "@playerStatusIdle": {
+    "description": "État du lecteur : rien d'ouvert."
+  },
+  "playerStatusOpening": "ouverture",
+  "@playerStatusOpening": {
+    "description": "État du lecteur : ouverture du flux."
+  },
+  "playerStatusBuffering": "mise en mémoire tampon",
+  "@playerStatusBuffering": {
+    "description": "État du lecteur : attente de données."
+  },
+  "playerStatusPlaying": "lecture",
+  "@playerStatusPlaying": {
+    "description": "État du lecteur : lecture en cours."
+  },
+  "playerStatusPaused": "pause",
+  "@playerStatusPaused": {
+    "description": "État du lecteur : en pause."
+  },
+  "playerStatusReconnecting": "reconnexion, tentative {attempt} sur {total}",
+  "@playerStatusReconnecting": {
+    "description": "État du lecteur : reconnexion après une coupure.",
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playerStatusEnded": "terminé",
+  "@playerStatusEnded": {
+    "description": "État du lecteur : fin du contenu."
+  },
+  "playerStatusFailed": "échec",
+  "@playerStatusFailed": {
+    "description": "État du lecteur : échec définitif, le détail suit."
+  },
+  "playerFailureNetwork": "Le flux est injoignable. Vérifiez la connexion puis réessayez.",
+  "@playerFailureNetwork": {
+    "description": "Erreur de lecture : coupure réseau après 3 tentatives."
+  },
+  "playerFailureUnsupported": "Ce format de flux n'est pas pris en charge.",
+  "@playerFailureUnsupported": {
+    "description": "Erreur de lecture : format ou codec non pris en charge."
+  },
+  "playerFailureUnknown": "La lecture a échoué.",
+  "@playerFailureUnknown": {
+    "description": "Erreur de lecture inconnue."
   }
 }
