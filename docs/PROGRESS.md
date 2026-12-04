@@ -13,10 +13,21 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 | --- | --- | --- | --- | --- |
 | [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | En revue | `feat/t01-initialiser-projet` (non poussée) | Nom `dastv` conservé ; CI à confirmer sur GitHub |
 | [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | En revue | `feat/t02-theme-verre` (non poussée) | Inclut VIcon et le socle VFocusable ; ADR 0006 ; `accent` clair passé à `#0066cc` |
-| [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | À faire | | iOS vérifié sur simulateur en CI `macos-latest` |
+| [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | En revue | `feat/t03-prototype-lecture` (non poussée) | Code et tests faits ; reste les essais réels sur les 4 plateformes (tableau ci-dessous) et le job `ios-prototype` ; ADR 0007, 0008 ; minSdk 24 |
 | [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | À faire | | Inclut la table `settings` |
 | [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | À faire | | |
 | [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | À faire | | |
+
+### Lecture par plateforme (T03)
+
+Route `/dev/player` (debug, ou build avec `--dart-define=DASTV_DEV_ROUTES=true`) et `integration_test/player_prototype_test.dart`. Flux : Big Buck Bunny en HLS (CC-BY, Blender Foundation), servi par `test-streams.mux.dev` en HTTPS et en HTTP en clair.
+
+| Plateforme | Configuration | HLS HTTPS | HLS HTTP en clair | `dart:io` HTTP | Vérifié le |
+| --- | --- | --- | --- | --- | --- |
+| Android | minSdk 24 (défaut Flutter 3.50 ; media_kit demande 16), `INTERNET`, `network_security_config` | à faire | à faire | à faire | |
+| iOS (simulateur, CI) | ATS `NSAllowsArbitraryLoads`, cible iOS 15.0 | à faire | à faire | à faire | |
+| Windows | DLL libmpv embarquées par `media_kit_libs_windows_video` | à faire | à faire | à faire | |
+| Linux | `mpv-devel` (Fedora) ou `libmpv-dev` (Ubuntu) pour compiler | à faire | à faire | à faire | |
 
 ## Jalon 1 — MVP (v1.0)
 
@@ -81,6 +92,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Dépendances | Stack fermée | `material_ui`, `file_selector`, `url_launcher`, `shelf`, `network_info_plus`, `qr_flutter` | ADR 0004 |
 | Dimensions des composants | Valeurs de `bundle.css` hors tokens | Constantes de `verre_metrics.dart`, `tokens.json` inchangé ; mobile sous 600 px de petit côté ; libellés d'onglets réduits à 200 % | ADR 0006, T02 |
 | Contraste de l'accent clair | `tokens.json` : `accent` clair `#0071e3` (4,31:1 sur `bg`, sous AA) | `#0066cc` (5,1:1), validé le 30/11/2026 ; `tokens.json` modifié | T02 |
+| Routes de développement | — | Compilées en debug, ou en profile/release avec `--dart-define=DASTV_DEV_ROUTES=true` (IPA de test du prototype) | ADR 0007, T03 |
 
 ## À traiter
 
@@ -95,4 +107,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
 - Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
-- Questions ouvertes de la spec : IPA iOS dès la v1.0 ? licence GPL-3.0 ou MIT (T06) ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit ?
+- Questions ouvertes de la spec : IPA iOS dès la v1.0 ? licence GPL-3.0 ou MIT (T06) ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
+- Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
+- RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
+- Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).

@@ -1,6 +1,6 @@
 # T03 — Prototype lecture
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,13 +8,13 @@ Tâche technique : lever le risque « HTTP bloqué sur iOS » et valider media_k
 
 ## Critères d'acceptation
 
-- [ ] L'interface `PlayerService` vit dans `features/player/domain/` sans import de media_kit ni de Flutter.
-- [ ] L'implémentation media_kit vit uniquement dans `features/player/data/`.
+- [x] L'interface `PlayerService` vit dans `features/player/domain/` sans import de media_kit ni de Flutter.
+- [x] L'implémentation media_kit vit uniquement dans `features/player/data/`.
 - [ ] Un flux HLS de test libre de droits et un flux servi en HTTP en clair se lisent sur Android, iOS, Windows et Linux ; le résultat par plateforme est consigné dans `PROGRESS.md`.
-- [ ] Android : `network_security_config` autorise le HTTP en clair, permission `INTERNET`, minSdk compatible media_kit consigné.
+- [x] Android : `network_security_config` autorise le HTTP en clair, permission `INTERNET`, minSdk compatible media_kit consigné.
 - [ ] iOS : exception ATS dans `Info.plist` ; comportement vérifié pour le client HTTP Dart et pour libmpv par un test d'intégration sur simulateur iOS dans un job GitHub Actions `macos-latest` ; conclusion dans un ADR.
-- [ ] Une coupure réseau déclenche 3 tentatives de reconnexion à délai croissant, puis une erreur remontée par `PlayerService`.
-- [ ] L'écran reste allumé pendant la lecture seulement (`wakelock_plus`).
+- [x] Une coupure réseau déclenche 3 tentatives de reconnexion à délai croissant, puis une erreur remontée par `PlayerService`.
+- [x] L'écran reste allumé pendant la lecture seulement (`wakelock_plus`).
 
 ## Règles de gestion
 
