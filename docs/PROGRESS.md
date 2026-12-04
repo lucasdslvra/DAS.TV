@@ -16,7 +16,7 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 | [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | Terminé | `feat/t03-prototype-lecture` | Clôturé le 04/12/2026, CI verte ; essais réels sur les 4 plateformes encore à consigner (tableau ci-dessous) ; ADR 0007, 0008 ; minSdk 24 |
 | [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | En revue | `feat/t04-socle-donnees` (non poussée) | Inclut la table `settings` ; ADR 0009 ; reste le coffre sur les 4 plateformes (tableau ci-dessous) |
 | [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | À faire | | |
-| [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | À faire | | |
+| [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | En revue | `feat/t07-prototype-import-10000` (non poussée) | Route `/dev/import` ; ~0,3 s sur PC ; reste la mesure sur l'appareil de référence (tableau ci-dessous) |
 
 ### Lecture par plateforme (T03)
 
@@ -41,6 +41,15 @@ Premier passage iOS (04/12/2026) : `dart:io` lit le HTTP en clair ; les deux lec
 | iOS | Keychain, `first_unlock_this_device` | — | à faire | |
 | Windows | Credential Manager | — | à faire | |
 | Linux | libsecret | `libsecret-devel` (Fedora) ou `libsecret-1-dev` (Ubuntu) pour compiler, trousseau déverrouillé | à faire | |
+
+### Import de 10 000 entrées (T07)
+
+Route `/dev/import` : `flutter run --profile --dart-define=DASTV_DEV_ROUTES=true -d <appareil>`, bouton « Importer 10 000 entrées ». Playlist générée (noms fictifs), base temporaire sur disque, triggers FTS5 actifs. Objectifs : moins de 10 s, images sous 16 ms dans DevTools pendant l'import.
+
+| Appareil | Mode | Parsing | Insertion | Total | 60 i/s | Vérifié le |
+| --- | --- | --- | --- | --- | --- | --- |
+| PC Ryzen 7 PRO 8840HS, Linux (indicatif) | `flutter test`, JIT | 72–102 ms | 209–267 ms | 282–367 ms | non mesuré | 05/12/2026 |
+| Android de référence (classe Galaxy A54, 2023, 8 cœurs, 6 Go) | profile | à faire | à faire | à faire | à faire | |
 
 ## Jalon 1 — MVP (v1.0)
 
@@ -133,4 +142,6 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US01, US05 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement.
 - US05 : sources Xtream sans identifiants après restauration iOS ou changement d'appareil (trousseau `this_device`) : redemander les identifiants.
 - US15 : brancher `defaultHeadersProvider` (`core/network/network_provider.dart`) sur les réglages `user_agent` et `referer` ; brancher les rapports de plantage (ADR 0005) sur `AppLog`.
-- T07 : mesurer le coût des triggers FTS5 sur l'import de 10 000 chaînes (désactiver puis `rebuild` si besoin).
+- Triggers FTS5 pendant l'import : gardés (T07, environ 0,2 s d'insertion pour 10 000 chaînes sur PC) ; à revoir seulement si la mesure sur l'appareil de référence dépasse le budget (désactiver puis `rebuild`).
+- US01 : une même URL deux fois dans une playlist viole la clé (source, URL) et fait échouer tout l'import (T07) : dédoublonner au parsing (première occurrence gardée, doublons comptés dans le rapport).
+- US01 : compléter `parseM3u` (guillemets manquants, `url-tvg` / `x-tvg-url`, entrées sans URL comptées, classement RG7) et décider du nom d'une entrée sans titre ni `tvg-name` (aujourd'hui vide, jamais l'URL).
