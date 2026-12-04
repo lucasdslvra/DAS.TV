@@ -1,6 +1,6 @@
 # T03 — Prototype lecture
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : Terminé
 
 ## Récit
 

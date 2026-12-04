@@ -11,10 +11,10 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | En revue | `feat/t01-initialiser-projet` (non poussée) | Nom `dastv` conservé ; CI à confirmer sur GitHub |
-| [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | En revue | `feat/t02-theme-verre` (non poussée) | Inclut VIcon et le socle VFocusable ; ADR 0006 ; `accent` clair passé à `#0066cc` |
-| [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | En revue | `feat/t03-prototype-lecture` (non poussée) | Code et tests faits ; reste les essais réels sur les 4 plateformes (tableau ci-dessous) et le job `ios-prototype` ; ADR 0007, 0008 ; minSdk 24 |
-| [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | À faire | | Inclut la table `settings` |
+| [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | Terminé | `feat/t01-initialiser-projet` | Nom `dastv` conservé ; CI verte |
+| [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | Terminé | `feat/t02-theme-verre` | Inclut VIcon et le socle VFocusable ; ADR 0006 ; `accent` clair passé à `#0066cc` |
+| [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | Terminé | `feat/t03-prototype-lecture` | Clôturé le 04/12/2026, CI verte ; essais réels sur les 4 plateformes encore à consigner (tableau ci-dessous) ; ADR 0007, 0008 ; minSdk 24 |
+| [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | En revue | `feat/t04-socle-donnees` (non poussée) | Inclut la table `settings` ; ADR 0009 ; reste le coffre sur les 4 plateformes (tableau ci-dessous) |
 | [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | À faire | | |
 | [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | À faire | | |
 
@@ -30,6 +30,17 @@ Route `/dev/player` (debug, ou build avec `--dart-define=DASTV_DEV_ROUTES=true`)
 | Linux | `mpv-devel` (Fedora) ou `libmpv-dev` (Ubuntu) pour compiler | à faire | à faire | à faire | |
 
 Premier passage iOS (04/12/2026) : `dart:io` lit le HTTP en clair ; les deux lectures libmpv ont échoué en quelques secondes, probablement sur une erreur non bloquante de libmpv comptée comme coupure. Corrigé sur `fix/t03-erreurs-mpv` (délai de grâce de 5 s, erreurs des décodeurs et sorties ignorées, journal mpv masqué affiché par le test d'intégration ; ADR 0008).
+
+### Coffre sécurisé par plateforme (T04)
+
+`flutter test integration_test/secure_vault_test.dart -d <appareil>` : écriture, relecture, remplacement et suppression réels dans le coffre du système.
+
+| Plateforme | Coffre | Prérequis | Résultat | Vérifié le |
+| --- | --- | --- | --- | --- |
+| Android | Keystore (RSA OAEP + AES-GCM) | minSdk 24 (`flutter_secure_storage` demande 23) | à faire | |
+| iOS | Keychain, `first_unlock_this_device` | — | à faire | |
+| Windows | Credential Manager | — | à faire | |
+| Linux | libsecret | `libsecret-devel` (Fedora) ou `libsecret-1-dev` (Ubuntu) pour compiler, trousseau déverrouillé | à faire | |
 
 ## Jalon 1 — MVP (v1.0)
 
@@ -95,6 +106,11 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Dimensions des composants | Valeurs de `bundle.css` hors tokens | Constantes de `verre_metrics.dart`, `tokens.json` inchangé ; mobile sous 600 px de petit côté ; libellés d'onglets réduits à 200 % | ADR 0006, T02 |
 | Contraste de l'accent clair | `tokens.json` : `accent` clair `#0071e3` (4,31:1 sur `bg`, sous AA) | `#0066cc` (5,1:1), validé le 30/11/2026 ; `tokens.json` modifié | T02 |
 | Routes de développement | — | Compilées en debug, ou en profile/release avec `--dart-define=DASTV_DEV_ROUTES=true` (IPA de test du prototype) | ADR 0007, T03 |
+| `sqlite3_flutter_libs` | Dans la stack | Retiré : en fin de vie (`0.6.0+eol`) ; `sqlite3` 3.x embarque SQLite et FTS5 par ses hooks de build | ADR 0009, T04 |
+| Dépendances | Stack fermée | `path_provider` ajouté (emplacement de la base) | ADR 0009, T04 |
+| Clé stable `channel_key` | Une colonne « source + stream_url » | Deux colonnes `source_id` + `stream_url` en clé primaire, cascade à la suppression de la source ; historique sans doublon | ADR 0009, T04 |
+| User-Agent par défaut | US15 : « PhoneTv/<version> » | `dastv/<version>` | ADR 0009, T04 |
+| Sauvegarde Android | — | Désactivée (`allowBackup="false"`, règles d'extraction) : la base contient les URL M3U avec identifiants | ADR 0009, T04 |
 
 ## À traiter
 
@@ -113,4 +129,8 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
 - RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
 - Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).
-- Masqueur d'URL : `maskUrls` (T03, `features/player/data/media_kit_engine.dart`) à déplacer dans `core/network/` avec le masqueur de T04.
+- iOS : exclure `dastv.sqlite` des sauvegardes iCloud (`NSURLIsExcludedFromBackupKey`, code natif) ; aujourd'hui la base, avec les URL M3U, suit la sauvegarde de l'appareil (ADR 0009).
+- US01, US05 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement.
+- US05 : sources Xtream sans identifiants après restauration iOS ou changement d'appareil (trousseau `this_device`) : redemander les identifiants.
+- US15 : brancher `defaultHeadersProvider` (`core/network/network_provider.dart`) sur les réglages `user_agent` et `referer` ; brancher les rapports de plantage (ADR 0005) sur `AppLog`.
+- T07 : mesurer le coût des triggers FTS5 sur l'import de 10 000 chaînes (désactiver puis `rebuild` si besoin).

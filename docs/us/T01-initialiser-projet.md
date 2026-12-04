@@ -1,6 +1,6 @@
 # T01 — Initialiser le projet
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : Terminé
 
 ## Récit
 
