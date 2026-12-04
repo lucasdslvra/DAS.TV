@@ -34,7 +34,9 @@ void main() {
     required String button,
     required Uri url,
   }) async {
-    PlayerService? service;
+    MediaKitPlayerService? service;
+    // Journal mpv (URL masquées), affiché en CI pour diagnostiquer un échec.
+    final log = <String>[];
     await tester.pumpWidget(
       MaterialApp(
         theme: buildVerreTheme(Brightness.dark),
@@ -42,7 +44,14 @@ void main() {
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: PlayerPrototypeScreen(
-          createService: () => service = createMediaKitPlayerService(),
+          createService: () {
+            final created = createMediaKitPlayerService(verboseLog: true);
+            created.diagnostics.listen((line) {
+              log.add(line);
+              debugPrint('mpv $line');
+            });
+            return service = created;
+          },
           buildVideoView: (context, service) =>
               MediaKitVideoView(service: service),
         ),
@@ -64,7 +73,9 @@ void main() {
     expect(
       player.state.status,
       PlaybackStatus.playing,
-      reason: 'flux ${url.scheme} : ${player.state}',
+      reason:
+          'flux ${url.scheme} : ${player.state}\n'
+          'journal mpv :\n${log.join('\n')}',
     );
     expect(player.position, greaterThanOrEqualTo(_minPosition));
     expect(find.text('État : lecture'), findsOneWidget);

@@ -76,7 +76,7 @@ void main() {
       expect(wakelock.calls, [true]);
       for (final wait in EnginePlayerService.defaultRetryDelays) {
         await delays.release(wait);
-        engine.emitError();
+        await failAndConfirm(engine, delays);
         await flush();
       }
       expect(service.state.status, PlaybackStatus.failed);
