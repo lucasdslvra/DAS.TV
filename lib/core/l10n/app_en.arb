@@ -61,5 +61,15 @@
   "playerStatusFailed": "failed",
   "playerFailureNetwork": "The stream can't be reached. Check the connection and try again.",
   "playerFailureUnsupported": "This stream format isn't supported.",
-  "playerFailureUnknown": "Playback failed."
+  "playerFailureUnknown": "Playback failed.",
+  "bootOpenImport": "Import prototype",
+  "importProtoTitle": "Import prototype",
+  "importProtoHint": "Imports a generated playlist of fictitious names into a temporary database, deleted after the run. Measure frames per second in DevTools, in profile mode.",
+  "importProtoRun": "Import {count} entries",
+  "importProtoProgress": "{inserted} of {total} channels inserted",
+  "importProtoCount": "{count} channels imported",
+  "importProtoParse": "Parsing in an isolate: {ms} ms",
+  "importProtoInsert": "Insertion in batches of 500: {ms} ms",
+  "importProtoTotal": "Total: {ms} ms",
+  "importProtoFailed": "The import failed. Details are in the app log."
 }

@@ -37,6 +37,13 @@ class BootScreen extends StatelessWidget {
                   size: VButtonSize.small,
                   onPressed: () => context.push(AppRoutes.playerPrototype),
                 ),
+                SizedBox(height: space.s3),
+                VButton(
+                  label: l10n.bootOpenImport,
+                  variant: VButtonVariant.plain,
+                  size: VButtonSize.small,
+                  onPressed: () => context.push(AppRoutes.importPrototype),
+                ),
               ],
             ],
           ),

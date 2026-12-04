@@ -469,6 +469,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La lecture a échoué.'**
   String get playerFailureUnknown;
+
+  /// Bouton de l'écran provisoire ouvrant le prototype d'import (routes de développement uniquement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prototype d\'import'**
+  String get bootOpenImport;
+
+  /// Titre de l'écran de mesure de l'import (T07, routes de développement).
+  ///
+  /// In fr, this message translates to:
+  /// **'Prototype d\'import'**
+  String get importProtoTitle;
+
+  /// Explication de l'écran de mesure de l'import.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importe une playlist générée de noms fictifs dans une base temporaire, supprimée après l\'essai. Mesurez les images par seconde dans DevTools, en mode profile.'**
+  String get importProtoHint;
+
+  /// Bouton qui lance l'import de la playlist générée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer {count} entrées'**
+  String importProtoRun(int count);
+
+  /// Progression de l'insertion, lot par lot.
+  ///
+  /// In fr, this message translates to:
+  /// **'{inserted} chaînes insérées sur {total}'**
+  String importProtoProgress(int inserted, int total);
+
+  /// Résultat : nombre de chaînes en base.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} chaînes importées'**
+  String importProtoCount(int count);
+
+  /// Résultat : durée du parsing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parsing dans un isolate : {ms} ms'**
+  String importProtoParse(int ms);
+
+  /// Résultat : durée de l'insertion en base.
+  ///
+  /// In fr, this message translates to:
+  /// **'Insertion par lots de 500 : {ms} ms'**
+  String importProtoInsert(int ms);
+
+  /// Résultat : durée totale de l'import.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total : {ms} ms'**
+  String importProtoTotal(int ms);
+
+  /// Erreur de l'import de mesure.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'import a échoué. Le détail est dans le journal de l\'app.'**
+  String get importProtoFailed;
 }
 
 class _AppLocalizationsDelegate
