@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Les fournisseurs IPTV servent souvent leurs flux et playlists en HTTP en
+  clair : l'app est un lecteur « apporte ta playlist », elle doit pouvoir les
+  lire (T03). Les certificats acceptés restent ceux du système.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
