@@ -41,6 +41,15 @@ jobs:
       - name: Tokens du thème Verre à jour
         run: dart run tool/gen_tokens.dart --check
 
+      # Un changement de tables sans régénération, ou sans export du schéma
+      # (nouvelle version), échoue ici (T04).
+      - name: Code et schéma drift à jour
+        run: |
+          dart run build_runner build
+          dart run drift_dev make-migrations
+          git add --intent-to-add --all -- lib drift_schemas test/core/database
+          git diff --exit-code -- lib drift_schemas test/core/database
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
 

@@ -1,0 +1,19 @@
+# Génération drift (T04) : `dart run build_runner build --delete-conflicting-outputs`.
+# Après un changement de schéma : `dart run drift_dev make-migrations`
+# (voir lib/core/database/migrations.dart).
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            app_database: lib/core/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/core/database/
+          fatal_warnings: true
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.50"
+              modules:
+                - fts5
