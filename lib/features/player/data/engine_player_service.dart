@@ -15,13 +15,15 @@ enum _Phase { idle, opening, reconnecting, running, paused, ended, failed }
 /// [PlayerService] au-dessus d'un [PlayerEngine] : reconnexion, délai de
 /// démarrage et wakelock, indépendamment du moteur.
 ///
-/// Reconnexion : une erreur pendant l'ouverture ou la mise en mémoire tampon,
-/// la fin d'un direct, ou une image figée plus de [stallTimeout] comptent
-/// comme une coupure. Le service attend alors [retryDelays] (1 s, 2 s, 4 s)
-/// avant chaque nouvelle tentative, puis échoue en
-/// [PlayerFailureKind.network]. Une lecture qui repart remet le compteur à
-/// zéro. Une erreur isolée pendant une lecture fluide (image de décodage
-/// perdue) est ignorée.
+/// Reconnexion : comptent comme une coupure la fin d'un direct en cours de
+/// lecture, une image figée plus de [stallTimeout], et une erreur (ou une fin
+/// de flux avant la première image) suivie de [errorGrace] sans image qui
+/// avance. Le délai de grâce écarte les erreurs sans gravité que libmpv
+/// signale pendant l'ouverture (tentative IPv6 avant IPv4, par exemple). Le
+/// service attend alors [retryDelays] (1 s, 2 s, 4 s) avant chaque nouvelle
+/// tentative, puis échoue en [PlayerFailureKind.network]. Une lecture qui
+/// repart remet le compteur à zéro. Une erreur pendant une lecture fluide est
+/// ignorée.
 ///
 /// Wakelock : actif tant que [PlaybackState.isActive], coupé sinon et à la
 /// libération.
@@ -32,6 +34,7 @@ class EnginePlayerService implements PlayerService {
     this._delay = _realDelay,
     this.retryDelays = defaultRetryDelays,
     this.stallTimeout = defaultStallTimeout,
+    this.errorGrace = defaultErrorGrace,
   }) : _engine = engine {
     _subscriptions = [
       engine.playing.listen((value) {
@@ -69,8 +72,12 @@ class EnginePlayerService implements PlayerService {
   /// Durée sans image au-delà de laquelle le flux est considéré coupé.
   static const Duration defaultStallTimeout = Duration(seconds: 15);
 
+  /// Délai laissé au flux pour montrer une image après une erreur.
+  static const Duration defaultErrorGrace = Duration(seconds: 5);
+
   final List<Duration> retryDelays;
   final Duration stallTimeout;
+  final Duration errorGrace;
 
   final PlayerEngine _engine;
   final Wakelock _wakelock;
@@ -102,6 +109,12 @@ class EnginePlayerService implements PlayerService {
 
   int _attempt = 0;
   bool _waitingRetry = false;
+
+  /// Erreur reçue, en attente de confirmation après [errorGrace].
+  PlayerFailureKind? _suspectKind;
+
+  /// Valeur de [_stallToken] pour laquelle une vérification est en attente.
+  int? _suspectToken;
 
   /// Incrémenté par toute action qui annule une reconnexion en attente.
   int _epoch = 0;
@@ -225,6 +238,7 @@ class EnginePlayerService implements PlayerService {
   void _resetProgress() {
     _started = false;
     _openPosition = null;
+    _suspectKind = null;
   }
 
   void _onPosition(Duration value) {
@@ -250,26 +264,47 @@ class EnginePlayerService implements PlayerService {
       case _Phase.idle || _Phase.paused || _Phase.ended || _Phase.failed:
         return;
       case _Phase.running:
-        // Erreur isolée pendant une lecture fluide : la vraie coupure se
-        // manifestera par une fin de flux ou une image figée.
+        // Erreur pendant une lecture fluide : la vraie coupure se manifestera
+        // par une fin de flux ou une image figée.
         if (_state.status == PlaybackStatus.playing) return;
-        _handleFailure();
-      case _Phase.opening:
-        if (kind == PlayerFailureKind.unsupported && _attempt == 0) {
+        _suspect(kind);
+      case _Phase.opening || _Phase.reconnecting:
+        _suspect(kind);
+    }
+  }
+
+  /// Erreur à confirmer : si aucune image n'avance pendant [errorGrace]
+  /// (l'état n'a pas changé), c'est une coupure.
+  void _suspect(PlayerFailureKind kind) {
+    if (_suspectKind != PlayerFailureKind.unsupported) _suspectKind = kind;
+    final token = _stallToken;
+    if (_suspectToken == token) return;
+    _suspectToken = token;
+    unawaited(
+      _delay(errorGrace).then((_) {
+        if (token != _stallToken) return;
+        _suspectToken = null;
+        if (_media == null || _waitingRetry || _disposed) return;
+        if (_state.status == PlaybackStatus.playing) return;
+        if (_suspectKind == PlayerFailureKind.unsupported &&
+            _attempt == 0 &&
+            _phase == _Phase.opening) {
           _fail(const PlayerFailure(PlayerFailureKind.unsupported));
         } else {
           _handleFailure();
         }
-      case _Phase.reconnecting:
-        _handleFailure();
-    }
+      }),
+    );
   }
 
   void _onCompleted() {
     final media = _media;
     if (media == null || _waitingRetry || _disposed) return;
     switch (_phase) {
-      case _Phase.running || _Phase.opening || _Phase.reconnecting:
+      case _Phase.opening || _Phase.reconnecting:
+        // Fin avant la première image : échec de chargement probable.
+        _suspect(PlayerFailureKind.network);
+      case _Phase.running:
         if (media.isLive) {
           _handleFailure();
         } else {
