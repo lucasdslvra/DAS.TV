@@ -1,6 +1,6 @@
 # T04 — Socle données
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,10 +8,10 @@ Tâche technique : poser la base drift et ses migrations, le coffre sécurisé, 
 
 ## Critères d'acceptation
 
-- [ ] `AppDatabase` (drift) dans `core/database/` crée les tables MVP `sources`, `channels` (avec FTS5 sur nom), `favorites`, `history` et `settings`, avec leurs index et contraintes d'unicité ; la stratégie de migration est en place et testée.
-- [ ] Le coffre de `core/security/` lit, écrit et supprime les identifiants d'une source via `flutter_secure_storage`, sur les 4 plateformes (Keychain, Keystore, Credential Manager, libsecret).
-- [ ] Le client dio de `core/network/` applique timeouts et annulation, et un intercepteur ajoute User-Agent et Referer de la source, avec repli sur les valeurs par défaut.
-- [ ] Toute URL ou erreur journalisée passe par un masqueur qui réduit l'URL à `schema://hôte:port/…`, qu'elle vienne d'une source M3U ou Xtream ; les exceptions dio remontées ne contiennent pas l'URL complète ([ADR 0002](../adr/0002-urls-de-flux-et-identifiants.md)).
+- [x] `AppDatabase` (drift) dans `core/database/` crée les tables MVP `sources`, `channels` (avec FTS5 sur nom), `favorites`, `history` et `settings`, avec leurs index et contraintes d'unicité ; la stratégie de migration est en place et testée.
+- [ ] Le coffre de `core/security/` lit, écrit et supprime les identifiants d'une source via `flutter_secure_storage`, sur les 4 plateformes (Keychain, Keystore, Credential Manager, libsecret). *Code et tests unitaires faits ; reste l'aller-retour réel `integration_test/secure_vault_test.dart` sur chaque plateforme (tableau dans `PROGRESS.md`).*
+- [x] Le client dio de `core/network/` applique timeouts et annulation, et un intercepteur ajoute User-Agent et Referer de la source, avec repli sur les valeurs par défaut.
+- [x] Toute URL ou erreur journalisée passe par un masqueur qui réduit l'URL à `schema://hôte:port/…`, qu'elle vienne d'une source M3U ou Xtream ; les exceptions dio remontées ne contiennent pas l'URL complète ([ADR 0002](../adr/0002-urls-de-flux-et-identifiants.md)).
 
 ## Règles de gestion
 
@@ -57,7 +57,10 @@ Tables EPG (US04), colonnes de compte Xtream (US05) et tables films/séries (US0
 
 | Critère | Type de test | Fichier |
 | --- | --- | --- |
-| Tables, index, unicité, migrations | base en mémoire | `test/core/database/app_database_test.dart`, `test/core/database/migrations_test.dart` |
-| Coffre | unitaire (stockage simulé) + vérification manuelle Linux (libsecret) | `test/core/security/secure_vault_test.dart` |
-| Intercepteur d'en-têtes, repli par défaut | unitaire (adaptateur dio simulé) | `test/core/network/headers_interceptor_test.dart` |
-| Masquage des secrets | unitaire (URL M3U avec identifiants en chemin et en paramètres, URL Xtream live, movie, series, timeshift, `player_api.php`, exceptions dio) | `test/core/network/secret_masker_test.dart` |
+| Tables, index, unicité, migrations | base en mémoire, `SchemaVerifier` de drift sur le schéma exporté | `test/core/database/app_database_test.dart`, `test/core/database/migrations_test.dart` |
+| Coffre | unitaire (stockage simulé) + intégration sur chaque plateforme | `test/core/security/secure_vault_test.dart`, `integration_test/secure_vault_test.dart` |
+| Intercepteur d'en-têtes, repli par défaut | serveur HTTP local (en-têtes réellement reçus) | `test/core/network/headers_interceptor_test.dart` |
+| Timeouts, annulation, erreurs sans URL | serveur HTTP local | `test/core/network/network_client_test.dart` |
+| Masquage des secrets | unitaire (URL M3U avec identifiants en chemin et en paramètres, URL Xtream live, movie, series, timeshift, `player_api.php`, `xmltv.php`) ; journal (`AppLog`, y compris `SqliteException`) ; architecture (aucun `print`, `debugPrint`, `dart:developer` ni `LogInterceptor` hors `AppLog`, dio seulement dans `core/network/`) | `test/core/network/secret_masker_test.dart`, `test/core/utils/app_log_test.dart`, `test/architecture/logging_test.dart` |
+
+Décisions : [ADR 0009](../adr/0009-socle-donnees.md).
