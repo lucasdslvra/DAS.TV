@@ -135,4 +135,72 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get gallerySampleTypography =>
       'Une équipe de guides prépare l\'ascension.';
+
+  @override
+  String get bootOpenPlayer => 'Prototype de lecture';
+
+  @override
+  String get playerProtoTitle => 'Prototype de lecture';
+
+  @override
+  String get playerProtoStreamHttps => 'HLS en HTTPS';
+
+  @override
+  String get playerProtoStreamHttp => 'HLS en HTTP en clair';
+
+  @override
+  String get playerProtoPlay => 'Lecture';
+
+  @override
+  String get playerProtoStop => 'Arrêt';
+
+  @override
+  String get playerProtoForward => 'Avancer de 30 s';
+
+  @override
+  String playerProtoStatus(String status) {
+    return 'État : $status';
+  }
+
+  @override
+  String playerProtoPosition(String position) {
+    return 'Position : $position';
+  }
+
+  @override
+  String get playerStatusIdle => 'arrêté';
+
+  @override
+  String get playerStatusOpening => 'ouverture';
+
+  @override
+  String get playerStatusBuffering => 'mise en mémoire tampon';
+
+  @override
+  String get playerStatusPlaying => 'lecture';
+
+  @override
+  String get playerStatusPaused => 'pause';
+
+  @override
+  String playerStatusReconnecting(int attempt, int total) {
+    return 'reconnexion, tentative $attempt sur $total';
+  }
+
+  @override
+  String get playerStatusEnded => 'terminé';
+
+  @override
+  String get playerStatusFailed => 'échec';
+
+  @override
+  String get playerFailureNetwork =>
+      'Le flux est injoignable. Vérifiez la connexion puis réessayez.';
+
+  @override
+  String get playerFailureUnsupported =>
+      'Ce format de flux n\'est pas pris en charge.';
+
+  @override
+  String get playerFailureUnknown => 'La lecture a échoué.';
 }

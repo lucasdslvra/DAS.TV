@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,13 +22,20 @@ class BootScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.bootPlaceholder, textAlign: TextAlign.center),
-              if (kDebugMode) ...[
+              if (devRoutesEnabled) ...[
                 SizedBox(height: space.s6),
                 VButton(
                   label: l10n.bootOpenGallery,
                   variant: VButtonVariant.plain,
                   size: VButtonSize.small,
                   onPressed: () => context.push(AppRoutes.gallery),
+                ),
+                SizedBox(height: space.s3),
+                VButton(
+                  label: l10n.bootOpenPlayer,
+                  variant: VButtonVariant.plain,
+                  size: VButtonSize.small,
+                  onPressed: () => context.push(AppRoutes.playerPrototype),
                 ),
               ],
             ],
