@@ -16,7 +16,7 @@
 
 | Plateforme | Exception | libmpv HTTPS | libmpv HTTP | `dart:io` HTTP | Date |
 | --- | --- | --- | --- | --- | --- |
-| Simulateur iOS | avec | à exécuter | à exécuter | à exécuter | |
+| Simulateur iOS | avec | échec, faux positif du lecteur (ADR 0008), à relancer | idem | réussi | 04/12/2026 |
 | Simulateur iOS | sans | à exécuter | à exécuter | à exécuter | |
 
 **Conséquences** : l'app accepte le HTTP en clair partout. C'est le choix de l'utilisateur, qui apporte sa source. Les identifiants contenus dans une URL HTTP circulent en clair sur le réseau : l'app ne peut rien y faire, et ne les journalise jamais (ADR 0002). Si le job « sans » échoue, l'exception devient nécessaire et non plus une simple précaution : le noter ici.
