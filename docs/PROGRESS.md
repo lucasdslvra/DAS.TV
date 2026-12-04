@@ -25,9 +25,11 @@ Route `/dev/player` (debug, ou build avec `--dart-define=DASTV_DEV_ROUTES=true`)
 | Plateforme | Configuration | HLS HTTPS | HLS HTTP en clair | `dart:io` HTTP | Vérifié le |
 | --- | --- | --- | --- | --- | --- |
 | Android | minSdk 24 (défaut Flutter 3.50 ; media_kit demande 16), `INTERNET`, `network_security_config` | à faire | à faire | à faire | |
-| iOS (simulateur, CI) | ATS `NSAllowsArbitraryLoads`, cible iOS 15.0 | à faire | à faire | à faire | |
+| iOS (simulateur, CI) | ATS `NSAllowsArbitraryLoads`, cible iOS 15.0 | à relancer | à relancer | réussi | 04/12/2026 |
 | Windows | DLL libmpv embarquées par `media_kit_libs_windows_video` | à faire | à faire | à faire | |
 | Linux | `mpv-devel` (Fedora) ou `libmpv-dev` (Ubuntu) pour compiler | à faire | à faire | à faire | |
+
+Premier passage iOS (04/12/2026) : `dart:io` lit le HTTP en clair ; les deux lectures libmpv ont échoué en quelques secondes, probablement sur une erreur non bloquante de libmpv comptée comme coupure. Corrigé sur `fix/t03-erreurs-mpv` (délai de grâce de 5 s, erreurs des décodeurs et sorties ignorées, journal mpv masqué affiché par le test d'intégration ; ADR 0008).
 
 ## Jalon 1 — MVP (v1.0)
 
@@ -111,3 +113,4 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
 - RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
 - Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).
+- Masqueur d'URL : `maskUrls` (T03, `features/player/data/media_kit_engine.dart`) à déplacer dans `core/network/` avec le masqueur de T04.
