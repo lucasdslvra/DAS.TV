@@ -1,3 +1,4 @@
+import 'package:dastv/core/network/secret_masker.dart';
 import 'package:dastv/features/player/data/engine_player_service.dart';
 import 'package:dastv/features/player/data/media_kit_engine.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
@@ -262,7 +263,7 @@ void main() {
     );
 
     test('le journal mpv de diagnostic est masqué', () {
-      final masked = maskUrls(
+      final masked = maskSecrets(
         'tcp: Failed to open http://user:secret@stream.example.test:8080/'
         'live/user/secret/1.ts?token=abc',
       );

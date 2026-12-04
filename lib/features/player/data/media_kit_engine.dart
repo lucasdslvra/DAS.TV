@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:media_kit/media_kit.dart' as mk;
 import 'package:media_kit_video/media_kit_video.dart';
 
+import '../../../core/network/secret_masker.dart';
 import '../domain/player_service.dart';
 import 'player_engine.dart';
 
@@ -67,7 +68,7 @@ final class MediaKitEngine implements PlayerEngine {
   /// Journal mpv, URL réduites à `schéma://hôte:port/…` (ADR 0002). Pour le
   /// diagnostic des tests d'intégration seulement.
   Stream<String> get diagnostics => _player.stream.log.map(
-    (log) => '[${log.level}] ${log.prefix}: ${maskUrls(log.text)}',
+    (log) => '[${log.level}] ${log.prefix}: ${maskSecrets(log.text)}',
   );
 
   @override
@@ -185,17 +186,6 @@ bool isStreamError(String prefix, String text) {
   const outputMessages = ['audio device', 'audio output', 'video_out', 'hwdec'];
   return !outputMessages.any(lower.contains);
 }
-
-final _url = RegExp(r'''[a-zA-Z][a-zA-Z0-9+.-]*://[^\s'"]+''');
-
-/// Réduit chaque URL de [text] à `schéma://hôte:port/…`, sans identifiants,
-/// chemin ni paramètres (ADR 0002).
-String maskUrls(String text) => text.replaceAllMapped(_url, (match) {
-  final uri = Uri.tryParse(match.group(0)!);
-  if (uri == null || uri.host.isEmpty) return '…://…';
-  final port = uri.hasPort ? ':${uri.port}' : '';
-  return '${uri.scheme}://${uri.host}$port/…';
-});
 
 /// Classe un message d'erreur mpv sans le conserver (il peut contenir l'URL).
 PlayerFailureKind classifyMpvError(String message) {
