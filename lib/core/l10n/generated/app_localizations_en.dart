@@ -201,4 +201,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerFailureUnknown => 'Playback failed.';
+
+  @override
+  String get bootOpenImport => 'Import prototype';
+
+  @override
+  String get importProtoTitle => 'Import prototype';
+
+  @override
+  String get importProtoHint =>
+      'Imports a generated playlist of fictitious names into a temporary database, deleted after the run. Measure frames per second in DevTools, in profile mode.';
+
+  @override
+  String importProtoRun(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Import $countString entries';
+  }
+
+  @override
+  String importProtoProgress(int inserted, int total) {
+    final intl.NumberFormat insertedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String insertedString = insertedNumberFormat.format(inserted);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$insertedString of $totalString channels inserted';
+  }
+
+  @override
+  String importProtoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString channels imported';
+  }
+
+  @override
+  String importProtoParse(int ms) {
+    final intl.NumberFormat msNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String msString = msNumberFormat.format(ms);
+
+    return 'Parsing in an isolate: $msString ms';
+  }
+
+  @override
+  String importProtoInsert(int ms) {
+    final intl.NumberFormat msNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String msString = msNumberFormat.format(ms);
+
+    return 'Insertion in batches of 500: $msString ms';
+  }
+
+  @override
+  String importProtoTotal(int ms) {
+    final intl.NumberFormat msNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String msString = msNumberFormat.format(ms);
+
+    return 'Total: $msString ms';
+  }
+
+  @override
+  String get importProtoFailed =>
+      'The import failed. Details are in the app log.';
 }

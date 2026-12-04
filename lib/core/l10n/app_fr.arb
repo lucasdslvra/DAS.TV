@@ -265,5 +265,85 @@
   "playerFailureUnknown": "La lecture a échoué.",
   "@playerFailureUnknown": {
     "description": "Erreur de lecture inconnue."
+  },
+  "bootOpenImport": "Prototype d'import",
+  "@bootOpenImport": {
+    "description": "Bouton de l'écran provisoire ouvrant le prototype d'import (routes de développement uniquement)."
+  },
+  "importProtoTitle": "Prototype d'import",
+  "@importProtoTitle": {
+    "description": "Titre de l'écran de mesure de l'import (T07, routes de développement)."
+  },
+  "importProtoHint": "Importe une playlist générée de noms fictifs dans une base temporaire, supprimée après l'essai. Mesurez les images par seconde dans DevTools, en mode profile.",
+  "@importProtoHint": {
+    "description": "Explication de l'écran de mesure de l'import."
+  },
+  "importProtoRun": "Importer {count} entrées",
+  "@importProtoRun": {
+    "description": "Bouton qui lance l'import de la playlist générée.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importProtoProgress": "{inserted} chaînes insérées sur {total}",
+  "@importProtoProgress": {
+    "description": "Progression de l'insertion, lot par lot.",
+    "placeholders": {
+      "inserted": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importProtoCount": "{count} chaînes importées",
+  "@importProtoCount": {
+    "description": "Résultat : nombre de chaînes en base.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importProtoParse": "Parsing dans un isolate : {ms} ms",
+  "@importProtoParse": {
+    "description": "Résultat : durée du parsing.",
+    "placeholders": {
+      "ms": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importProtoInsert": "Insertion par lots de 500 : {ms} ms",
+  "@importProtoInsert": {
+    "description": "Résultat : durée de l'insertion en base.",
+    "placeholders": {
+      "ms": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importProtoTotal": "Total : {ms} ms",
+  "@importProtoTotal": {
+    "description": "Résultat : durée totale de l'import.",
+    "placeholders": {
+      "ms": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importProtoFailed": "L'import a échoué. Le détail est dans le journal de l'app.",
+  "@importProtoFailed": {
+    "description": "Erreur de l'import de mesure."
   }
 }
