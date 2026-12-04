@@ -9,6 +9,7 @@ const _s1 = Duration(seconds: 1);
 const _s2 = Duration(seconds: 2);
 const _s4 = Duration(seconds: 4);
 const _stall = EnginePlayerService.defaultStallTimeout;
+const _grace = EnginePlayerService.defaultErrorGrace;
 
 final _live = PlayableMedia(
   url: Uri.parse('http://user:secret@stream.example.test/live/1.ts'),
@@ -43,7 +44,7 @@ void main() {
 
   List<Duration> retryWaits() => [
     for (final d in delays.requested)
-      if (d != _stall) d,
+      if (d != _stall && d != _grace) d,
   ];
 
   Future<void> openAndPlay(PlayableMedia media) async {
@@ -84,7 +85,7 @@ void main() {
         expect(engine.opens, hasLength(attempt + 1));
         expect(engine.opens.last.media, same(_live));
         // La tentative échoue.
-        engine.emitError();
+        await failAndConfirm(engine, delays);
         await flush();
       }
 
@@ -146,13 +147,47 @@ void main() {
       engine.emitError();
       await flush();
       expect(service.state.status, PlaybackStatus.playing);
+      expect(delays.pending, isNot(contains(_grace)));
       expect(retryWaits(), isEmpty);
+    });
+
+    test('une erreur à l\'ouverture suivie d\'une image dans les 5 s '
+        'n\'est pas une coupure', () async {
+      // Cas du simulateur iOS : libmpv signale une erreur sans gravité
+      // pendant l'ouverture, puis lit normalement.
+      await service.open(_live);
+      engine.emitError();
+      await flush();
+      expect(delays.pending, contains(_grace));
+      engine.startPlayback();
+      await flush();
+      await delays.release(_grace);
+      expect(service.state.status, PlaybackStatus.playing);
+      expect(engine.opens, hasLength(1));
+      expect(retryWaits(), isEmpty);
+    });
+
+    test('une erreur à l\'ouverture sans image pendant 5 s '
+        'est une coupure', () async {
+      await service.open(_live);
+      engine.emitError();
+      await flush();
+      expect(service.state.status, PlaybackStatus.opening);
+      await delays.release(_grace);
+      expect(service.state.status, PlaybackStatus.reconnecting);
+    });
+
+    test('une fin de flux avant la première image est une coupure', () async {
+      await service.open(_vod);
+      engine.emitCompleted();
+      await flush();
+      await delays.release(_grace);
+      expect(service.state.status, PlaybackStatus.reconnecting);
     });
 
     test('un format non pris en charge échoue sans reconnexion', () async {
       await service.open(_live);
-      engine.emitError(PlayerFailureKind.unsupported);
-      await flush();
+      await failAndConfirm(engine, delays, PlayerFailureKind.unsupported);
       expect(service.state.status, PlaybackStatus.failed);
       expect(failures, [const PlayerFailure(PlayerFailureKind.unsupported)]);
       expect(retryWaits(), isEmpty);
@@ -162,7 +197,7 @@ void main() {
       await openAndPlay(_vod);
       engine.emitPosition(const Duration(seconds: 42));
       engine.emitBuffering(true);
-      engine.emitError();
+      await failAndConfirm(engine, delays);
       await flush();
       await delays.release(_s1);
       expect(engine.opens.last.start, const Duration(seconds: 42));
@@ -188,11 +223,11 @@ void main() {
 
     test('lecture après un échec : on repart de zéro', () async {
       await service.open(_live);
-      engine.emitError();
+      await failAndConfirm(engine, delays);
       for (final wait in [_s1, _s2, _s4]) {
         await flush();
         await delays.release(wait);
-        engine.emitError();
+        await failAndConfirm(engine, delays);
       }
       await flush();
       expect(service.state.status, PlaybackStatus.failed);
@@ -208,11 +243,11 @@ void main() {
       'l\'erreur remontée ne contient ni l\'URL ni les identifiants',
       () async {
         await service.open(_live);
-        engine.emitError();
+        await failAndConfirm(engine, delays);
         for (final wait in [_s1, _s2, _s4]) {
           await flush();
           await delays.release(wait);
-          engine.emitError();
+          await failAndConfirm(engine, delays);
         }
         await flush();
         for (final text in [
@@ -225,6 +260,35 @@ void main() {
         }
       },
     );
+
+    test('le journal mpv de diagnostic est masqué', () {
+      final masked = maskUrls(
+        'tcp: Failed to open http://user:secret@stream.example.test:8080/'
+        'live/user/secret/1.ts?token=abc',
+      );
+      expect(masked, 'tcp: Failed to open http://stream.example.test:8080/…');
+      expect(masked, isNot(contains('secret')));
+      expect(masked, isNot(contains('abc')));
+    });
+
+    test('seules les erreurs d\'accès au flux comptent', () {
+      expect(isStreamError('stream', 'Failed to open the file.'), isTrue);
+      expect(isStreamError('ffmpeg', 'tcp: Connection refused'), isTrue);
+      expect(
+        isStreamError('cplayer', 'Failed to recognize file format.'),
+        isTrue,
+      );
+      expect(
+        isStreamError(
+          'cplayer',
+          'Could not open/initialize audio device -> no sound.',
+        ),
+        isFalse,
+      );
+      expect(isStreamError('vd', 'Could not create device.'), isFalse);
+      expect(isStreamError('ao/audiounit', 'init failed'), isFalse);
+      expect(isStreamError('ffmpeg/video', 'h264: error'), isFalse);
+    });
 
     test('le message mpv est classé puis oublié', () {
       expect(

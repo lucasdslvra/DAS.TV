@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dastv/features/player/data/engine_player_service.dart';
 import 'package:dastv/features/player/data/player_engine.dart';
 import 'package:dastv/features/player/data/wakelock.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
@@ -129,4 +130,15 @@ Future<void> flush() async {
   for (var i = 0; i < 5; i++) {
     await Future<void>.delayed(Duration.zero);
   }
+}
+
+/// Erreur du moteur confirmée : émise, puis délai de grâce écoulé sans image.
+Future<void> failAndConfirm(
+  FakePlayerEngine engine,
+  FakeDelays delays, [
+  PlayerFailureKind kind = PlayerFailureKind.network,
+]) async {
+  engine.emitError(kind);
+  await flush();
+  await delays.release(EnginePlayerService.defaultErrorGrace);
 }
