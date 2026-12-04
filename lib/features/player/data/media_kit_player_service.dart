@@ -13,11 +13,15 @@ void initPlayerEngine() => mk.MediaKit.ensureInitialized();
 final class MediaKitPlayerService extends EnginePlayerService {
   MediaKitPlayerService._(MediaKitEngine engine)
     : videoController = engine.videoController,
+      diagnostics = engine.diagnostics,
       super(engine: engine, wakelock: const WakelockPlusWakelock());
 
   final VideoController videoController;
+
+  /// Journal mpv masqué, pour le diagnostic des tests d'intégration.
+  final Stream<String> diagnostics;
 }
 
-/// Crée un lecteur media_kit.
-PlayerService createMediaKitPlayerService() =>
-    MediaKitPlayerService._(MediaKitEngine());
+/// Crée un lecteur media_kit. [verboseLog] : voir [MediaKitEngine].
+MediaKitPlayerService createMediaKitPlayerService({bool verboseLog = false}) =>
+    MediaKitPlayerService._(MediaKitEngine(verboseLog: verboseLog));

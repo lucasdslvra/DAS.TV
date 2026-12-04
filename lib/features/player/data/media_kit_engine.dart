@@ -11,13 +11,15 @@ import 'player_engine.dart';
 /// Seul endroit de l'app, avec `media_kit_video_view.dart` et
 /// `player_bootstrap.dart`, où media_kit apparaît.
 final class MediaKitEngine implements PlayerEngine {
-  MediaKitEngine()
+  /// [verboseLog] : journal mpv au niveau avertissement au lieu d'erreur, pour
+  /// le diagnostic ([diagnostics]) du test d'intégration.
+  MediaKitEngine({bool verboseLog = false})
     : _player = mk.Player(
-        configuration: const mk.PlayerConfiguration(
+        configuration: mk.PlayerConfiguration(
           title: 'dastv',
-          // Niveau minimal : media_kit lit les erreurs dans le journal mpv.
-          // Le journal n'est jamais affiché ni écrit (il contient les URL).
-          logLevel: mk.MPVLogLevel.error,
+          // media_kit lit les erreurs dans le journal mpv. Le journal brut
+          // n'est jamais affiché ni écrit : il contient les URL.
+          logLevel: verboseLog ? mk.MPVLogLevel.warn : mk.MPVLogLevel.error,
         ),
       ) {
     videoController = VideoController(_player);
@@ -52,9 +54,21 @@ final class MediaKitEngine implements PlayerEngine {
   @override
   Stream<bool> get completed => _player.stream.completed;
 
+  /// Erreurs d'ouverture ou de lecture du flux. Les erreurs des décodeurs et
+  /// des sorties audio et vidéo (pas de périphérique audio sur simulateur,
+  /// décodage matériel indisponible…) ne disent rien du réseau : ignorées.
   @override
-  Stream<PlayerFailureKind> get errors =>
-      _player.stream.error.map(classifyMpvError);
+  Stream<PlayerFailureKind> get errors => _player.stream.log
+      .where(
+        (log) => log.level == 'error' && isStreamError(log.prefix, log.text),
+      )
+      .map((log) => classifyMpvError(log.text));
+
+  /// Journal mpv, URL réduites à `schéma://hôte:port/…` (ADR 0002). Pour le
+  /// diagnostic des tests d'intégration seulement.
+  Stream<String> get diagnostics => _player.stream.log.map(
+    (log) => '[${log.level}] ${log.prefix}: ${maskUrls(log.text)}',
+  );
 
   @override
   Stream<Duration> get position => _player.stream.position;
@@ -158,6 +172,30 @@ final class MediaKitEngine implements PlayerEngine {
     );
   }
 }
+
+/// Vrai si une ligne d'erreur mpv concerne l'accès au flux, et non un
+/// décodeur ou une sortie audio ou vidéo.
+bool isStreamError(String prefix, String text) {
+  const outputs = ['vd', 'ad', 'vo', 'ao', 'af', 'vf', 'osd', 'sub'];
+  if (outputs.any((p) => prefix == p || prefix.startsWith('$p/'))) {
+    return false;
+  }
+  if (prefix == 'ffmpeg/video' || prefix == 'ffmpeg/audio') return false;
+  final lower = text.toLowerCase();
+  const outputMessages = ['audio device', 'audio output', 'video_out', 'hwdec'];
+  return !outputMessages.any(lower.contains);
+}
+
+final _url = RegExp(r'''[a-zA-Z][a-zA-Z0-9+.-]*://[^\s'"]+''');
+
+/// Réduit chaque URL de [text] à `schéma://hôte:port/…`, sans identifiants,
+/// chemin ni paramètres (ADR 0002).
+String maskUrls(String text) => text.replaceAllMapped(_url, (match) {
+  final uri = Uri.tryParse(match.group(0)!);
+  if (uri == null || uri.host.isEmpty) return '…://…';
+  final port = uri.hasPort ? ':${uri.port}' : '';
+  return '${uri.scheme}://${uri.host}$port/…';
+});
 
 /// Classe un message d'erreur mpv sans le conserver (il peut contenir l'URL).
 PlayerFailureKind classifyMpvError(String message) {
