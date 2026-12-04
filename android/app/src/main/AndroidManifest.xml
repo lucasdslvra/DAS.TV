@@ -1,11 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Lecture des flux et des playlists du fournisseur (T03). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Pas de sauvegarde ni de transfert de l'app (T04) : la base contient les
+         URL M3U avec identifiants (ADR 0002) et le coffre ne se déchiffre que
+         sur l'appareil qui l'a écrit. -->
     <application
         android:label="dastv"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:networkSecurityConfig="@xml/network_security_config">
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
