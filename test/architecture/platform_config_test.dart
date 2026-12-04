@@ -33,6 +33,31 @@ void main() {
       );
     });
 
+    test('pas de sauvegarde ni de transfert des données de l\'app (T04)', () {
+      expect(manifest, contains('android:allowBackup="false"'));
+      expect(manifest, contains('android:fullBackupContent="false"'));
+      expect(
+        manifest,
+        contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+      );
+      final rules = _read(
+        'android/app/src/main/res/xml/data_extraction_rules.xml',
+      );
+      for (final section in ['cloud-backup', 'device-transfer']) {
+        final body = RegExp(
+          '<$section>(.*?)</$section>',
+          dotAll: true,
+        ).firstMatch(rules)!.group(1)!;
+        for (final domain in ['root', 'file', 'database', 'sharedpref']) {
+          expect(
+            body,
+            contains('<exclude domain="$domain" />'),
+            reason: '$section : $domain',
+          );
+        }
+      }
+    });
+
     test('minSdk : celui de Flutter (24), au-dessus du minimum media_kit', () {
       final gradle = _read('android/app/build.gradle.kts');
       expect(gradle, contains('minSdk = flutter.minSdkVersion'));
