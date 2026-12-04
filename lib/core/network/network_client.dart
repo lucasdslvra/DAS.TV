@@ -1,0 +1,139 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+import 'headers_interceptor.dart';
+import 'network_exception.dart';
+import 'secret_masker.dart';
+import 'source_headers.dart';
+
+export 'package:dio/dio.dart' show CancelToken;
+
+export 'network_exception.dart';
+export 'source_headers.dart';
+
+/// Délais du client réseau.
+final class NetworkTimeouts {
+  const NetworkTimeouts({
+    this.connect = const Duration(seconds: 15),
+    this.send = const Duration(seconds: 15),
+    this.receive = const Duration(seconds: 30),
+  });
+
+  final Duration connect;
+  final Duration send;
+
+  /// Silence maximal entre deux morceaux de la réponse : un gros
+  /// téléchargement qui avance n'expire pas.
+  final Duration receive;
+}
+
+/// Client HTTP de l'app, vers le fournisseur de l'utilisateur et GitHub
+/// seulement.
+///
+/// Toute requête porte le User-Agent et le Referer de la source, ou ceux des
+/// réglages ([SourceHeadersInterceptor]). Aucune `DioException` n'en sort :
+/// les échecs deviennent des [NetworkException], sans URL complète.
+/// Annulation : passer un [CancelToken] et appeler `cancel()`.
+class NetworkClient {
+  NetworkClient({
+    required SourceHeaders Function() defaultHeaders,
+    NetworkTimeouts timeouts = const NetworkTimeouts(),
+  }) : _dio = Dio(
+         BaseOptions(
+           connectTimeout: timeouts.connect,
+           sendTimeout: timeouts.send,
+           receiveTimeout: timeouts.receive,
+         ),
+       ) {
+    _dio.interceptors.add(SourceHeadersInterceptor(defaults: defaultHeaders));
+  }
+
+  final Dio _dio;
+
+  /// Corps de la réponse décodé en UTF-8, quel que soit le `charset` annoncé
+  /// (souvent absent ou faux chez les fournisseurs) ; un octet invalide
+  /// devient `�` au lieu de faire échouer la lecture.
+  Future<String> getText(
+    Uri url, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+  }) async => utf8.decode(
+    await getBytes(url, headers: headers, cancelToken: cancelToken),
+    allowMalformed: true,
+  );
+
+  /// Corps de la réponse en octets.
+  Future<Uint8List> getBytes(
+    Uri url, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _get<List<int>>(
+      url,
+      ResponseType.bytes,
+      headers,
+      cancelToken,
+    );
+    return Uint8List.fromList(response.data ?? const []);
+  }
+
+  /// Corps de la réponse en flux, pour les grosses playlists et les XMLTV.
+  ///
+  /// Les échecs survenus pendant la lecture du flux arrivent aussi en
+  /// [NetworkException].
+  Future<Stream<Uint8List>> getStream(
+    Uri url, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _get<ResponseBody>(
+      url,
+      ResponseType.stream,
+      headers,
+      cancelToken,
+    );
+    final body = response.data!;
+    return body.stream.handleError(
+      (Object error, StackTrace stackTrace) => Error.throwWithStackTrace(
+        error is DioException
+            ? NetworkException.fromDio(error)
+            : _streamFailure(url, cancelToken),
+        stackTrace,
+      ),
+    );
+  }
+
+  /// Ferme les connexions ouvertes ; le client n'est plus utilisable.
+  void close() => _dio.close(force: true);
+
+  Future<Response<T>> _get<T>(
+    Uri url,
+    ResponseType responseType,
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+  ) async {
+    try {
+      return await _dio.getUri<T>(
+        url,
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: responseType,
+          extra: {SourceHeadersInterceptor.extraKey: ?headers},
+        ),
+      );
+    } on DioException catch (error, stackTrace) {
+      Error.throwWithStackTrace(NetworkException.fromDio(error), stackTrace);
+    }
+  }
+
+  static NetworkException _streamFailure(Uri url, CancelToken? cancelToken) =>
+      NetworkException(
+        cancelToken?.isCancelled ?? false
+            ? NetworkErrorKind.cancelled
+            : NetworkErrorKind.connection,
+        origin: maskUrl(url),
+      );
+}
