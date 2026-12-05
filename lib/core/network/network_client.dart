@@ -66,16 +66,24 @@ class NetworkClient {
   );
 
   /// Corps de la réponse en octets.
+  ///
+  /// [onReceiveProgress] reçoit les octets reçus et la taille annoncée par
+  /// le serveur (`null` si elle ne l'est pas).
   Future<Uint8List> getBytes(
     Uri url, {
     SourceHeaders? headers,
     CancelToken? cancelToken,
+    void Function(int received, int? total)? onReceiveProgress,
   }) async {
     final response = await _get<List<int>>(
       url,
       ResponseType.bytes,
       headers,
       cancelToken,
+      onReceiveProgress: onReceiveProgress == null
+          ? null
+          : (received, total) =>
+                onReceiveProgress(received, total > 0 ? total : null),
     );
     return Uint8List.fromList(response.data ?? const []);
   }
@@ -113,12 +121,14 @@ class NetworkClient {
     Uri url,
     ResponseType responseType,
     SourceHeaders? headers,
-    CancelToken? cancelToken,
-  ) async {
+    CancelToken? cancelToken, {
+    ProgressCallback? onReceiveProgress,
+  }) async {
     try {
       return await _dio.getUri<T>(
         url,
         cancelToken: cancelToken,
+        onReceiveProgress: onReceiveProgress,
         options: Options(
           responseType: responseType,
           extra: {SourceHeadersInterceptor.extraKey: ?headers},
