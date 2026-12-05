@@ -195,7 +195,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playerFailureNetwork =>
-      'Le flux est injoignable. Vérifiez la connexion puis réessayez.';
+      'Connexion perdue. Vérifiez votre réseau ou réessayez.';
 
   @override
   String get playerFailureUnsupported =>
@@ -551,4 +551,104 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySampleProgram => 'Journal du soir';
+
+  @override
+  String get actionPlay => 'Lecture';
+
+  @override
+  String get actionRetry => 'Réessayer';
+
+  @override
+  String get actionFullscreen => 'Plein écran';
+
+  @override
+  String get actionExitFullscreen => 'Quitter le plein écran';
+
+  @override
+  String get actionMute => 'Couper le son';
+
+  @override
+  String get actionUnmute => 'Rétablir le son';
+
+  @override
+  String get playerAudioAndSubtitles => 'Audio et sous-titres';
+
+  @override
+  String get playerAudio => 'Audio';
+
+  @override
+  String get playerSubtitles => 'Sous-titres';
+
+  @override
+  String get playerSubtitlesOff => 'Désactivés';
+
+  @override
+  String get playerNoAudioTracks => 'Piste unique';
+
+  @override
+  String get playerLive => 'Direct';
+
+  @override
+  String get playerLiveBadge => 'En direct';
+
+  @override
+  String get playerPreviousChannel => 'Chaîne précédente';
+
+  @override
+  String get playerNextChannel => 'Chaîne suivante';
+
+  @override
+  String get livePreviewEmpty => 'Choisissez une chaîne pour la regarder ici.';
+
+  @override
+  String playerReconnecting(int attempt, int total) {
+    return 'Flux interrompu · reconnexion ($attempt/$total)';
+  }
+
+  @override
+  String playerTrackNumber(int number) {
+    return 'Piste $number';
+  }
+
+  @override
+  String playerLanguageName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'fr': 'Français',
+      'en': 'Anglais',
+      'de': 'Allemand',
+      'es': 'Espagnol',
+      'it': 'Italien',
+      'pt': 'Portugais',
+      'nl': 'Néerlandais',
+      'ar': 'Arabe',
+      'tr': 'Turc',
+      'pl': 'Polonais',
+      'ru': 'Russe',
+      'ja': 'Japonais',
+      'zh': 'Chinois',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get gallerySectionBadge => 'Badges';
+
+  @override
+  String get gallerySectionOptionsPanel => 'Panneau d\'options';
+
+  @override
+  String get gallerySectionPlayerControls => 'Commandes du lecteur';
+
+  @override
+  String get gallerySampleNew => 'Nouveau';
+
+  @override
+  String get gallerySampleUpToDate => 'À jour';
+
+  @override
+  String get gallerySampleExpires => 'Expire dans 5 j';
+
+  @override
+  String get gallerySampleError => 'Erreur';
 }

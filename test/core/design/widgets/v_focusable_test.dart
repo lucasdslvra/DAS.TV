@@ -104,4 +104,63 @@ void main() {
       expect(focusScaleOf(tester, focusable), closeTo(1.05, 0.001));
     });
   });
+
+  group('Entrée et double-clic distincts (US02)', () {
+    testWidgets('onSubmitted prend Entrée, Espace reste à onPressed', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      await tester.pumpWidget(
+        verreHarness(
+          VFocusable(
+            onPressed: () => calls.add('clic'),
+            onSubmitted: () => calls.add('entrée'),
+            borderRadius: BorderRadius.zero,
+            autofocus: true,
+            builder: (context, state) => const SizedBox.square(dimension: 40),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      expect(calls, ['entrée', 'clic']);
+    });
+
+    testWidgets('sans onSubmitted, Entrée active onPressed', (tester) async {
+      var presses = 0;
+      await tester.pumpWidget(
+        verreHarness(
+          VFocusable(
+            onPressed: () => presses++,
+            borderRadius: BorderRadius.zero,
+            autofocus: true,
+            builder: (context, state) => const SizedBox.square(dimension: 40),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(presses, 1);
+    });
+
+    testWidgets('double-clic', (tester) async {
+      final calls = <String>[];
+      await tester.pumpWidget(
+        verreHarness(
+          VFocusable(
+            onPressed: () => calls.add('clic'),
+            onDoublePressed: () => calls.add('double'),
+            borderRadius: BorderRadius.zero,
+            builder: (context, state) => const SizedBox.square(dimension: 40),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(VFocusable));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.byType(VFocusable));
+      await tester.pumpAndSettle();
+      expect(calls, ['double']);
+    });
+  });
 }

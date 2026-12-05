@@ -194,7 +194,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerFailureNetwork =>
-      'The stream can\'t be reached. Check the connection and try again.';
+      'Connection lost. Check your network or try again.';
 
   @override
   String get playerFailureUnsupported => 'This stream format isn\'t supported.';
@@ -548,4 +548,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySampleProgram => 'Evening news';
+
+  @override
+  String get actionPlay => 'Play';
+
+  @override
+  String get actionRetry => 'Try again';
+
+  @override
+  String get actionFullscreen => 'Full screen';
+
+  @override
+  String get actionExitFullscreen => 'Exit full screen';
+
+  @override
+  String get actionMute => 'Mute';
+
+  @override
+  String get actionUnmute => 'Unmute';
+
+  @override
+  String get playerAudioAndSubtitles => 'Audio and subtitles';
+
+  @override
+  String get playerAudio => 'Audio';
+
+  @override
+  String get playerSubtitles => 'Subtitles';
+
+  @override
+  String get playerSubtitlesOff => 'Off';
+
+  @override
+  String get playerNoAudioTracks => 'Single track';
+
+  @override
+  String get playerLive => 'Live';
+
+  @override
+  String get playerLiveBadge => 'Live';
+
+  @override
+  String get playerPreviousChannel => 'Previous channel';
+
+  @override
+  String get playerNextChannel => 'Next channel';
+
+  @override
+  String get livePreviewEmpty => 'Pick a channel to watch it here.';
+
+  @override
+  String playerReconnecting(int attempt, int total) {
+    return 'Stream interrupted · reconnecting ($attempt/$total)';
+  }
+
+  @override
+  String playerTrackNumber(int number) {
+    return 'Track $number';
+  }
+
+  @override
+  String playerLanguageName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'fr': 'French',
+      'en': 'English',
+      'de': 'German',
+      'es': 'Spanish',
+      'it': 'Italian',
+      'pt': 'Portuguese',
+      'nl': 'Dutch',
+      'ar': 'Arabic',
+      'tr': 'Turkish',
+      'pl': 'Polish',
+      'ru': 'Russian',
+      'ja': 'Japanese',
+      'zh': 'Chinese',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get gallerySectionBadge => 'Badges';
+
+  @override
+  String get gallerySectionOptionsPanel => 'Options panel';
+
+  @override
+  String get gallerySectionPlayerControls => 'Player controls';
+
+  @override
+  String get gallerySampleNew => 'New';
+
+  @override
+  String get gallerySampleUpToDate => 'Up to date';
+
+  @override
+  String get gallerySampleExpires => 'Expires in 5 d';
+
+  @override
+  String get gallerySampleError => 'Error';
 }

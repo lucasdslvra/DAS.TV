@@ -49,6 +49,7 @@ class EnginePlayerService implements PlayerService {
         if (value) _onCompleted();
       }),
       engine.errors.listen(_onError),
+      engine.fatalErrors.listen(_onFatalError),
       engine.position.listen(_onPosition),
       engine.duration.listen((value) {
         _duration = value;
@@ -213,6 +214,16 @@ class EnginePlayerService implements PlayerService {
       _engine.selectSubtitleTrack(trackId);
 
   @override
+  bool get muted => _muted;
+  bool _muted = false;
+
+  @override
+  Future<void> setMuted(bool muted) {
+    _muted = muted;
+    return _engine.setVolume(muted ? 0 : 1);
+  }
+
+  @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
@@ -271,6 +282,14 @@ class EnginePlayerService implements PlayerService {
       case _Phase.opening || _Phase.reconnecting:
         _suspect(kind);
     }
+  }
+
+  /// Erreur définitive (ADR 0014) : échec immédiat, sans reconnexion, même
+  /// si le son joue déjà.
+  void _onFatalError(PlayerFailureKind kind) {
+    if (_media == null || _disposed) return;
+    if (_phase == _Phase.idle || _phase == _Phase.failed) return;
+    _fail(PlayerFailure(kind));
   }
 
   /// Erreur à confirmer : si aucune image n'avance pendant [errorGrace]

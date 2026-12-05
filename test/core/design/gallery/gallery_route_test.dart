@@ -73,6 +73,9 @@ void main() {
         'Bouton icône',
         'Navigation PC',
         "Barre d'onglets",
+        'Badges',
+        "Panneau d'options",
+        'Commandes du lecteur',
         'Icônes',
       ]) {
         expect(find.text(section), findsOneWidget, reason: section);

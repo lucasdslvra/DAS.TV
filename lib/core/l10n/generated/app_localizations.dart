@@ -452,10 +452,10 @@ abstract class AppLocalizations {
   /// **'échec'**
   String get playerStatusFailed;
 
-  /// Erreur de lecture : coupure réseau après 3 tentatives.
+  /// Erreur de lecture : coupure réseau après 3 tentatives de reconnexion (US02).
   ///
   /// In fr, this message translates to:
-  /// **'Le flux est injoignable. Vérifiez la connexion puis réessayez.'**
+  /// **'Connexion perdue. Vérifiez votre réseau ou réessayez.'**
   String get playerFailureNetwork;
 
   /// Erreur de lecture : format ou codec non pris en charge.
@@ -919,6 +919,162 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Journal du soir'**
   String get gallerySampleProgram;
+
+  /// Bouton icône lecture du lecteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture'**
+  String get actionPlay;
+
+  /// Bouton : relancer la lecture après un échec.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get actionRetry;
+
+  /// Bouton : passer le lecteur ou la fenêtre en plein écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plein écran'**
+  String get actionFullscreen;
+
+  /// Bouton icône : rendre la fenêtre en mode normal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le plein écran'**
+  String get actionExitFullscreen;
+
+  /// Bouton icône du lecteur : couper le son.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper le son'**
+  String get actionMute;
+
+  /// Bouton icône du lecteur : rétablir le son.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir le son'**
+  String get actionUnmute;
+
+  /// Bouton icône du lecteur : ouvre le choix des pistes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio et sous-titres'**
+  String get playerAudioAndSubtitles;
+
+  /// Titre du panneau des pistes audio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get playerAudio;
+
+  /// Titre du panneau des sous-titres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-titres'**
+  String get playerSubtitles;
+
+  /// Option : sous-titres désactivés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivés'**
+  String get playerSubtitlesOff;
+
+  /// Panneau audio quand le flux ne propose aucun choix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piste unique'**
+  String get playerNoAudioTracks;
+
+  /// Badge EN DIRECT dans le lecteur (affiché en capitales).
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct'**
+  String get playerLive;
+
+  /// Badge EN DIRECT de l'aperçu PC (affiché en capitales).
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct'**
+  String get playerLiveBadge;
+
+  /// Bouton de zapping vers la chaîne précédente du groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaîne précédente'**
+  String get playerPreviousChannel;
+
+  /// Bouton de zapping vers la chaîne suivante du groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaîne suivante'**
+  String get playerNextChannel;
+
+  /// Aperçu PC de l'écran Direct, avant toute lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une chaîne pour la regarder ici.'**
+  String get livePreviewEmpty;
+
+  /// Toast du lecteur pendant une reconnexion (US02).
+  ///
+  /// In fr, this message translates to:
+  /// **'Flux interrompu · reconnexion ({attempt}/{total})'**
+  String playerReconnecting(int attempt, int total);
+
+  /// Piste sans langue ni titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piste {number}'**
+  String playerTrackNumber(int number);
+
+  /// Nom d'une langue de piste d'après son code ISO 639-1 ; vide si inconnue (le code est alors affiché).
+  ///
+  /// In fr, this message translates to:
+  /// **'{code, select, fr{Français} en{Anglais} de{Allemand} es{Espagnol} it{Italien} pt{Portugais} nl{Néerlandais} ar{Arabe} tr{Turc} pl{Polonais} ru{Russe} ja{Japonais} zh{Chinois} other{}}'**
+  String playerLanguageName(String code);
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges'**
+  String get gallerySectionBadge;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panneau d\'options'**
+  String get gallerySectionOptionsPanel;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes du lecteur'**
+  String get gallerySectionPlayerControls;
+
+  /// Galerie : badge d'exemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau'**
+  String get gallerySampleNew;
+
+  /// Galerie : badge d'état de source.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get gallerySampleUpToDate;
+
+  /// Galerie : badge d'état de source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire dans 5 j'**
+  String get gallerySampleExpires;
+
+  /// Galerie : badge d'état de source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur'**
+  String get gallerySampleError;
 }
 
 class _AppLocalizationsDelegate

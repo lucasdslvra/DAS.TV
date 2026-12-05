@@ -177,6 +177,127 @@ abstract final class VerreMetrics {
   static const double navBarPaddingTop = 12;
   static const double navBarMinHeight = 44;
 
+  // ---- Badge (.v-badge, --live)
+  static const double badgeHeight = 22;
+  static const double badgePaddingX = 8;
+  static const double badgeFontSize = 11;
+
+  /// 14 px de hauteur de ligne à 11 px.
+  static const double badgeLineHeight = 14 / 11;
+  static const FontWeight badgeWeight = FontWeight.w700;
+
+  /// 0.04em.
+  static const double badgeLetterSpacingEm = 0.04;
+  static const double badgeGap = 6;
+
+  /// Point blanc du badge EN DIRECT (`.v-badge--live::before`).
+  static const double badgeLiveDotSize = 6;
+  static const double badgeOutlineWidth = 1;
+
+  // ---- Lecteur (.v-player, .v-transport, .v-zap, .v-scrubber)
+
+  /// Voile du lecteur (`.v-player__shade`) : sombre en bas pour le
+  /// transport, léger en haut pour les boutons.
+  static const LinearGradient playerShade = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [
+      Color(0x99000000),
+      Color(0x00000000),
+      Color(0x00000000),
+      Color(0x59000000),
+    ],
+    stops: [0, 0.45, 0.75, 1],
+  );
+
+  /// Marges des commandes : maquette MO-11 (paysage, encoche comprise) et
+  /// PC-11.
+  static const EdgeInsets playerInsetsMobile = EdgeInsets.fromLTRB(
+    56,
+    20,
+    56,
+    22,
+  );
+  static const EdgeInsets playerInsetsDesktop = EdgeInsets.fromLTRB(
+    48,
+    28,
+    48,
+    36,
+  );
+  static const double playerTopGap = 10;
+  static const double playerBottomGap = 12;
+
+  /// Haut des panneaux d'options sous la barre du haut (PC-11).
+  static const double playerPanelTop = 62;
+  static const double playerPanelWidth = 250;
+
+  static const EdgeInsets transportPaddingMobile = EdgeInsets.symmetric(
+    horizontal: 18,
+    vertical: 16,
+  );
+  static const EdgeInsets transportPaddingDesktop = EdgeInsets.symmetric(
+    horizontal: 22,
+    vertical: 20,
+  );
+  static const double transportGap = 12;
+  static const double transportHeadGap = 12;
+  static const double transportControlsGap = 8;
+  static const double transportKickerFontSize = 12;
+  static const FontWeight transportKickerWeight = FontWeight.w600;
+  static const double transportTitleFontSize = 18;
+  static const double transportTitleLineHeight = 24 / 18;
+  static const double transportTitleFontSizeDesktop = 24;
+  static const double transportTitleLineHeightDesktop = 30 / 24;
+  static const FontWeight transportTitleWeight = FontWeight.w700;
+
+  /// -0.02em.
+  static const double transportTitleLetterSpacingEm = -0.02;
+
+  /// Textes secondaires sur l'image : `rgba(255,255,255,0.72)` et `0.66`.
+  static const double onMediaSecondaryOpacity = 0.72;
+  static const double onMediaTertiaryOpacity = 0.66;
+
+  static const double zapWidthMobile = 200;
+  static const double zapWidthDesktop = 240;
+  static const double zapGap = 8;
+  static const EdgeInsets zapButtonPadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 10,
+  );
+  static const double zapButtonGap = 10;
+  static const double zapLabelFontSize = 11;
+  static const double zapNameFontSize = 13;
+  static const FontWeight zapNameWeight = FontWeight.w600;
+
+  /// Bordure des panneaux sur l'image : `rgba(255,255,255,0.12)`.
+  static const double onMediaBorderOpacity = 0.12;
+
+  // ---- Panneau d'options (.v-panel, .v-option)
+  static const double panelPadding = 16;
+  static const double panelGap = 12;
+  static const double panelTitleFontSize = 15;
+  static const FontWeight panelTitleWeight = FontWeight.w700;
+  static const EdgeInsets optionPadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 10,
+  );
+  static const double optionRadius = 12;
+  static const double optionGap = 10;
+  static const double optionFontSize = 15;
+  static const FontWeight optionSelectedWeight = FontWeight.w600;
+
+  /// Fond de l'option choisie : `rgba(255,255,255,0.12)` ; survol à moitié.
+  static const double optionSelectedOpacity = 0.12;
+  static const double optionHoverOpacity = 0.06;
+
+  // ---- Commandes du lecteur : masquage (fiche Commandes du lecteur)
+
+  /// Les commandes disparaissent après 4 s sans interaction.
+  static const Duration playerControlsTimeout = Duration(seconds: 4);
+
+  /// Durée du fondu d'apparition et de disparition des commandes.
+  static const Duration playerControlsFade = Duration(milliseconds: 200);
+
   // ---- TV (« Adapter aux écrans », fiche Focus TV)
   /// Agrandissement au focus sur TV (`focus-scale` vaut 1.05 ailleurs).
   static const double tvFocusScale = 1.08;
