@@ -25,6 +25,7 @@ En tant qu'utilisateur, je veux adapter l'app à mon fournisseur et à mes préf
 - [ ] « Vider le cache » supprime les logos et affiches en cache disque sans toucher aux sources, favoris et historique, et affiche la place libérée.
 - [ ] « Rapports de plantage » est désactivé par défaut. Activé, il garde localement les 5 derniers rapports (secrets masqués) que l'on peut voir, copier, ou signaler sur GitHub dans un ticket pré-rempli envoyé par l'utilisateur. L'app n'envoie rien d'elle-même.
 - [ ] « À propos » affiche la version, « PhoneTv ne fournit aucun contenu. » et ouvre l'écran des licences open source.
+- [ ] L'écran des licences liste aussi les bibliothèques natives, que `showLicensePage` ne voit pas : mpv (LGPL-2.1), FFmpeg (LGPL-3.0) et leurs dépendances (libass, freetype, fribidi, harfbuzz, libpng, uchardet, mbedtls, dav1d, libxml2), enregistrées dans `LicenseRegistry` ([ADR 0010](../adr/0010-licence-du-projet.md)).
 
 ## Règles de gestion
 
@@ -45,6 +46,7 @@ Table `settings` ([ADR 0003](../adr/0003-reglages-dans-drift.md)) : `user_agent`
 ## Notes techniques
 
 - Rapports de plantage : [ADR 0005](../adr/0005-rapports-de-plantage-locaux.md). Lien GitHub ouvert par `url_launcher` ([ADR 0004](../adr/0004-dependances-hors-stack.md)) ; contenu tronqué pour tenir dans l'URL du ticket.
+- Licences natives : textes embarqués en assets et ajoutés par `LicenseRegistry.addLicense` au démarrage ([ADR 0010](../adr/0010-licence-du-projet.md)).
 - Langue audio : comparaison sur le code de langue de la piste (ISO 639) ; sans code, aucune sélection forcée.
 - Réglages des maquettes qui relèvent d'autres US : « Préfixes films et séries » et « Limite du cache » (US06, v1.2), « Épisode suivant automatique » (US07), « Lancer la dernière chaîne au démarrage » (US10), « Rechercher une mise à jour » (US17), « Sources » (US11), « Guide des programmes » (US04).
 
@@ -64,3 +66,4 @@ Table `settings` ([ADR 0003](../adr/0003-reglages-dans-drift.md)) : `user_agent`
 | Vider le cache | unitaire (dossier temporaire) | `test/features/settings/data/cache_cleaner_test.dart` |
 | Rapports de plantage locaux, masqués | unitaire (écriture, rotation à 5, masquage) | `test/features/settings/data/crash_report_store_test.dart` |
 | À propos et licences | widget | `test/features/settings/presentation/about_test.dart` |
+| Licences natives (mpv, FFmpeg et dépendances) | unitaire (`LicenseRegistry.licenses` contient les paquets attendus) | `test/features/settings/presentation/native_licenses_test.dart` |
