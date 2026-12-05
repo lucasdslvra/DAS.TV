@@ -32,13 +32,13 @@ void main() {
   });
 
   test('une installation neuve crée exactement le schéma exporté', () async {
-    final schema = await verifier.schemaAt(1);
+    final schema = await verifier.schemaAt(_current);
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
-    await verifier.migrateAndValidate(db, 1);
+    await verifier.migrateAndValidate(db, _current);
   });
 
-  test('une base v1 existante s\'ouvre sans migration ni perte', () async {
+  test('une base v1 existante s\'ouvre après migration, sans perte', () async {
     final schema = await verifier.schemaAt(1);
     schema.rawDatabase.execute(
       "INSERT INTO sources (nom, type, url) VALUES ('A', 'm3u', 'http://p.test')",
@@ -80,19 +80,19 @@ void main() {
     });
 
     test('une étape manquante laisse la base intacte', () async {
-      final schema = await verifier.schemaAt(1);
+      final schema = await verifier.schemaAt(_current);
       schema.rawDatabase
         ..execute(
           "INSERT INTO sources (nom, type, url) VALUES ('A', 'm3u', 'http://p.test')",
         )
-        ..execute('PRAGMA user_version = 1');
-      final db = _AppDatabaseV2(schema.newConnection());
+        ..execute('PRAGMA user_version = $_current');
+      final db = _AppDatabaseNext(schema.newConnection());
       addTearDown(db.close);
 
       await expectLater(db.select(db.sources).get(), throwsStateError);
 
       expect(schema.rawDatabase.select('PRAGMA user_version').single.values, [
-        1,
+        _current,
       ]);
       expect(
         schema.rawDatabase.select('SELECT nom FROM sources'),
@@ -101,11 +101,11 @@ void main() {
     });
 
     test('la migration d\'une version à la suivante s\'applique', () async {
-      final schema = await verifier.schemaAt(1);
-      final db = _AppDatabaseV2(
+      final schema = await verifier.schemaAt(_current);
+      final db = _AppDatabaseNext(
         schema.newConnection(),
         steps: {
-          1: (m) => m.database.customStatement(
+          _current: (m) => m.database.customStatement(
             'CREATE TABLE migration_probe (id INTEGER PRIMARY KEY)',
           ),
         },
@@ -119,17 +119,21 @@ void main() {
       );
       expect(probe, hasLength(1));
       expect(schema.rawDatabase.select('PRAGMA user_version').single.values, [
-        2,
+        _current + 1,
       ]);
     });
   });
 }
 
-/// Version 2 fictive de la base, pour éprouver la stratégie de migration.
-class _AppDatabaseV2 extends AppDatabase {
-  _AppDatabaseV2(super.executor, {Map<int, MigrationStep>? steps})
+/// Dernière version exportée du schéma.
+final int _current = GeneratedHelper.versions.last;
+
+/// Version suivante fictive de la base, pour éprouver la stratégie de
+/// migration.
+class _AppDatabaseNext extends AppDatabase {
+  _AppDatabaseNext(super.executor, {Map<int, MigrationStep>? steps})
     : super(migrationSteps: steps ?? const {});
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => _current + 1;
 }

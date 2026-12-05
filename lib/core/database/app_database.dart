@@ -42,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   final Map<int, MigrationStep> _migrationSteps;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
