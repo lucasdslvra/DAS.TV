@@ -15,7 +15,7 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 | [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | Terminé | `feat/t02-theme-verre` | Inclut VIcon et le socle VFocusable ; ADR 0006 ; `accent` clair passé à `#0066cc` |
 | [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | Terminé | `feat/t03-prototype-lecture` | Clôturé le 04/12/2026, CI verte ; essais réels sur les 4 plateformes encore à consigner (tableau ci-dessous) ; ADR 0007, 0008 ; minSdk 24 |
 | [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | En revue | `feat/t04-socle-donnees` (non poussée) | Inclut la table `settings` ; ADR 0009 ; reste le coffre sur les 4 plateformes (tableau ci-dessous) |
-| [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | À faire | | |
+| [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | En revue | `feat/t06-licence-libmpv` (non poussée) | Binaires LGPL sur Android, iOS, Windows (FFmpeg LGPL v3+) ; libmpv système GPL sur Linux ; projet sous MIT ; ADR 0010 |
 | [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | Terminé | `feat/t07-prototype-import-10000` (non poussée) | Route `/dev/import` ; 2,2 à 3,4 s et 51 i/s sans gel sur Galaxy S8+ (tableau ci-dessous) ; 60 i/s strict reporté à US01 |
 
 ### Lecture par plateforme (T03)
@@ -132,11 +132,12 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
 - Guide d'installation iOS dans le README et source AltStore : jalon 3.
 - Mention « Cette application ne fournit aucun contenu. » dans le README du repo.
+- README : section Licence (MIT, avec renvoi aux licences LGPL de libmpv et FFmpeg, ADR 0010) ; le README est encore celui de `flutter create`.
 - Picture-in-picture et synchronisation multi-appareils : P2, plus tard.
 - Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
 - Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
-- Questions ouvertes de la spec : IPA iOS dès la v1.0 ? licence GPL-3.0 ou MIT (T06) ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
+- Questions ouvertes de la spec : IPA iOS dès la v1.0 ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
 - Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
 - RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
 - Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).
@@ -148,3 +149,6 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US01 : viser 60 i/s strict pendant l'import (T07 : 51 i/s sur Galaxy S8+). Sortir tout l'import de l'isolate principal : parsing et insertion dans l'isolate de la base (`computeWithDatabase` de drift), playlist transmise en octets par `TransferableTypedData` (sans copie) ; puis refaire la mesure avec la vraie barre de progression.
 - US01 : une même URL deux fois dans une playlist viole la clé (source, URL) et fait échouer tout l'import (T07) : dédoublonner au parsing (première occurrence gardée, doublons comptés dans le rapport).
 - US01 : compléter `parseM3u` (guillemets manquants, `url-tvg` / `x-tvg-url`, entrées sans URL comptées, classement RG7) et décider du nom d'une entrée sans titre ni `tvg-name` (aujourd'hui vide, jamais l'URL).
+- US15 : l'écran Licences (`showLicensePage`) ne voit que les paquets Dart ; enregistrer dans `LicenseRegistry` les textes LGPL-2.1 de mpv, LGPL-3.0 de FFmpeg et ceux des dépendances natives (libass, freetype, fribidi, harfbuzz, libpng, uchardet, mbedtls, dav1d, libxml2) (ADR 0010).
+- T05 : joindre à chaque release un fichier de mentions tierces (textes LGPL, liens vers les sources exactes des binaires libmpv : `libmpv-android-video-build` v1.1.7, `libmpv-darwin-build` v0.6.0, `libmpv-win32-video-build` 2023-09-24). Si l'AppImage embarque la libmpv d'Ubuntu (GPL), y joindre le texte GPL-2.0 et le lien vers ses sources, ou compiler une libmpv avec `-Dgpl=false` (ADR 0010).
+- Montée de version de `media_kit_libs_*` : refaire le relevé de licence sur les nouveaux binaires avant de fusionner (commande dans l'ADR 0010) ; à automatiser en CI si le coût reste faible.
