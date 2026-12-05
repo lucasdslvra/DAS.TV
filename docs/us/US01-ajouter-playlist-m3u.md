@@ -1,6 +1,6 @@
 # US01 — Ajouter une playlist M3U
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,10 +8,10 @@ En tant qu'utilisateur, je veux coller l'URL de ma playlist pour retrouver mes c
 
 ## Critères d'acceptation
 
-- [ ] Une URL valide affiche les chaînes groupées par `group-title`.
-- [ ] Un fichier local .m3u ou .m3u8 est accepté.
-- [ ] Une URL injoignable ou un contenu non M3U affiche une erreur claire, sans plantage.
-- [ ] L'interface reste fluide pendant l'import (barre de progression).
+- [x] Une URL valide affiche les chaînes groupées par `group-title`.
+- [x] Un fichier local .m3u ou .m3u8 est accepté.
+- [x] Une URL injoignable ou un contenu non M3U affiche une erreur claire, sans plantage.
+- [x] L'interface reste fluide pendant l'import (barre de progression).
 
 ## Règles de gestion
 
@@ -56,6 +56,16 @@ L'écran Bienvenue (`PC-01`, `MO-01`) relève de US13.
 - Source « fichier local » : contenu importé en base ; RG4 ne s'applique pas ; « Rafraîchir » redemande le fichier.
 - En-têtes `#EXTVLCOPT` stockés sur la chaîne ; priorité : chaîne, puis source, puis réglage par défaut (US15).
 - Nom proposé par défaut : l'hôte de l'URL (sans identifiants) ou le nom du fichier, suffixé « (2) », « (3) »… s'il est déjà pris.
+
+### Décisions (05/12/2026)
+
+- Entrée sans titre ni `tvg-name` : nommée d'après son `tvg-id`, sinon « Chaîne N » (N = position dans la playlist). Jamais l'URL.
+- Source « fichier local » : `url = file:///<nom du fichier>`, sans migration.
+- Playlist qui ne contient que des films et séries : refusée (« Cette playlist ne contient que des films et séries, disponibles dans une prochaine version. »). Playlist sans aucune entrée : refusée aussi.
+- Contenu non M3U : refusé, sauf s'il commence par `#EXTM3U` ou contient un `#EXTINF` dans ses 20 premières lignes non vides.
+- PC, écran Direct : colonne de liste (460 px au plus), rien à droite avant US02.
+- Annulation possible pendant le téléchargement seulement.
+- Import hors de l'isolate principal et cache disque des logos : [ADR 0011](../adr/0011-import-m3u-hors-isolate-principal.md).
 
 ## Hors périmètre
 
