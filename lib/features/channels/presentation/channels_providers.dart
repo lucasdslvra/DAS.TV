@@ -5,11 +5,20 @@ import '../../../core/network/logo_cache.dart';
 import '../../../core/network/network_provider.dart';
 import '../domain/channel.dart';
 import '../domain/channel_repository.dart';
+import '../domain/history_repository.dart';
 
 /// Fourni par `app/providers.dart` (drift), ou par une doublure en test.
 final channelRepositoryProvider = Provider<ChannelRepository>(
   (ref) => throw UnimplementedError(
     'channelRepositoryProvider : fourni par appProviderOverrides '
+    '(app/providers.dart).',
+  ),
+);
+
+/// Fourni par `app/providers.dart` (drift), ou par une doublure en test.
+final historyRepositoryProvider = Provider<HistoryRepository>(
+  (ref) => throw UnimplementedError(
+    'historyRepositoryProvider : fourni par appProviderOverrides '
     '(app/providers.dart).',
   ),
 );

@@ -130,4 +130,27 @@ void main() {
       expect(await repository.watchGroups().first, hasLength(8));
     });
   });
+
+  group('En-têtes HTTP du flux (US02)', () {
+    test('chaîne (#EXTVLCOPT), puis source, sinon rien', () async {
+      await DriftPlaylistImporter(db).importNewSource(
+        draft: const M3uSourceDraft(
+          name: 'Maison',
+          url: 'http://playlist.example.test/maison.m3u',
+          userAgent: 'Source-Test/2.0',
+        ),
+        bytes: fixtureBytes('valide.m3u'),
+        untitledName: 'Chaîne {n}',
+      );
+      final channels = await repository
+          .watchChannels(const AllChannels())
+          .first;
+      final horizon = channels.firstWhere((c) => c.name == 'Horizon Sport');
+      expect(horizon.userAgent, 'Lecteur-Test/1.0');
+      expect(horizon.referer, 'http://portail.example.test/');
+      final atlas = channels.firstWhere((c) => c.name == 'Atlas Info');
+      expect(atlas.userAgent, 'Source-Test/2.0');
+      expect(atlas.referer, isNull);
+    });
+  });
 }

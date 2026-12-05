@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/network/source_headers.dart';
 import '../domain/channel.dart';
 import '../domain/channel_repository.dart';
 
@@ -28,11 +29,7 @@ final class DriftChannelRepository implements ChannelRepository {
     final channels = _db.channels;
     final query =
         _db.select(channels).join([
-            innerJoin(
-              _db.sources,
-              _db.sources.id.equalsExp(channels.sourceId),
-              useColumns: false,
-            ),
+            innerJoin(_db.sources, _db.sources.id.equalsExp(channels.sourceId)),
           ])
           ..where(_db.sources.active.equals(true))
           ..orderBy([
@@ -47,7 +44,10 @@ final class DriftChannelRepository implements ChannelRepository {
       );
     }
     return query.watch().map(
-      (rows) => [for (final row in rows) _channel(row.readTable(channels))],
+      (rows) => [
+        for (final row in rows)
+          _channel(row.readTable(channels), row.readTable(_db.sources)),
+      ],
     );
   }
 
@@ -67,13 +67,26 @@ final class DriftChannelRepository implements ChannelRepository {
     return query.watchSingle().map((row) => row.read(count) ?? 0);
   }
 
-  static Channel _channel(ChannelRow row) => Channel(
-    sourceId: row.sourceId,
-    streamUrl: row.streamUrl,
-    name: row.nom,
-    position: row.position,
-    group: row.groupe,
-    logo: row.logo,
-    tvgId: row.tvgId,
-  );
+  /// En-têtes de la chaîne (`#EXTVLCOPT`), à défaut ceux de la source
+  /// (décision US02) ; le réglage par défaut s'applique à la lecture.
+  static Channel _channel(ChannelRow row, SourceRow source) {
+    final headers =
+        SourceHeaders(
+          userAgent: source.userAgent,
+          referer: source.referer,
+        ).overriddenBy(
+          SourceHeaders(userAgent: row.userAgent, referer: row.referer),
+        );
+    return Channel(
+      sourceId: row.sourceId,
+      streamUrl: row.streamUrl,
+      name: row.nom,
+      position: row.position,
+      group: row.groupe,
+      logo: row.logo,
+      tvgId: row.tvgId,
+      userAgent: headers.userAgent,
+      referer: headers.referer,
+    );
+  }
 }
