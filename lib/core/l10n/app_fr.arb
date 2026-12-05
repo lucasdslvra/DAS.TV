@@ -46,7 +46,7 @@
   },
   "actionAddFavorite": "Ajouter aux favoris",
   "@actionAddFavorite": {
-    "description": "Bouton icône pour ajouter une chaîne aux favoris."
+    "description": "Bouton cœur : la chaîne n'est pas favorite."
   },
   "actionPause": "Pause",
   "@actionPause": {
@@ -789,5 +789,64 @@
   "gallerySampleError": "Erreur",
   "@gallerySampleError": {
     "description": "Galerie : badge d'état de source."
+  },
+  "channelsSearch": "Rechercher une chaîne",
+  "@channelsSearch": {
+    "description": "Champ de recherche de l'écran Direct : libellé lu et texte indicatif (US03)."
+  },
+  "actionClearSearch": "Effacer la recherche",
+  "@actionClearSearch": {
+    "description": "Bouton d'effacement du champ de recherche."
+  },
+  "channelsFavorites": "Favoris",
+  "@channelsFavorites": {
+    "description": "Chip : chaînes favorites (US03)."
+  },
+  "actionRemoveFavorite": "Retirer des favoris",
+  "@actionRemoveFavorite": {
+    "description": "Bouton cœur plein : la chaîne est favorite."
+  },
+  "channelsNoResultsTitle": "Aucun résultat",
+  "@channelsNoResultsTitle": {
+    "description": "Recherche sans résultat : titre."
+  },
+  "channelsNoResultsText": "Aucune chaîne ne correspond à « {query} ».",
+  "@channelsNoResultsText": {
+    "description": "Recherche sans résultat : texte.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFavoritesEmptyTitle": "Pas encore de favoris",
+  "@channelsFavoritesEmptyTitle": {
+    "description": "Onglet Favoris vide : titre."
+  },
+  "channelsFavoritesEmptyText": "Touchez le cœur pendant la lecture d'une chaîne : elle apparaîtra ici.",
+  "@channelsFavoritesEmptyText": {
+    "description": "Onglet Favoris vide : texte."
+  },
+  "channelsSearchResults": "{count, plural, =0{Aucun résultat} =1{1 résultat} other{{count} résultats}}",
+  "@channelsSearchResults": {
+    "description": "Nombre de résultats annoncé aux lecteurs d'écran.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gallerySectionSearch": "Recherche",
+  "@gallerySectionSearch": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionEmptyState": "État vide",
+  "@gallerySectionEmptyState": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySampleNoContent": "Cette application ne fournit aucun contenu.",
+  "@gallerySampleNoContent": {
+    "description": "Galerie : note d'un état vide (premier lancement, US13)."
   }
 }

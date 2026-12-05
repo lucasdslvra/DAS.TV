@@ -11,6 +11,7 @@ import '../widgets/v_button.dart';
 import '../widgets/v_channel_logo.dart';
 import '../widgets/v_channel_row.dart';
 import '../widgets/v_chips.dart';
+import '../widgets/v_empty_state.dart';
 import '../widgets/v_field.dart';
 import '../widgets/v_icon.dart';
 import '../widgets/v_icon_button.dart';
@@ -18,6 +19,7 @@ import '../widgets/v_mobile_header.dart';
 import '../widgets/v_options_panel.dart';
 import '../widgets/v_player_controls.dart';
 import '../widgets/v_progress.dart';
+import '../widgets/v_search_field.dart';
 import '../widgets/v_toast.dart';
 
 /// Noms fictifs de la charte : aucun nom de chaîne réel.
@@ -130,6 +132,101 @@ class GalleryFieldSamples extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Recherche : compacte vide, compacte remplie, grande (fiche Recherche,
+/// US03).
+class GallerySearchSamples extends StatelessWidget {
+  const GallerySearchSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _labelled(
+            context,
+            'compact',
+            VSearchField(
+              label: l10n.channelsSearch,
+              placeholder: l10n.channelsSearch,
+              clearLabel: l10n.actionClearSearch,
+            ),
+          ),
+          _labelled(
+            context,
+            'compact',
+            VSearchField(
+              label: l10n.channelsSearch,
+              clearLabel: l10n.actionClearSearch,
+              controller: TextEditingController(text: _sampleChannels[1]),
+            ),
+          ),
+          SizedBox(height: space.s2),
+          _labelled(
+            context,
+            'large',
+            VSearchField(
+              label: l10n.channelsSearch,
+              placeholder: l10n.channelsSearch,
+              clearLabel: l10n.actionClearSearch,
+              size: VSearchFieldSize.large,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// États vides : sans action et avec actions (fiche État vide, US03).
+class GalleryEmptyStateSamples extends StatelessWidget {
+  const GalleryEmptyStateSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: context.verre.space.s10,
+      runSpacing: context.verre.space.s10,
+      children: [
+        SizedBox(
+          width: _phoneWidth,
+          child: VEmptyState(
+            icon: VIcons.heart,
+            title: l10n.channelsFavoritesEmptyTitle,
+            text: l10n.channelsFavoritesEmptyText,
+          ),
+        ),
+        SizedBox(
+          width: _phoneWidth,
+          child: VEmptyState(
+            icon: VIcons.live,
+            title: l10n.channelsEmpty,
+            actions: [
+              VButton(
+                label: l10n.gallerySampleAddSource,
+                icon: VIcons.plus,
+                block: true,
+                onPressed: () {},
+              ),
+              VButton(
+                label: l10n.gallerySampleUseXtream,
+                variant: VButtonVariant.plain,
+                block: true,
+                onPressed: () {},
+              ),
+            ],
+            note: l10n.gallerySampleNoContent,
+          ),
+        ),
+      ],
     );
   }
 }

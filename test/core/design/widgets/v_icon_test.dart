@@ -10,8 +10,9 @@ import '../verre_harness.dart';
 
 void main() {
   group('VIcon (T02, fiche Icônes)', () {
-    test('les 34 icônes de la fiche ont leur SVG en trait currentColor', () {
-      expect(VIcons.values, hasLength(34));
+    test('les 34 icônes de la fiche, plus le cœur plein (US03), ont leur '
+        'SVG en trait currentColor', () {
+      expect(VIcons.values, hasLength(35));
       for (final icon in VIcons.values) {
         final file = File(icon.assetPath);
         expect(file.existsSync(), isTrue, reason: icon.assetPath);
@@ -21,6 +22,18 @@ void main() {
         expect(svg, contains('stroke-width="2"'), reason: icon.name);
         expect(svg, contains('stroke-linecap="round"'), reason: icon.name);
       }
+    });
+
+    test('cœur plein : même tracé que le cœur, rempli (PC-05, US03)', () {
+      String path(VIcons icon) =>
+          RegExp(r'<path d="([^"]+)"')
+              .firstMatch(File(icon.assetPath).readAsStringSync())!
+              .group(1)!;
+      expect(path(VIcons.heartFill), path(VIcons.heart));
+      expect(
+        File(VIcons.heartFill.assetPath).readAsStringSync(),
+        contains('fill="currentColor"'),
+      );
     });
 
     test('aucun SVG orphelin dans assets/icons/', () {

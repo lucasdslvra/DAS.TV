@@ -164,7 +164,7 @@ abstract class AppLocalizations {
   /// **'Réglages'**
   String get actionSettings;
 
-  /// Bouton icône pour ajouter une chaîne aux favoris.
+  /// Bouton cœur : la chaîne n'est pas favorite.
   ///
   /// In fr, this message translates to:
   /// **'Ajouter aux favoris'**
@@ -1075,6 +1075,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Erreur'**
   String get gallerySampleError;
+
+  /// Champ de recherche de l'écran Direct : libellé lu et texte indicatif (US03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une chaîne'**
+  String get channelsSearch;
+
+  /// Bouton d'effacement du champ de recherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la recherche'**
+  String get actionClearSearch;
+
+  /// Chip : chaînes favorites (US03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get channelsFavorites;
+
+  /// Bouton cœur plein : la chaîne est favorite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer des favoris'**
+  String get actionRemoveFavorite;
+
+  /// Recherche sans résultat : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get channelsNoResultsTitle;
+
+  /// Recherche sans résultat : texte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune chaîne ne correspond à « {query} ».'**
+  String channelsNoResultsText(String query);
+
+  /// Onglet Favoris vide : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de favoris'**
+  String get channelsFavoritesEmptyTitle;
+
+  /// Onglet Favoris vide : texte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le cœur pendant la lecture d\'une chaîne : elle apparaîtra ici.'**
+  String get channelsFavoritesEmptyText;
+
+  /// Nombre de résultats annoncé aux lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun résultat} =1{1 résultat} other{{count} résultats}}'**
+  String channelsSearchResults(int count);
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche'**
+  String get gallerySectionSearch;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'État vide'**
+  String get gallerySectionEmptyState;
+
+  /// Galerie : note d'un état vide (premier lancement, US13).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette application ne fournit aucun contenu.'**
+  String get gallerySampleNoContent;
 }
 
 class _AppLocalizationsDelegate
