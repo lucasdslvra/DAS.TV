@@ -62,8 +62,8 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | En revue | `feat/us01-ajouter-playlist-m3u` (non poussée) | Films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; reste la mesure 60 i/s sur Galaxy S8+ (tableau T07) |
 | [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | À faire | | US ajoutée |
 | [US14](us/US14-accueil.md) | Accueil et navigation principale | À faire | | US ajoutée ; pose le shell de navigation |
-| [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | En revue | `feat/us02-regarder-une-chaine` (non poussée) | ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
-| [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | À faire | | |
+| [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
+| [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | En revue | `feat/us03-retrouver-mes-chaines` (non poussée) | ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
 | [US16](us/US16-recherche-globale.md) | Recherche globale | À faire | | US ajoutée ; chaînes seulement au MVP |
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | À faire | | US ajoutée |
 | [US15](us/US15-reglages.md) | Régler l'application | À faire | | US ajoutée |
@@ -142,11 +142,17 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Écran Direct PC | Liste + aperçu (PC-05) | Aperçu à droite si la place le permet (liste 380 à 460 px + 40 + aperçu 520 px au moins) ; sinon liste seule et un clic ouvre le plein écran | US01, US02 |
 | Numéros de chaîne | PC-05 et PC-11 les affichent | Pas de numéro au MVP : rien ne les porte en base (`tvg-chno` non lu) | US02 |
 | Bouton Volume (PC-11) | Bouton sans réglage décrit | Couper ou rétablir le son, sur PC seulement ; sans icône « son coupé » dans la fiche Icônes, le bouton passe en blanc inversé quand le son est coupé | US02 |
-| Lecteur sans guide (avant US04) | Titre du programme, horaires et barre de temps | Titre = nom de la chaîne, sur-titre = groupe, badge DIRECT seul ; boutons Guide et Favoris masqués jusqu'à US04 et US03 | US02 |
+| Lecteur sans guide (avant US04) | Titre du programme, horaires et barre de temps | Titre = nom de la chaîne, sur-titre = groupe, badge DIRECT seul ; bouton Guide masqué jusqu'à US04 (Favoris ajouté par US03) | US02, US03 |
 | Écriture de l'historique | « Chaque lecture » | À la première image, pas à l'ouverture ; une ligne par chaîne, 50 au plus | US02, ADR 0012 |
 | Glisser sur mobile | « Glisser haut/bas = zapping » | Vers le haut = chaîne suivante, vers le bas = précédente | US02 |
 | Plein écran PC | « Plein écran » | Le lecteur couvre la fenêtre et la passe en plein écran natif ; son bouton ne bascule que la fenêtre ; Échap ou Fermer revient à l'aperçu sans couper la lecture | US02, ADR 0012 |
 | Logos de chaîne | « Cache disque » | `LogoCache` maison (hachage FNV-1a, 6 téléchargements simultanés), sans dépendance | ADR 0011, US01 |
+| Recherche de chaînes | « FTS5 sur nom » | `LIKE` sur `nom_normalise` (sous-chaîne, accents et casse ignorés) ; FTS5 gardée pour US16 | US03, ADR 0016 |
+| Normalisation des noms | Minuscules, sans accents | Plus de lettres latines et accents combinants ; migration 1 → 2 qui recalcule `nom_normalise` | US03, ADR 0016 |
+| Champ de recherche de Direct | Texte indicatif « Chaînes, programmes » (PC-05, MO-05) | « Rechercher une chaîne » tant que les programmes ne sont pas cherchables (US04) | US03 |
+| Favoris sur mobile | MO-05 et MO-11 sans bouton favori | Cœur dans le transport du lecteur mobile, comme PC-11 | US03 |
+| Chips de Direct | Maquettes : « Favoris » choisi | « Favoris » en premier, « Toutes » choisi par défaut ; choisir un chip efface la recherche | US03 |
+| Icône cœur plein | Fiche Icônes : cœur en trait seulement | `heartFill`, même tracé rempli, comme « Retirer des favoris » dans PC-05 | US03 |
 | Focus PC des éléments posés dans un conteneur | `focus-scale` et `shadow-focus` partout (CLAUDE.md) | Segment, chip et en-tête « Options avancées » ne grandissent pas (ils débordaient de leur piste ou de leur carte, et la rangée de chips rogne) : survol en `surface-2`, focus clavier en liseré `accent` 2 px (`vInsetFocusBorder`). La fiche Chips ne prévoit d'agrandissement qu'en TV, qui reste à faire au jalon 4 | US01 |
 
 ## À traiter
@@ -173,9 +179,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Triggers FTS5 pendant l'import : gardés (T07, environ 0,2 s d'insertion pour 10 000 chaînes sur PC) ; à revoir seulement si la mesure sur l'appareil de référence dépasse le budget (désactiver puis `rebuild`).
 - US01 : mesurer à la main l'import de 10 000 entrées avec la vraie barre de progression sur Galaxy S8+ (`flutter run --profile -d <appareil>`, « Ajouter une source » avec un fichier de 10 000 entrées, DevTools) et compléter le tableau T07 ; objectif 60 i/s.
 - US15 : « Vider le cache » doit vider aussi `<cache de l'app>/logos` (ADR 0011).
-- US03 : chip « Favoris » dans la barre de groupes de l'écran Direct (maquettes PC-05, MO-05).
 - US04 : programme en cours dans l'écran Direct, l'aperçu PC et le lecteur (titre, horaires, barre de temps de PC-11, « Ensuite »), bouton Guide du lecteur.
-- US03 : bouton Favoris dans le lecteur (PC-11) et l'aperçu (PC-05).
 - Numéros de chaîne (PC-05, PC-11) : lire `tvg-chno` à l'import (colonne et migration) ; aucune US ne le prévoit.
 - Icône « son coupé » : absente de la fiche Icônes ; à ajouter si la variante pleine du bouton Volume ne suffit pas (US02).
 - US02 : mesurer à la main sur Galaxy S8+ le démarrage d'une chaîne et la mémoire pendant un flux 1080p, compléter le tableau US02.
@@ -183,3 +187,6 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - media_kit_video corrigé (`third_party/`, ADR 0015) : retirer la copie quand une version publiée contient les PR amont #1466 (affichage EGL) et #1497 (dessin logiciel, proposée par dastv).
 - Lecteur TV (jalon 4) : OK = bandeau d'infos, ← = liste des chaînes en surimpression (TV-11), tailles `.v-tv` du transport et du panneau d'options.
 - Route `/dev/import` (T07) : peut être retirée quand la mesure US01 sur appareil sera faite.
+- US16 : décider l'usage de la table FTS5 `channels_fts` (classement par pertinence, programmes) ou la retirer avec ses triggers, ce qui allège l'import (ADR 0016).
+- US03 : mesurer sur Galaxy S8+ une recherche sur 10 000 chaînes (objectif : moins de 50 ms, ADR 0016).
+- Mise en avant du terme cherché dans les lignes de résultat : ni la fiche Ligne de chaîne ni la fiche Recherche ne la prévoient.
