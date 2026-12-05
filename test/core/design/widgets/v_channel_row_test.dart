@@ -1,0 +1,110 @@
+import 'package:dastv/core/design/theme/verre_theme.dart';
+import 'package:dastv/core/design/widgets/v_channel_logo.dart';
+import 'package:dastv/core/design/widgets/v_channel_row.dart';
+import 'package:dastv/core/design/widgets/v_focusable.dart';
+import 'package:dastv/core/design/widgets/v_progress.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../verre_harness.dart';
+
+Widget _row({
+  bool playing = false,
+  bool card = false,
+  bool separator = true,
+  VoidCallback? onPressed,
+  String? subtitle,
+  double? progress,
+}) => SizedBox(
+  width: 400,
+  child: VChannelRow(
+    name: 'Canal Nord',
+    logo: const VChannelLogo(name: 'Canal Nord'),
+    playing: playing,
+    card: card,
+    showSeparator: separator,
+    onPressed: onPressed,
+    subtitle: subtitle,
+    progress: progress,
+    endTime: subtitle == null ? null : '21:10',
+  ),
+);
+
+void main() {
+  const colors = VerreTheme.dark;
+
+  group('VChannelRow (US01, fiche Ligne de chaîne)', () {
+    testWidgets('logo et nom ; programme et progression facultatifs', (
+      tester,
+    ) async {
+      await tester.pumpWidget(verreHarness(_row()));
+      expect(find.text('Canal Nord'), findsOneWidget);
+      expect(find.byType(VChannelLogo), findsOneWidget);
+      expect(find.byType(VProgress), findsNothing);
+
+      await tester.pumpWidget(
+        verreHarness(_row(subtitle: 'Journal du soir', progress: 0.7)),
+      );
+      expect(find.text('Journal du soir'), findsOneWidget);
+      expect(find.text('21:10'), findsOneWidget);
+      expect(find.byType(VProgress), findsOneWidget);
+    });
+
+    testWidgets('chaîne en lecture : nom en accent', (tester) async {
+      await tester.pumpWidget(verreHarness(_row(playing: true)));
+      expect(
+        tester.widget<Text>(find.text('Canal Nord')).style!.color,
+        colors.colors.accent,
+      );
+    });
+
+    testWidgets('filet séparateur, sauf dernière ligne et variante carte', (
+      tester,
+    ) async {
+      Border? border() => tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(VChannelRow),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => (box.decoration as BoxDecoration).border)
+          .whereType<Border>()
+          .firstOrNull;
+
+      await tester.pumpWidget(verreHarness(_row()));
+      expect(border()!.bottom.color, colors.colors.separator);
+      await tester.pumpWidget(verreHarness(_row(separator: false)));
+      expect(border(), isNull);
+      await tester.pumpWidget(verreHarness(_row(card: true)));
+      expect(border(), isNull);
+    });
+
+    testWidgets('carte : fond surface-1 au focus, sans agrandissement', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        verreHarness(VFocusPreview(child: _row(card: true, onPressed: () {}))),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        backgroundsOf(tester, find.byType(VChannelRow)),
+        contains(colors.colors.surface1),
+      );
+      expect(focusScaleOf(tester, find.byType(VChannelRow)), 1);
+    });
+
+    testWidgets('appui et libellé sémantique', (tester) async {
+      var pressed = 0;
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(verreHarness(_row(onPressed: () => pressed++)));
+      await tester.tap(find.byType(VChannelRow));
+      expect(pressed, 1);
+      expect(
+        semanticsOf(tester, find.byType(VChannelRow)).label,
+        contains('Canal Nord'),
+      );
+      semantics.dispose();
+    });
+  });
+}

@@ -1,0 +1,248 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/verre_context.dart';
+import '../theme/verre_metrics.dart';
+import 'v_focusable.dart';
+
+/// Rangée défilante de chips de filtre (fiche Chips) : un chip par groupe
+/// de la playlist, précédés de « Toutes » (et de « Favoris » avec US03).
+/// Le chip choisi passe en blanc inversé.
+class VChips extends StatelessWidget {
+  const VChips({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onSelected,
+    this.semanticLabel,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final List<String> labels;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  /// Nom du groupe de filtres pour les lecteurs d'écran.
+  final String? semanticLabel;
+
+  /// Marges intérieures de la zone défilante (marge de page).
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.verre.space;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: FocusTraversalGroup(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: padding,
+          child: Row(
+            children: [
+              for (var i = 0; i < labels.length; i++) ...[
+                if (i > 0) SizedBox(width: space.s2),
+                VChip(
+                  label: labels[i],
+                  selected: i == selectedIndex,
+                  onPressed: () => onSelected(i),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Un chip de filtre (`.v-chip`).
+class VChip extends StatelessWidget {
+  const VChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final radius = BorderRadius.circular(verre.radius.full);
+    final foreground = selected ? colors.inverseText : colors.textPrimary;
+    // Dans une rangée défilante qui rogne : pas d'agrandissement (décision
+    // US01 ; la fiche n'en prévoit qu'en TV, `.v-tv .v-chip.is-focused`).
+    return VFocusable(
+      onPressed: onPressed,
+      borderRadius: radius,
+      selected: selected,
+      focusScale: 1,
+      showShadow: false,
+      builder: (context, state) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected
+              ? colors.inverseBg
+              : state.highlighted
+              ? colors.surface2
+              : colors.surface1,
+          borderRadius: radius,
+          border: vInsetFocusBorder(verre, state),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: VerreMetrics.chipHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: VerreMetrics.chipPaddingX,
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: verre.text.callout.copyWith(
+                  fontSize: VerreMetrics.chipFontSize,
+                  fontWeight: selected
+                      ? VerreMetrics.chipSelectedWeight
+                      : VerreMetrics.chipWeight,
+                  color: foreground,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Contrôle segmenté (fiche Chips) : 2 à 4 vues exclusives, comme
+/// « Playlist M3U / Fichier local ».
+class VSegmented extends StatelessWidget {
+  const VSegmented({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onSelected,
+    this.semanticLabel,
+    this.expand = true,
+  }) : assert(labels.length >= 2 && labels.length <= 4);
+
+  final List<String> labels;
+  final int selectedIndex;
+  final ValueChanged<int>? onSelected;
+
+  /// Nom du contrôle pour les lecteurs d'écran (« Type de source »).
+  final String? semanticLabel;
+
+  /// Pleine largeur, segments égaux (formulaires).
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final items = [
+      for (var i = 0; i < labels.length; i++)
+        _Segment(
+          label: labels[i],
+          selected: i == selectedIndex,
+          onPressed: onSelected == null ? null : () => onSelected!(i),
+        ),
+    ];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: FocusTraversalGroup(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface1,
+            borderRadius: BorderRadius.circular(VerreMetrics.segmentedRadius),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(VerreMetrics.segmentedPadding),
+            child: Row(
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(width: VerreMetrics.segmentedGap),
+                  if (expand) Expanded(child: items[i]) else items[i],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final radius = BorderRadius.circular(VerreMetrics.segmentedItemRadius);
+    // Dans la piste : pas d'agrandissement, qui déborderait (décision US01).
+    return VFocusable(
+      onPressed: onPressed,
+      borderRadius: radius,
+      selected: selected,
+      focusScale: 1,
+      showShadow: false,
+      builder: (context, state) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected
+              ? colors.surface2
+              : state.highlighted
+              ? colors.surface2.withValues(
+                  alpha: VerreMetrics.segmentedHoverOpacity,
+                )
+              : null,
+          borderRadius: radius,
+          border: vInsetFocusBorder(verre, state),
+          boxShadow: selected ? VerreMetrics.segmentedSelectedShadow : null,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: VerreMetrics.segmentedItemHeight,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: VerreMetrics.segmentedItemPaddingX,
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: verre.text.callout.copyWith(
+                    fontSize: VerreMetrics.segmentedFontSize,
+                    fontWeight: VerreMetrics.segmentedWeight,
+                    color: selected ? colors.textPrimary : colors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
