@@ -1,0 +1,129 @@
+diff -ru a/media_kit_video/linux/texture_gl.cc media_kit_video/linux/texture_gl.cc
+--- a/media_kit_video/linux/texture_gl.cc
++++ b/media_kit_video/linux/texture_gl.cc
+@@ -101,7 +101,12 @@
+       }
+       
+       // Restore previous context
+-      eglMakeCurrent(current_display, current_draw, current_read, current_context);
++      if (current_context != EGL_NO_CONTEXT) {
++        eglMakeCurrent(current_display, current_draw, current_read, current_context);
++      } else {
++        // dastv : aucun contexte avant, n'en laisser aucun.
++        eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
++      }
+     }
+   }
+   
+@@ -240,9 +245,13 @@
+     // Render mpv frame to mpv's texture
+     mpv_opengl_fbo fbo{(gint32)self->fbo, required_width, required_height, 0};
+     int flip_y = 0;
++    // dastv : correctif amont media-kit/media-kit#1440, ne pas bloquer le
++    // thread de rendu de Flutter jusqu'à l'heure d'affichage de l'image.
++    int block_for_target_time = 0;
+     mpv_render_param params[] = {
+         {MPV_RENDER_PARAM_OPENGL_FBO, &fbo},
+         {MPV_RENDER_PARAM_FLIP_Y, &flip_y},
++        {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &block_for_target_time},
+         {MPV_RENDER_PARAM_INVALID, NULL},
+     };
+     mpv_render_context_render(render_context, params);
+diff -ru a/media_kit_video/linux/video_output.cc media_kit_video/linux/video_output.cc
+--- a/media_kit_video/linux/video_output.cc
++++ b/media_kit_video/linux/video_output.cc
+@@ -68,6 +68,9 @@
+       // Restore Flutter's context
+       if (flutter_context != EGL_NO_CONTEXT) {
+         eglMakeCurrent(current_display, flutter_draw_surface, flutter_read_surface, flutter_context);
++      } else {
++        // dastv : aucun contexte avant, n'en laisser aucun.
++        eglMakeCurrent(self->egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+       }
+     }
+     
+@@ -146,8 +149,30 @@
+     EGLSurface flutter_draw_surface = eglGetCurrentSurface(EGL_DRAW);
+     EGLSurface flutter_read_surface = eglGetCurrentSurface(EGL_READ);
+     
+-    if (flutter_display != EGL_NO_DISPLAY && flutter_context != EGL_NO_CONTEXT) {
+-      self->egl_display = flutter_display;
++    // dastv : Flutter 3.3x et plus ne laisse aucun contexte EGL actif sur le
++    // thread principal. On retrouve alors l'affichage EGL de Flutter comme il
++    // le crée (fl_opengl_manager.cc) : même affichage natif, même EGLDisplay.
++    EGLDisplay egl_display = flutter_display;
++    if (flutter_context == EGL_NO_CONTEXT) {
++      GdkDisplay* gdk_display = gdk_display_get_default();
++      egl_display = EGL_NO_DISPLAY;
++      if (GDK_IS_WAYLAND_DISPLAY(gdk_display)) {
++        egl_display = eglGetPlatformDisplayEXT(
++            EGL_PLATFORM_WAYLAND_EXT,
++            gdk_wayland_display_get_wl_display(gdk_display), NULL);
++      } else if (GDK_IS_X11_DISPLAY(gdk_display)) {
++        egl_display = eglGetPlatformDisplayEXT(
++            EGL_PLATFORM_X11_EXT, gdk_x11_display_get_xdisplay(gdk_display),
++            NULL);
++      }
++      if (egl_display != EGL_NO_DISPLAY &&
++          !eglInitialize(egl_display, NULL, NULL)) {
++        egl_display = EGL_NO_DISPLAY;
++      }
++    }
++
++    if (egl_display != EGL_NO_DISPLAY) {
++      self->egl_display = egl_display;
+       
+       // Bind OpenGL ES API (Flutter uses OpenGL ES on Linux)
+       eglBindAPI(EGL_OPENGL_ES_API);
+@@ -156,7 +181,19 @@
+       EGLConfig config = NULL;
+       EGLint config_id = 0;
+       
+-      if (eglQueryContext(self->egl_display, flutter_context, EGL_CONFIG_ID, &config_id)) {
++      if (flutter_context == EGL_NO_CONTEXT) {
++        // dastv : mêmes attributs que la configuration de Flutter.
++        const EGLint attributes[] = {EGL_RED_SIZE,   8, EGL_GREEN_SIZE,   8,
++                                     EGL_BLUE_SIZE,  8, EGL_ALPHA_SIZE,   8,
++                                     EGL_DEPTH_SIZE, 8, EGL_STENCIL_SIZE, 8,
++                                     EGL_NONE};
++        EGLint num_configs = 0;
++        if (!eglChooseConfig(self->egl_display, attributes, &config, 1,
++                             &num_configs) ||
++            num_configs == 0) {
++          config = NULL;
++        }
++      } else if (eglQueryContext(self->egl_display, flutter_context, EGL_CONFIG_ID, &config_id)) {
+         g_print("media_kit: VideoOutput: Flutter's EGL config ID: %d\n", config_id);
+         
+         // Get Flutter's exact config
+@@ -239,7 +276,11 @@
+             }
+             
+             // Restore Flutter's context
+-            eglMakeCurrent(flutter_display, flutter_draw_surface, flutter_read_surface, flutter_context);
++            if (flutter_context != EGL_NO_CONTEXT) {
++              eglMakeCurrent(flutter_display, flutter_draw_surface, flutter_read_surface, flutter_context);
++            } else {
++              eglMakeCurrent(self->egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
++            }
+           } else {
+             g_printerr("media_kit: VideoOutput: Failed to make isolated EGL context current. Error: 0x%x\n", eglGetError());
+           }
+@@ -283,11 +324,17 @@
+                     if (width > 0 && height > 0) {
+                       gint32 size[]{(gint32)width, (gint32)height};
+                       gint32 pitch = 4 * (gint32)width;
++                      // dastv : comme media-kit/media-kit#1440 pour le rendu
++                      // matériel, ne pas bloquer le thread principal jusqu'à
++                      // l'heure d'affichage de l'image.
++                      int block_for_target_time = 0;
+                       mpv_render_param params[]{
+                           {MPV_RENDER_PARAM_SW_SIZE, size},
+                           {MPV_RENDER_PARAM_SW_FORMAT, (void*)"rgb0"},
+                           {MPV_RENDER_PARAM_SW_STRIDE, &pitch},
+                           {MPV_RENDER_PARAM_SW_POINTER, self->pixel_buffer},
++                          {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME,
++                           &block_for_target_time},
+                           {MPV_RENDER_PARAM_INVALID, (void*)0},
+                       };
+                       mpv_render_context_render(self->render_context, params);

@@ -8,6 +8,7 @@ analyzer:
     - ios/**
     - windows/**
     - linux/**
+    - third_party/**
     - '**/*.g.dart'
     - lib/core/l10n/generated/**
 
