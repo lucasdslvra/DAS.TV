@@ -144,7 +144,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Bouton Volume (PC-11) | Bouton sans réglage décrit | Couper ou rétablir le son, sur PC seulement ; sans icône « son coupé » dans la fiche Icônes, le bouton passe en blanc inversé quand le son est coupé | US02 |
 | Lecteur sans guide (avant US04) | Titre du programme, horaires et barre de temps | Titre = nom de la chaîne, sur-titre = groupe, badge DIRECT seul ; bouton Guide masqué jusqu'à US04 (Favoris ajouté par US03) | US02, US03 |
 | Écriture de l'historique | « Chaque lecture » | À la première image, pas à l'ouverture ; une ligne par chaîne, 50 au plus | US02, ADR 0012 |
-| Glisser sur mobile | « Glisser haut/bas = zapping » | Vers le haut = chaîne suivante, vers le bas = précédente | US02 |
+| Glisser sur mobile | Charte : « glisser haut/bas = zapping » | Pas de glisser (décision du 06/12/2026, remplace « vers le haut = suivante ») : on zappe avec les boutons Chaîne précédente / suivante des commandes | US02 |
 | Plein écran PC | « Plein écran » | Le lecteur couvre la fenêtre et la passe en plein écran natif ; son bouton ne bascule que la fenêtre ; Échap ou Fermer revient à l'aperçu sans couper la lecture | US02, ADR 0012 |
 | Logos de chaîne | « Cache disque » | `LogoCache` maison (hachage FNV-1a, 6 téléchargements simultanés), sans dépendance | ADR 0011, US01 |
 | Recherche de chaînes | « FTS5 sur nom » | `LIKE` sur `nom_normalise` (sous-chaîne, accents et casse ignorés) ; FTS5 gardée pour US16 | US03, ADR 0016 |
