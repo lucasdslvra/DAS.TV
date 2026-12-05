@@ -65,6 +65,16 @@ final class MediaKitEngine implements PlayerEngine {
       )
       .map((log) => classifyMpvError(log.text));
 
+  /// Vidéo sans décodeur sur ce système (HEVC avec le FFmpeg « free » de
+  /// Fedora, par exemple) : le son jouerait sur un écran noir.
+  @override
+  Stream<PlayerFailureKind> get fatalErrors => _player.stream.log
+      .where(
+        (log) =>
+            log.level == 'error' && isVideoDecoderFailure(log.prefix, log.text),
+      )
+      .map((_) => PlayerFailureKind.unsupported);
+
   /// Journal mpv, URL réduites à `schéma://hôte:port/…` (ADR 0002). Pour le
   /// diagnostic des tests d'intégration seulement.
   Stream<String> get diagnostics => _player.stream.log.map(
@@ -131,6 +141,10 @@ final class MediaKitEngine implements PlayerEngine {
     }
   }
 
+  /// media_kit compte le volume de 0 à 100.
+  @override
+  Future<void> setVolume(double volume) => _player.setVolume(volume * 100);
+
   @override
   Future<void> dispose() async {
     for (final subscription in _subscriptions) {
@@ -186,6 +200,12 @@ bool isStreamError(String prefix, String text) {
   const outputMessages = ['audio device', 'audio output', 'video_out', 'hwdec'];
   return !outputMessages.any(lower.contains);
 }
+
+/// Vrai si mpv n'a trouvé aucun décodeur pour la piste vidéo. Les échecs du
+/// décodage matériel (`vd`, « Could not create device ») ne comptent pas :
+/// mpv repasse alors en décodage logiciel.
+bool isVideoDecoderFailure(String prefix, String text) =>
+    prefix == 'vd' && text.contains('Failed to initialize a decoder');
 
 /// Classe un message d'erreur mpv sans le conserver (il peut contenir l'URL).
 PlayerFailureKind classifyMpvError(String message) {
