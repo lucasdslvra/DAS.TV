@@ -1,5 +1,6 @@
-/// Une entrée de playlist M3U telle que le parseur la lit (T07, complétée
-/// par US01).
+import 'm3u_classifier.dart';
+
+/// Une entrée de playlist M3U telle que le parseur la lit (T07, US01).
 ///
 /// [url] est l'URL de flux telle quelle : pour une playlist M3U elle peut
 /// contenir des identifiants (ADR 0002) et ne doit jamais être journalisée.
@@ -7,6 +8,7 @@ final class PlaylistEntry {
   const PlaylistEntry({
     required this.name,
     required this.url,
+    this.kind = PlaylistEntryKind.live,
     this.tvgId,
     this.logo,
     this.group,
@@ -15,9 +17,14 @@ final class PlaylistEntry {
     this.referer,
   });
 
-  /// Nom affiché : texte après la virgule de `#EXTINF`, ou `tvg-name`.
+  /// Nom affiché : texte après la virgule de `#EXTINF`, ou `tvg-name`, ou
+  /// `tvg-id`. Vide si la playlist n'en donne aucun : l'import choisit alors
+  /// « Chaîne N » (jamais l'URL, qui peut contenir des identifiants).
   final String name;
   final String url;
+
+  /// Classement RG7.
+  final PlaylistEntryKind kind;
   final String? tvgId;
   final String? logo;
 

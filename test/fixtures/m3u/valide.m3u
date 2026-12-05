@@ -1,0 +1,15 @@
+#EXTM3U url-tvg="http://epg.example.test/guide.xml,http://epg.example.test/autre.xml"
+#EXTINF:-1 tvg-id="canalnord.example" tvg-name="Canal Nord" tvg-logo="http://logos.example.test/cn.png" group-title="Généralistes" catchup="default" catchup-days="3",Canal Nord HD
+http://stream.example.test:8080/live/user/pass/1.ts
+#EXTINF:-1 tvg-id="atlas.example" tvg-logo="http://logos.example.test/atlas.png" group-title="Info",Atlas Info
+http://stream.example.test:8080/live/user/pass/2.ts
+#EXTINF:-1 tvg-id="horizon.example" group-title="Sport",Horizon Sport
+#EXTVLCOPT:http-user-agent=Lecteur-Test/1.0
+#EXTVLCOPT:http-referrer=http://portail.example.test/
+http://stream.example.test:8080/live/user/pass/3.ts
+#EXTINF:-1 tvg-id="decouverte.example" group-title="Généralistes",Découverte HD
+http://stream.example.test:8080/live/user/pass/4.ts
+#EXTINF:-1 tvg-id="meridien.example",Méridien
+http://stream.example.test:8080/live/user/pass/5.ts
+#EXTINF:-1 group-title="Info",Atlas Info Régions
+http://stream.example.test:8080/live/user/pass/6.ts

@@ -1,0 +1,19 @@
+#EXTM3U
+#EXTINF:-1 group-title="Info",Atlas Info
+http://stream.example.test/live/user/pass/1.ts
+#EXTINF:-1 group-title="Cinéma",Marée basse
+http://stream.example.test/movie/user/pass/10.mp4
+#EXTINF:-1 group-title="Docs",Les Sommets du monde S01E02
+http://stream.example.test/series/user/pass/11.mkv
+#EXTINF:-1 group-title="Docs",Planète océan
+http://stream.example.test/vod/12.avi?token=abc
+#EXTINF:-1 group-title="VOD Action",Course de nuit
+http://stream.example.test/13
+#EXTINF:-1 group-title="FILMS 2026",Docs de minuit
+http://stream.example.test/14
+#EXTINF:-1 group-title="Series jeunesse",Les P'tits Explorateurs
+http://stream.example.test/15
+#EXTINF:-1 group-title="Sport",Horizon Sport
+http://stream.example.test/live/user/pass/2.m3u8
+#EXTINF:-1 group-title="Jeunesse",Kids Planète
+http://stream.example.test/live/user/pass/3.ts

@@ -1,0 +1,7 @@
+#EXTM3U x-tvg-url=http://epg.example.test/guide.xml
+#EXTINF:-1 tvg-id=canalnord.example group-title=Généralistes tvg-logo=http://logos.example.test/cn.png?taille=2,Canal Nord
+http://stream.example.test/1.ts
+#EXTINF:-1 tvg-id='atlas.example' group-title="Info,Atlas Info
+http://stream.example.test/2.ts
+#EXTINF:-1 tvg-name="Horizon Sport group-title=Sport,Horizon Sport
+http://stream.example.test/3.ts
