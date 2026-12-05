@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -15,13 +16,15 @@ import 'fake_playlist_generator.dart';
 /// dans une base neuve, sur disque et dans son propre isolate comme la base
 /// de l'app, mais dans le dossier temporaire : `dastv.sqlite` n'est pas
 /// touchée. La base est supprimée après l'essai. Seul l'import est mesuré :
-/// génération, création du schéma et de la source restent hors du chrono.
+/// génération et création du schéma restent hors du chrono.
 Future<ImportReport> runImportPrototype(
   int entryCount,
-  ImportProgress onProgress, {
+  void Function(int inserted, int total) onProgress, {
   Future<Directory> Function() directory = getTemporaryDirectory,
 }) async {
-  final content = await Isolate.run(() => generateFakePlaylist(entryCount));
+  final bytes = await Isolate.run(
+    () => utf8.encode(generateFakePlaylist(entryCount)),
+  );
   final folder = await directory();
   final file = File(
     '${folder.path}${Platform.pathSeparator}'
@@ -29,18 +32,19 @@ Future<ImportReport> runImportPrototype(
   );
   final db = AppDatabase(NativeDatabase.createInBackground(file));
   try {
-    final sourceId = await db
-        .into(db.sources)
-        .insert(
-          SourcesCompanion.insert(
-            nom: 'Prototype T07',
-            type: SourceKind.m3u,
-            url: 'http://playlist.example.test/prototype.m3u',
-          ),
-        );
-    return await DriftPlaylistImporter(
-      db,
-    ).importM3u(sourceId: sourceId, content: content, onProgress: onProgress);
+    return await DriftPlaylistImporter(db).importNewSource(
+      draft: const M3uSourceDraft(
+        name: 'Prototype T07',
+        url: 'http://playlist.example.test/prototype.m3u',
+      ),
+      bytes: bytes,
+      untitledName: 'Chaîne {n}',
+      onProgress: (progress) {
+        if (progress case ImportInserted(:final inserted, :final total)) {
+          onProgress(inserted, total);
+        }
+      },
+    );
   } finally {
     await db.close();
     for (final suffix in ['', '-journal', '-wal', '-shm']) {

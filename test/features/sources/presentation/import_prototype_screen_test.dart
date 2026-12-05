@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_harness.dart';
 import '../../../core/design/verre_harness.dart';
 
 /// Nombre au format français de l'app (séparateur de milliers de `intl`).
@@ -43,7 +44,7 @@ void main() {
       final router = buildRouter();
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        DastvApp(locale: const Locale('fr'), router: router),
+        withProviders(DastvApp(locale: const Locale('fr'), router: router)),
       );
       await tester.pumpAndSettle();
       expect(find.byType(BootScreen), findsOneWidget);
@@ -55,7 +56,7 @@ void main() {
 
   group('Prototype d\'import (T07)', () {
     late Completer<ImportReport> result;
-    late ImportProgress progress;
+    late void Function(int inserted, int total) progress;
     late int requested;
 
     Future<void> pumpScreen(WidgetTester tester) async {
@@ -97,6 +98,7 @@ void main() {
 
       result.complete(
         const ImportReport(
+          sourceId: 1,
           channelCount: 10000,
           parseDuration: Duration(milliseconds: 1200),
           insertDuration: Duration(milliseconds: 2300),
@@ -122,7 +124,9 @@ void main() {
       await pumpScreen(tester);
       await tester.tap(find.text('Importer ${_n(10000)} entrées'));
       await tester.pump();
-      result.completeError(const PlaylistImportException(ImportStage.insert));
+      result.completeError(
+        const PlaylistImportException(PlaylistImportFailure.storage),
+      );
       await tester.pumpAndSettle();
       expect(
         find.text(

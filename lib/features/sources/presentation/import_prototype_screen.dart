@@ -9,7 +9,7 @@ import '../domain/playlist_importer.dart';
 /// `app/` (la présentation n'importe pas `data/`).
 typedef ImportPrototypeRunner = Future<ImportReport> Function(
   int entryCount,
-  ImportProgress onProgress,
+  void Function(int inserted, int total) onProgress,
 );
 
 /// Nombre d'entrées de l'objectif de la spec.
