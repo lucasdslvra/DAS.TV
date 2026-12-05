@@ -1,11 +1,5 @@
-import 'dart:async';
-
 import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/widgets/v_channel_row.dart';
-import 'package:dastv/core/design/widgets/v_chips.dart';
-import 'package:dastv/features/channels/domain/channel.dart';
-import 'package:dastv/features/channels/domain/channel_repository.dart';
-import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/channels/presentation/channels_screen.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
 import 'package:dastv/features/player/presentation/live_player_controller.dart';
@@ -17,136 +11,35 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/verre_harness.dart';
-import '../../player/presentation/live_player_fakes.dart';
-
-/// Chaînes en mémoire, dans l'ordre de la playlist.
-final class _FakeChannels implements ChannelRepository {
-  _FakeChannels(this.channels);
-
-  final List<Channel> channels;
-
-  @override
-  Stream<List<String?>> watchGroups() {
-    final groups = <String?>[];
-    for (final channel in channels) {
-      if (channel.group != null && !groups.contains(channel.group)) {
-        groups.add(channel.group);
-      }
-    }
-    if (channels.any((c) => c.group == null)) groups.add(null);
-    return Stream.value(groups);
-  }
-
-  @override
-  Stream<List<Channel>> watchChannels(ChannelFilter filter) => Stream.value([
-    for (final channel in channels)
-      if (filter is AllChannels ||
-          (filter is GroupChannels && filter.group == channel.group))
-        channel,
-  ]);
-
-  @override
-  Stream<int> watchCount() => Stream.value(channels.length);
-}
-
-Channel _channel(int position, String name, String? group) => Channel(
-  sourceId: 1,
-  streamUrl: 'http://stream.example.test/$position.ts',
-  name: name,
-  position: position,
-  group: group,
-);
-
-final _playlist = [
-  _channel(0, 'Canal Nord HD', 'Généralistes'),
-  _channel(1, 'Atlas Info', 'Info'),
-  _channel(2, 'Horizon Sport', 'Sport'),
-  _channel(3, 'Découverte HD', 'Généralistes'),
-  _channel(4, 'Méridien', null),
-  _channel(5, 'Atlas Info Régions', 'Info'),
-];
+import 'channels_harness.dart';
 
 String _n(int value) => NumberFormat.decimalPattern('fr').format(value);
 
 void main() {
   setUpAll(loadInter);
 
-  late int addRequests;
-  late ScreenTestBed bed;
+  late ChannelsScreenHarness h;
 
-  /// Ouvertures du lecteur plein écran ; le compléter le ferme.
-  late List<Completer<void>> playerRoutes;
-
-  setUp(() {
-    addRequests = 0;
-    bed = ScreenTestBed();
-    playerRoutes = [];
-  });
-
-  Future<void> pumpScreen(
-    WidgetTester tester,
-    List<Channel> channels, {
-    FormFactor formFactor = FormFactor.mobile,
-    double textScale = 1,
-    Size? size,
-  }) async {
-    setSurface(
-      tester,
-      size ??
-          (formFactor == FormFactor.mobile
-              ? const Size(390, 844)
-              : const Size(1280, 900)),
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...bed.overrides,
-          channelRepositoryProvider.overrideWithValue(_FakeChannels(channels)),
-        ],
-        child: verreHarness(
-          ChannelsScreen(
-            onAddSource: () => addRequests++,
-            onOpenPlayer: () {
-              final route = Completer<void>();
-              playerRoutes.add(route);
-              return route.future;
-            },
-          ),
-          formFactor: formFactor,
-          textScale: textScale,
-          center: false,
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-  }
-
-  List<String> chipLabels(WidgetTester tester) =>
-      tester.widget<VChips>(find.byType(VChips)).labels;
-
-  List<String> rowNames(WidgetTester tester) => [
-    for (final row in tester.widgetList<VChannelRow>(find.byType(VChannelRow)))
-      row.name,
-  ];
+  setUp(() => h = ChannelsScreenHarness());
 
   group('Chaînes groupées par group-title (US01)', () {
     testWidgets('« Toutes » puis les groupes, « Sans groupe » en dernier', (
       tester,
     ) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       expect(chipLabels(tester), [
+        'Favoris',
         'Toutes',
         'Généralistes',
         'Info',
         'Sport',
         'Sans groupe',
       ]);
-      expect(rowNames(tester), [for (final c in _playlist) c.name]);
+      expect(rowNames(tester), [for (final c in testPlaylist) c.name]);
     });
 
     testWidgets('un chip affiche les chaînes de son groupe', (tester) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       await tester.tap(find.text('Info'));
       await tester.pump();
       await tester.pump();
@@ -166,9 +59,9 @@ void main() {
     });
 
     testWidgets('10 000 chaînes : rendu paresseux', (tester) async {
-      await pumpScreen(tester, [
+      await h.pump(tester, [
         for (var i = 0; i < 10000; i++)
-          _channel(i, 'Canal Nord $i', 'Groupe ${i % 8}'),
+          testChannel(i, 'Canal Nord $i', 'Groupe ${i % 8}'),
       ]);
       final rendered = find.byType(VChannelRow).evaluate().length;
       expect(rendered, lessThan(40));
@@ -181,10 +74,10 @@ void main() {
 
   group('Mise en page (maquettes PC-05 et MO-05)', () {
     testWidgets('mobile : grand titre, ajout de source', (tester) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       expect(find.text('Direct'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Ajouter une source'));
-      expect(addRequests, 1);
+      expect(h.addRequests, 1);
       expect(
         tester.widget<VChannelRow>(find.byType(VChannelRow).first).card,
         isFalse,
@@ -192,8 +85,8 @@ void main() {
     });
 
     testWidgets('PC : nombre de chaînes, lignes en carte', (tester) async {
-      await pumpScreen(tester, [
-        for (var i = 0; i < 1284; i++) _channel(i, 'Canal Nord $i', 'Info'),
+      await h.pump(tester, [
+        for (var i = 0; i < 1284; i++) testChannel(i, 'Canal Nord $i', 'Info'),
       ], formFactor: FormFactor.desktop);
       expect(find.text('${_n(1284)} chaînes'), findsOneWidget);
       expect(
@@ -203,19 +96,19 @@ void main() {
     });
 
     testWidgets('aucune chaîne : message et ajout de source', (tester) async {
-      await pumpScreen(tester, const []);
+      await h.pump(tester, const []);
       expect(find.text('Aucune chaîne pour l\'instant.'), findsOneWidget);
       await tester.tap(find.text('Ajouter une source'));
-      expect(addRequests, 1);
+      expect(h.addRequests, 1);
     });
 
     for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
       testWidgets('texte à 200 % sans débordement (${formFactor.name})', (
         tester,
       ) async {
-        await pumpScreen(
+        await h.pump(
           tester,
-          _playlist,
+          testPlaylist,
           formFactor: formFactor,
           textScale: 2,
         );
@@ -230,7 +123,7 @@ void main() {
             .read(livePlayerProvider);
 
     Future<void> closePlayer(WidgetTester tester) async {
-      playerRoutes.last.complete();
+      h.playerRoutes.last.complete();
       await tester.pump();
       await tester.pump();
     }
@@ -238,18 +131,21 @@ void main() {
     testWidgets('mobile : un tap ouvre le lecteur sur la chaîne', (
       tester,
     ) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       await tester.tap(find.text('Horizon Sport'));
       await tester.pump();
-      expect(playerRoutes, hasLength(1));
+      expect(h.playerRoutes, hasLength(1));
       expect(player(tester).channel!.name, 'Horizon Sport');
-      expect(bed.service.opens.single.url.toString(), _playlist[2].streamUrl);
+      expect(
+        h.bed.service.opens.single.url.toString(),
+        testPlaylist[2].streamUrl,
+      );
     });
 
     testWidgets('mobile : zapping dans la liste affichée (groupe)', (
       tester,
     ) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       await tester.tap(find.text('Info'));
       await tester.pump();
       await tester.pump();
@@ -262,16 +158,16 @@ void main() {
     });
 
     testWidgets('mobile : fermer le lecteur arrête la lecture', (tester) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       await tester.tap(find.text('Canal Nord HD'));
       await tester.pump();
       await closePlayer(tester);
       expect(player(tester).channel, isNull);
-      expect(bed.service.stops, 1);
+      expect(h.bed.service.stops, 1);
     });
 
     testWidgets('la chaîne en lecture est mise en avant', (tester) async {
-      await pumpScreen(tester, _playlist);
+      await h.pump(tester, testPlaylist);
       await tester.tap(find.text('Découverte HD'));
       await tester.pump();
       final playing = [
@@ -284,7 +180,7 @@ void main() {
     });
 
     testWidgets('PC : un clic lance la chaîne dans l\'aperçu', (tester) async {
-      await pumpScreen(tester, _playlist, formFactor: FormFactor.desktop);
+      await h.pump(tester, testPlaylist, formFactor: FormFactor.desktop);
       expect(
         find.text('Choisissez une chaîne pour la regarder ici.'),
         findsOneWidget,
@@ -292,7 +188,7 @@ void main() {
       await tester.tap(find.text('Atlas Info'));
       await tester.pump(kDoubleTapTimeout);
       await tester.pump();
-      expect(playerRoutes, isEmpty);
+      expect(h.playerRoutes, isEmpty);
       expect(player(tester).channel!.name, 'Atlas Info');
       // Aperçu : badge EN DIRECT, nom, bouton « Plein écran ».
       expect(find.text('EN DIRECT'), findsOneWidget);
@@ -302,25 +198,25 @@ void main() {
 
     testWidgets('PC : « Plein écran » ouvre le lecteur, la lecture continue '
         'au retour', (tester) async {
-      await pumpScreen(tester, _playlist, formFactor: FormFactor.desktop);
+      await h.pump(tester, testPlaylist, formFactor: FormFactor.desktop);
       await tester.tap(find.text('Atlas Info'));
       await tester.pump(kDoubleTapTimeout);
       await tester.tap(find.text('Plein écran'));
       await tester.pump();
-      expect(playerRoutes, hasLength(1));
+      expect(h.playerRoutes, hasLength(1));
       await closePlayer(tester);
       expect(player(tester).channel!.name, 'Atlas Info');
-      expect(bed.service.stops, 0);
-      expect(bed.service.opens, hasLength(1));
+      expect(h.bed.service.stops, 0);
+      expect(h.bed.service.opens, hasLength(1));
     });
 
     testWidgets('PC : double-clic sur une ligne = plein écran', (tester) async {
-      await pumpScreen(tester, _playlist, formFactor: FormFactor.desktop);
+      await h.pump(tester, testPlaylist, formFactor: FormFactor.desktop);
       await tester.tap(find.text('Horizon Sport'));
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tap(find.text('Horizon Sport'));
       await tester.pump();
-      expect(playerRoutes, hasLength(1));
+      expect(h.playerRoutes, hasLength(1));
       expect(player(tester).channel!.name, 'Horizon Sport');
       await tester.pump(kDoubleTapTimeout);
     });
@@ -328,7 +224,7 @@ void main() {
     testWidgets('PC : Entrée sur une ligne = plein écran, Espace = aperçu', (
       tester,
     ) async {
-      await pumpScreen(tester, _playlist, formFactor: FormFactor.desktop);
+      await h.pump(tester, testPlaylist, formFactor: FormFactor.desktop);
       // Focus clavier sur la première ligne.
       for (var i = 0; i < 20; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -339,17 +235,17 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
       expect(player(tester).channel!.name, 'Canal Nord HD');
-      expect(playerRoutes, isEmpty);
+      expect(h.playerRoutes, isEmpty);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      expect(playerRoutes, hasLength(1));
+      expect(h.playerRoutes, hasLength(1));
     });
 
     testWidgets('PC étroit, sans aperçu : un clic ouvre le plein écran, '
         'fermer arrête', (tester) async {
-      await pumpScreen(
+      await h.pump(
         tester,
-        _playlist,
+        testPlaylist,
         formFactor: FormFactor.desktop,
         size: const Size(960, 800),
       );
@@ -359,7 +255,7 @@ void main() {
       );
       await tester.tap(find.text('Atlas Info'));
       await tester.pump();
-      expect(playerRoutes, hasLength(1));
+      expect(h.playerRoutes, hasLength(1));
       await closePlayer(tester);
       expect(player(tester).channel, isNull);
     });
@@ -367,10 +263,10 @@ void main() {
     testWidgets('PC : échec affiché dans l\'aperçu avec « Réessayer »', (
       tester,
     ) async {
-      await pumpScreen(tester, _playlist, formFactor: FormFactor.desktop);
+      await h.pump(tester, testPlaylist, formFactor: FormFactor.desktop);
       await tester.tap(find.text('Atlas Info'));
       await tester.pump(kDoubleTapTimeout);
-      bed.service.emit(
+      h.bed.service.emit(
         const PlaybackState(
           status: PlaybackStatus.failed,
           failure: PlayerFailure(PlayerFailureKind.network),
@@ -383,13 +279,13 @@ void main() {
       );
       await tester.tap(find.text('Réessayer'));
       await tester.pump();
-      expect(bed.service.opens, hasLength(2));
+      expect(h.bed.service.opens, hasLength(2));
     });
 
     testWidgets('PC : aperçu à 200 % sans débordement', (tester) async {
-      await pumpScreen(
+      await h.pump(
         tester,
-        _playlist,
+        testPlaylist,
         formFactor: FormFactor.desktop,
         textScale: 2,
       );

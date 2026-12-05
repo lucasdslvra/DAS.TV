@@ -17,6 +17,7 @@ import '../../../core/design/widgets/v_player_controls.dart';
 import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../channels/presentation/channels_providers.dart';
+import '../../channels/presentation/favorite_button.dart';
 import '../domain/player_service.dart';
 import '../domain/screen_mode.dart';
 import 'live_player_controller.dart';
@@ -326,6 +327,13 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
             size: iconSize,
             onPressed: _toggleWindowFullscreen,
           ),
+      ],
+      transportActions: [
+        FavoriteButton(
+          channelKey: channel.key,
+          size: iconSize,
+          onToggled: _showControls,
+        ),
       ],
       primaryAction: VIconButton(
         icon: active ? VIcons.pause : VIcons.play,

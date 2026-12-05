@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dastv/features/channels/domain/channel.dart';
+import 'package:dastv/features/channels/domain/favorites_repository.dart';
 import 'package:dastv/features/channels/domain/history_repository.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/player/data/engine_player_service.dart';
@@ -23,6 +24,30 @@ final class FakeHistory implements HistoryRepository {
   @override
   Future<void> recordView(ChannelKey key, {required DateTime at}) async =>
       views.add(key);
+}
+
+/// Favoris en mémoire, dans l'ordre d'ajout.
+final class FakeFavorites implements FavoritesRepository {
+  final List<ChannelKey> keys = [];
+  final _changes = StreamController<Set<ChannelKey>>.broadcast();
+
+  @override
+  Stream<Set<ChannelKey>> watchKeys() async* {
+    yield {...keys};
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> add(ChannelKey key, {required DateTime at}) async {
+    if (keys.contains(key)) return;
+    keys.add(key);
+    _changes.add({...keys});
+  }
+
+  @override
+  Future<void> remove(ChannelKey key) async {
+    if (keys.remove(key)) _changes.add({...keys});
+  }
 }
 
 /// Réglages en mémoire.
@@ -59,6 +84,7 @@ final class PlayerTestBed {
   final delays = FakeDelays();
   late final EnginePlayerService service;
   final history = FakeHistory();
+  final favorites = FakeFavorites();
   final settings = FakeSettings();
   final screenMode = FakeScreenMode();
 
@@ -69,6 +95,7 @@ final class PlayerTestBed {
     ),
     screenModeProvider.overrideWithValue(screenMode),
     historyRepositoryProvider.overrideWithValue(history),
+    favoritesRepositoryProvider.overrideWithValue(favorites),
     settingsRepositoryProvider.overrideWithValue(settings),
     channelLogoImageProvider.overrideWithValue((_) => null),
   ];
@@ -213,6 +240,7 @@ final class ScriptedPlayerService implements PlayerService {
 final class ScreenTestBed {
   final service = ScriptedPlayerService();
   final history = FakeHistory();
+  final favorites = FakeFavorites();
   final settings = FakeSettings();
   final screenMode = FakeScreenMode();
 
@@ -223,6 +251,7 @@ final class ScreenTestBed {
     ),
     screenModeProvider.overrideWithValue(screenMode),
     historyRepositoryProvider.overrideWithValue(history),
+    favoritesRepositoryProvider.overrideWithValue(favorites),
     settingsRepositoryProvider.overrideWithValue(settings),
     channelLogoImageProvider.overrideWithValue((_) => null),
   ];

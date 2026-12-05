@@ -230,6 +230,23 @@ void main() {
     });
 
     for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
+      testWidgets('cœur dans le transport : ajouter puis retirer des favoris '
+          '(US03, ${formFactor.name})', (tester) async {
+        final bed = ScreenTestBed();
+        await pumpLivePlayer(tester, bed, formFactor: formFactor, index: 1);
+        await tester.tap(find.bySemanticsLabel('Ajouter aux favoris'));
+        await tester.pump();
+        await tester.pump();
+        expect(bed.favorites.keys, [testGroup[1].key]);
+        await tester.tap(find.bySemanticsLabel('Retirer des favoris'));
+        await tester.pump();
+        await tester.pump();
+        expect(bed.favorites.keys, isEmpty);
+        expect(find.bySemanticsLabel('Ajouter aux favoris'), findsOneWidget);
+      });
+    }
+
+    for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
       testWidgets('texte à 200 % sans débordement (${formFactor.name})', (
         tester,
       ) async {
