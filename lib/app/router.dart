@@ -5,6 +5,7 @@ import '../core/design/gallery/gallery_screen.dart';
 import '../features/channels/presentation/channels_screen.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
+import '../features/player/presentation/live_player_screen.dart';
 import '../features/player/presentation/player_prototype_screen.dart';
 import '../features/sources/data/import_prototype_runner.dart';
 import '../features/sources/presentation/add_source_screen.dart';
@@ -17,8 +18,11 @@ abstract final class AppRoutes {
   /// Ajout d'une source M3U (US01).
   static const String addSource = '/sources/add';
 
-  /// Écran Direct : chaînes groupées (US01).
+  /// Écran Direct : chaînes groupées (US01), aperçu PC (US02).
   static const String live = '/live';
+
+  /// Lecteur direct plein écran (US02), ouvert depuis l'écran Direct.
+  static const String livePlayer = '/live/play';
 
   /// Galerie des widgets Verre, développement uniquement.
   static const String gallery = '/dev/gallery';
@@ -59,6 +63,14 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         path: AppRoutes.live,
         builder: (context, state) => ChannelsScreen(
           onAddSource: () => context.push(AppRoutes.addSource),
+          onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.livePlayer,
+        builder: (context, state) => LivePlayerScreen(
+          onClose: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.live),
         ),
       ),
       if (devRoutes) ...[
