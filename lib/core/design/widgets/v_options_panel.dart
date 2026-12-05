@@ -1,0 +1,177 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/verre_context.dart';
+import '../theme/verre_metrics.dart';
+import 'src/v_glass.dart';
+import 'v_focusable.dart';
+import 'v_icon.dart';
+
+/// Panneau en verre du lecteur : un titre et des options exclusives (fiche
+/// Panneau d'options). Pistes audio, sous-titres, plus tard qualité.
+///
+/// Posé sur l'image : texte `on-media`. Chaque option est un bouton radio
+/// pour les lecteurs d'écran (`menuitemradio`) ; l'option choisie porte une
+/// coche `accent`.
+class VOptionsPanel extends StatelessWidget {
+  const VOptionsPanel({
+    super.key,
+    required this.title,
+    required this.options,
+    required this.selectedIndex,
+    required this.onSelected,
+    this.width = VerreMetrics.playerPanelWidth,
+    this.emptyLabel,
+  });
+
+  final String title;
+  final List<String> options;
+
+  /// Option choisie ; `null` : aucune.
+  final int? selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  /// Largeur du panneau ; `null` : celle du parent (feuille mobile).
+  final double? width;
+
+  /// Texte affiché quand [options] est vide.
+  final String? emptyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final textStyle = verre.text.callout.copyWith(
+      fontSize: VerreMetrics.optionFontSize,
+      color: colors.onMedia,
+    );
+
+    final panel = VGlass(
+      borderRadius: BorderRadius.circular(verre.radius.xl),
+      blur: verre.effects.blurBar,
+      color: colors.glassStrong,
+      child: Padding(
+        padding: const EdgeInsets.all(VerreMetrics.panelPadding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: verre.text.callout.copyWith(
+                  fontSize: VerreMetrics.panelTitleFontSize,
+                  fontWeight: VerreMetrics.panelTitleWeight,
+                  color: colors.onMedia,
+                ),
+              ),
+            ),
+            if (options.isEmpty && emptyLabel != null) ...[
+              const SizedBox(height: VerreMetrics.panelGap),
+              Padding(
+                padding: VerreMetrics.optionPadding,
+                child: Text(
+                  emptyLabel!,
+                  style: textStyle.copyWith(
+                    color: colors.onMedia.withValues(
+                      alpha: VerreMetrics.onMediaSecondaryOpacity,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            for (final (index, label) in options.indexed) ...[
+              const SizedBox(height: VerreMetrics.panelGap),
+              _Option(
+                label: label,
+                selected: index == selectedIndex,
+                style: textStyle,
+                onPressed: () => onSelected(index),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    return FocusTraversalGroup(
+      child: width == null ? panel : SizedBox(width: width, child: panel),
+    );
+  }
+}
+
+/// Option du panneau (`.v-option`).
+class _Option extends StatelessWidget {
+  const _Option({
+    required this.label,
+    required this.selected,
+    required this.style,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final TextStyle style;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final radius = BorderRadius.circular(VerreMetrics.optionRadius);
+    return VFocusable(
+      onPressed: onPressed,
+      borderRadius: radius,
+      // Posée dans un panneau : ne grandit pas (décision US01, comme les
+      // segments), fond au survol et liseré `accent` au focus clavier.
+      focusScale: 1,
+      showShadow: false,
+      selected: selected,
+      builder: (context, state) {
+        final opacity = selected
+            ? VerreMetrics.optionSelectedOpacity
+            : state.highlighted
+            ? VerreMetrics.optionHoverOpacity
+            : 0.0;
+        return Semantics(
+          inMutuallyExclusiveGroup: true,
+          checked: selected,
+          label: label,
+          excludeSemantics: true,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.onMedia.withValues(alpha: opacity),
+              borderRadius: radius,
+            ),
+            position: DecorationPosition.background,
+            child: Container(
+              foregroundDecoration: BoxDecoration(
+                borderRadius: radius,
+                border: vInsetFocusBorder(verre, state),
+              ),
+              padding: VerreMetrics.optionPadding,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: style.copyWith(
+                        fontWeight: selected
+                            ? VerreMetrics.optionSelectedWeight
+                            : null,
+                      ),
+                    ),
+                  ),
+                  if (selected) ...[
+                    const SizedBox(width: VerreMetrics.optionGap),
+                    VIcon(VIcons.check, color: colors.accent),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

@@ -254,9 +254,9 @@
   "@playerStatusFailed": {
     "description": "État du lecteur : échec définitif, le détail suit."
   },
-  "playerFailureNetwork": "Le flux est injoignable. Vérifiez la connexion puis réessayez.",
+  "playerFailureNetwork": "Connexion perdue. Vérifiez votre réseau ou réessayez.",
   "@playerFailureNetwork": {
-    "description": "Erreur de lecture : coupure réseau après 3 tentatives."
+    "description": "Erreur de lecture : coupure réseau après 3 tentatives de reconnexion (US02)."
   },
   "playerFailureUnsupported": "Ce format de flux n'est pas pris en charge.",
   "@playerFailureUnsupported": {
@@ -667,5 +667,127 @@
   "gallerySampleProgram": "Journal du soir",
   "@gallerySampleProgram": {
     "description": "Galerie : programme fictif d'exemple."
+  },
+  "actionPlay": "Lecture",
+  "@actionPlay": {
+    "description": "Bouton icône lecture du lecteur."
+  },
+  "actionRetry": "Réessayer",
+  "@actionRetry": {
+    "description": "Bouton : relancer la lecture après un échec."
+  },
+  "actionFullscreen": "Plein écran",
+  "@actionFullscreen": {
+    "description": "Bouton : passer le lecteur ou la fenêtre en plein écran."
+  },
+  "actionExitFullscreen": "Quitter le plein écran",
+  "@actionExitFullscreen": {
+    "description": "Bouton icône : rendre la fenêtre en mode normal."
+  },
+  "actionMute": "Couper le son",
+  "@actionMute": {
+    "description": "Bouton icône du lecteur : couper le son."
+  },
+  "actionUnmute": "Rétablir le son",
+  "@actionUnmute": {
+    "description": "Bouton icône du lecteur : rétablir le son."
+  },
+  "playerAudioAndSubtitles": "Audio et sous-titres",
+  "@playerAudioAndSubtitles": {
+    "description": "Bouton icône du lecteur : ouvre le choix des pistes."
+  },
+  "playerAudio": "Audio",
+  "@playerAudio": {
+    "description": "Titre du panneau des pistes audio."
+  },
+  "playerSubtitles": "Sous-titres",
+  "@playerSubtitles": {
+    "description": "Titre du panneau des sous-titres."
+  },
+  "playerSubtitlesOff": "Désactivés",
+  "@playerSubtitlesOff": {
+    "description": "Option : sous-titres désactivés."
+  },
+  "playerNoAudioTracks": "Piste unique",
+  "@playerNoAudioTracks": {
+    "description": "Panneau audio quand le flux ne propose aucun choix."
+  },
+  "playerLive": "Direct",
+  "@playerLive": {
+    "description": "Badge EN DIRECT dans le lecteur (affiché en capitales)."
+  },
+  "playerLiveBadge": "En direct",
+  "@playerLiveBadge": {
+    "description": "Badge EN DIRECT de l'aperçu PC (affiché en capitales)."
+  },
+  "playerPreviousChannel": "Chaîne précédente",
+  "@playerPreviousChannel": {
+    "description": "Bouton de zapping vers la chaîne précédente du groupe."
+  },
+  "playerNextChannel": "Chaîne suivante",
+  "@playerNextChannel": {
+    "description": "Bouton de zapping vers la chaîne suivante du groupe."
+  },
+  "livePreviewEmpty": "Choisissez une chaîne pour la regarder ici.",
+  "@livePreviewEmpty": {
+    "description": "Aperçu PC de l'écran Direct, avant toute lecture."
+  },
+  "playerReconnecting": "Flux interrompu · reconnexion ({attempt}/{total})",
+  "@playerReconnecting": {
+    "description": "Toast du lecteur pendant une reconnexion (US02).",
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "playerTrackNumber": "Piste {number}",
+  "@playerTrackNumber": {
+    "description": "Piste sans langue ni titre.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playerLanguageName": "{code, select, fr{Français} en{Anglais} de{Allemand} es{Espagnol} it{Italien} pt{Portugais} nl{Néerlandais} ar{Arabe} tr{Turc} pl{Polonais} ru{Russe} ja{Japonais} zh{Chinois} other{}}",
+  "@playerLanguageName": {
+    "description": "Nom d'une langue de piste d'après son code ISO 639-1 ; vide si inconnue (le code est alors affiché).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySectionBadge": "Badges",
+  "@gallerySectionBadge": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionOptionsPanel": "Panneau d'options",
+  "@gallerySectionOptionsPanel": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionPlayerControls": "Commandes du lecteur",
+  "@gallerySectionPlayerControls": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySampleNew": "Nouveau",
+  "@gallerySampleNew": {
+    "description": "Galerie : badge d'exemple."
+  },
+  "gallerySampleUpToDate": "À jour",
+  "@gallerySampleUpToDate": {
+    "description": "Galerie : badge d'état de source."
+  },
+  "gallerySampleExpires": "Expire dans 5 j",
+  "@gallerySampleExpires": {
+    "description": "Galerie : badge d'état de source."
+  },
+  "gallerySampleError": "Erreur",
+  "@gallerySampleError": {
+    "description": "Galerie : badge d'état de source."
   }
 }

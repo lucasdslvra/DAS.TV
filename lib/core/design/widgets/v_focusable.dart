@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../layout/form_factor.dart';
@@ -41,7 +42,8 @@ typedef VFocusableBuilder = Widget Function(
 ///
 /// Entrée, Espace et la touche OK de la télécommande déclenchent
 /// [onPressed]. Sans [onPressed], l'élément est désactivé et ne prend pas le
-/// focus.
+/// focus. [onSubmitted], s'il est donné, prend Entrée à son compte (Espace et
+/// OK restent à [onPressed]) ; [onDoublePressed] répond au double-clic.
 class VFocusable extends StatefulWidget {
   const VFocusable({
     super.key,
@@ -55,10 +57,18 @@ class VFocusable extends StatefulWidget {
     this.isButton = true,
     this.focusNode,
     this.autofocus = false,
+    this.onDoublePressed,
+    this.onSubmitted,
   });
 
   final VFocusableBuilder builder;
   final VoidCallback? onPressed;
+
+  /// Double-clic ou double tap (écran Direct PC : plein écran).
+  final VoidCallback? onDoublePressed;
+
+  /// Touche Entrée, quand elle doit agir autrement qu'Espace.
+  final VoidCallback? onSubmitted;
 
   /// Forme de l'ombre de focus.
   final BorderRadius borderRadius;
@@ -145,7 +155,11 @@ class _VFocusableState extends State<VFocusable> {
           mouseCursor: _enabled
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
+          shortcuts: widget.onSubmitted == null ? null : _submitShortcuts,
           actions: {
+            _SubmitIntent: CallbackAction<_SubmitIntent>(
+              onInvoke: (_) => widget.onSubmitted?.call(),
+            ),
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (_) => _activate(),
             ),
@@ -159,6 +173,7 @@ class _VFocusableState extends State<VFocusable> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _enabled ? _activate : null,
+            onDoubleTap: _enabled ? widget.onDoublePressed : null,
             excludeFromSemantics: !_enabled,
             child: animated,
           ),
@@ -167,6 +182,16 @@ class _VFocusableState extends State<VFocusable> {
     );
   }
 }
+
+/// Entrée sur un [VFocusable] qui a un `onSubmitted`.
+class _SubmitIntent extends Intent {
+  const _SubmitIntent();
+}
+
+const Map<ShortcutActivator, Intent> _submitShortcuts = {
+  SingleActivator(LogicalKeyboardKey.enter): _SubmitIntent(),
+  SingleActivator(LogicalKeyboardKey.numpadEnter): _SubmitIntent(),
+};
 
 /// Liseré du focus clavier d'un élément posé dans un conteneur (segment,
 /// en-tête de carte), qui ne grandit pas pour ne pas déborder

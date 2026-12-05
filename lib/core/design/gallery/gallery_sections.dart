@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
+import '../theme/verre_theme_data.dart';
+import '../widgets/v_badge.dart';
 import '../widgets/v_button.dart';
 import '../widgets/v_channel_logo.dart';
 import '../widgets/v_channel_row.dart';
@@ -13,6 +15,8 @@ import '../widgets/v_field.dart';
 import '../widgets/v_icon.dart';
 import '../widgets/v_icon_button.dart';
 import '../widgets/v_mobile_header.dart';
+import '../widgets/v_options_panel.dart';
+import '../widgets/v_player_controls.dart';
 import '../widgets/v_progress.dart';
 import '../widgets/v_toast.dart';
 
@@ -309,6 +313,167 @@ class GalleryMobileHeaderSamples extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Badges dans toutes leurs variantes (fiche Badges, US02).
+class GalleryBadgeSamples extends StatelessWidget {
+  const GalleryBadgeSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    return Wrap(
+      spacing: space.s3,
+      runSpacing: space.s3,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        VBadge(label: l10n.playerLiveBadge, tone: VBadgeTone.live),
+        const VBadge(label: '4K'),
+        VBadge(label: l10n.gallerySampleNew),
+        const VBadge(label: 'HD', tone: VBadgeTone.outline),
+        VBadge(label: l10n.gallerySampleUpToDate, tone: VBadgeTone.success),
+        VBadge(label: l10n.gallerySampleExpires, tone: VBadgeTone.warning),
+        VBadge(label: l10n.gallerySampleError, tone: VBadgeTone.danger),
+      ],
+    );
+  }
+}
+
+/// Panneaux d'options audio et sous-titres (fiche Panneau d'options, US02),
+/// posés sur un fond sombre comme dans le lecteur.
+class GalleryOptionsPanelSamples extends StatefulWidget {
+  const GalleryOptionsPanelSamples({super.key});
+
+  @override
+  State<GalleryOptionsPanelSamples> createState() =>
+      _GalleryOptionsPanelSamplesState();
+}
+
+class _GalleryOptionsPanelSamplesState
+    extends State<GalleryOptionsPanelSamples> {
+  int _audio = 0;
+  int _subtitles = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Theme(
+      data: buildVerreTheme(Brightness.dark),
+      child: Builder(
+        builder: (context) {
+          final verre = context.verre;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: verre.colors.surface2,
+              borderRadius: BorderRadius.circular(verre.radius.lg),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(verre.space.s4),
+              child: Wrap(
+                spacing: verre.space.s4,
+                runSpacing: verre.space.s4,
+                children: [
+                  VOptionsPanel(
+                    title: l10n.playerAudio,
+                    options: [
+                      l10n.playerLanguageName('fr'),
+                      l10n.playerLanguageName('en'),
+                    ],
+                    selectedIndex: _audio,
+                    onSelected: (i) => setState(() => _audio = i),
+                  ),
+                  VOptionsPanel(
+                    title: l10n.playerSubtitles,
+                    options: [
+                      l10n.playerSubtitlesOff,
+                      l10n.playerLanguageName('fr'),
+                    ],
+                    selectedIndex: _subtitles,
+                    onSelected: (i) => setState(() => _subtitles = i),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Commandes du lecteur direct sur une image fictive (fiche Commandes du
+/// lecteur, US02).
+class GalleryPlayerControlsSamples extends StatelessWidget {
+  const GalleryPlayerControlsSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Theme(
+      data: buildVerreTheme(Brightness.dark),
+      child: Builder(
+        builder: (context) {
+          final verre = context.verre;
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(verre.radius.lg),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: ColoredBox(
+                color: verre.colors.surface2,
+                child: VPlayerControls(
+                  visible: true,
+                  title: _sampleChannels[2],
+                  kicker: l10n.gallerySampleProgram,
+                  logo: VChannelLogo(
+                    name: _sampleChannels[2],
+                    size: VChannelLogoSize.small,
+                  ),
+                  leading: VIconButton(
+                    icon: VIcons.down,
+                    semanticLabel: l10n.actionClosePlayer,
+                    onPressed: () {},
+                  ),
+                  topActions: [
+                    VIconButton(
+                      icon: VIcons.cc,
+                      semanticLabel: l10n.playerAudioAndSubtitles,
+                      onPressed: () {},
+                    ),
+                  ],
+                  primaryAction: VIconButton(
+                    icon: VIcons.pause,
+                    semanticLabel: l10n.actionPause,
+                    variant: VIconButtonVariant.primary,
+                    onPressed: () {},
+                  ),
+                  status: Row(
+                    children: [
+                      VBadge(label: l10n.playerLive, tone: VBadgeTone.live),
+                    ],
+                  ),
+                  previous: VZapTarget(
+                    label: l10n.playerPreviousChannel,
+                    name: _sampleChannels[1],
+                    onPressed: () {},
+                  ),
+                  next: VZapTarget(
+                    label: l10n.playerNextChannel,
+                    name: _sampleChannels[3],
+                    onPressed: () {},
+                  ),
+                  notice: VToast(
+                    tone: VToastTone.error,
+                    message: l10n.playerReconnecting(2, 3),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
