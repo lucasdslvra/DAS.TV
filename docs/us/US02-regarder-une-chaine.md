@@ -1,6 +1,6 @@
 # US02 — Regarder une chaîne
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé
 
 ## Récit
 
