@@ -16,6 +16,8 @@ class VChannelRow extends StatelessWidget {
     required this.name,
     required this.logo,
     this.onPressed,
+    this.onDoublePressed,
+    this.onSubmitted,
     this.number,
     this.subtitle,
     this.endTime,
@@ -30,8 +32,14 @@ class VChannelRow extends StatelessWidget {
   /// En général un `VChannelLogo`.
   final Widget logo;
 
-  /// `null` : ligne inerte (la lecture arrive avec US02).
+  /// `null` : ligne inerte.
   final VoidCallback? onPressed;
+
+  /// Double-clic (PC : plein écran).
+  final VoidCallback? onDoublePressed;
+
+  /// Entrée, si elle agit autrement que le clic (PC : plein écran).
+  final VoidCallback? onSubmitted;
 
   /// Numéro de chaîne (`__num`), facultatif.
   final int? number;
@@ -160,6 +168,8 @@ class VChannelRow extends StatelessWidget {
 
     return VFocusable(
       onPressed: onPressed,
+      onDoublePressed: onDoublePressed,
+      onSubmitted: onSubmitted,
       borderRadius: radius,
       // Une ligne pleine largeur ne grandit pas : seul le fond change
       // (`.v-channel-row--card.is-focused`).

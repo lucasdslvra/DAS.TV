@@ -123,6 +123,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: const GalleryChannelRowSamples(),
               ),
               _Section(
+                title: l10n.gallerySectionBadge,
+                child: const GalleryBadgeSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionOptionsPanel,
+                child: const GalleryOptionsPanelSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionPlayerControls,
+                child: const GalleryPlayerControlsSamples(),
+              ),
+              _Section(
                 title: l10n.gallerySectionIcons,
                 child: const _IconGrid(),
               ),
