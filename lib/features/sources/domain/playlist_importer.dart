@@ -1,46 +1,162 @@
-/// Appelé après chaque lot inséré : [inserted] chaînes sur [total].
-typedef ImportProgress = void Function(int inserted, int total);
+import 'dart:typed_data';
 
-/// Résultat d'un import : nombre de chaînes et durée de chaque étape.
-final class ImportReport {
-  const ImportReport({
-    required this.channelCount,
-    required this.parseDuration,
-    required this.insertDuration,
+/// Étape d'un import en cours, pour la barre de progression.
+sealed class ImportProgress {
+  const ImportProgress();
+}
+
+/// Playlist lue : [total] chaînes live à insérer.
+final class ImportParsed extends ImportProgress {
+  const ImportParsed(this.total);
+
+  final int total;
+}
+
+/// [inserted] chaînes insérées sur [total], après chaque lot.
+final class ImportInserted extends ImportProgress {
+  const ImportInserted(this.inserted, this.total);
+
+  final int inserted;
+  final int total;
+}
+
+typedef ImportProgressListener = void Function(ImportProgress progress);
+
+/// Source M3U à créer (RG1). Les champs facultatifs vides valent `null`.
+final class M3uSourceDraft {
+  const M3uSourceDraft({
+    required this.name,
+    required this.url,
+    this.epgUrl,
+    this.userAgent,
+    this.referer,
   });
 
+  /// Nom unique, sans tenir compte de la casse.
+  final String name;
+
+  /// URL de la playlist telle quelle (ADR 0002), ou `file://<nom>` pour un
+  /// fichier local.
+  final String url;
+
+  /// URL du guide saisie ; à défaut, celle de l'en-tête `#EXTM3U`.
+  final String? epgUrl;
+  final String? userAgent;
+  final String? referer;
+}
+
+/// Résultat d'un import.
+final class ImportReport {
+  const ImportReport({
+    required this.sourceId,
+    required this.channelCount,
+    this.hiddenVodCount = 0,
+    this.ignoredCount = 0,
+    this.duplicateCount = 0,
+    this.epgUrl,
+    this.parseDuration = Duration.zero,
+    this.insertDuration = Duration.zero,
+  });
+
+  final int sourceId;
+
+  /// Chaînes live importées.
   final int channelCount;
 
-  /// Parsing de la playlist (dans un isolate au-delà de 1 000 lignes).
+  /// Films et épisodes (RG7) non importés au MVP.
+  final int hiddenVodCount;
+
+  /// Entrées sans URL valide.
+  final int ignoredCount;
+
+  /// URL de flux déjà vues plus haut dans la playlist (RG2).
+  final int duplicateCount;
+
+  /// URL du guide enregistrée sur la source.
+  final String? epgUrl;
+
+  /// Décodage et parsing de la playlist.
   final Duration parseDuration;
 
   /// Insertion en base, par lots de 500.
   final Duration insertDuration;
 
   Duration get totalDuration => parseDuration + insertDuration;
+
+  /// Entrées écartées, affichées « N entrées ignorées » : sans URL et
+  /// doublons.
+  int get skippedCount => ignoredCount + duplicateCount;
 }
 
-/// Étape où un import a échoué.
-enum ImportStage { parse, insert }
+/// Raison d'un échec d'ajout de source, pour choisir le message affiché.
+enum PlaylistImportFailure {
+  /// Délai dépassé, hôte injoignable, connexion refusée ou coupée.
+  unreachable,
 
-/// Échec d'un import. Ne porte ni URL ni erreur d'origine (ADR 0002) : le
-/// détail, masqué, est dans le journal.
+  /// HTTP 401 ou 403.
+  accessDenied,
+
+  /// HTTP 404 ou 410.
+  notFound,
+
+  /// Autre réponse HTTP hors 2xx ([PlaylistImportException.statusCode]).
+  serverError,
+
+  /// Certificat TLS refusé.
+  badCertificate,
+
+  /// Téléchargement annulé par l'utilisateur.
+  cancelled,
+
+  /// Fichier local illisible.
+  unreadableFile,
+
+  /// Contenu sans en-tête `#EXTM3U` ni entrée `#EXTINF`.
+  notM3u,
+
+  /// Aucune entrée exploitable.
+  empty,
+
+  /// Seulement des films et séries, masqués jusqu'à la v1.2.
+  onlyVod,
+
+  /// Nom de source déjà pris (RG1).
+  nameTaken,
+
+  /// Échec de l'écriture en base ou autre erreur inattendue.
+  storage,
+}
+
+/// Échec d'un ajout de source. Ne porte ni URL ni erreur d'origine
+/// (ADR 0002) : le détail, masqué, est dans le journal.
 final class PlaylistImportException implements Exception {
-  const PlaylistImportException(this.stage);
+  const PlaylistImportException(this.failure, {this.statusCode});
 
-  final ImportStage stage;
+  final PlaylistImportFailure failure;
+
+  /// Code HTTP, pour [PlaylistImportFailure.serverError],
+  /// [PlaylistImportFailure.accessDenied] et [PlaylistImportFailure.notFound].
+  final int? statusCode;
 
   @override
-  String toString() => 'PlaylistImportException(${stage.name})';
+  String toString() => [
+    'PlaylistImportException(${failure.name}',
+    if (statusCode != null) ', $statusCode',
+    ')',
+  ].join();
 }
 
-/// Importe le contenu d'une playlist M3U dans les chaînes d'une source.
+/// Importe une playlist M3U dans une nouvelle source.
 abstract interface class PlaylistImporter {
-  /// Lit [content] et insère ses chaînes dans la source [sourceId], tout ou
-  /// rien. Lève [PlaylistImportException] en cas d'échec.
-  Future<ImportReport> importM3u({
-    required int sourceId,
-    required String content,
-    ImportProgress? onProgress,
+  /// Crée la source [draft] et y insère les chaînes live de [bytes], tout ou
+  /// rien. [untitledName] nomme une entrée sans titre ni `tvg-name` ni
+  /// `tvg-id` : `{n}` y est remplacé par sa position (« Chaîne {n} »).
+  ///
+  /// Lève [PlaylistImportException].
+  Future<ImportReport> importNewSource({
+    required M3uSourceDraft draft,
+    required Uint8List bytes,
+    required String untitledName,
+    ImportProgressListener? onProgress,
   });
 }
