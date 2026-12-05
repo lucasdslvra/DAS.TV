@@ -1,0 +1,2 @@
+# Fins de ligne CRLF et BOM voulus : ne pas normaliser (US01).
+test/fixtures/m3u/bom_crlf.m3u binary

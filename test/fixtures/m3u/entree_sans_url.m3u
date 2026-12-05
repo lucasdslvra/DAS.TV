@@ -1,0 +1,11 @@
+#EXTM3U
+#EXTINF:-1 group-title="Info",Atlas Info
+#EXTINF:-1 group-title="Info",Canal Nord
+http://stream.example.test/1.ts
+#EXTINF:-1,Horizon Sport
+pas-une-url
+#EXTINF:-1 tvg-id="kids.example",
+http://stream.example.test/2.ts
+#EXTINF:-1,
+http://stream.example.test/user/pass/3.ts
+#EXTINF:-1,Musique 24
