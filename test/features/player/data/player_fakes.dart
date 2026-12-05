@@ -14,6 +14,9 @@ final class FakePlayerEngine implements PlayerEngine {
   final _buffering = StreamController<bool>.broadcast(sync: true);
   final _completed = StreamController<bool>.broadcast(sync: true);
   final _errors = StreamController<PlayerFailureKind>.broadcast(sync: true);
+  final _fatalErrors = StreamController<PlayerFailureKind>.broadcast(
+    sync: true,
+  );
   final _position = StreamController<Duration>.broadcast(sync: true);
   final _duration = StreamController<Duration?>.broadcast(sync: true);
   final _tracks = StreamController<MediaTracks>.broadcast(sync: true);
@@ -30,6 +33,8 @@ final class FakePlayerEngine implements PlayerEngine {
   Stream<bool> get completed => _completed.stream;
   @override
   Stream<PlayerFailureKind> get errors => _errors.stream;
+  @override
+  Stream<PlayerFailureKind> get fatalErrors => _fatalErrors.stream;
   @override
   Stream<Duration> get position => _position.stream;
   @override
@@ -50,7 +55,15 @@ final class FakePlayerEngine implements PlayerEngine {
   void emitPlaying(bool value) => _playing.add(value);
   void emitError([PlayerFailureKind kind = PlayerFailureKind.network]) =>
       _errors.add(kind);
+  void emitFatalError([
+    PlayerFailureKind kind = PlayerFailureKind.unsupported,
+  ]) => _fatalErrors.add(kind);
   void emitCompleted() => _completed.add(true);
+  void emitTracks(MediaTracks value) => _tracks.add(value);
+
+  /// Pistes demandées par `selectAudioTrack` et `selectSubtitleTrack`.
+  final List<String> audioSelections = [];
+  final List<String?> subtitleSelections = [];
 
   @override
   Future<void> open(
@@ -77,9 +90,14 @@ final class FakePlayerEngine implements PlayerEngine {
   @override
   Future<void> seek(Duration position) async => _position.add(position);
   @override
-  Future<void> selectAudioTrack(String trackId) async {}
+  Future<void> selectAudioTrack(String trackId) async =>
+      audioSelections.add(trackId);
   @override
-  Future<void> selectSubtitleTrack(String? trackId) async {}
+  Future<void> selectSubtitleTrack(String? trackId) async =>
+      subtitleSelections.add(trackId);
+  final List<double> volumes = [];
+  @override
+  Future<void> setVolume(double volume) async => volumes.add(volume);
   @override
   Future<void> dispose() async => disposes++;
 }

@@ -65,6 +65,12 @@ abstract interface class PlayerService {
   /// Sélectionne une piste de sous-titres, ou les désactive si `null`.
   Future<void> selectSubtitleTrack(String? trackId);
 
+  /// Son coupé ou non.
+  bool get muted;
+
+  /// Coupe ou rétablit le son, sans toucher au volume du système.
+  Future<void> setMuted(bool muted);
+
   /// Libère le moteur. Le service n'est plus utilisable ensuite.
   Future<void> dispose();
 }

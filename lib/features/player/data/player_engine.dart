@@ -19,6 +19,10 @@ abstract interface class PlayerEngine {
   /// il peut contenir l'URL et ses identifiants.
   Stream<PlayerFailureKind> get errors;
 
+  /// Erreurs définitives : la lecture ne peut pas aboutir, même si le son
+  /// joue (vidéo sans décodeur, ADR 0014). Ni délai de grâce ni reconnexion.
+  Stream<PlayerFailureKind> get fatalErrors;
+
   Stream<Duration> get position;
 
   /// Durée, `null` pour un direct.
@@ -33,5 +37,8 @@ abstract interface class PlayerEngine {
   Future<void> seek(Duration position);
   Future<void> selectAudioTrack(String trackId);
   Future<void> selectSubtitleTrack(String? trackId);
+
+  /// Volume du moteur, de 0 (muet) à 1.
+  Future<void> setVolume(double volume);
   Future<void> dispose();
 }
