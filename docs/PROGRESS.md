@@ -62,7 +62,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | En revue | `feat/us01-ajouter-playlist-m3u` (non poussée) | Films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; reste la mesure 60 i/s sur Galaxy S8+ (tableau T07) |
 | [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | À faire | | US ajoutée |
 | [US14](us/US14-accueil.md) | Accueil et navigation principale | À faire | | US ajoutée ; pose le shell de navigation |
-| [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | À faire | | Écrit l'historique |
+| [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | En revue | `feat/us02-regarder-une-chaine` (non poussée) | ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
 | [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | À faire | | |
 | [US16](us/US16-recherche-globale.md) | Recherche globale | À faire | | US ajoutée ; chaînes seulement au MVP |
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | À faire | | US ajoutée |
@@ -70,6 +70,17 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | À valider | | Emplacement de l'affichage à décider |
 | [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À valider | | Version à décider |
 | [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | À faire | | Nécessaire à la porte |
+
+### Lecture d'une chaîne (US02)
+
+`flutter test integration_test/play_channel_test.dart -d <appareil>` : import d'une playlist de test (Big Buck Bunny HLS sous le nom « Canal Nord »), écran Direct, tap, temps jusqu'à la première image. Objectifs : moins de 3 s sur 20 Mbit/s ou plus, moins de 300 Mo de mémoire pendant un flux 1080p (DevTools, `flutter run --profile`).
+
+| Appareil | Mode | Démarrage | Mémoire 1080p | Vérifié le |
+| --- | --- | --- | --- | --- |
+| PC Ryzen 7 PRO 8840HS, Linux (Fedora 43) | debug, test d'intégration | 1 761 ms | à mesurer | 05/12/2026 |
+| Samsung Galaxy S8+ (SM-G955F) | profile | à mesurer | à mesurer | |
+
+Sous Linux, le dessin de mpv bloquait Flutter 39 ms par image : la vidéo saccadait. Avec la copie corrigée de media_kit_video (ADR 0015), le rendu est matériel, le décodage passe par le GPU (VA-API) et le dessin ne bloque plus que 0,3 ms.
 
 ## Jalon 2 — v1.1 : EPG et Xtream
 
@@ -128,7 +139,13 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Détection du format M3U | En-tête `#EXTM3U` | Accepté aussi sans en-tête si un `#EXTINF` figure dans les 20 premières lignes non vides | US01 |
 | Doublons dans une playlist | — | Première occurrence gardée (clé source + URL), doublons comptés dans le rapport | US01 |
 | Annulation de l'import | — | Possible pendant le téléchargement seulement ; l'enregistrement est une transaction unique | US01, ADR 0011 |
-| Écran Direct PC | Liste + aperçu (PC-05) | Liste seule (460 px) jusqu'à US02 | US01 |
+| Écran Direct PC | Liste + aperçu (PC-05) | Aperçu à droite si la place le permet (liste 380 à 460 px + 40 + aperçu 520 px au moins) ; sinon liste seule et un clic ouvre le plein écran | US01, US02 |
+| Numéros de chaîne | PC-05 et PC-11 les affichent | Pas de numéro au MVP : rien ne les porte en base (`tvg-chno` non lu) | US02 |
+| Bouton Volume (PC-11) | Bouton sans réglage décrit | Couper ou rétablir le son, sur PC seulement ; sans icône « son coupé » dans la fiche Icônes, le bouton passe en blanc inversé quand le son est coupé | US02 |
+| Lecteur sans guide (avant US04) | Titre du programme, horaires et barre de temps | Titre = nom de la chaîne, sur-titre = groupe, badge DIRECT seul ; boutons Guide et Favoris masqués jusqu'à US04 et US03 | US02 |
+| Écriture de l'historique | « Chaque lecture » | À la première image, pas à l'ouverture ; une ligne par chaîne, 50 au plus | US02, ADR 0012 |
+| Glisser sur mobile | « Glisser haut/bas = zapping » | Vers le haut = chaîne suivante, vers le bas = précédente | US02 |
+| Plein écran PC | « Plein écran » | Le lecteur couvre la fenêtre et la passe en plein écran natif ; son bouton ne bascule que la fenêtre ; Échap ou Fermer revient à l'aperçu sans couper la lecture | US02, ADR 0012 |
 | Logos de chaîne | « Cache disque » | `LogoCache` maison (hachage FNV-1a, 6 téléchargements simultanés), sans dépendance | ADR 0011, US01 |
 | Focus PC des éléments posés dans un conteneur | `focus-scale` et `shadow-focus` partout (CLAUDE.md) | Segment, chip et en-tête « Options avancées » ne grandissent pas (ils débordaient de leur piste ou de leur carte, et la rangée de chips rogne) : survol en `surface-2`, focus clavier en liseré `accent` 2 px (`vInsetFocusBorder`). La fiche Chips ne prévoit d'agrandissement qu'en TV, qui reste à faire au jalon 4 | US01 |
 
@@ -157,5 +174,12 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US01 : mesurer à la main l'import de 10 000 entrées avec la vraie barre de progression sur Galaxy S8+ (`flutter run --profile -d <appareil>`, « Ajouter une source » avec un fichier de 10 000 entrées, DevTools) et compléter le tableau T07 ; objectif 60 i/s.
 - US15 : « Vider le cache » doit vider aussi `<cache de l'app>/logos` (ADR 0011).
 - US03 : chip « Favoris » dans la barre de groupes de l'écran Direct (maquettes PC-05, MO-05).
-- US02 : panneau d'aperçu à droite de la liste sur PC (PC-05), numéros de chaîne, programme en cours et lecture au clic sur une ligne (aujourd'hui inerte).
+- US04 : programme en cours dans l'écran Direct, l'aperçu PC et le lecteur (titre, horaires, barre de temps de PC-11, « Ensuite »), bouton Guide du lecteur.
+- US03 : bouton Favoris dans le lecteur (PC-11) et l'aperçu (PC-05).
+- Numéros de chaîne (PC-05, PC-11) : lire `tvg-chno` à l'import (colonne et migration) ; aucune US ne le prévoit.
+- Icône « son coupé » : absente de la fiche Icônes ; à ajouter si la variante pleine du bouton Volume ne suffit pas (US02).
+- US02 : mesurer à la main sur Galaxy S8+ le démarrage d'une chaîne et la mémoire pendant un flux 1080p, compléter le tableau US02.
+- Release Linux (AppImage) : embarquer une libmpv et un FFmpeg avec HEVC. Sinon le HEVC dépend des codecs de la distribution : `ffmpeg-free` de Fedora ne l'a pas (ADR 0014). README : indiquer `sudo dnf swap ffmpeg-free ffmpeg --allowerasing` pour une installation hors AppImage.
+- media_kit_video corrigé (`third_party/`, ADR 0015) : retirer la copie quand une version publiée contient les PR amont #1466 (affichage EGL) et #1497 (dessin logiciel, proposée par dastv).
+- Lecteur TV (jalon 4) : OK = bandeau d'infos, ← = liste des chaînes en surimpression (TV-11), tailles `.v-tv` du transport et du panneau d'options.
 - Route `/dev/import` (T07) : peut être retirée quand la mesure US01 sur appareil sera faite.

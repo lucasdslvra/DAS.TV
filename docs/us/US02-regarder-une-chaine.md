@@ -1,6 +1,6 @@
 # US02 — Regarder une chaîne
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,10 +8,10 @@ En tant qu'utilisateur, je veux lancer une chaîne d'un tap.
 
 ## Critères d'acceptation
 
-- [ ] La lecture démarre en moins de 3 s sur une connexion correcte.
-- [ ] Une coupure réseau déclenche une reconnexion automatique (3 essais, délai croissant), puis un message.
-- [ ] Les pistes audio et sous-titres du flux sont sélectionnables.
-- [ ] Le zapping chaîne précédente/suivante fonctionne dans le groupe courant.
+- [x] La lecture démarre en moins de 3 s sur une connexion correcte.
+- [x] Une coupure réseau déclenche une reconnexion automatique (3 essais, délai croissant), puis un message.
+- [x] Les pistes audio et sous-titres du flux sont sélectionnables.
+- [x] Le zapping chaîne précédente/suivante fonctionne dans le groupe courant.
 
 ## Règles de gestion
 
@@ -49,6 +49,14 @@ La spec ne cite pas de RG dans cette US. Règle rattachée :
 - PC : un clic lance la chaîne dans l'aperçu de `PC-05` ; double-clic, Entrée ou « Plein écran » passe en plein écran. Mobile : un tap ouvre le lecteur plein écran. TV : OK ouvre le plein écran.
 - En-têtes HTTP du flux : chaîne, puis source, puis réglage par défaut.
 - Langue audio préférée : piste sélectionnée au démarrage si elle existe, sinon la piste par défaut du flux.
+
+### Décisions (05/12/2026, plan US02)
+
+- Pas de numéro de chaîne au MVP : rien ne le porte en base ; `tvg-chno` est noté dans « À traiter ».
+- Bouton Volume de PC-11 : couper ou rétablir le son, sur PC seulement (`PlayerService.setMuted`).
+- Historique écrit à la première image, pas à l'ouverture ([ADR 0012](../adr/0012-lecteur-direct-partage.md)).
+- Mobile : glisser vers le haut = chaîne suivante.
+- PC : le plein écran couvre la fenêtre et la passe en plein écran natif ; le bouton du lecteur ne bascule que la fenêtre ; Échap ou Fermer revient à l'aperçu sans couper la lecture.
 
 ## Hors périmètre
 
