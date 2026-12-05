@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../core/database/database_provider.dart';
 import '../core/network/network_provider.dart';
 import '../features/channels/data/drift_channel_repository.dart';
+import '../features/channels/data/drift_favorites_repository.dart';
 import '../features/channels/data/drift_history_repository.dart';
 import '../features/channels/presentation/channels_providers.dart';
 import '../features/player/data/media_kit_player_service.dart';
@@ -33,6 +34,9 @@ final List<Override> appProviderOverrides = [
   playlistFilePickerProvider.overrideWithValue(pickPlaylistFile),
   channelRepositoryProvider.overrideWith(
     (ref) => DriftChannelRepository(ref.watch(appDatabaseProvider)),
+  ),
+  favoritesRepositoryProvider.overrideWith(
+    (ref) => DriftFavoritesRepository(ref.watch(appDatabaseProvider)),
   ),
   historyRepositoryProvider.overrideWith(
     (ref) => DriftHistoryRepository(ref.watch(appDatabaseProvider)),
