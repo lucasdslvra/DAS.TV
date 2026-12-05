@@ -162,5 +162,17 @@
   "gallerySampleNew": "New",
   "gallerySampleUpToDate": "Up to date",
   "gallerySampleExpires": "Expires in 5 d",
-  "gallerySampleError": "Error"
+  "gallerySampleError": "Error",
+  "channelsSearch": "Search channels",
+  "actionClearSearch": "Clear search",
+  "channelsFavorites": "Favorites",
+  "actionRemoveFavorite": "Remove from favorites",
+  "channelsNoResultsTitle": "No results",
+  "channelsNoResultsText": "No channel matches “{query}”.",
+  "channelsFavoritesEmptyTitle": "No favorites yet",
+  "channelsFavoritesEmptyText": "Tap the heart while a channel is playing and it will show up here.",
+  "channelsSearchResults": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "gallerySectionSearch": "Search",
+  "gallerySectionEmptyState": "Empty state",
+  "gallerySampleNoContent": "This app does not provide any content."
 }

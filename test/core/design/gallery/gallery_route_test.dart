@@ -73,6 +73,8 @@ void main() {
         'Bouton icône',
         'Navigation PC',
         "Barre d'onglets",
+        'Recherche',
+        'État vide',
         'Badges',
         "Panneau d'options",
         'Commandes du lecteur',

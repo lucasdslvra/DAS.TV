@@ -10,6 +10,9 @@ enum VIcons {
   search,
   settings,
   heart,
+
+  /// Cœur plein : chaîne favorite (« Retirer des favoris », PC-05).
+  heartFill,
   guide,
   home,
   live,

@@ -116,6 +116,29 @@ abstract final class VerreMetrics {
   static const double fieldFocusRingWidth = 3;
   static const double fieldFocusRingOpacity = 0.25;
 
+  // ---- Recherche (.v-search, --lg)
+  static const double searchHeight = 40;
+  static const double searchHeightLg = 52;
+  static const double searchPaddingX = 12;
+  static const double searchPaddingXLg = 20;
+  static const double searchGap = 8;
+  static const double searchGapLg = 12;
+
+  /// `.v-search` : 12 px (le grand champ est en `radius-full`).
+  static const double searchRadius = 12;
+  static const double searchFontSize = 16;
+  static const double searchFontSizeLg = 18;
+
+  // ---- État vide (.v-empty)
+  static const double emptyMaxWidth = 460;
+  static const double emptyGap = 16;
+  static const double emptyIconBox = 88;
+  static const double emptyIconRadius = 26;
+  static const double emptyIconSize = 40;
+  static const double emptyActionsMaxWidth = 320;
+  static const double emptyActionsGap = 10;
+  static const double emptyActionsTop = 8;
+
   // ---- Progression (.v-progress, --md, --lg)
   static const double progressHeight = 3;
   static const double progressHeightMd = 4;

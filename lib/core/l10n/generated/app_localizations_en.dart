@@ -648,4 +648,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySampleError => 'Error';
+
+  @override
+  String get channelsSearch => 'Search channels';
+
+  @override
+  String get actionClearSearch => 'Clear search';
+
+  @override
+  String get channelsFavorites => 'Favorites';
+
+  @override
+  String get actionRemoveFavorite => 'Remove from favorites';
+
+  @override
+  String get channelsNoResultsTitle => 'No results';
+
+  @override
+  String channelsNoResultsText(String query) {
+    return 'No channel matches “$query”.';
+  }
+
+  @override
+  String get channelsFavoritesEmptyTitle => 'No favorites yet';
+
+  @override
+  String get channelsFavoritesEmptyText =>
+      'Tap the heart while a channel is playing and it will show up here.';
+
+  @override
+  String channelsSearchResults(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gallerySectionSearch => 'Search';
+
+  @override
+  String get gallerySectionEmptyState => 'Empty state';
+
+  @override
+  String get gallerySampleNoContent => 'This app does not provide any content.';
 }

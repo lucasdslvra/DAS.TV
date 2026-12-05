@@ -107,6 +107,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: const GalleryFieldSamples(),
               ),
               _Section(
+                title: l10n.gallerySectionSearch,
+                child: const GallerySearchSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionEmptyState,
+                child: const GalleryEmptyStateSamples(),
+              ),
+              _Section(
                 title: l10n.gallerySectionProgress,
                 child: const GalleryProgressSamples(),
               ),
