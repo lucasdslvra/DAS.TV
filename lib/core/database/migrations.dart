@@ -14,6 +14,10 @@ typedef MigrationStep = Future<void> Function(Migrator m);
 ///    et les tests de migration dans `test/core/database/generated/` ;
 /// 3. ajouter ici l'étape `n: (m) async { … }` qui mène de `n` à `n + 1`.
 ///
+/// `make-migrations` génère aussi `app_database.steps.dart` (`stepByStep`).
+/// L'app ne s'en sert pas, mais le fichier reste versionné : la CI relance
+/// la génération et refuse toute différence.
+///
 /// Les nouvelles tables (EPG en US04, films et séries en US06–US08) et
 /// colonnes (compte Xtream en US05) arrivent ainsi, jamais par `createAll`.
 final Map<int, MigrationStep> appMigrationSteps = {
