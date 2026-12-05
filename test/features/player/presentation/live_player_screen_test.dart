@@ -98,30 +98,21 @@ void main() {
   });
 
   group('Zapping à l\'écran (US02)', () {
-    testWidgets('mobile : glisser vers le haut = suivante, vers le bas = '
-        'précédente', (tester) async {
+    testWidgets('mobile : glisser ne zappe pas (décision du 06/12/2026)', (
+      tester,
+    ) async {
       final bed = ScreenTestBed();
       final container = await pumpLivePlayer(tester, bed, index: 1);
       await tester.drag(find.byType(VPlayerControls), const Offset(0, -120));
       await tester.pump();
-      expect(current(container), 'Horizon Sport');
-      await tester.drag(find.byType(VPlayerControls), const Offset(0, 120));
-      await tester.pump();
-      await tester.drag(find.byType(VPlayerControls), const Offset(0, 120));
-      await tester.pump();
-      expect(current(container), 'Canal Nord');
-      expect(bed.service.opens.last.url.toString(), testGroup[0].streamUrl);
-    });
-
-    testWidgets('un petit glisser ne zappe pas', (tester) async {
-      final container = await pumpLivePlayer(tester, ScreenTestBed());
-      await tester.timedDrag(
+      await tester.fling(
         find.byType(VPlayerControls),
-        const Offset(0, -20),
-        const Duration(milliseconds: 500),
+        const Offset(0, 200),
+        1500,
       );
       await tester.pump();
-      expect(current(container), 'Canal Nord');
+      expect(current(container), 'Atlas Info');
+      expect(bed.service.opens, hasLength(1));
     });
 
     testWidgets('boutons de zapping', (tester) async {
@@ -187,13 +178,34 @@ void main() {
       expect(controlsVisible(tester), isTrue);
     });
 
-    testWidgets('le zapping reste possible commandes masquées', (tester) async {
+    testWidgets('PC : le zapping au clavier reste possible commandes '
+        'masquées', (tester) async {
+      final bed = ScreenTestBed();
+      final container = await pumpLivePlayer(
+        tester,
+        bed,
+        formFactor: FormFactor.desktop,
+      );
+      bed.service.emitStatus(PlaybackStatus.playing);
+      await tester.pump(VerreMetrics.playerControlsTimeout);
+      expect(controlsVisible(tester), isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(current(container), 'Atlas Info');
+    });
+
+    testWidgets('mobile : commandes masquées, un tap les rend pour zapper', (
+      tester,
+    ) async {
       final bed = ScreenTestBed();
       final container = await pumpLivePlayer(tester, bed);
       bed.service.emitStatus(PlaybackStatus.playing);
       await tester.pump(VerreMetrics.playerControlsTimeout);
       expect(controlsVisible(tester), isFalse);
-      await tester.drag(find.byType(VPlayerControls), const Offset(0, -120));
+      await tester.tap(find.byType(VPlayerControls));
+      await tester.pump();
+      expect(controlsVisible(tester), isTrue);
+      await tester.tap(find.text('Chaîne suivante'));
       await tester.pump();
       expect(current(container), 'Atlas Info');
     });

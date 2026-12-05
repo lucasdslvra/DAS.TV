@@ -55,7 +55,7 @@ La spec ne cite pas de RG dans cette US. Règle rattachée :
 - Pas de numéro de chaîne au MVP : rien ne le porte en base ; `tvg-chno` est noté dans « À traiter ».
 - Bouton Volume de PC-11 : couper ou rétablir le son, sur PC seulement (`PlayerService.setMuted`).
 - Historique écrit à la première image, pas à l'ouverture ([ADR 0012](../adr/0012-lecteur-direct-partage.md)).
-- Mobile : glisser vers le haut = chaîne suivante.
+- Mobile : glisser vers le haut = chaîne suivante. **Retiré le 06/12/2026** : pas de glisser, zapping par les boutons des commandes.
 - PC : le plein écran couvre la fenêtre et la passe en plein écran natif ; le bouton du lecteur ne bascule que la fenêtre ; Échap ou Fermer revient à l'aperçu sans couper la lecture.
 
 ## Hors périmètre

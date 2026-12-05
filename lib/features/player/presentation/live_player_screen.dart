@@ -25,21 +25,15 @@ import 'playback_status_view.dart';
 import 'player_providers.dart';
 import 'track_labels.dart';
 
-/// Distance de glisser vertical qui déclenche un zapping (mobile).
-const double _zapDragDistance = 48;
-
-/// Vitesse de glisser vertical qui déclenche un zapping, même court.
-const double _zapDragVelocity = 600;
-
 /// Lecteur direct plein écran (US02 ; maquettes PC-11 et MO-11).
 ///
 /// Lit la chaîne courante de [livePlayerProvider] ; l'écran Direct l'a
 /// lancée avant d'ouvrir cette route. Toujours en thème sombre : les
 /// commandes sont posées sur l'image.
 ///
-/// - Mobile : paysage forcé et mode immersif ; glisser vers le haut = chaîne
-///   suivante, vers le bas = précédente ; un tap montre ou masque les
-///   commandes.
+/// - Mobile : paysage forcé et mode immersif ; un tap montre ou masque les
+///   commandes ; on zappe avec leurs boutons (pas de glisser : décision du
+///   06/12/2026).
 /// - PC : la fenêtre passe en plein écran ; ↑/↓ zappent, Espace met en
 ///   pause, Échap ferme. Le bouton plein écran ne bascule que la fenêtre.
 ///
@@ -64,7 +58,6 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
   bool _panelOpen = false;
   bool _windowFullscreen = true;
   Timer? _hideTimer;
-  double _drag = 0;
   bool _closing = false;
 
   @override
@@ -167,20 +160,6 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
     }
     _showControls();
     return KeyEventResult.ignored;
-  }
-
-  void _onDragEnd(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    final distance = _drag;
-    _drag = 0;
-    if (distance.abs() < _zapDragDistance &&
-        velocity.abs() < _zapDragVelocity) {
-      return;
-    }
-    // Vers le haut (déplacement négatif) : chaîne suivante, comme une liste
-    // qu'on fait défiler (décision US02).
-    final up = distance != 0 ? distance < 0 : velocity < 0;
-    _zap(next: up);
   }
 
   @override
@@ -390,9 +369,6 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _toggleControls,
-            onVerticalDragStart: (_) => _drag = 0,
-            onVerticalDragUpdate: (details) => _drag += details.delta.dy,
-            onVerticalDragEnd: _onDragEnd,
             child: Stack(
               fit: StackFit.expand,
               children: [
