@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
 import '../../../core/design/theme/verre_context.dart';
+import '../../../core/design/theme/verre_theme_data.dart';
+import '../../../core/design/widgets/v_badge.dart';
 import '../../../core/design/widgets/v_button.dart';
 import '../../../core/design/widgets/v_channel_logo.dart';
 import '../../../core/design/widgets/v_channel_row.dart';
@@ -11,23 +15,49 @@ import '../../../core/design/widgets/v_icon.dart';
 import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../player/presentation/live_player_controller.dart';
+import '../../player/presentation/playback_status_view.dart';
+import '../../player/presentation/player_providers.dart';
 import '../domain/channel.dart';
 import 'channels_providers.dart';
 
 /// Largeur maximale de la colonne des chaînes sur PC (maquette PC-05).
 const double _desktopListMaxWidth = 460;
 
+/// Largeur minimale de la colonne des chaînes à côté de l'aperçu (PC-05 :
+/// `flex: 1 1 380px`).
+const double _desktopListMinWidth = 380;
+
+/// Largeur minimale de l'aperçu (PC-05 : `flex: 999 1 520px`). En dessous,
+/// pas d'aperçu : un clic ouvre directement le plein écran.
+const double _previewMinWidth = 520;
+
 /// Écran Direct : chaînes groupées par `group-title` (US01 ; maquettes
 /// PC-05 et MO-05).
 ///
 /// Un chip « Toutes » puis un chip par groupe, dans l'ordre d'apparition
 /// dans la playlist, « Sans groupe » en dernier. Recherche et favoris
-/// arrivent avec US03, le programme en cours avec US04, la lecture et
-/// l'aperçu PC avec US02.
+/// arrivent avec US03, le programme en cours avec US04.
+///
+/// Lecture (US02) : la liste affichée devient la file de zapping.
+/// - Mobile : un tap ouvre le lecteur plein écran.
+/// - PC : un clic lance la chaîne dans l'aperçu à droite ; double-clic,
+///   Entrée ou « Plein écran » ouvrent le plein écran, d'où l'on revient à
+///   l'aperçu sans couper la lecture. Fenêtre trop étroite pour l'aperçu :
+///   un clic ouvre le plein écran.
+///
+/// Hors aperçu, la lecture s'arrête à la fermeture du lecteur.
 class ChannelsScreen extends ConsumerStatefulWidget {
-  const ChannelsScreen({super.key, required this.onAddSource});
+  const ChannelsScreen({
+    super.key,
+    required this.onAddSource,
+    required this.onOpenPlayer,
+  });
 
   final VoidCallback onAddSource;
+
+  /// Ouvre le lecteur plein écran ; se termine à sa fermeture.
+  final Future<void> Function() onOpenPlayer;
 
   @override
   ConsumerState<ChannelsScreen> createState() => _ChannelsScreenState();
@@ -35,6 +65,40 @@ class ChannelsScreen extends ConsumerStatefulWidget {
 
 class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
   ChannelFilter _filter = const AllChannels();
+  late final LivePlayerController _player;
+
+  /// L'aperçu PC est affiché : la lecture y continue après le plein écran.
+  bool _previewShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _player = ref.read(livePlayerProvider.notifier);
+  }
+
+  @override
+  void dispose() {
+    // Après le démontage : Riverpod refuse une modification pendant le build.
+    scheduleMicrotask(() => unawaited(_player.close()));
+    super.dispose();
+  }
+
+  String get _appLanguage => Localizations.localeOf(context).languageCode;
+
+  void _play(List<Channel> channels, int index) {
+    unawaited(_player.start(channels, index, appLanguage: _appLanguage));
+  }
+
+  Future<void> _openFullscreen(List<Channel> channels, int index) async {
+    final current = ref.read(livePlayerProvider).channel;
+    if (current?.key != channels[index].key) _play(channels, index);
+    await _openPlayerRoute();
+  }
+
+  Future<void> _openPlayerRoute() async {
+    await widget.onOpenPlayer();
+    if (mounted && !_previewShown) await _player.close();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,13 +132,16 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
       size: VIconButtonSize.small,
       onPressed: widget.onAddSource,
     );
-    final list = _ChannelList(
+    _ChannelList list({required bool preview}) => _ChannelList(
       filter: filter,
       card: !mobile,
       onAddSource: widget.onAddSource,
+      onPressed: preview ? _play : _openFullscreen,
+      onFullscreen: preview ? _openFullscreen : null,
     );
 
     if (mobile) {
+      _previewShown = false;
       return Scaffold(
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,7 +155,7 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: verre.space.s5),
-                child: list,
+                child: list(preview: false),
               ),
             ),
           ],
@@ -106,11 +173,20 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
             verre.space.s12,
             0,
           ),
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _desktopListMaxWidth),
-              child: Column(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final available = constraints.maxWidth;
+              final gap = verre.space.s10;
+              final preview =
+                  available >= _desktopListMinWidth + gap + _previewMinWidth;
+              _previewShown = preview;
+              final listWidth = preview
+                  ? (available - gap - _previewMinWidth).clamp(
+                      _desktopListMinWidth,
+                      _desktopListMaxWidth,
+                    )
+                  : _desktopListMaxWidth;
+              final column = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
@@ -136,10 +212,25 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
                   SizedBox(height: verre.space.s4),
                   chips,
                   SizedBox(height: verre.space.s4),
-                  Expanded(child: list),
+                  Expanded(child: list(preview: preview)),
                 ],
-              ),
-            ),
+              );
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: listWidth),
+                    child: column,
+                  ),
+                  if (preview) ...[
+                    SizedBox(width: gap),
+                    Expanded(
+                      child: _LivePreview(onFullscreen: _openPlayerRoute),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -154,11 +245,19 @@ class _ChannelList extends ConsumerWidget {
     required this.filter,
     required this.card,
     required this.onAddSource,
+    required this.onPressed,
+    this.onFullscreen,
   });
 
   final ChannelFilter filter;
   final bool card;
   final VoidCallback onAddSource;
+
+  /// Tap ou clic sur `channels[index]`, la liste affichée.
+  final void Function(List<Channel> channels, int index) onPressed;
+
+  /// Double-clic ou Entrée (PC avec aperçu) : plein écran.
+  final void Function(List<Channel> channels, int index)? onFullscreen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -190,13 +289,28 @@ class _ChannelList extends ConsumerWidget {
       );
     }
     final logoImage = ref.watch(channelLogoImageProvider);
-
-    VChannelRow row(Channel channel, {required bool last}) => VChannelRow(
-      name: channel.name,
-      card: card,
-      showSeparator: !last,
-      logo: VChannelLogo(name: channel.name, image: logoImage(channel.logo)),
+    final playingKey = ref.watch(
+      livePlayerProvider.select((state) => state.channel?.key),
     );
+    final fullscreen = onFullscreen;
+
+    VChannelRow row(int index) {
+      final channel = channels[index];
+      return VChannelRow(
+        name: channel.name,
+        card: card,
+        showSeparator: index < channels.length - 1,
+        playing: channel.key == playingKey,
+        logo: VChannelLogo(name: channel.name, image: logoImage(channel.logo)),
+        onPressed: () => onPressed(channels, index),
+        onDoublePressed: fullscreen == null
+            ? null
+            : () => fullscreen(channels, index),
+        onSubmitted: fullscreen == null
+            ? null
+            : () => fullscreen(channels, index),
+      );
+    }
 
     return FocusTraversalGroup(
       child: ListView.builder(
@@ -211,8 +325,150 @@ class _ChannelList extends ConsumerWidget {
           card: card,
           logo: VChannelLogo(name: channels.first.name),
         ),
-        itemBuilder: (context, index) =>
-            row(channels[index], last: index == channels.length - 1),
+        itemBuilder: (context, index) => row(index),
+      ),
+    );
+  }
+}
+
+/// Aperçu de la chaîne en lecture, à droite de la liste sur PC (PC-05) :
+/// vidéo 16:9 avec badge EN DIRECT, nom et bouton « Plein écran ».
+class _LivePreview extends ConsumerWidget {
+  const _LivePreview({required this.onFullscreen});
+
+  final Future<void> Function() onFullscreen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    final state = ref.watch(livePlayerProvider);
+    final channel = state.channel;
+    final radius = BorderRadius.circular(verre.radius.xl);
+
+    if (channel == null) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: verre.colors.surface1,
+              borderRadius: radius,
+            ),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(verre.space.s6),
+                child: Text(
+                  l10n.livePreviewEmpty,
+                  textAlign: TextAlign.center,
+                  style: verre.text.body.copyWith(
+                    color: verre.colors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final service = ref.watch(playerServiceProvider);
+    final videoView = ref.watch(playerVideoViewProvider);
+    final controller = ref.read(livePlayerProvider.notifier);
+
+    final status = playbackStatusView(
+      context,
+      state.playback,
+      onRetry: controller.retry,
+      reconnectNotice: true,
+    );
+
+    // Commandes posées sur l'image : thème sombre, comme le lecteur.
+    final media = Theme(
+      data: buildVerreTheme(Brightness.dark),
+      child: Builder(
+        builder: (context) {
+          final space = context.verre.space;
+          return ClipRRect(
+            borderRadius: radius,
+            child: ColoredBox(
+              color: context.verre.colors.bg,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  GestureDetector(
+                    onDoubleTap: onFullscreen,
+                    excludeFromSemantics: true,
+                    child: videoView(context, service),
+                  ),
+                  if (status != null) Center(child: status),
+                  PositionedDirectional(
+                    top: space.s4,
+                    start: space.s4,
+                    child: VBadge(
+                      label: l10n.playerLiveBadge,
+                      tone: VBadgeTone.live,
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: space.s4,
+                    bottom: space.s4,
+                    child: VIconButton(
+                      icon: VIcons.expand,
+                      semanticLabel: l10n.actionFullscreen,
+                      size: VIconButtonSize.large,
+                      onPressed: onFullscreen,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: verre.space.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(aspectRatio: 16 / 9, child: media),
+          SizedBox(height: verre.space.s6),
+          Wrap(
+            spacing: verre.space.s5,
+            runSpacing: verre.space.s4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.start,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    channel.group ?? l10n.channelsUngrouped,
+                    style: verre.text.callout.copyWith(
+                      color: verre.colors.textSecondary,
+                    ),
+                  ),
+                  SizedBox(height: verre.space.s2),
+                  Semantics(
+                    header: true,
+                    child: Text(channel.name, style: verre.text.title1),
+                  ),
+                ],
+              ),
+              FocusTraversalGroup(
+                child: VButton(
+                  label: l10n.actionFullscreen,
+                  icon: VIcons.expand,
+                  onPressed: onFullscreen,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
