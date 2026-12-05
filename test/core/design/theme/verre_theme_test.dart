@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_harness.dart';
 import '../verre_harness.dart';
 
 Future<VerreTheme> _verreIn(WidgetTester tester, Brightness brightness) async {
@@ -117,7 +118,9 @@ void main() {
     testWidgets('l\'application est en thème sombre par défaut', (
       tester,
     ) async {
-      await tester.pumpWidget(const DastvApp(locale: Locale('fr')));
+      await tester.pumpWidget(
+        withProviders(const DastvApp(locale: Locale('fr'))),
+      );
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Scaffold).first);
       expect(Theme.of(context).brightness, Brightness.dark);
@@ -126,7 +129,9 @@ void main() {
 
     testWidgets('le thème clair reste disponible', (tester) async {
       await tester.pumpWidget(
-        const DastvApp(locale: Locale('fr'), themeMode: ThemeMode.light),
+        withProviders(
+          const DastvApp(locale: Locale('fr'), themeMode: ThemeMode.light),
+        ),
       );
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Scaffold).first);

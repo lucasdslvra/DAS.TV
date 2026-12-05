@@ -13,12 +13,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_harness.dart';
 import '../verre_harness.dart';
 
 Future<GoRouter> _pumpApp(WidgetTester tester, {required bool dev}) async {
   final router = buildRouter(enableDevRoutes: dev);
   addTearDown(router.dispose);
-  await tester.pumpWidget(DastvApp(locale: const Locale('fr'), router: router));
+  await tester.pumpWidget(
+    withProviders(DastvApp(locale: const Locale('fr'), router: router)),
+  );
   await tester.pumpAndSettle();
   return router;
 }

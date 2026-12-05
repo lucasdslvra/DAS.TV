@@ -2,15 +2,23 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/design/gallery/gallery_screen.dart';
+import '../features/channels/presentation/channels_screen.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/presentation/player_prototype_screen.dart';
 import '../features/sources/data/import_prototype_runner.dart';
+import '../features/sources/presentation/add_source_screen.dart';
 import '../features/sources/presentation/import_prototype_screen.dart';
 import 'boot_screen.dart';
 
 abstract final class AppRoutes {
   static const String boot = '/';
+
+  /// Ajout d'une source M3U (US01).
+  static const String addSource = '/sources/add';
+
+  /// Écran Direct : chaînes groupées (US01).
+  static const String live = '/live';
 
   /// Galerie des widgets Verre, développement uniquement.
   static const String gallery = '/dev/gallery';
@@ -38,6 +46,20 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
       GoRoute(
         path: AppRoutes.boot,
         builder: (context, state) => const BootScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addSource,
+        builder: (context, state) => AddSourceScreen(
+          onImported: () => context.go(AppRoutes.live),
+          onClose: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.boot),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.live,
+        builder: (context, state) => ChannelsScreen(
+          onAddSource: () => context.push(AppRoutes.addSource),
+        ),
       ),
       if (devRoutes) ...[
         GoRoute(

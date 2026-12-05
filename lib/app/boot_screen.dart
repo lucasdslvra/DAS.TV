@@ -1,19 +1,25 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design/theme/verre_context.dart';
 import '../core/design/widgets/v_button.dart';
+import '../core/design/widgets/v_icon.dart';
 import '../core/l10n/generated/app_localizations.dart';
+import '../features/sources/presentation/sources_providers.dart';
 import 'router.dart';
 
-/// Écran provisoire, remplacé par l'accueil (US14).
-class BootScreen extends StatelessWidget {
+/// Écran provisoire, remplacé par l'écran Bienvenue (US13) et l'accueil
+/// (US14). Depuis US01 : « Ajouter une source », et « Voir les chaînes »
+/// dès qu'une source existe.
+class BootScreen extends ConsumerWidget {
   const BootScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final space = context.verre.space;
+    final hasSources = ref.watch(hasSourcesProvider).value ?? false;
     return Scaffold(
       body: Center(
         child: Padding(
@@ -22,6 +28,20 @@ class BootScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.bootPlaceholder, textAlign: TextAlign.center),
+              SizedBox(height: space.s6),
+              VButton(
+                label: l10n.actionAddSource,
+                icon: VIcons.plus,
+                onPressed: () => context.push(AppRoutes.addSource),
+              ),
+              if (hasSources) ...[
+                SizedBox(height: space.s3),
+                VButton(
+                  label: l10n.bootShowChannels,
+                  variant: VButtonVariant.plain,
+                  onPressed: () => context.go(AppRoutes.live),
+                ),
+              ],
               if (devRoutesEnabled) ...[
                 SizedBox(height: space.s6),
                 VButton(
