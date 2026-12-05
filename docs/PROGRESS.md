@@ -14,7 +14,7 @@ Porte : les 4 plateformes lisent un flux HTTP en clair.
 | [T01](us/T01-initialiser-projet.md) | Initialiser le projet : flutter create (android, ios, windows, linux), lints, arborescence, l10n fr/en, workflow `ci.yml` | Terminé | `feat/t01-initialiser-projet` | Nom `dastv` conservé ; CI verte |
 | [T02](us/T02-theme-verre.md) | Thème Verre : `tool/gen_tokens.dart`, `VerreTheme` (ThemeExtension), Inter embarquée, `FormFactor`, galerie `/dev/gallery`, premiers widgets (VButton, VIconButton, VNavPill, VTabBar) | Terminé | `feat/t02-theme-verre` | Inclut VIcon et le socle VFocusable ; ADR 0006 ; `accent` clair passé à `#0066cc` |
 | [T03](us/T03-prototype-lecture.md) | Prototype lecture : `PlayerService` + media_kit, flux HLS de test, HTTP en clair (Android `network_security_config`, iOS ATS), reconnexion | Terminé | `feat/t03-prototype-lecture` | Clôturé le 04/12/2026, CI verte ; essais réels sur les 4 plateformes encore à consigner (tableau ci-dessous) ; ADR 0007, 0008 ; minSdk 24 |
-| [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | En revue | `feat/t04-socle-donnees` (non poussée) | Inclut la table `settings` ; ADR 0009 ; reste le coffre sur les 4 plateformes (tableau ci-dessous) |
+| [T04](us/T04-socle-donnees.md) | Socle données : `AppDatabase` drift et migrations, coffre sécurisé, client dio avec en-têtes par source, masquage des secrets dans les logs | Terminé | `feat/t04-socle-donnees` (non poussée) | Inclut la table `settings` ; ADR 0009 ; clôturé le 05/12/2026, coffre sur les 4 plateformes encore à consigner (tableau ci-dessous) |
 | [T06](us/T06-licence-libmpv.md) | Vérifier la licence des binaires libmpv, choisir la licence du projet | Terminé | `feat/t06-licence-libmpv` (non poussée) | Binaires LGPL sur Android, iOS, Windows (FFmpeg LGPL v3+) ; libmpv système GPL sur Linux ; projet sous MIT ; ADR 0010 ; suites dans US15 et T05 |
 | [T07](us/T07-prototype-import-10000.md) | Prototype d'import de 10 000 entrées dans un isolate | Terminé | `feat/t07-prototype-import-10000` (non poussée) | Route `/dev/import` ; 2,2 à 3,4 s et 51 i/s sans gel sur Galaxy S8+ (tableau ci-dessous) ; 60 i/s strict reporté à US01 |
 
@@ -59,7 +59,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | À faire | | Films et séries masqués jusqu'à la v1.2 |
+| [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | En revue | `feat/us01-ajouter-playlist-m3u` (non poussée) | Films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; reste la mesure 60 i/s sur Galaxy S8+ (tableau T07) |
 | [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | À faire | | US ajoutée |
 | [US14](us/US14-accueil.md) | Accueil et navigation principale | À faire | | US ajoutée ; pose le shell de navigation |
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | À faire | | Écrit l'historique |
@@ -122,6 +122,15 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Clé stable `channel_key` | Une colonne « source + stream_url » | Deux colonnes `source_id` + `stream_url` en clé primaire, cascade à la suppression de la source ; historique sans doublon | ADR 0009, T04 |
 | User-Agent par défaut | US15 : « PhoneTv/<version> » | `dastv/<version>` | ADR 0009, T04 |
 | Sauvegarde Android | — | Désactivée (`allowBackup="false"`, règles d'extraction) : la base contient les URL M3U avec identifiants | ADR 0009, T04 |
+| Entrée M3U sans nom | — | Nommée d'après `tvg-id`, sinon « Chaîne N » ; jamais l'URL | US01 |
+| Source « fichier local » | Pas de type dédié | Type `m3u`, `url = file:///<nom du fichier>`, sans migration | US01 |
+| Playlist sans chaîne | — | Refusée : vide, ou seulement des films et séries (message dédié) | US01 |
+| Détection du format M3U | En-tête `#EXTM3U` | Accepté aussi sans en-tête si un `#EXTINF` figure dans les 20 premières lignes non vides | US01 |
+| Doublons dans une playlist | — | Première occurrence gardée (clé source + URL), doublons comptés dans le rapport | US01 |
+| Annulation de l'import | — | Possible pendant le téléchargement seulement ; l'enregistrement est une transaction unique | US01, ADR 0011 |
+| Écran Direct PC | Liste + aperçu (PC-05) | Liste seule (460 px) jusqu'à US02 | US01 |
+| Logos de chaîne | « Cache disque » | `LogoCache` maison (hachage FNV-1a, 6 téléchargements simultanés), sans dépendance | ADR 0011, US01 |
+| Focus PC des éléments posés dans un conteneur | `focus-scale` et `shadow-focus` partout (CLAUDE.md) | Segment, chip et en-tête « Options avancées » ne grandissent pas (ils débordaient de leur piste ou de leur carte, et la rangée de chips rogne) : survol en `surface-2`, focus clavier en liseré `accent` 2 px (`vInsetFocusBorder`). La fiche Chips ne prévoit d'agrandissement qu'en TV, qui reste à faire au jalon 4 | US01 |
 
 ## À traiter
 
@@ -141,10 +150,12 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
 - Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).
 - iOS : exclure `dastv.sqlite` des sauvegardes iCloud (`NSURLIsExcludedFromBackupKey`, code natif) ; aujourd'hui la base, avec les URL M3U, suit la sauvegarde de l'appareil (ADR 0009).
-- US01, US05 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement.
+- US05 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement (fait pour US01 : `PlaylistImportFailure`, ADR 0011).
 - US05 : sources Xtream sans identifiants après restauration iOS ou changement d'appareil (trousseau `this_device`) : redemander les identifiants.
 - US15 : brancher `defaultHeadersProvider` (`core/network/network_provider.dart`) sur les réglages `user_agent` et `referer` ; brancher les rapports de plantage (ADR 0005) sur `AppLog`.
 - Triggers FTS5 pendant l'import : gardés (T07, environ 0,2 s d'insertion pour 10 000 chaînes sur PC) ; à revoir seulement si la mesure sur l'appareil de référence dépasse le budget (désactiver puis `rebuild`).
-- US01 : viser 60 i/s strict pendant l'import (T07 : 51 i/s sur Galaxy S8+). Sortir tout l'import de l'isolate principal : parsing et insertion dans l'isolate de la base (`computeWithDatabase` de drift), playlist transmise en octets par `TransferableTypedData` (sans copie) ; puis refaire la mesure avec la vraie barre de progression.
-- US01 : une même URL deux fois dans une playlist viole la clé (source, URL) et fait échouer tout l'import (T07) : dédoublonner au parsing (première occurrence gardée, doublons comptés dans le rapport).
-- US01 : compléter `parseM3u` (guillemets manquants, `url-tvg` / `x-tvg-url`, entrées sans URL comptées, classement RG7) et décider du nom d'une entrée sans titre ni `tvg-name` (aujourd'hui vide, jamais l'URL).
+- US01 : mesurer à la main l'import de 10 000 entrées avec la vraie barre de progression sur Galaxy S8+ (`flutter run --profile -d <appareil>`, « Ajouter une source » avec un fichier de 10 000 entrées, DevTools) et compléter le tableau T07 ; objectif 60 i/s.
+- US15 : « Vider le cache » doit vider aussi `<cache de l'app>/logos` (ADR 0011).
+- US03 : chip « Favoris » dans la barre de groupes de l'écran Direct (maquettes PC-05, MO-05).
+- US02 : panneau d'aperçu à droite de la liste sur PC (PC-05), numéros de chaîne, programme en cours et lecture au clic sur une ligne (aujourd'hui inerte).
+- Route `/dev/import` (T07) : peut être retirée quand la mesure US01 sur appareil sera faite.
