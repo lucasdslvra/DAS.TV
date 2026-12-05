@@ -1,6 +1,6 @@
 # US03 — Retrouver mes chaînes
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
 
 ## Récit
 
@@ -8,8 +8,8 @@ En tant qu'utilisateur, je veux chercher et marquer des favoris.
 
 ## Critères d'acceptation
 
-- [ ] La recherche filtre dès le 2e caractère, insensible à la casse et aux accents.
-- [ ] Les favoris s'affichent dans un onglet dédié et persistent après redémarrage.
+- [x] La recherche filtre dès le 2e caractère, insensible à la casse et aux accents.
+- [x] Les favoris s'affichent dans un onglet dédié et persistent après redémarrage.
 
 ## Règles de gestion
 
@@ -45,6 +45,14 @@ Les écrans de recherche globale `PC-13` et `MO-13` (chaînes, programmes, films
 - Un favori dont la chaîne a disparu après rafraîchissement est masqué mais conservé en base : il réapparaît si la chaîne revient.
 - Onglet Favoris trié par date d'ajout, le plus ancien en premier.
 
+### Décisions (06/12/2026, plan US03)
+
+- Recherche par `LIKE '%q%'` sur `nom_normalise`, pas FTS5 : environ 6 ms sur 10 000 chaînes, et elle trouve le texte au milieu d'un mot ([ADR 0016](../adr/0016-recherche-de-chaines.md)).
+- `normalizeName` élargie (lettres latines d'Europe centrale, du Nord et de Turquie, accents combinants) ; migration 1 → 2 qui recalcule `nom_normalise`.
+- Chip « Favoris » en premier, « Toutes » choisi par défaut. Choisir un chip efface la recherche.
+- Cœur dans l'aperçu PC (PC-05) et dans le transport du lecteur, sur PC (PC-11) et sur mobile (absent de MO-11).
+- Texte indicatif du champ : « Rechercher une chaîne » (pas « Chaînes, programmes » : les programmes arrivent avec US04).
+
 ## Hors périmètre
 
 - Historique récent : US12.
@@ -54,5 +62,7 @@ Les écrans de recherche globale `PC-13` et `MO-13` (chaînes, programmes, films
 
 | Critère | Type de test | Fichier |
 | --- | --- | --- |
-| Recherche dès le 2e caractère, insensible à la casse et aux accents | unitaire (normalisation) + base en mémoire (requête) + widget (rien filtré à 1 caractère) | `test/core/utils/normalize_test.dart`, `test/features/channels/data/channel_search_test.dart`, `test/features/channels/presentation/channel_search_test.dart` |
-| Favoris dans un onglet dédié, persistants après redémarrage | base en mémoire (persistance, survie au rafraîchissement) + widget (onglet) | `test/features/channels/data/favorites_dao_test.dart`, `test/features/channels/presentation/favorites_tab_test.dart` |
+| Recherche dès le 2e caractère, insensible à la casse et aux accents | unitaire (normalisation) + base en mémoire (requête, jokers, sources actives, 10 000 chaînes) + widget (rien filtré à 1 caractère, état vide, file de zapping) | `test/core/utils/name_normalizer_test.dart`, `test/features/channels/data/channel_search_test.dart`, `test/features/channels/presentation/channel_search_test.dart` |
+| Favoris dans un onglet dédié, persistants après redémarrage | base sur disque rouverte (redémarrage) et en mémoire (ordre, survie au rafraîchissement, source désactivée ou supprimée) + widget (onglet, état vide, cœur de l'aperçu et du lecteur) | `test/features/channels/data/favorites_dao_test.dart`, `test/features/channels/presentation/favorites_tab_test.dart`, `test/features/player/presentation/live_player_screen_test.dart` |
+| (Décision) Migration de `nom_normalise` | migration v1 → v2 avec données | `test/core/database/app_database/migration_test.dart` |
+| Composants | widget (tailles, focus, effacement, Échap, 200 %) | `test/core/design/widgets/v_search_field_test.dart`, `test/core/design/widgets/v_empty_state_test.dart` |
