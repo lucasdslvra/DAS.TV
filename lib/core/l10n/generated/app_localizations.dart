@@ -529,6 +529,396 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L\'import a échoué. Le détail est dans le journal de l\'app.'**
   String get importProtoFailed;
+
+  /// Action d'ajout d'une source (bouton, bouton icône).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une source'**
+  String get actionAddSource;
+
+  /// Bouton retour d'un écran de second niveau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get actionBack;
+
+  /// Bouton d'annulation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get actionCancel;
+
+  /// Écran provisoire : ouvre la liste des chaînes (jusqu'à US13 et US14).
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les chaînes'**
+  String get bootShowChannels;
+
+  /// Titre de l'écran d'ajout de source (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une source'**
+  String get addSourceTitle;
+
+  /// Titre compact de l'écran d'ajout de source (mobile).
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle source'**
+  String get addSourceMobileTitle;
+
+  /// Bouton qui lance l'import de la source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get addSourceSubmit;
+
+  /// Titre du formulaire d'ajout (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre source'**
+  String get addSourceHeading;
+
+  /// Rappel sous le titre du formulaire : rien n'est envoyé ailleurs qu'au fournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre playlist reste sur cet appareil.'**
+  String get addSourceIntro;
+
+  /// Nom du contrôle segmenté (lecteurs d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de source'**
+  String get addSourceType;
+
+  /// Segment : playlist en ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Playlist M3U'**
+  String get addSourceTypeM3u;
+
+  /// Segment : fichier sur l'appareil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier local'**
+  String get addSourceTypeFile;
+
+  /// Libellé du champ Nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la source'**
+  String get addSourceName;
+
+  /// Aide du champ Nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doit être unique. Visible dans la liste des sources.'**
+  String get addSourceNameHint;
+
+  /// Libellé du champ URL.
+  ///
+  /// In fr, this message translates to:
+  /// **'URL de la playlist'**
+  String get addSourceUrl;
+
+  /// Libellé du choix de fichier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier de la playlist'**
+  String get addSourceFile;
+
+  /// Bouton qui ouvre le sélecteur de fichiers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un fichier'**
+  String get addSourceChooseFile;
+
+  /// Bouton qui rouvre le sélecteur de fichiers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de fichier'**
+  String get addSourceChangeFile;
+
+  /// Aide quand aucun fichier n'est choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier .m3u ou .m3u8'**
+  String get addSourceNoFile;
+
+  /// Libellé du champ URL EPG.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide des programmes (facultatif)'**
+  String get addSourceEpg;
+
+  /// Texte d'exemple du champ URL EPG.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détecté depuis la playlist'**
+  String get addSourceEpgPlaceholder;
+
+  /// Aide du champ URL EPG.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'URL url-tvg de la playlist est proposée automatiquement.'**
+  String get addSourceEpgHint;
+
+  /// Section dépliable des en-têtes HTTP.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options avancées'**
+  String get addSourceAdvanced;
+
+  /// Détail de la section Options avancées.
+  ///
+  /// In fr, this message translates to:
+  /// **'User-Agent, Referer'**
+  String get addSourceAdvancedDetail;
+
+  /// Libellé du champ User-Agent.
+  ///
+  /// In fr, this message translates to:
+  /// **'User-Agent'**
+  String get addSourceUserAgent;
+
+  /// Libellé du champ Referer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Referer'**
+  String get addSourceReferer;
+
+  /// Aide des champs d'en-têtes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyés au fournisseur pour la playlist et ses chaînes. Laissez vide pour utiliser les réglages.'**
+  String get addSourceHeadersHint;
+
+  /// Nom de la barre de progression (lecteurs d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Import de la playlist'**
+  String get importProgressLabel;
+
+  /// Étape de l'import : téléchargement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement de la playlist…'**
+  String get importDownloading;
+
+  /// Quantité téléchargée, quand la taille totale est inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{size} Mo reçus'**
+  String importDownloaded(String size);
+
+  /// Étape de l'import : lecture du fichier local.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture du fichier…'**
+  String get importReading;
+
+  /// Étape de l'import : parsing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse de la playlist…'**
+  String get importAnalysing;
+
+  /// Étape de l'import : insertion des chaînes en base.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement des chaînes…'**
+  String get importSaving;
+
+  /// Étape de l'import : insertion par lots.
+  ///
+  /// In fr, this message translates to:
+  /// **'{inserted} chaînes sur {total}'**
+  String importInserting(int inserted, int total);
+
+  /// Toast de fin d'import : nom de la source et nombre de chaînes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : {count, plural, =1{1 chaîne importée} other{{count} chaînes importées}}'**
+  String importDoneChannels(String name, int count);
+
+  /// Toast de fin d'import : films et séries masqués jusqu'à la v1.2.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 film ou série masqué} other{{count} films et séries masqués}}'**
+  String importDoneHidden(int count);
+
+  /// Toast de fin d'import : entrées sans URL et doublons.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 entrée ignorée} other{{count} entrées ignorées}}'**
+  String importDoneSkipped(int count);
+
+  /// Nom d'une chaîne sans titre dans la playlist ; {n} est sa position.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaîne {n}'**
+  String channelUntitled(String n);
+
+  /// Erreur : URL de playlist mal saisie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez une adresse qui commence par http:// ou https://.'**
+  String get errorUrlInvalid;
+
+  /// Erreur : aucun fichier choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un fichier .m3u ou .m3u8.'**
+  String get errorFileMissing;
+
+  /// Erreur : nom de source déjà pris (RG1).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce nom est déjà utilisé. Choisissez-en un autre.'**
+  String get errorNameTaken;
+
+  /// Erreur : serveur injoignable ou délai dépassé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de joindre le serveur. Vérifiez l\'URL ou réessayez.'**
+  String get errorUnreachable;
+
+  /// Erreur : HTTP 401 ou 403.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur refuse l\'accès à la playlist (code {code}). Vérifiez l\'URL fournie par votre opérateur.'**
+  String errorAccessDenied(int code);
+
+  /// Erreur : HTTP 404 ou 410.
+  ///
+  /// In fr, this message translates to:
+  /// **'Playlist introuvable (code {code}). Vérifiez l\'URL fournie par votre opérateur.'**
+  String errorNotFound(int code);
+
+  /// Erreur : autre réponse HTTP hors 2xx.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur a répondu par une erreur (code {code}). Réessayez plus tard.'**
+  String errorServer(int code);
+
+  /// Erreur : certificat TLS refusé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le certificat du serveur est refusé. Vérifiez l\'adresse.'**
+  String get errorBadCertificate;
+
+  /// Erreur : fichier local illisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lire ce fichier. Choisissez-en un autre.'**
+  String get errorUnreadableFile;
+
+  /// Erreur : contenu téléchargé non M3U (maquette MO-02).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier n\'est pas une playlist M3U (pas d\'en-tête #EXTM3U). Vérifiez l\'URL fournie par votre opérateur.'**
+  String get errorNotM3uUrl;
+
+  /// Erreur : fichier local non M3U.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier n\'est pas une playlist M3U (pas d\'en-tête #EXTM3U). Vérifiez le fichier choisi.'**
+  String get errorNotM3uFile;
+
+  /// Erreur : aucune entrée exploitable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette playlist ne contient aucune chaîne.'**
+  String get errorEmpty;
+
+  /// Erreur : uniquement des films et séries (masqués jusqu'à la v1.2).
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette playlist ne contient que des films et séries, disponibles dans une prochaine version.'**
+  String get errorOnlyVod;
+
+  /// Erreur inattendue pendant l'import ; le détail est dans le journal.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'import a échoué. Réessayez.'**
+  String get errorStorage;
+
+  /// Nombre de chaînes à côté du titre Direct.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune chaîne} =1{1 chaîne} other{{count} chaînes}}'**
+  String channelsCount(int count);
+
+  /// Chip : toutes les chaînes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get channelsAll;
+
+  /// Chip : chaînes sans group-title ni #EXTGRP.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans groupe'**
+  String get channelsUngrouped;
+
+  /// Nom de la rangée de chips (lecteurs d'écran).
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupes de chaînes'**
+  String get channelsGroups;
+
+  /// Liste des chaînes vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune chaîne pour l\'instant.'**
+  String get channelsEmpty;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chips et contrôle segmenté'**
+  String get gallerySectionChips;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champ'**
+  String get gallerySectionField;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Progression'**
+  String get gallerySectionProgress;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toast'**
+  String get gallerySectionToast;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de chaîne'**
+  String get gallerySectionChannelLogo;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne de chaîne'**
+  String get gallerySectionChannelRow;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'En-tête mobile'**
+  String get gallerySectionMobileHeader;
+
+  /// Galerie : programme fictif d'exemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal du soir'**
+  String get gallerySampleProgram;
 }
 
 class _AppLocalizationsDelegate

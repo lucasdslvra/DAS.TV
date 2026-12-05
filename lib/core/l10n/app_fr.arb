@@ -345,5 +345,327 @@
   "importProtoFailed": "L'import a échoué. Le détail est dans le journal de l'app.",
   "@importProtoFailed": {
     "description": "Erreur de l'import de mesure."
+  },
+  "actionAddSource": "Ajouter une source",
+  "@actionAddSource": {
+    "description": "Action d'ajout d'une source (bouton, bouton icône)."
+  },
+  "actionBack": "Retour",
+  "@actionBack": {
+    "description": "Bouton retour d'un écran de second niveau."
+  },
+  "actionCancel": "Annuler",
+  "@actionCancel": {
+    "description": "Bouton d'annulation."
+  },
+  "bootShowChannels": "Voir les chaînes",
+  "@bootShowChannels": {
+    "description": "Écran provisoire : ouvre la liste des chaînes (jusqu'à US13 et US14)."
+  },
+  "addSourceTitle": "Ajouter une source",
+  "@addSourceTitle": {
+    "description": "Titre de l'écran d'ajout de source (PC)."
+  },
+  "addSourceMobileTitle": "Nouvelle source",
+  "@addSourceMobileTitle": {
+    "description": "Titre compact de l'écran d'ajout de source (mobile)."
+  },
+  "addSourceSubmit": "Ajouter",
+  "@addSourceSubmit": {
+    "description": "Bouton qui lance l'import de la source."
+  },
+  "addSourceHeading": "Votre source",
+  "@addSourceHeading": {
+    "description": "Titre du formulaire d'ajout (PC)."
+  },
+  "addSourceIntro": "Votre playlist reste sur cet appareil.",
+  "@addSourceIntro": {
+    "description": "Rappel sous le titre du formulaire : rien n'est envoyé ailleurs qu'au fournisseur."
+  },
+  "addSourceType": "Type de source",
+  "@addSourceType": {
+    "description": "Nom du contrôle segmenté (lecteurs d'écran)."
+  },
+  "addSourceTypeM3u": "Playlist M3U",
+  "@addSourceTypeM3u": {
+    "description": "Segment : playlist en ligne."
+  },
+  "addSourceTypeFile": "Fichier local",
+  "@addSourceTypeFile": {
+    "description": "Segment : fichier sur l'appareil."
+  },
+  "addSourceName": "Nom de la source",
+  "@addSourceName": {
+    "description": "Libellé du champ Nom."
+  },
+  "addSourceNameHint": "Doit être unique. Visible dans la liste des sources.",
+  "@addSourceNameHint": {
+    "description": "Aide du champ Nom."
+  },
+  "addSourceUrl": "URL de la playlist",
+  "@addSourceUrl": {
+    "description": "Libellé du champ URL."
+  },
+  "addSourceFile": "Fichier de la playlist",
+  "@addSourceFile": {
+    "description": "Libellé du choix de fichier."
+  },
+  "addSourceChooseFile": "Choisir un fichier",
+  "@addSourceChooseFile": {
+    "description": "Bouton qui ouvre le sélecteur de fichiers."
+  },
+  "addSourceChangeFile": "Changer de fichier",
+  "@addSourceChangeFile": {
+    "description": "Bouton qui rouvre le sélecteur de fichiers."
+  },
+  "addSourceNoFile": "Fichier .m3u ou .m3u8",
+  "@addSourceNoFile": {
+    "description": "Aide quand aucun fichier n'est choisi."
+  },
+  "addSourceEpg": "Guide des programmes (facultatif)",
+  "@addSourceEpg": {
+    "description": "Libellé du champ URL EPG."
+  },
+  "addSourceEpgPlaceholder": "Détecté depuis la playlist",
+  "@addSourceEpgPlaceholder": {
+    "description": "Texte d'exemple du champ URL EPG."
+  },
+  "addSourceEpgHint": "L'URL url-tvg de la playlist est proposée automatiquement.",
+  "@addSourceEpgHint": {
+    "description": "Aide du champ URL EPG."
+  },
+  "addSourceAdvanced": "Options avancées",
+  "@addSourceAdvanced": {
+    "description": "Section dépliable des en-têtes HTTP."
+  },
+  "addSourceAdvancedDetail": "User-Agent, Referer",
+  "@addSourceAdvancedDetail": {
+    "description": "Détail de la section Options avancées."
+  },
+  "addSourceUserAgent": "User-Agent",
+  "@addSourceUserAgent": {
+    "description": "Libellé du champ User-Agent."
+  },
+  "addSourceReferer": "Referer",
+  "@addSourceReferer": {
+    "description": "Libellé du champ Referer."
+  },
+  "addSourceHeadersHint": "Envoyés au fournisseur pour la playlist et ses chaînes. Laissez vide pour utiliser les réglages.",
+  "@addSourceHeadersHint": {
+    "description": "Aide des champs d'en-têtes."
+  },
+  "importProgressLabel": "Import de la playlist",
+  "@importProgressLabel": {
+    "description": "Nom de la barre de progression (lecteurs d'écran)."
+  },
+  "importDownloading": "Téléchargement de la playlist…",
+  "@importDownloading": {
+    "description": "Étape de l'import : téléchargement."
+  },
+  "importDownloaded": "{size} Mo reçus",
+  "@importDownloaded": {
+    "description": "Quantité téléchargée, quand la taille totale est inconnue.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importReading": "Lecture du fichier…",
+  "@importReading": {
+    "description": "Étape de l'import : lecture du fichier local."
+  },
+  "importAnalysing": "Analyse de la playlist…",
+  "@importAnalysing": {
+    "description": "Étape de l'import : parsing."
+  },
+  "importSaving": "Enregistrement des chaînes…",
+  "@importSaving": {
+    "description": "Étape de l'import : insertion des chaînes en base."
+  },
+  "importInserting": "{inserted} chaînes sur {total}",
+  "@importInserting": {
+    "description": "Étape de l'import : insertion par lots.",
+    "placeholders": {
+      "inserted": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importDoneChannels": "{name} : {count, plural, =1{1 chaîne importée} other{{count} chaînes importées}}",
+  "@importDoneChannels": {
+    "description": "Toast de fin d'import : nom de la source et nombre de chaînes.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importDoneHidden": "{count, plural, =1{1 film ou série masqué} other{{count} films et séries masqués}}",
+  "@importDoneHidden": {
+    "description": "Toast de fin d'import : films et séries masqués jusqu'à la v1.2.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importDoneSkipped": "{count, plural, =1{1 entrée ignorée} other{{count} entrées ignorées}}",
+  "@importDoneSkipped": {
+    "description": "Toast de fin d'import : entrées sans URL et doublons.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "channelUntitled": "Chaîne {n}",
+  "@channelUntitled": {
+    "description": "Nom d'une chaîne sans titre dans la playlist ; {n} est sa position.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUrlInvalid": "Saisissez une adresse qui commence par http:// ou https://.",
+  "@errorUrlInvalid": {
+    "description": "Erreur : URL de playlist mal saisie."
+  },
+  "errorFileMissing": "Choisissez un fichier .m3u ou .m3u8.",
+  "@errorFileMissing": {
+    "description": "Erreur : aucun fichier choisi."
+  },
+  "errorNameTaken": "Ce nom est déjà utilisé. Choisissez-en un autre.",
+  "@errorNameTaken": {
+    "description": "Erreur : nom de source déjà pris (RG1)."
+  },
+  "errorUnreachable": "Impossible de joindre le serveur. Vérifiez l'URL ou réessayez.",
+  "@errorUnreachable": {
+    "description": "Erreur : serveur injoignable ou délai dépassé."
+  },
+  "errorAccessDenied": "Le serveur refuse l'accès à la playlist (code {code}). Vérifiez l'URL fournie par votre opérateur.",
+  "@errorAccessDenied": {
+    "description": "Erreur : HTTP 401 ou 403.",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNotFound": "Playlist introuvable (code {code}). Vérifiez l'URL fournie par votre opérateur.",
+  "@errorNotFound": {
+    "description": "Erreur : HTTP 404 ou 410.",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errorServer": "Le serveur a répondu par une erreur (code {code}). Réessayez plus tard.",
+  "@errorServer": {
+    "description": "Erreur : autre réponse HTTP hors 2xx.",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errorBadCertificate": "Le certificat du serveur est refusé. Vérifiez l'adresse.",
+  "@errorBadCertificate": {
+    "description": "Erreur : certificat TLS refusé."
+  },
+  "errorUnreadableFile": "Impossible de lire ce fichier. Choisissez-en un autre.",
+  "@errorUnreadableFile": {
+    "description": "Erreur : fichier local illisible."
+  },
+  "errorNotM3uUrl": "Ce fichier n'est pas une playlist M3U (pas d'en-tête #EXTM3U). Vérifiez l'URL fournie par votre opérateur.",
+  "@errorNotM3uUrl": {
+    "description": "Erreur : contenu téléchargé non M3U (maquette MO-02)."
+  },
+  "errorNotM3uFile": "Ce fichier n'est pas une playlist M3U (pas d'en-tête #EXTM3U). Vérifiez le fichier choisi.",
+  "@errorNotM3uFile": {
+    "description": "Erreur : fichier local non M3U."
+  },
+  "errorEmpty": "Cette playlist ne contient aucune chaîne.",
+  "@errorEmpty": {
+    "description": "Erreur : aucune entrée exploitable."
+  },
+  "errorOnlyVod": "Cette playlist ne contient que des films et séries, disponibles dans une prochaine version.",
+  "@errorOnlyVod": {
+    "description": "Erreur : uniquement des films et séries (masqués jusqu'à la v1.2)."
+  },
+  "errorStorage": "L'import a échoué. Réessayez.",
+  "@errorStorage": {
+    "description": "Erreur inattendue pendant l'import ; le détail est dans le journal."
+  },
+  "channelsCount": "{count, plural, =0{Aucune chaîne} =1{1 chaîne} other{{count} chaînes}}",
+  "@channelsCount": {
+    "description": "Nombre de chaînes à côté du titre Direct.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "channelsAll": "Toutes",
+  "@channelsAll": {
+    "description": "Chip : toutes les chaînes."
+  },
+  "channelsUngrouped": "Sans groupe",
+  "@channelsUngrouped": {
+    "description": "Chip : chaînes sans group-title ni #EXTGRP."
+  },
+  "channelsGroups": "Groupes de chaînes",
+  "@channelsGroups": {
+    "description": "Nom de la rangée de chips (lecteurs d'écran)."
+  },
+  "channelsEmpty": "Aucune chaîne pour l'instant.",
+  "@channelsEmpty": {
+    "description": "Liste des chaînes vide."
+  },
+  "gallerySectionChips": "Chips et contrôle segmenté",
+  "@gallerySectionChips": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionField": "Champ",
+  "@gallerySectionField": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionProgress": "Progression",
+  "@gallerySectionProgress": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionToast": "Toast",
+  "@gallerySectionToast": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionChannelLogo": "Logo de chaîne",
+  "@gallerySectionChannelLogo": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionChannelRow": "Ligne de chaîne",
+  "@gallerySectionChannelRow": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionMobileHeader": "En-tête mobile",
+  "@gallerySectionMobileHeader": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySampleProgram": "Journal du soir",
+  "@gallerySampleProgram": {
+    "description": "Galerie : programme fictif d'exemple."
   }
 }
