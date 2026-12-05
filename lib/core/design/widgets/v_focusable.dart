@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
+import '../theme/verre_metrics.dart';
+import '../theme/verre_theme.dart';
 import 'src/v_glass.dart';
 
 /// État visuel transmis au constructeur d'un [VFocusable].
@@ -165,6 +167,21 @@ class _VFocusableState extends State<VFocusable> {
     );
   }
 }
+
+/// Liseré du focus clavier d'un élément posé dans un conteneur (segment,
+/// en-tête de carte), qui ne grandit pas pour ne pas déborder
+/// (`focusScale: 1`, `showShadow: false`) : `accent`, que la charte réserve
+/// entre autres au focus clavier. Le survol, lui, passe par un fond
+/// `surface-2`. Null hors focus clavier visible. À peindre au premier plan
+/// (`foregroundDecoration`) ou dans un `DecoratedBox`, pour ne pas changer
+/// la taille de l'élément.
+BoxBorder? vInsetFocusBorder(VerreTheme verre, VFocusState state) =>
+    state.focused && state.highlighted
+    ? Border.all(
+        color: verre.colors.accent,
+        width: VerreMetrics.insetFocusRingWidth,
+      )
+    : null;
 
 /// Force l'effet de focus des [VFocusable] du sous-arbre, pour montrer
 /// l'état « focalisé » dans la galerie (équivalent de `.is-focused`).

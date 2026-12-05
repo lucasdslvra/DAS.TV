@@ -12,6 +12,7 @@ import '../widgets/v_icon.dart';
 import '../widgets/v_icon_button.dart';
 import '../widgets/v_nav_pill.dart';
 import '../widgets/v_tab_bar.dart';
+import 'gallery_sections.dart';
 
 /// Largeur d'un téléphone de référence (maquettes mobiles, 390 pt).
 const double _phoneWidth = 390;
@@ -92,6 +93,34 @@ class _GalleryScreenState extends State<GalleryScreen> {
               _Section(
                 title: l10n.gallerySectionTabBar,
                 child: _tabSamples(l10n),
+              ),
+              _Section(
+                title: l10n.gallerySectionMobileHeader,
+                child: const GalleryMobileHeaderSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionChips,
+                child: const GalleryChipsSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionField,
+                child: const GalleryFieldSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionProgress,
+                child: const GalleryProgressSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionToast,
+                child: const GalleryToastSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionChannelLogo,
+                child: const GalleryChannelLogoSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionChannelRow,
+                child: const GalleryChannelRowSamples(),
               ),
               _Section(
                 title: l10n.gallerySectionIcons,
