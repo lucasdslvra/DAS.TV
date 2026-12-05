@@ -1,0 +1,229 @@
+import 'dart:async';
+
+import 'package:dastv/features/channels/domain/channel.dart';
+import 'package:dastv/features/channels/domain/history_repository.dart';
+import 'package:dastv/features/channels/presentation/channels_providers.dart';
+import 'package:dastv/features/player/data/engine_player_service.dart';
+import 'package:dastv/features/player/domain/player_service.dart';
+import 'package:dastv/features/player/domain/screen_mode.dart';
+import 'package:dastv/features/player/presentation/player_providers.dart';
+import 'package:dastv/features/settings/domain/settings_repository.dart';
+import 'package:dastv/features/settings/presentation/settings_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/player_fakes.dart';
+
+/// Historique en mémoire : chaque lecture notée.
+final class FakeHistory implements HistoryRepository {
+  final List<ChannelKey> views = [];
+
+  @override
+  Future<void> recordView(ChannelKey key, {required DateTime at}) async =>
+      views.add(key);
+}
+
+/// Réglages en mémoire.
+final class FakeSettings implements SettingsRepository {
+  String? audio;
+
+  @override
+  Future<String?> audioLanguage() async => audio;
+}
+
+/// Plein écran du système : `true` à l'entrée, `false` à la sortie.
+final class FakeScreenMode implements ScreenMode {
+  final List<bool> calls = [];
+
+  @override
+  Future<void> enterFullscreen() async => calls.add(true);
+
+  @override
+  Future<void> exitFullscreen() async => calls.add(false);
+}
+
+/// Lecteur réel (`EnginePlayerService`, reconnexion comprise) sur un moteur
+/// et une horloge simulés, et doublures des dépôts.
+final class PlayerTestBed {
+  PlayerTestBed() {
+    service = EnginePlayerService(
+      engine: engine,
+      wakelock: FakeWakelock(),
+      delay: delays.call,
+    );
+  }
+
+  final engine = FakePlayerEngine();
+  final delays = FakeDelays();
+  late final EnginePlayerService service;
+  final history = FakeHistory();
+  final settings = FakeSettings();
+  final screenMode = FakeScreenMode();
+
+  List<Override> get overrides => [
+    playerServiceProvider.overrideWithValue(service),
+    playerVideoViewProvider.overrideWithValue(
+      (context, service) => const SizedBox.expand(),
+    ),
+    screenModeProvider.overrideWithValue(screenMode),
+    historyRepositoryProvider.overrideWithValue(history),
+    settingsRepositoryProvider.overrideWithValue(settings),
+    channelLogoImageProvider.overrideWithValue((_) => null),
+  ];
+
+  /// Conteneur libéré à la fin du test, avant le lecteur.
+  ProviderContainer container() {
+    addTearDown(service.dispose);
+    final container = ProviderContainer(overrides: overrides);
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  /// URL de la dernière ouverture demandée au moteur.
+  String get lastOpenedUrl => engine.opens.last.media.url.toString();
+}
+
+/// Chaîne fictive de la charte, flux de test non joignable.
+Channel testChannel(
+  int position,
+  String name, {
+  String? group = 'Info',
+  int sourceId = 1,
+  String? userAgent,
+  String? referer,
+}) => Channel(
+  sourceId: sourceId,
+  streamUrl: 'http://stream.example.test/live/$position.ts',
+  name: name,
+  position: position,
+  group: group,
+  userAgent: userAgent,
+  referer: referer,
+);
+
+/// Liste « Info » de quatre chaînes.
+final List<Channel> testGroup = [
+  testChannel(0, 'Canal Nord'),
+  testChannel(1, 'Atlas Info'),
+  testChannel(2, 'Horizon Sport'),
+  testChannel(3, 'Méridien'),
+];
+
+/// Lecteur scripté pour les tests d'écran : les états et pistes sont émis à
+/// la main, de façon synchrone ; chaque commande est notée.
+final class ScriptedPlayerService implements PlayerService {
+  final _states = StreamController<PlaybackState>.broadcast(sync: true);
+  final _tracks = StreamController<MediaTracks>.broadcast(sync: true);
+
+  final List<PlayableMedia> opens = [];
+  final List<String> audioSelections = [];
+  final List<String?> subtitleSelections = [];
+  int pauses = 0;
+  int plays = 0;
+  int stops = 0;
+
+  @override
+  PlaybackState state = PlaybackState.idle;
+
+  @override
+  MediaTracks tracks = MediaTracks.empty;
+
+  @override
+  bool muted = false;
+
+  void emit(PlaybackState value) {
+    state = value;
+    _states.add(value);
+  }
+
+  void emitStatus(PlaybackStatus status) => emit(PlaybackState(status: status));
+
+  void emitTracks(MediaTracks value) {
+    tracks = value;
+    _tracks.add(value);
+  }
+
+  @override
+  Stream<PlaybackState> get states => _states.stream;
+  @override
+  Stream<PlayerFailure> get failures => const Stream.empty();
+  @override
+  Duration get position => Duration.zero;
+  @override
+  Stream<Duration> get positions => const Stream.empty();
+  @override
+  Duration? get duration => null;
+  @override
+  Stream<Duration?> get durations => const Stream.empty();
+  @override
+  Stream<MediaTracks> get trackChanges => _tracks.stream;
+
+  @override
+  Future<void> open(
+    PlayableMedia media, {
+    bool autoplay = true,
+    Duration? start,
+  }) async {
+    opens.add(media);
+    emitStatus(PlaybackStatus.opening);
+  }
+
+  @override
+  Future<void> play() async {
+    plays++;
+    emitStatus(PlaybackStatus.playing);
+  }
+
+  @override
+  Future<void> pause() async {
+    pauses++;
+    emitStatus(PlaybackStatus.paused);
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    emit(PlaybackState.idle);
+  }
+
+  @override
+  Future<void> seek(Duration position) async {}
+
+  @override
+  Future<void> selectAudioTrack(String trackId) async =>
+      audioSelections.add(trackId);
+
+  @override
+  Future<void> selectSubtitleTrack(String? trackId) async =>
+      subtitleSelections.add(trackId);
+
+  @override
+  Future<void> setMuted(bool value) async => muted = value;
+
+  @override
+  Future<void> dispose() async {
+    await _states.close();
+    await _tracks.close();
+  }
+}
+
+/// Doublures pour les tests d'écran, autour d'un [ScriptedPlayerService].
+final class ScreenTestBed {
+  final service = ScriptedPlayerService();
+  final history = FakeHistory();
+  final settings = FakeSettings();
+  final screenMode = FakeScreenMode();
+
+  List<Override> get overrides => [
+    playerServiceProvider.overrideWithValue(service),
+    playerVideoViewProvider.overrideWithValue(
+      (context, service) => const SizedBox.expand(),
+    ),
+    screenModeProvider.overrideWithValue(screenMode),
+    historyRepositoryProvider.overrideWithValue(history),
+    settingsRepositoryProvider.overrideWithValue(settings),
+    channelLogoImageProvider.overrideWithValue((_) => null),
+  ];
+}

@@ -6,16 +6,11 @@ import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/widgets/v_button.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../domain/player_service.dart';
+import 'player_providers.dart';
 
 /// Fabrique d'un lecteur, fournie par `app/` (la présentation n'importe pas
 /// `data/`).
 typedef PlayerServiceFactory = PlayerService Function();
-
-/// Surface vidéo d'un lecteur, fournie par `app/`.
-typedef PlayerVideoViewBuilder = Widget Function(
-  BuildContext context,
-  PlayerService service,
-);
 
 /// Flux de test libres de droits : Big Buck Bunny (CC-BY 3.0, Blender
 /// Foundation), en HLS, hébergé par Mux pour les tests de lecteurs. Le même
