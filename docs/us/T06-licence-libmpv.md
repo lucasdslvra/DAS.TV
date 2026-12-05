@@ -1,6 +1,6 @@
 # T06 — Vérifier la licence de libmpv et choisir celle du projet
 
-**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J0 · **Version** : — · **Priorité** : P0 · **Statut** : Terminé
 
 > **Tâche ajoutée (validée le 30/11/2026).** Le jalon 0 de la spec contient « Vérification de la licence des binaires libmpv », absente de T01–T04. Critères proposés à partir de la spec.
 
