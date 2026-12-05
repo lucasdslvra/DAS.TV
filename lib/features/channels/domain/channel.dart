@@ -1,3 +1,27 @@
+/// Clé stable d'une chaîne : source + URL de flux (RG2). Favoris, historique
+/// et progression pointent vers elle, jamais vers l'id interne.
+///
+/// [streamUrl] peut contenir des identifiants (ADR 0002) : [toString] ne
+/// l'affiche pas.
+final class ChannelKey {
+  const ChannelKey(this.sourceId, this.streamUrl);
+
+  final int sourceId;
+  final String streamUrl;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChannelKey &&
+      other.sourceId == sourceId &&
+      other.streamUrl == streamUrl;
+
+  @override
+  int get hashCode => Object.hash(sourceId, streamUrl);
+
+  @override
+  String toString() => 'ChannelKey($sourceId, …)';
+}
+
 /// Chaîne live, identifiée par sa source et son URL de flux (RG2).
 ///
 /// [streamUrl] peut contenir des identifiants (ADR 0002) : jamais dans un
@@ -11,11 +35,15 @@ final class Channel {
     this.group,
     this.logo,
     this.tvgId,
+    this.userAgent,
+    this.referer,
   });
 
   final int sourceId;
   final String streamUrl;
   final String name;
+
+  ChannelKey get key => ChannelKey(sourceId, streamUrl);
 
   /// Rang dans la playlist de sa source, à partir de 0.
   final int position;
@@ -26,6 +54,16 @@ final class Channel {
   /// URL du logo (`tvg-logo`).
   final String? logo;
   final String? tvgId;
+
+  /// En-tête `User-Agent` de la chaîne (`#EXTVLCOPT`), à défaut celui de sa
+  /// source ; `null` : réglage par défaut.
+  final String? userAgent;
+
+  /// En-tête `Referer` de la chaîne, à défaut celui de sa source.
+  final String? referer;
+
+  @override
+  String toString() => 'Channel($sourceId, $name)';
 }
 
 /// Filtre de la liste des chaînes.
