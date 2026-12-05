@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/logo_cache.dart';
 import '../../../core/network/network_provider.dart';
+import '../../../core/utils/app_log.dart';
 import '../domain/channel.dart';
 import '../domain/channel_repository.dart';
+import '../domain/favorites_repository.dart';
 import '../domain/history_repository.dart';
 
 /// Fourni par `app/providers.dart` (drift), ou par une doublure en test.
@@ -22,6 +24,55 @@ final historyRepositoryProvider = Provider<HistoryRepository>(
     '(app/providers.dart).',
   ),
 );
+
+/// Fourni par `app/providers.dart` (drift), ou par une doublure en test.
+final favoritesRepositoryProvider = Provider<FavoritesRepository>(
+  (ref) => throw UnimplementedError(
+    'favoritesRepositoryProvider : fourni par appProviderOverrides '
+    '(app/providers.dart).',
+  ),
+);
+
+/// Clés des chaînes favorites (US03).
+final favoriteKeysProvider = StreamProvider.autoDispose<Set<ChannelKey>>(
+  (ref) => ref.watch(favoritesRepositoryProvider).watchKeys(),
+);
+
+/// La chaîne de [key] est-elle favorite ? `false` tant que la base n'a pas
+/// répondu.
+final isFavoriteProvider = Provider.autoDispose.family<bool, ChannelKey>(
+  (ref, key) => ref.watch(favoriteKeysProvider).value?.contains(key) ?? false,
+);
+
+/// Ajoute ou retire une chaîne des favoris (US03).
+final favoriteTogglerProvider = Provider<FavoriteToggler>(
+  (ref) => FavoriteToggler(ref.watch(favoritesRepositoryProvider)),
+);
+
+/// Bouton favori de l'aperçu PC et du lecteur.
+final class FavoriteToggler {
+  const FavoriteToggler(this._favorites);
+
+  final FavoritesRepository _favorites;
+
+  /// Ajoute [key] si [favorite] est vrai, la retire sinon. Un échec est
+  /// journalisé sans l'URL du flux ; le bouton garde alors son état.
+  Future<void> set(ChannelKey key, {required bool favorite}) async {
+    try {
+      if (favorite) {
+        await _favorites.add(key, at: DateTime.now().toUtc());
+      } else {
+        await _favorites.remove(key);
+      }
+    } on Object catch (error) {
+      AppLog.warning(
+        'Favori non enregistré',
+        error: error,
+        secrets: [key.streamUrl],
+      );
+    }
+  }
+}
 
 /// Groupes des sources actives ; `null` = « Sans groupe », en dernier.
 final channelGroupsProvider = StreamProvider.autoDispose<List<String?>>(

@@ -1,3 +1,5 @@
+import '../../../core/utils/name_normalizer.dart';
+
 /// Clé stable d'une chaîne : source + URL de flux (RG2). Favoris, historique
 /// et progression pointent vers elle, jamais vers l'id interne.
 ///
@@ -94,4 +96,44 @@ final class GroupChannels extends ChannelFilter {
 
   @override
   int get hashCode => Object.hash(GroupChannels, group);
+}
+
+/// Nombre de caractères à partir duquel la recherche filtre (US03).
+const int minSearchLength = 2;
+
+/// Recherche sur le nom, dans toutes les chaînes des sources actives quel
+/// que soit le groupe (décision US03), dans l'ordre des playlists.
+///
+/// La comparaison ignore la casse et les accents. Une recherche de moins de
+/// [minSearchLength] caractères utiles ne renvoie rien : l'écran garde alors
+/// la liste du groupe choisi.
+final class SearchChannels extends ChannelFilter {
+  const SearchChannels(this.query);
+
+  /// Texte saisi, tel quel.
+  final String query;
+
+  /// Au moins [minSearchLength] caractères, sans tenir compte des espaces
+  /// de bord : en dessous, la recherche ne filtre pas.
+  bool get isActive => normalizeName(query).length >= minSearchLength;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SearchChannels && other.query == query;
+
+  @override
+  int get hashCode => Object.hash(SearchChannels, query);
+}
+
+/// Chaînes favorites des sources actives, de la plus anciennement ajoutée à
+/// la plus récente (décision US03). Un favori dont la chaîne a disparu est
+/// masqué, pas supprimé.
+final class FavoriteChannels extends ChannelFilter {
+  const FavoriteChannels();
+
+  @override
+  bool operator ==(Object other) => other is FavoriteChannels;
+
+  @override
+  int get hashCode => (FavoriteChannels).hashCode;
 }

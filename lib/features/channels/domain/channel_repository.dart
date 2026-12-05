@@ -6,7 +6,8 @@ abstract interface class ChannelRepository {
   /// `null` (« Sans groupe ») en dernier s'il existe.
   Stream<List<String?>> watchGroups();
 
-  /// Chaînes de [filter], dans l'ordre des playlists.
+  /// Chaînes de [filter], dans l'ordre des playlists ; favoris dans l'ordre
+  /// d'ajout ([FavoriteChannels]).
   Stream<List<Channel>> watchChannels(ChannelFilter filter);
 
   /// Nombre total de chaînes.

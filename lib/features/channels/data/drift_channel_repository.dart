@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/network/source_headers.dart';
+import '../../../core/utils/name_normalizer.dart';
 import '../domain/channel.dart';
 import '../domain/channel_repository.dart';
 
@@ -27,29 +28,63 @@ final class DriftChannelRepository implements ChannelRepository {
   @override
   Stream<List<Channel>> watchChannels(ChannelFilter filter) {
     final channels = _db.channels;
-    final query =
-        _db.select(channels).join([
-            innerJoin(_db.sources, _db.sources.id.equalsExp(channels.sourceId)),
-          ])
-          ..where(_db.sources.active.equals(true))
-          ..orderBy([
-            OrderingTerm.asc(channels.sourceId),
-            OrderingTerm.asc(channels.position),
-          ]);
-    if (filter case GroupChannels(:final group)) {
-      query.where(
-        group == null
-            ? channels.groupe.isNull()
-            : channels.groupe.equals(group),
-      );
+    final sources = _db.sources;
+    final favorites = _db.favorites;
+    final query = _db.select(channels).join([
+      innerJoin(sources, sources.id.equalsExp(channels.sourceId)),
+      // Favoris : jointure interne, un favori sans chaîne reste masqué.
+      if (filter is FavoriteChannels)
+        innerJoin(
+          favorites,
+          favorites.sourceId.equalsExp(channels.sourceId) &
+              favorites.streamUrl.equalsExp(channels.streamUrl),
+          useColumns: false,
+        ),
+    ])..where(sources.active.equals(true));
+    final playlistOrder = [
+      OrderingTerm.asc(channels.sourceId),
+      OrderingTerm.asc(channels.position),
+    ];
+    switch (filter) {
+      case AllChannels():
+        query.orderBy(playlistOrder);
+      case GroupChannels(:final group):
+        query
+          ..where(
+            group == null
+                ? channels.groupe.isNull()
+                : channels.groupe.equals(group),
+          )
+          ..orderBy(playlistOrder);
+      case SearchChannels(isActive: false):
+        return Stream.value(const []);
+      case SearchChannels(query: final text):
+        query
+          ..where(
+            channels.nomNormalise.like(
+              '%${_escapeLike(normalizeName(text))}%',
+              escapeChar: _likeEscape,
+            ),
+          )
+          ..orderBy(playlistOrder);
+      case FavoriteChannels():
+        query.orderBy([OrderingTerm.asc(favorites.ajouteLe), ...playlistOrder]);
     }
     return query.watch().map(
       (rows) => [
         for (final row in rows)
-          _channel(row.readTable(channels), row.readTable(_db.sources)),
+          _channel(row.readTable(channels), row.readTable(sources)),
       ],
     );
   }
+
+  static const _likeEscape = r'\';
+
+  /// Protège les jokers de `LIKE` : « 50% » cherche « 50% », pas « 50 ».
+  static String _escapeLike(String text) => text.replaceAllMapped(
+    RegExp(r'[\\%_]'),
+    (match) => '$_likeEscape${match[0]}',
+  );
 
   @override
   Stream<int> watchCount() {
