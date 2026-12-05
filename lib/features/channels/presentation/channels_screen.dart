@@ -11,15 +11,18 @@ import '../../../core/design/widgets/v_button.dart';
 import '../../../core/design/widgets/v_channel_logo.dart';
 import '../../../core/design/widgets/v_channel_row.dart';
 import '../../../core/design/widgets/v_chips.dart';
+import '../../../core/design/widgets/v_empty_state.dart';
 import '../../../core/design/widgets/v_icon.dart';
 import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
+import '../../../core/design/widgets/v_search_field.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../../player/presentation/playback_status_view.dart';
 import '../../player/presentation/player_providers.dart';
 import '../domain/channel.dart';
 import 'channels_providers.dart';
+import 'favorite_button.dart';
 
 /// Largeur maximale de la colonne des chaînes sur PC (maquette PC-05).
 const double _desktopListMaxWidth = 460;
@@ -32,12 +35,20 @@ const double _desktopListMinWidth = 380;
 /// pas d'aperçu : un clic ouvre directement le plein écran.
 const double _previewMinWidth = 520;
 
+/// Attente après la dernière frappe avant de lancer la recherche.
+const Duration _searchDebounce = Duration(milliseconds: 150);
+
 /// Écran Direct : chaînes groupées par `group-title` (US01 ; maquettes
 /// PC-05 et MO-05).
 ///
-/// Un chip « Toutes » puis un chip par groupe, dans l'ordre d'apparition
-/// dans la playlist, « Sans groupe » en dernier. Recherche et favoris
-/// arrivent avec US03, le programme en cours avec US04.
+/// Chips « Favoris », « Toutes », puis un chip par groupe, dans l'ordre
+/// d'apparition dans la playlist, « Sans groupe » en dernier. Le programme
+/// en cours arrive avec US04.
+///
+/// Recherche (US03) : dès le 2e caractère, sur toutes les chaînes des
+/// sources actives quel que soit le chip choisi ; choisir un chip efface la
+/// recherche. Favoris : onglet trié par date d'ajout ; le cœur est dans
+/// l'aperçu PC et dans le lecteur.
 ///
 /// Lecture (US02) : la liste affichée devient la file de zapping.
 /// - Mobile : un tap ouvre le lecteur plein écran.
@@ -67,6 +78,12 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
   ChannelFilter _filter = const AllChannels();
   late final LivePlayerController _player;
 
+  final _search = TextEditingController();
+  Timer? _searchTimer;
+
+  /// Recherche en cours, après l'attente de [_searchDebounce].
+  String _query = '';
+
   /// L'aperçu PC est affiché : la lecture y continue après le plein écran.
   bool _previewShown = false;
 
@@ -78,9 +95,31 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
+    _search.dispose();
     // Après le démontage : Riverpod refuse une modification pendant le build.
     scheduleMicrotask(() => unawaited(_player.close()));
     super.dispose();
+  }
+
+  void _onSearchChanged(String text) {
+    _searchTimer?.cancel();
+    if (text.isEmpty) {
+      setState(() => _query = '');
+      return;
+    }
+    _searchTimer = Timer(_searchDebounce, () {
+      if (mounted) setState(() => _query = text);
+    });
+  }
+
+  void _selectChip(ChannelFilter filter) {
+    _searchTimer?.cancel();
+    _search.clear();
+    setState(() {
+      _filter = filter;
+      _query = '';
+    });
   }
 
   String get _appLanguage => Localizations.localeOf(context).languageCode;
@@ -113,17 +152,28 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
       filter = const AllChannels();
     }
     final filters = <ChannelFilter>[
+      const FavoriteChannels(),
       const AllChannels(),
       for (final group in groups) GroupChannels(group),
     ];
     final chips = VChips(
       semanticLabel: l10n.channelsGroups,
       labels: [
+        l10n.channelsFavorites,
         l10n.channelsAll,
         for (final group in groups) group ?? l10n.channelsUngrouped,
       ],
       selectedIndex: filters.indexOf(filter),
-      onSelected: (index) => setState(() => _filter = filters[index]),
+      onSelected: (index) => _selectChip(filters[index]),
+    );
+    final search = SearchChannels(_query);
+    final shown = search.isActive ? search : filter;
+    final searchField = VSearchField(
+      label: l10n.channelsSearch,
+      placeholder: l10n.channelsSearch,
+      clearLabel: l10n.actionClearSearch,
+      controller: _search,
+      onChanged: _onSearchChanged,
     );
     final addButton = VIconButton(
       icon: VIcons.plus,
@@ -133,7 +183,7 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
       onPressed: widget.onAddSource,
     );
     _ChannelList list({required bool preview}) => _ChannelList(
-      filter: filter,
+      filter: shown,
       card: !mobile,
       onAddSource: widget.onAddSource,
       onPressed: preview ? _play : _openFullscreen,
@@ -149,7 +199,7 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
             VMobileHeader(
               title: l10n.navLive,
               actions: [addButton],
-              bottom: [chips],
+              bottom: [searchField, chips],
             ),
             SizedBox(height: verre.space.s2),
             Expanded(
@@ -210,6 +260,8 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
                     ],
                   ),
                   SizedBox(height: verre.space.s4),
+                  searchField,
+                  SizedBox(height: verre.space.s4),
                   chips,
                   SizedBox(height: verre.space.s4),
                   Expanded(child: list(preview: preview)),
@@ -240,7 +292,10 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
 
 /// Liste paresseuse des chaînes d'un filtre (`ListView.builder`, hauteur
 /// de ligne fixée par un prototype : 10 000 lignes défilent sans mesure).
-class _ChannelList extends ConsumerWidget {
+///
+/// Pendant le chargement d'un autre filtre (frappe dans la recherche, chip),
+/// la liste précédente reste affichée : pas d'écran vide d'une image.
+class _ChannelList extends ConsumerStatefulWidget {
   const _ChannelList({
     required this.filter,
     required this.card,
@@ -260,39 +315,70 @@ class _ChannelList extends ConsumerWidget {
   final void Function(List<Channel> channels, int index)? onFullscreen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ChannelList> createState() => _ChannelListState();
+}
+
+class _ChannelListState extends ConsumerState<_ChannelList> {
+  /// Dernière liste reçue, avec son filtre.
+  (ChannelFilter, List<Channel>)? _last;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final verre = context.verre;
-    final channels = ref.watch(channelsProvider(filter)).value;
-    if (channels == null) return const SizedBox.shrink();
+    final loaded = ref.watch(channelsProvider(widget.filter)).value;
+    if (loaded != null) _last = (widget.filter, loaded);
+    final last = _last;
+    if (last == null) return const SizedBox.shrink();
+    final (filter, channels) = last;
+    final card = widget.card;
+    final onAddSource = widget.onAddSource;
+    final onPressed = widget.onPressed;
+    // Nombre de résultats annoncé aux lecteurs d'écran.
+    final announce = filter is SearchChannels
+        ? Semantics(
+            liveRegion: true,
+            label: l10n.channelsSearchResults(channels.length),
+            child: const SizedBox.shrink(),
+          )
+        : null;
     if (channels.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.channelsEmpty,
-              textAlign: TextAlign.center,
-              style: verre.text.body.copyWith(
-                color: verre.colors.textSecondary,
-              ),
-            ),
-            SizedBox(height: verre.space.s4),
+      final empty = switch (filter) {
+        SearchChannels(:final query) => VEmptyState(
+          icon: VIcons.search,
+          title: l10n.channelsNoResultsTitle,
+          text: l10n.channelsNoResultsText(query.trim()),
+        ),
+        FavoriteChannels() => VEmptyState(
+          icon: VIcons.heart,
+          title: l10n.channelsFavoritesEmptyTitle,
+          text: l10n.channelsFavoritesEmptyText,
+        ),
+        AllChannels() || GroupChannels() => VEmptyState(
+          icon: VIcons.live,
+          title: l10n.channelsEmpty,
+          actions: [
             VButton(
               label: l10n.actionAddSource,
               icon: VIcons.plus,
-              size: VButtonSize.small,
+              block: true,
               onPressed: onAddSource,
             ),
           ],
         ),
+      };
+      return Stack(
+        children: [
+          ?announce,
+          Positioned.fill(child: empty),
+        ],
       );
     }
     final logoImage = ref.watch(channelLogoImageProvider);
     final playingKey = ref.watch(
       livePlayerProvider.select((state) => state.channel?.key),
     );
-    final fullscreen = onFullscreen;
+    final fullscreen = widget.onFullscreen;
 
     VChannelRow row(int index) {
       final channel = channels[index];
@@ -312,9 +398,10 @@ class _ChannelList extends ConsumerWidget {
       );
     }
 
-    return FocusTraversalGroup(
+    final listView = FocusTraversalGroup(
       child: ListView.builder(
         key: PageStorageKey(filter),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.only(
           bottom: verre.space.s8 + MediaQuery.paddingOf(context).bottom,
         ),
@@ -327,6 +414,13 @@ class _ChannelList extends ConsumerWidget {
         ),
         itemBuilder: (context, index) => row(index),
       ),
+    );
+    if (announce == null) return listView;
+    return Stack(
+      children: [
+        announce,
+        Positioned.fill(child: listView),
+      ],
     );
   }
 }
@@ -460,10 +554,21 @@ class _LivePreview extends ConsumerWidget {
                 ],
               ),
               FocusTraversalGroup(
-                child: VButton(
-                  label: l10n.actionFullscreen,
-                  icon: VIcons.expand,
-                  onPressed: onFullscreen,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    VButton(
+                      label: l10n.actionFullscreen,
+                      icon: VIcons.expand,
+                      onPressed: onFullscreen,
+                    ),
+                    SizedBox(width: verre.space.s3),
+                    FavoriteButton(
+                      channelKey: channel.key,
+                      variant: VIconButtonVariant.solid,
+                      size: VIconButtonSize.large,
+                    ),
+                  ],
                 ),
               ),
             ],
