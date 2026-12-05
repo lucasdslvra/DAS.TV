@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../utils/name_normalizer.dart';
+
 /// Étape de migration : passe le schéma de la version `n` à `n + 1`.
 typedef MigrationStep = Future<void> Function(Migrator m);
 
@@ -14,7 +16,43 @@ typedef MigrationStep = Future<void> Function(Migrator m);
 ///
 /// Les nouvelles tables (EPG en US04, films et séries en US06–US08) et
 /// colonnes (compte Xtream en US05) arrivent ainsi, jamais par `createAll`.
-final Map<int, MigrationStep> appMigrationSteps = {};
+final Map<int, MigrationStep> appMigrationSteps = {
+  // US03 : `normalizeName` couvre plus de lettres latines et les accents
+  // combinants.
+  1: (m) => renormalizeChannelNames(m.database),
+};
+
+/// Taille des lots de [renormalizeChannelNames].
+const int _renormalizeBatchSize = 500;
+
+/// Recalcule `channels.nom_normalise` avec la version courante de
+/// `normalizeName`, par lots, sans toucher aux autres colonnes.
+Future<void> renormalizeChannelNames(GeneratedDatabase db) async {
+  var lastId = 0;
+  while (true) {
+    final rows = await db
+        .customSelect(
+          'SELECT id, nom, nom_normalise FROM channels WHERE id > ? '
+          'ORDER BY id LIMIT ?',
+          variables: [
+            Variable.withInt(lastId),
+            Variable.withInt(_renormalizeBatchSize),
+          ],
+        )
+        .get();
+    if (rows.isEmpty) return;
+    for (final row in rows) {
+      final normalized = normalizeName(row.read<String>('nom'));
+      if (normalized != row.read<String>('nom_normalise')) {
+        await db.customStatement(
+          'UPDATE channels SET nom_normalise = ? WHERE id = ?',
+          [normalized, row.read<int>('id')],
+        );
+      }
+    }
+    lastId = rows.last.read<int>('id');
+  }
+}
 
 /// Applique dans l'ordre les étapes de [from] à [to].
 ///
