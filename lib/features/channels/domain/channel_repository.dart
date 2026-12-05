@@ -1,0 +1,14 @@
+import 'channel.dart';
+
+/// Chaînes des sources actives.
+abstract interface class ChannelRepository {
+  /// Groupes dans l'ordre de leur première apparition dans les playlists ;
+  /// `null` (« Sans groupe ») en dernier s'il existe.
+  Stream<List<String?>> watchGroups();
+
+  /// Chaînes de [filter], dans l'ordre des playlists.
+  Stream<List<Channel>> watchChannels(ChannelFilter filter);
+
+  /// Nombre total de chaînes.
+  Stream<int> watchCount();
+}
