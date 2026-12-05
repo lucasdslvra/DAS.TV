@@ -275,4 +275,277 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importProtoFailed =>
       'The import failed. Details are in the app log.';
+
+  @override
+  String get actionAddSource => 'Add a source';
+
+  @override
+  String get actionBack => 'Back';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get bootShowChannels => 'Browse channels';
+
+  @override
+  String get addSourceTitle => 'Add a source';
+
+  @override
+  String get addSourceMobileTitle => 'New source';
+
+  @override
+  String get addSourceSubmit => 'Add';
+
+  @override
+  String get addSourceHeading => 'Your source';
+
+  @override
+  String get addSourceIntro => 'Your playlist stays on this device.';
+
+  @override
+  String get addSourceType => 'Source type';
+
+  @override
+  String get addSourceTypeM3u => 'M3U playlist';
+
+  @override
+  String get addSourceTypeFile => 'Local file';
+
+  @override
+  String get addSourceName => 'Source name';
+
+  @override
+  String get addSourceNameHint => 'Must be unique. Shown in the source list.';
+
+  @override
+  String get addSourceUrl => 'Playlist URL';
+
+  @override
+  String get addSourceFile => 'Playlist file';
+
+  @override
+  String get addSourceChooseFile => 'Choose a file';
+
+  @override
+  String get addSourceChangeFile => 'Change file';
+
+  @override
+  String get addSourceNoFile => '.m3u or .m3u8 file';
+
+  @override
+  String get addSourceEpg => 'Program guide (optional)';
+
+  @override
+  String get addSourceEpgPlaceholder => 'Detected from the playlist';
+
+  @override
+  String get addSourceEpgHint =>
+      'The playlist\'s url-tvg address is used automatically.';
+
+  @override
+  String get addSourceAdvanced => 'Advanced options';
+
+  @override
+  String get addSourceAdvancedDetail => 'User-Agent, Referer';
+
+  @override
+  String get addSourceUserAgent => 'User-Agent';
+
+  @override
+  String get addSourceReferer => 'Referer';
+
+  @override
+  String get addSourceHeadersHint =>
+      'Sent to the provider for the playlist and its channels. Leave empty to use the settings.';
+
+  @override
+  String get importProgressLabel => 'Playlist import';
+
+  @override
+  String get importDownloading => 'Downloading the playlist…';
+
+  @override
+  String importDownloaded(String size) {
+    return '$size MB received';
+  }
+
+  @override
+  String get importReading => 'Reading the file…';
+
+  @override
+  String get importAnalysing => 'Analysing the playlist…';
+
+  @override
+  String get importSaving => 'Saving channels…';
+
+  @override
+  String importInserting(int inserted, int total) {
+    final intl.NumberFormat insertedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String insertedString = insertedNumberFormat.format(inserted);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$insertedString of $totalString channels';
+  }
+
+  @override
+  String importDoneChannels(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString channels imported',
+      one: '1 channel imported',
+    );
+    return '$name: $_temp0';
+  }
+
+  @override
+  String importDoneHidden(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString movies and series hidden',
+      one: '1 movie or series hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDoneSkipped(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString entries skipped',
+      one: '1 entry skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelUntitled(String n) {
+    return 'Channel $n';
+  }
+
+  @override
+  String get errorUrlInvalid =>
+      'Enter an address starting with http:// or https://.';
+
+  @override
+  String get errorFileMissing => 'Choose an .m3u or .m3u8 file.';
+
+  @override
+  String get errorNameTaken =>
+      'This name is already in use. Choose another one.';
+
+  @override
+  String get errorUnreachable =>
+      'Can\'t reach the server. Check the URL or try again.';
+
+  @override
+  String errorAccessDenied(int code) {
+    return 'The server denied access to the playlist (code $code). Check the URL from your provider.';
+  }
+
+  @override
+  String errorNotFound(int code) {
+    return 'Playlist not found (code $code). Check the URL from your provider.';
+  }
+
+  @override
+  String errorServer(int code) {
+    return 'The server returned an error (code $code). Try again later.';
+  }
+
+  @override
+  String get errorBadCertificate =>
+      'The server\'s certificate was rejected. Check the address.';
+
+  @override
+  String get errorUnreadableFile =>
+      'Can\'t read this file. Choose another one.';
+
+  @override
+  String get errorNotM3uUrl =>
+      'This isn\'t an M3U playlist (no #EXTM3U header). Check the URL from your provider.';
+
+  @override
+  String get errorNotM3uFile =>
+      'This isn\'t an M3U playlist (no #EXTM3U header). Check the chosen file.';
+
+  @override
+  String get errorEmpty => 'This playlist has no channels.';
+
+  @override
+  String get errorOnlyVod =>
+      'This playlist only has movies and series, coming in a future version.';
+
+  @override
+  String get errorStorage => 'The import failed. Try again.';
+
+  @override
+  String channelsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString channels',
+      one: '1 channel',
+      zero: 'No channels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsAll => 'All';
+
+  @override
+  String get channelsUngrouped => 'Ungrouped';
+
+  @override
+  String get channelsGroups => 'Channel groups';
+
+  @override
+  String get channelsEmpty => 'No channels yet.';
+
+  @override
+  String get gallerySectionChips => 'Chips and segmented control';
+
+  @override
+  String get gallerySectionField => 'Field';
+
+  @override
+  String get gallerySectionProgress => 'Progress';
+
+  @override
+  String get gallerySectionToast => 'Toast';
+
+  @override
+  String get gallerySectionChannelLogo => 'Channel logo';
+
+  @override
+  String get gallerySectionChannelRow => 'Channel row';
+
+  @override
+  String get gallerySectionMobileHeader => 'Mobile header';
+
+  @override
+  String get gallerySampleProgram => 'Evening news';
 }
