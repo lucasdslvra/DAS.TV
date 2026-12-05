@@ -1,0 +1,242 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utils/app_log.dart';
+import '../domain/playlist_importer.dart';
+import '../domain/playlist_loader.dart';
+import '../domain/source_naming.dart';
+import 'sources_providers.dart';
+
+/// Origine de la playlist.
+enum AddSourceMode { url, file }
+
+/// Étape de l'ajout d'une source.
+enum AddSourcePhase { idle, downloading, reading, analysing, inserting, done }
+
+/// Demande d'ajout, validée par l'écran (URL bien formée, fichier choisi).
+final class AddSourceRequest {
+  const AddSourceRequest({
+    required this.mode,
+    required this.untitledName,
+    this.name = '',
+    this.url = '',
+    this.file,
+    this.epgUrl = '',
+    this.userAgent = '',
+    this.referer = '',
+  });
+
+  final AddSourceMode mode;
+
+  /// Nom saisi ; vide = nom proposé (hôte ou nom du fichier, suffixé s'il
+  /// est pris).
+  final String name;
+  final String url;
+  final PickedPlaylistFile? file;
+  final String epgUrl;
+  final String userAgent;
+  final String referer;
+
+  /// « Chaîne {n} », traduit.
+  final String untitledName;
+}
+
+/// État de l'écran d'ajout de source.
+final class AddSourceState {
+  const AddSourceState({
+    this.phase = AddSourcePhase.idle,
+    this.progress = 0,
+    this.receivedBytes = 0,
+    this.totalBytes,
+    this.inserted = 0,
+    this.total = 0,
+    this.error,
+    this.report,
+    this.sourceName,
+  });
+
+  final AddSourcePhase phase;
+
+  /// Avancement global de 0 à 1 : téléchargement jusqu'à 30 %, analyse,
+  /// puis insertion de 35 à 100 %.
+  final double progress;
+  final int receivedBytes;
+
+  /// Taille annoncée par le serveur ; `null` si inconnue.
+  final int? totalBytes;
+  final int inserted;
+  final int total;
+
+  /// Dernier échec, affiché sous le champ concerné.
+  final PlaylistImportException? error;
+
+  /// Rapport d'import, à l'étape [AddSourcePhase.done].
+  final ImportReport? report;
+
+  /// Nom retenu pour la source.
+  final String? sourceName;
+
+  /// Import en cours : formulaire remplacé par la progression.
+  bool get busy => phase != AddSourcePhase.idle && phase != AddSourcePhase.done;
+
+  /// Seul le téléchargement s'annule (décision US01) : l'analyse et
+  /// l'insertion durent quelques secondes et vont jusqu'au bout.
+  bool get cancellable => phase == AddSourcePhase.downloading;
+}
+
+/// Part du téléchargement dans la barre de progression.
+const double downloadShare = 0.3;
+
+/// Début de l'insertion dans la barre de progression.
+const double insertStart = 0.35;
+
+/// Ajoute une source M3U : téléchargement ou lecture du fichier, puis import
+/// dans la base (US01).
+class AddSourceController extends Notifier<AddSourceState> {
+  PlaylistDownload? _download;
+
+  @override
+  AddSourceState build() {
+    ref.onDispose(() => _download?.cancel());
+    return const AddSourceState();
+  }
+
+  /// Lance l'ajout. Sans effet si un import est déjà en cours.
+  Future<void> submit(AddSourceRequest request) async {
+    if (state.busy) return;
+    final fromFile = request.mode == AddSourceMode.file;
+    state = AddSourceState(
+      phase: fromFile ? AddSourcePhase.reading : AddSourcePhase.downloading,
+    );
+    try {
+      final name = await _sourceName(request);
+      if (!ref.mounted) return;
+      final bytes = fromFile ? await _read(request) : await _fetch(request);
+      if (!ref.mounted) return;
+      state = AddSourceState(
+        phase: AddSourcePhase.analysing,
+        progress: downloadShare,
+        sourceName: name,
+      );
+      final report = await ref
+          .read(playlistImporterProvider)
+          .importNewSource(
+            draft: M3uSourceDraft(
+              name: name,
+              url: fromFile
+                  ? localFileSourceUrl(request.file!.name)
+                  : request.url.trim(),
+              epgUrl: _filled(request.epgUrl),
+              userAgent: _filled(request.userAgent),
+              referer: _filled(request.referer),
+            ),
+            bytes: bytes,
+            untitledName: request.untitledName,
+            onProgress: (progress) => _onImportProgress(progress, name),
+          );
+      if (!ref.mounted) return;
+      state = AddSourceState(
+        phase: AddSourcePhase.done,
+        progress: 1,
+        inserted: report.channelCount,
+        total: report.channelCount,
+        report: report,
+        sourceName: name,
+      );
+    } on PlaylistImportException catch (error) {
+      if (!ref.mounted) return;
+      state = AddSourceState(
+        error: error.failure == PlaylistImportFailure.cancelled ? null : error,
+      );
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'Ajout de source : échec inattendu',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!ref.mounted) return;
+      state = const AddSourceState(
+        error: PlaylistImportException(PlaylistImportFailure.storage),
+      );
+    } finally {
+      _download = null;
+    }
+  }
+
+  /// Interrompt le téléchargement en cours.
+  void cancel() {
+    if (state.cancellable) _download?.cancel();
+  }
+
+  /// Efface l'erreur affichée (l'utilisateur corrige sa saisie).
+  void clearError() {
+    if (state.error != null && !state.busy) state = const AddSourceState();
+  }
+
+  Future<String> _sourceName(AddSourceRequest request) async {
+    final repository = ref.read(sourceRepositoryProvider);
+    final typed = request.name.trim();
+    if (typed.isNotEmpty) {
+      if (await repository.isNameTaken(typed)) {
+        throw const PlaylistImportException(PlaylistImportFailure.nameTaken);
+      }
+      return typed;
+    }
+    final proposed = request.mode == AddSourceMode.file
+        ? proposedNameForFile(request.file!.name)
+        : proposedNameForUrl(request.url);
+    return repository.availableName(proposed ?? 'M3U');
+  }
+
+  Future<Uint8List> _read(AddSourceRequest request) =>
+      request.file!.readBytes();
+
+  Future<Uint8List> _fetch(AddSourceRequest request) {
+    final download = ref
+        .read(playlistLoaderProvider)
+        .download(
+          Uri.parse(request.url.trim()),
+          userAgent: _filled(request.userAgent),
+          referer: _filled(request.referer),
+          onProgress: _onDownloadProgress,
+        );
+    _download = download;
+    return download.bytes;
+  }
+
+  void _onDownloadProgress(int received, int? total) {
+    if (!ref.mounted || state.phase != AddSourcePhase.downloading) return;
+    state = AddSourceState(
+      phase: AddSourcePhase.downloading,
+      progress: total == null ? 0 : downloadShare * received / total,
+      receivedBytes: received,
+      totalBytes: total,
+    );
+  }
+
+  void _onImportProgress(ImportProgress progress, String name) {
+    if (!ref.mounted) return;
+    final (inserted, total) = switch (progress) {
+      ImportParsed(:final total) => (0, total),
+      ImportInserted(:final inserted, :final total) => (inserted, total),
+    };
+    state = AddSourceState(
+      phase: AddSourcePhase.inserting,
+      progress: insertStart + (1 - insertStart) * inserted / total,
+      inserted: inserted,
+      total: total,
+      sourceName: name,
+    );
+  }
+}
+
+String? _filled(String value) {
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+final addSourceControllerProvider =
+    NotifierProvider.autoDispose<AddSourceController, AddSourceState>(
+      AddSourceController.new,
+    );
