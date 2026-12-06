@@ -78,7 +78,7 @@ void main() {
       expect(jobs['publish'], contains('needs: [check, ${builds.join(', ')}]'));
       expect(jobs['publish'], contains('gh release create'));
       expect(jobs['publish'], contains('--prerelease'));
-      expect(jobs['linux-appimage'], contains('runs-on: ubuntu-22.04'));
+      expect(jobs['linux-appimage'], contains('container: ubuntu:22.04'));
       expect(jobs['linux-tarball'], contains('runs-on: ubuntu-24.04'));
       expect(jobs['windows'], contains('runs-on: windows-latest'));
       expect(jobs['ios'], contains('runs-on: macos-latest'));

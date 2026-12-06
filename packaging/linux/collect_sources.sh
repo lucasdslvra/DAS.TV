@@ -43,11 +43,17 @@ from_launchpad() {
 }
 
 grep -v '^#' "$libraries" | cut -f4,5 | sort -u | while IFS=$'\t' read -r source source_version; do
-  (
+  echo "Sources : $source $source_version"
+  if ! (
     cd "$work"
     apt-get source --download-only -qq "$source=$source_version" 2>/dev/null ||
       from_launchpad "$source" "$source_version"
-  )
+  ); then
+    # Typiquement un paquet venu d'un dépôt tiers (PPA) : l'AppImage ne doit
+    # embarquer que des bibliothèques d'Ubuntu, dont les sources existent.
+    echo "::error::Sources introuvables pour $source $source_version, ni dans le dépôt Ubuntu ni sur Launchpad"
+    exit 1
+  fi
 done
 
 cat >"$work/README.txt" <<EOF
