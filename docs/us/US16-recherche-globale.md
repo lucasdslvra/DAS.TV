@@ -1,6 +1,6 @@
 # US16 — Recherche globale
 
-**Jalon** : J1 · **Version** : MVP (enrichie en v1.1 et v1.2) · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP (enrichie en v1.1 et v1.2) · **Priorité** : P0 · **Statut** : Terminé
 
 > **US ajoutée (validée le 30/11/2026, ajoutée au MVP).** Les maquettes ont un écran Recherche dédié (onglets Tout, Chaînes, Programmes, Films, Séries) que la spec ne mentionne pas. Au MVP, l'écran ne cherche que les chaînes ; les autres onglets apparaissent avec leur version.
 

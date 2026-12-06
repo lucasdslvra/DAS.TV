@@ -1,6 +1,6 @@
 # US15 — Régler l'application
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé
 
 > **US ajoutée (validée le 30/11/2026).** L'écran Réglages fait partie des 6 écrans du MVP, sans US. Écart validé : ajout de trois réglages présents dans les maquettes mais absents de la spec (thème « Système », langue audio préférée, rapports de plantage).
 
