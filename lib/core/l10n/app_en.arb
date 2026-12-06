@@ -185,6 +185,7 @@
   "gallerySectionEmptyState": "Empty state",
   "gallerySampleNoContent": "This app does not provide any content.",
   "homeFavorites": "Favorite channels",
+  "homeRecent": "Recently watched",
   "homeSeeAll": "See all",
   "homeWatch": "Watch",
   "homeWatchChannel": "Watch {name}",

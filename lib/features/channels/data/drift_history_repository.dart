@@ -32,12 +32,19 @@ final class DriftHistoryRepository implements HistoryRepository {
       });
 
   @override
-  Stream<Channel?> watchLastWatched() {
+  Stream<Channel?> watchLastWatched() =>
+      _watched(limit: 1).map((channels) => channels.firstOrNull);
+
+  @override
+  Stream<List<Channel>> watchRecent() => _watched();
+
+  /// Chaînes de l'historique, la plus récente d'abord. Jointures internes :
+  /// une entrée sans chaîne (disparue au rafraîchissement) ou d'une source
+  /// désactivée est écartée.
+  Stream<List<Channel>> _watched({int? limit}) {
     final channels = _db.channels;
     final sources = _db.sources;
     final history = _db.history;
-    // Jointures internes : une entrée sans chaîne (disparue au
-    // rafraîchissement) ou d'une source désactivée est écartée.
     final query =
         _db.select(history).join([
             innerJoin(
@@ -48,12 +55,16 @@ final class DriftHistoryRepository implements HistoryRepository {
             innerJoin(sources, sources.id.equalsExp(channels.sourceId)),
           ])
           ..where(sources.active.equals(true))
-          ..orderBy([OrderingTerm.desc(history.vuLe)])
-          ..limit(1);
-    return query.watchSingleOrNull().map(
-      (row) => row == null
-          ? null
-          : channelFromRows(row.readTable(channels), row.readTable(sources)),
+          ..orderBy([
+            OrderingTerm.desc(history.vuLe),
+            OrderingTerm.desc(history.rowId),
+          ]);
+    if (limit != null) query.limit(limit);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          channelFromRows(row.readTable(channels), row.readTable(sources)),
+      ],
     );
   }
 }

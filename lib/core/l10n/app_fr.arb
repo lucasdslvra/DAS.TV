@@ -889,6 +889,10 @@
   "@homeFavorites": {
     "description": "Accueil : titre de la rangée des chaînes favorites."
   },
+  "homeRecent": "Récemment regardées",
+  "@homeRecent": {
+    "description": "Accueil : titre de la rangée des chaînes regardées récemment (US12)."
+  },
   "homeSeeAll": "Tout voir",
   "@homeSeeAll": {
     "description": "Accueil : lien d'une rangée vers la liste complète (Direct, onglet Favoris)."
