@@ -6,6 +6,8 @@ import 'package:dastv/features/channels/domain/channel_repository.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/channels/presentation/channels_screen.dart';
 import 'package:dastv/features/home/presentation/home_screen.dart';
+import 'package:dastv/features/sources/presentation/sources_providers.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,14 +28,21 @@ final class _NoChannels implements ChannelRepository {
 }
 
 void main() {
-  Future<void> pumpApp(WidgetTester tester, {required bool hasSources}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    required bool hasSources,
+    FakeSourceRepository? sources,
+    List<Override> overrides = const [],
+  }) async {
     final router = buildRouter();
     addTearDown(router.dispose);
     await tester.pumpWidget(
       withProviders(
         DastvApp(locale: const Locale('fr'), router: router),
-        sources: FakeSourceRepository(hasSources ? ['Maison'] : const []),
+        sources:
+            sources ?? FakeSourceRepository(hasSources ? ['Maison'] : const []),
         overrides: [
+          ...overrides,
           channelRepositoryProvider.overrideWithValue(_NoChannels()),
           channelLogoImageProvider.overrideWithValue((_) => null),
           historyRepositoryProvider.overrideWithValue(FakeHistory()),
@@ -72,9 +81,35 @@ void main() {
       });
     }
 
+    testWidgets('au lancement, une source de plus de 24 h se rafraîchit en '
+        'arrière-plan, sans bloquer l\'Accueil (US11, RG4)', (tester) async {
+      final loader = FakeLoader();
+      final old = DateTime.now().toUtc().subtract(const Duration(days: 2));
+      await pumpApp(
+        tester,
+        hasSources: true,
+        sources: FakeSourceRepository.withSources([
+          fakeSource(1, 'Maison', updatedAt: old),
+          fakeSource(2, 'Bureau'),
+        ]),
+        overrides: [
+          playlistLoaderProvider.overrideWithValue(loader),
+          playlistImporterProvider.overrideWithValue(FakeImporter()),
+        ],
+      );
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(loader.requests.map((r) => r.$1.path), ['/1.m3u']);
+      // Téléchargement encore en cours : l'Accueil reste utilisable.
+      await tester.tap(find.text('Voir les chaînes'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChannelsScreen), findsOneWidget);
+    });
+
     test('routes d\'ajout et de liste', () {
       expect(AppRoutes.addSource, '/sources/add');
       expect(AppRoutes.live, '/live');
+      expect(AppRoutes.sources, '/sources');
+      expect(AppRoutes.editSource(3), '/sources/3/edit');
     });
   });
 }

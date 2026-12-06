@@ -17,8 +17,10 @@ import '../features/search/presentation/search_screen.dart';
 import '../features/sources/data/import_prototype_runner.dart';
 import '../features/sources/presentation/add_source_controller.dart';
 import '../features/sources/presentation/add_source_screen.dart';
+import '../features/sources/presentation/edit_source_screen.dart';
 import '../features/sources/presentation/import_prototype_screen.dart';
 import '../features/sources/presentation/sources_providers.dart';
+import '../features/sources/presentation/sources_screen.dart';
 import 'dev_tools_screen.dart';
 import 'main_shell.dart';
 
@@ -40,8 +42,16 @@ abstract final class AppRoutes {
   /// Accueil (US14).
   static const String home = '/home';
 
-  /// Ajout d'une source M3U (US01), depuis l'écran Direct.
+  /// Ajout d'une source M3U (US01), depuis l'écran Direct ou l'écran
+  /// Sources.
   static const String addSource = '/sources/add';
+
+  /// Écran Sources (US11), ouvert par le bouton Sources de la navigation
+  /// (sous Réglages quand US15 l'aura créé).
+  static const String sources = '/sources';
+
+  /// « Modifier » une source (US11).
+  static String editSource(int id) => '/sources/$id/edit';
 
   /// Écran Direct : chaînes groupées (US01), aperçu PC (US02).
   static const String live = '/live';
@@ -137,6 +147,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
             context,
             mobile: FormFactor.of(context) == FormFactor.mobile,
             search: false,
+            sources: false,
           ),
         ),
         routes: [
@@ -156,10 +167,36 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
       GoRoute(
         path: AppRoutes.addSource,
         builder: (context, state) => AddSourceScreen(
-          onImported: () => context.go(AppRoutes.live),
+          // Retour à l'écran d'où l'ajout a été ouvert (Direct, Sources).
+          onImported: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.live),
           onClose: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.boot),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.sources,
+        builder: (context, state) => SourcesScreen(
+          topBar: const MainTopBar.sources(),
+          onAddSource: () => context.push(AppRoutes.addSource),
+          onEditSource: (id) => context.push(AppRoutes.editSource(id)),
+          onClose: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.home),
+        ),
+        routes: [
+          GoRoute(
+            path: ':id/edit',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return EditSourceScreen(
+                sourceId: id,
+                onDone: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.sources),
+              );
+            },
+          ),
+        ],
       ),
       ShellRoute(
         builder: (context, state, child) => MainShell(

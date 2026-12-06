@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/design/theme/verre_theme_data.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../features/sources/presentation/sources_providers.dart';
+import '../features/sources/presentation/startup_refresh.dart';
 import 'router.dart';
 
 /// Langue utilisée quand celle du système n'est ni le français ni l'anglais.
@@ -84,6 +85,9 @@ class _DastvAppState extends ConsumerState<DastvApp> {
       darkTheme: buildVerreTheme(Brightness.dark),
       themeMode: widget.themeMode,
       routerConfig: _router,
+      // Sources de plus de 24 h rafraîchies en arrière-plan (RG4).
+      builder: (context, child) =>
+          StartupSourceRefresh(child: child ?? const SizedBox.shrink()),
     );
   }
 }

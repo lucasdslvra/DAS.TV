@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
+import '../domain/source.dart';
 import '../domain/source_repository.dart';
 
 /// La présentation ne dépend que du domaine : les implémentations (drift,
@@ -38,4 +39,9 @@ final hasSourcesProvider = StreamProvider.autoDispose<bool>(
 /// Nombre de sources actives (US16).
 final activeSourceCountProvider = StreamProvider.autoDispose<int>(
   (ref) => ref.watch(sourceRepositoryProvider).watchActiveCount(),
+);
+
+/// Toutes les sources, actives ou non, avec leur nombre de chaînes (US11).
+final sourcesProvider = StreamProvider.autoDispose<List<Source>>(
+  (ref) => ref.watch(sourceRepositoryProvider).watchSources(),
 );
