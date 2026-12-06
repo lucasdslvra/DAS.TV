@@ -1,6 +1,6 @@
 # US13 — Découvrir l'app au premier lancement
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé
 
 > **US ajoutée (validée le 30/11/2026).** La spec liste l'écran « Accueil vide (onboarding) » parmi les écrans du MVP, sans US.
 
