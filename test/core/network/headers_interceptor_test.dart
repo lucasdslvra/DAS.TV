@@ -145,6 +145,31 @@ void main() {
       },
     );
 
+    test('sans les valeurs des réglages : seuls les en-têtes passés '
+        '(requête anonyme vers GitHub, US17)', () async {
+      await container
+          .read(settingsControllerProvider.notifier)
+          .setHeaders(
+            userAgent: 'Lecteur/2.0',
+            referer: 'http://portail.example.test/',
+          );
+      final client = container.read(networkClientProvider);
+      await client.getText(
+        server.url(),
+        headers: const SourceHeaders(userAgent: 'dastv/test'),
+        useDefaultHeaders: false,
+      );
+      var headers = server.requests.last;
+      expect(headers.value('user-agent'), 'dastv/test');
+      expect(headers.value('referer'), isNull);
+      // La requête suivante retrouve les valeurs des réglages.
+      expect(await fetch(), ('Lecteur/2.0', 'http://portail.example.test/'));
+      await client.getBytes(server.url(), useDefaultHeaders: false);
+      headers = server.requests.last;
+      expect(headers.value('referer'), isNull);
+      expect(headers.value('user-agent'), isNot('Lecteur/2.0'));
+    });
+
     test('valeurs réglées appliquées à toute source qui n\'en définit pas, '
         'dès la requête suivante', () async {
       await container
