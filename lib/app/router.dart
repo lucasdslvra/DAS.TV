@@ -41,6 +41,9 @@ abstract final class AppRoutes {
   /// Même formulaire, ouvert sur le fichier local.
   static const String welcomeAddFile = '/welcome/add?mode=file';
 
+  /// Formulaire d'ajout ouvert sur le compte Xtream (US05).
+  static const String welcomeAddXtream = '/welcome/add?mode=xtream';
+
   /// Accueil (US14).
   static const String home = '/home';
 
@@ -152,6 +155,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         path: AppRoutes.welcome,
         builder: (context, state) => WelcomeScreen(
           onAddUrl: () => context.go(AppRoutes.welcomeAddSource),
+          onAddXtream: () => context.go(AppRoutes.welcomeAddXtream),
           onAddFile: () => context.go(AppRoutes.welcomeAddFile),
           // Sans source, rien à chercher : pas de bouton Rechercher, mais
           // les Réglages (PC-01).
@@ -165,9 +169,11 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
           GoRoute(
             path: 'add',
             builder: (context, state) => AddSourceScreen(
-              initialMode: state.uri.queryParameters['mode'] == 'file'
-                  ? AddSourceMode.file
-                  : AddSourceMode.url,
+              initialMode: switch (state.uri.queryParameters['mode']) {
+                'file' => AddSourceMode.file,
+                'xtream' => AddSourceMode.xtream,
+                _ => AddSourceMode.url,
+              },
               // Première source : l'Accueil (US13).
               onImported: () => context.go(AppRoutes.home),
               onClose: () => context.go(AppRoutes.welcome),

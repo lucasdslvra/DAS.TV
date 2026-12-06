@@ -14,12 +14,15 @@ String playerFailureMessage(AppLocalizations l10n, PlayerFailureKind kind) =>
     switch (kind) {
       PlayerFailureKind.network => l10n.playerFailureNetwork,
       PlayerFailureKind.unsupported => l10n.playerFailureUnsupported,
+      PlayerFailureKind.credentialsMissing =>
+        l10n.playerFailureCredentialsMissing,
       PlayerFailureKind.unknown => l10n.playerFailureUnknown,
     };
 
 /// Ce qui s'affiche au centre de la vidéo selon [playback] : indicateur
 /// d'attente, ou message d'échec avec « Réessayer » (sauf format non pris
-/// en charge, qu'une nouvelle tentative ne changera pas). `null` pendant la
+/// en charge ou identifiants manquants, qu'une nouvelle tentative ne
+/// changera pas). `null` pendant la
 /// lecture.
 ///
 /// [reconnectNotice] : la reconnexion s'annonce ici (aperçu PC) plutôt que
@@ -37,7 +40,9 @@ Widget? playbackStatusView(
       final kind = playback.failure?.kind ?? PlayerFailureKind.unknown;
       return VPlayerNotice(
         message: playerFailureMessage(l10n, kind),
-        action: kind == PlayerFailureKind.unsupported
+        action:
+            kind == PlayerFailureKind.unsupported ||
+                kind == PlayerFailureKind.credentialsMissing
             ? null
             : VButton(
                 label: l10n.actionRetry,

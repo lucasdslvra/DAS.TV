@@ -6,6 +6,10 @@ enum PlayerFailureKind {
   /// Format ou codec non pris en charge (flux DRM, RTMP…).
   unsupported,
 
+  /// Identifiants Xtream absents du coffre : la chaîne ne peut pas être
+  /// lancée avant de les ressaisir (US05).
+  credentialsMissing,
+
   /// Autre erreur du moteur.
   unknown,
 }

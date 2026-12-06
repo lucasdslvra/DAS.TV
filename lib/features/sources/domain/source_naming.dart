@@ -6,6 +6,14 @@ String? proposedNameForUrl(String url) {
   return uri.host;
 }
 
+/// Nom proposé pour un compte Xtream : l'hôte du serveur saisi, avec ou
+/// sans `http://`.
+String? proposedNameForXtream(String server) {
+  final text = server.trim();
+  if (text.isEmpty) return null;
+  return proposedNameForUrl(text.contains('://') ? text : 'http://$text');
+}
+
 final RegExp _playlistExtension = RegExp(r'\.m3u8?$', caseSensitive: false);
 
 /// Nom proposé pour un fichier local : son nom, sans l'extension `.m3u` ou

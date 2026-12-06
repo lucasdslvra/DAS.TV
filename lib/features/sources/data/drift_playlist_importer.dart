@@ -11,7 +11,9 @@ import '../../../core/utils/name_normalizer.dart';
 import '../domain/m3u_classifier.dart';
 import '../domain/playlist_entry.dart';
 import '../domain/playlist_importer.dart';
+import '../domain/xtream_account.dart';
 import 'm3u_parser.dart';
+import 'xtream_catalog.dart';
 
 /// Exécute [computation] sur une copie de [db] dans un isolate de courte
 /// durée (`computeWithDatabase` de drift par défaut ; remplacé dans les
@@ -27,6 +29,10 @@ const int isolateLineThreshold = 1000;
 
 /// Taille des lots d'insertion (spec § Règles d'implémentation).
 const int insertBatchSize = 500;
+
+/// Au-delà de cette taille, la liste JSON des chaînes Xtream est lue hors
+/// de l'isolate principal (environ 1 000 chaînes).
+const int xtreamIsolateBytes = 200 * 1024;
 
 Future<R> _computeWithDatabase<R>(
   AppDatabase db,
@@ -64,9 +70,9 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     required Uint8List bytes,
     required String untitledName,
     ImportProgressListener? onProgress,
-  }) => _run(
+  }) => run(
     ImportJob(
-      draft: draft,
+      draft: NewSourceRow.m3u(draft),
       untitledName: untitledName,
       vodGroupPrefixes: vodGroupPrefixes,
       importedAt: _clock().toUtc(),
@@ -82,7 +88,7 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     required String untitledName,
     String? url,
     ImportProgressListener? onProgress,
-  }) => _run(
+  }) => run(
     ImportJob(
       refresh: RefreshTarget(sourceId, url: url),
       untitledName: untitledName,
@@ -93,21 +99,29 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     onProgress,
   );
 
-  Future<ImportReport> _run(
+  /// Exécute [job] sur [bytes] (playlist M3U, ou liste JSON des chaînes
+  /// Xtream), dans un isolate si le contenu est gros. Lève
+  /// [PlaylistImportException].
+  Future<ImportReport> run(
     ImportJob job,
     Uint8List bytes,
     ImportProgressListener? onProgress,
   ) async {
+    final heavy = job.xtream == null
+        ? exceedsLines(bytes, isolateLineThreshold)
+        : bytes.length > xtreamIsolateBytes;
     final ImportOutcome outcome;
-    if (!exceedsLines(bytes, isolateLineThreshold)) {
+    if (!heavy) {
       outcome = await runImportJob(_db, job, bytes, onProgress);
     } else {
       outcome = await _runInIsolate(job, bytes, onProgress);
     }
 
+    final label = job.xtream == null ? 'Import M3U' : 'Import Xtream';
     return switch (outcome) {
-      ImportSucceeded(:final report) => _logged(report),
+      ImportSucceeded(:final report) => _logged(label, report),
       ImportFailed(:final failure, :final detail) => throw _logFailure(
+        label,
         failure,
         detail,
       ),
@@ -151,9 +165,9 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     }
   }
 
-  ImportReport _logged(ImportReport report) {
+  ImportReport _logged(String label, ImportReport report) {
     AppLog.info(
-      'Import M3U : ${report.channelCount} chaînes, '
+      '$label : ${report.channelCount} chaînes, '
       '${report.hiddenVodCount} films et séries masqués, '
       '${report.ignoredCount} entrées ignorées, '
       '${report.duplicateCount} doublons, '
@@ -164,13 +178,14 @@ final class DriftPlaylistImporter implements PlaylistImporter {
   }
 
   PlaylistImportException _logFailure(
+    String label,
     PlaylistImportFailure failure,
     String? detail,
   ) {
     if (detail != null) {
-      AppLog.error('Import M3U : échec (${failure.name})', error: detail);
+      AppLog.error('$label : échec (${failure.name})', error: detail);
     } else {
-      AppLog.warning('Import M3U : refusé (${failure.name})');
+      AppLog.warning('$label : refusé (${failure.name})');
     }
     return PlaylistImportException(failure);
   }
@@ -198,6 +213,54 @@ FutureOr<ImportOutcome> Function(AppDatabase db) _isolateTask(
   }
 };
 
+/// Source à créer, M3U ou Xtream : ce qui va dans `sources`.
+final class NewSourceRow {
+  const NewSourceRow({
+    required this.name,
+    required this.kind,
+    required this.url,
+    this.epgUrl,
+    this.userAgent,
+    this.referer,
+  });
+
+  NewSourceRow.m3u(M3uSourceDraft draft)
+    : name = draft.name,
+      kind = SourceKind.m3u,
+      url = draft.url,
+      epgUrl = draft.epgUrl,
+      userAgent = draft.userAgent,
+      referer = draft.referer;
+
+  final String name;
+  final SourceKind kind;
+
+  /// URL de la playlist telle quelle, ou serveur Xtream sans identifiants
+  /// (ADR 0002).
+  final String url;
+  final String? epgUrl;
+  final String? userAgent;
+  final String? referer;
+}
+
+/// Catalogue live d'un compte Xtream à importer (US05).
+final class XtreamCatalogJob {
+  const XtreamCatalogJob({
+    required this.categories,
+    required this.extension,
+    required this.account,
+  });
+
+  /// Réponse JSON de `get_live_categories`.
+  final Uint8List categories;
+
+  /// Extension des URL de flux (`ts` ou `m3u8`).
+  final String extension;
+
+  /// Compte lu juste avant, écrit sur la source.
+  final XtreamAccount account;
+}
+
 /// Source existante à rafraîchir (US11).
 final class RefreshTarget {
   const RefreshTarget(this.sourceId, {this.url});
@@ -218,10 +281,15 @@ final class ImportJob {
     required this.untitledName,
     required this.vodGroupPrefixes,
     required this.importedAt,
+    this.xtream,
   }) : assert((draft == null) != (refresh == null));
 
-  final M3uSourceDraft? draft;
+  final NewSourceRow? draft;
   final RefreshTarget? refresh;
+
+  /// Catalogue Xtream : le contenu est alors la liste JSON des chaînes, et
+  /// non une playlist M3U.
+  final XtreamCatalogJob? xtream;
   final String untitledName;
   final List<String> vodGroupPrefixes;
 
@@ -266,14 +334,26 @@ Future<ImportOutcome> runImportJob(
   final clock = Stopwatch()..start();
   final PreparedPlaylist prepared;
   try {
-    final playlist = parseM3u(
-      utf8.decode(bytes, allowMalformed: true),
-      vodGroupPrefixes: job.vodGroupPrefixes,
-    );
-    if (!playlist.isM3u) {
-      return const ImportFailed(PlaylistImportFailure.notM3u);
+    if (job.xtream case final xtream?) {
+      final catalog = prepareXtreamCatalog(
+        streams: bytes,
+        categories: xtream.categories,
+        extension: xtream.extension,
+      );
+      if (catalog == null) {
+        return const ImportFailed(PlaylistImportFailure.notXtream);
+      }
+      prepared = preparePlaylist(catalog, untitledName: job.untitledName);
+    } else {
+      final playlist = parseM3u(
+        utf8.decode(bytes, allowMalformed: true),
+        vodGroupPrefixes: job.vodGroupPrefixes,
+      );
+      if (!playlist.isM3u) {
+        return const ImportFailed(PlaylistImportFailure.notM3u);
+      }
+      prepared = preparePlaylist(playlist, untitledName: job.untitledName);
     }
-    prepared = preparePlaylist(playlist, untitledName: job.untitledName);
   } catch (error, stackTrace) {
     return ImportFailed(
       PlaylistImportFailure.storage,
@@ -348,28 +428,43 @@ Future<ImportOutcome> runImportJob(
   }
 }
 
+/// Colonnes du compte Xtream de [job] ; absentes pour une M3U.
+SourcesCompanion _accountColumns(ImportJob job) {
+  final account = job.xtream?.account;
+  if (account == null) return const SourcesCompanion();
+  return SourcesCompanion(
+    statutCompte: Value(account.status.stored),
+    expireLe: Value(account.expiresAt),
+    connexionsMax: Value(account.maxConnections),
+  );
+}
+
 /// Crée la source de [draft] ; renvoie son id et l'URL du guide retenue.
 Future<(int, String?)> _createSource(
   AppDatabase db,
   ImportJob job,
-  M3uSourceDraft draft,
+  NewSourceRow draft,
   PreparedPlaylist prepared,
 ) async {
   if (await isSourceNameTaken(db, draft.name)) {
     throw const PlaylistImportException(PlaylistImportFailure.nameTaken);
   }
   final epgUrl = draft.epgUrl ?? prepared.epgUrl;
+  final account = _accountColumns(job);
   final sourceId = await db
       .into(db.sources)
       .insert(
         SourcesCompanion.insert(
           nom: draft.name,
-          type: SourceKind.m3u,
+          type: draft.kind,
           url: draft.url,
           epgUrl: Value(epgUrl),
           userAgent: Value(draft.userAgent),
           referer: Value(draft.referer),
           majLe: Value(job.importedAt),
+          statutCompte: account.statutCompte,
+          expireLe: account.expireLe,
+          connexionsMax: account.connexionsMax,
         ),
       );
   return (sourceId, epgUrl);
@@ -394,11 +489,15 @@ Future<(int, String?)> _resetSource(
   }
   final epgUrl = source.epgUrl ?? prepared.epgUrl;
   await (db.delete(db.channels)..where((c) => c.sourceId.equals(id))).go();
+  final account = _accountColumns(job);
   await (db.update(db.sources)..where((s) => s.id.equals(id))).write(
     SourcesCompanion(
       majLe: Value(job.importedAt),
       epgUrl: Value(epgUrl),
       url: refresh.url == null ? const Value.absent() : Value(refresh.url!),
+      statutCompte: account.statutCompte,
+      expireLe: account.expireLe,
+      connexionsMax: account.connexionsMax,
     ),
   );
   return (id, epgUrl);

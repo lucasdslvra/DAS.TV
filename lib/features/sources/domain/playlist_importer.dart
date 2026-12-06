@@ -56,6 +56,7 @@ final class ImportReport {
     this.epgUrl,
     this.parseDuration = Duration.zero,
     this.insertDuration = Duration.zero,
+    this.guide,
   });
 
   final int sourceId;
@@ -83,9 +84,38 @@ final class ImportReport {
 
   Duration get totalDuration => parseDuration + insertDuration;
 
+  /// Guide importé avec la source (Xtream, US05) ; `null` : pas de guide
+  /// demandé.
+  final GuideOutcome? guide;
+
+  /// Copie avec le résultat du guide.
+  ImportReport withGuide(GuideOutcome guide) => ImportReport(
+    sourceId: sourceId,
+    channelCount: channelCount,
+    hiddenVodCount: hiddenVodCount,
+    ignoredCount: ignoredCount,
+    duplicateCount: duplicateCount,
+    epgUrl: epgUrl,
+    parseDuration: parseDuration,
+    insertDuration: insertDuration,
+    guide: guide,
+  );
+
   /// Entrées écartées, affichées « N entrées ignorées » : sans URL et
   /// doublons.
   int get skippedCount => ignoredCount + duplicateCount;
+}
+
+/// Issue de l'import du guide d'une source : un échec ne fait pas échouer
+/// l'ajout ni le rafraîchissement (décision US05).
+final class GuideOutcome {
+  const GuideOutcome.imported(int this.programmeCount);
+  const GuideOutcome.failed() : programmeCount = null;
+
+  /// Programmes gardés ; `null` : guide indisponible.
+  final int? programmeCount;
+
+  bool get failed => programmeCount == null;
 }
 
 /// Raison d'un échec d'ajout de source, pour choisir le message affiché.
@@ -126,6 +156,21 @@ enum PlaylistImportFailure {
   /// Source supprimée pendant son rafraîchissement (US11).
   sourceMissing,
 
+  /// Identifiants Xtream refusés par le serveur
+  /// ([PlaylistImportException.serverMessage] : son message, s'il en donne
+  /// un).
+  rejected,
+
+  /// Le serveur ne répond pas comme un serveur Xtream Codes.
+  notXtream,
+
+  /// Identifiants Xtream absents du coffre (restauration, changement
+  /// d'appareil) : à ressaisir dans « Modifier ».
+  credentialsMissing,
+
+  /// Coffre du système inaccessible (trousseau verrouillé…).
+  vault,
+
   /// Échec de l'écriture en base ou autre erreur inattendue.
   storage,
 }
@@ -133,9 +178,17 @@ enum PlaylistImportFailure {
 /// Échec d'un ajout de source. Ne porte ni URL ni erreur d'origine
 /// (ADR 0002) : le détail, masqué, est dans le journal.
 final class PlaylistImportException implements Exception {
-  const PlaylistImportException(this.failure, {this.statusCode});
+  const PlaylistImportException(
+    this.failure, {
+    this.statusCode,
+    this.serverMessage,
+  });
 
   final PlaylistImportFailure failure;
+
+  /// Message du serveur Xtream pour [PlaylistImportFailure.rejected], déjà
+  /// masqué (identifiants, URL) ; affiché tel quel, jamais journalisé.
+  final String? serverMessage;
 
   /// Code HTTP, pour [PlaylistImportFailure.serverError],
   /// [PlaylistImportFailure.accessDenied] et [PlaylistImportFailure.notFound].

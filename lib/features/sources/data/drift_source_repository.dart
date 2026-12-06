@@ -3,8 +3,10 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/security/secure_vault.dart';
 import '../../../core/utils/app_log.dart';
+import '../domain/playlist_importer.dart';
 import '../domain/source.dart';
 import '../domain/source_repository.dart';
+import '../domain/xtream_account.dart';
 import 'drift_playlist_importer.dart' show isSourceNameTaken;
 
 /// Sources dans drift (RG1), identifiants Xtream dans le coffre (RG6).
@@ -63,7 +65,54 @@ final class DriftSourceRepository implements SourceRepository {
       );
 
   @override
-  Future<void> update(int id, SourceEdit edit) => _db.transaction(() async {
+  Future<String?> xtreamUsername(int id) async {
+    try {
+      return (await _vault.read(id))?.username;
+    } on VaultException catch (error) {
+      AppLog.warning(
+        'Lecture des identifiants : coffre inaccessible',
+        error: error,
+      );
+      return null;
+    }
+  }
+
+  @override
+  Future<void> update(int id, SourceEdit edit) async {
+    // Nom vérifié d'abord : un nom déjà pris ne touche pas au coffre.
+    await _updateRow(id, edit);
+    final username = edit.username;
+    if (username != null) await _storeCredentials(id, username, edit);
+  }
+
+  /// Range les identifiants de « Modifier » : le mot de passe du coffre est
+  /// gardé si aucun nouveau n'est saisi.
+  Future<void> _storeCredentials(
+    int id,
+    String username,
+    SourceEdit edit,
+  ) async {
+    try {
+      final password = edit.newPassword ?? (await _vault.read(id))?.password;
+      if (password == null) {
+        throw const PlaylistImportException(
+          PlaylistImportFailure.credentialsMissing,
+        );
+      }
+      await _vault.write(
+        id,
+        SourceCredentials(username: username, password: password),
+      );
+    } on VaultException catch (error) {
+      AppLog.warning(
+        'Modification des identifiants : coffre inaccessible',
+        error: error,
+      );
+      throw const PlaylistImportException(PlaylistImportFailure.vault);
+    }
+  }
+
+  Future<void> _updateRow(int id, SourceEdit edit) => _db.transaction(() async {
     final taken = await _db
         .customSelect(
           'SELECT COUNT(*) AS n FROM sources '
@@ -120,4 +169,7 @@ Source _toSource(SourceRow row, int channelCount) => Source(
   updatedAt: row.majLe,
   active: row.active,
   channelCount: channelCount,
+  accountStatus: XtreamAccountStatus.fromStored(row.statutCompte),
+  expiresAt: row.expireLe,
+  maxConnections: row.connexionsMax,
 );
