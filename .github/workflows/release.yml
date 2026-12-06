@@ -89,10 +89,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Java 21 : le lint des builds release (lintVitalAnalyzeRelease)
+      # appelle des API absentes de Java 17 (List.removeLast).
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - uses: subosito/flutter-action@v2
         with:
@@ -242,21 +244,30 @@ jobs:
   # Ubuntu 22.04 : l'AppImage tourne sur toute distribution dont la glibc
   # est au moins celle de la 22.04. Elle embarque libmpv.so.1 et FFmpeg
   # d'Ubuntu (GPL, HEVC compris), sources jointes (ADR 0010, ADR 0022).
+  # Dans un conteneur ubuntu:22.04 propre : le runner a des dépôts tiers
+  # (PPA) dont les bibliothèques ne doivent pas finir dans l'AppImage, et
+  # dont les sources ne sont ni dans le dépôt Ubuntu ni sur Launchpad.
   linux-appimage:
     name: Linux (AppImage)
     needs: check
-    runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 60
     env:
       VERSION: ${{ needs.check.outputs.version }}
+      DEBIAN_FRONTEND: noninteractive
     steps:
-      - uses: actions/checkout@v7
-
+      # Avant le checkout : git pour actions/checkout, outils de
+      # flutter-action et dépendances de build.
       - name: Paquets de build
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev \
-            libmpv-dev libepoxy-dev libsecret-1-dev patchelf
+          apt-get update -qq
+          apt-get install -y -qq ca-certificates git curl unzip \
+            xz-utils zip file sudo dpkg-dev clang cmake ninja-build pkg-config \
+            libgtk-3-dev libmpv-dev libepoxy-dev libsecret-1-dev patchelf
+          git config --global --add safe.directory '*'
+
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
