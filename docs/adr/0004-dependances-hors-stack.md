@@ -14,6 +14,7 @@
 | `shelf` | US09 | Nommé par la spec ; paquet officiel de l'équipe Dart. |
 | `network_info_plus` | US09 | Nommé par la spec ; adresse IP Wi-Fi de la TV. |
 | `qr_flutter` | US09 | Nommé par la spec ; rendu du QR code sans réseau. |
+| `connectivity_plus` | US04 | Validé le 06/12/2026 (ADR 0026) : type de connexion, pour ne télécharger le guide par défaut qu'en Wi-Fi sur Android et iOS. Plugin Flutter Community, sans appel réseau. |
 
 `cupertino_icons` est retiré : les icônes viennent des SVG de `assets/icons/`.
 

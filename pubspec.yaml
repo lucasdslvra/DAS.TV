@@ -10,6 +10,7 @@ environment:
 # Seules les dépendances de la stack de CLAUDE.md et de l'ADR 0004 sont
 # autorisées (vérifié par test/project_structure_test.dart).
 dependencies:
+  connectivity_plus: ^7.3.2
   dio: ^5.11.1
   drift: ^2.35.4
   file_selector: ^1.1.0

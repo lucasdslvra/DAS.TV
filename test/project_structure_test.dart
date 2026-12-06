@@ -27,6 +27,8 @@ const _allowedDependencies = {
   'qr_flutter',
   // T04 : dossier privé de l'app pour la base (ADR 0009)
   'path_provider',
+  // US04 : guide par défaut en Wi-Fi seulement sur téléphone (ADR 0026)
+  'connectivity_plus',
 };
 
 /// Outils de développement liés à la stack (tests, lints, génération drift).
