@@ -1202,4 +1202,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionSettingsGroup => 'Groupe de réglages';
+
+  @override
+  String get settingsCheckUpdate => 'Rechercher une mise à jour';
+
+  @override
+  String get settingsCheckingUpdate => 'Recherche…';
+
+  @override
+  String get updateAvailableTitle => 'Nouvelle version disponible';
+
+  @override
+  String updateAvailableText(String latest, String current) {
+    return 'dastv $latest est disponible. Vous utilisez la $current.';
+  }
+
+  @override
+  String get updateOpenRelease => 'Voir la nouvelle version';
+
+  @override
+  String get updateLater => 'Plus tard';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'dastv est à jour (version $version).';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'Impossible de vérifier les mises à jour. Vérifiez la connexion.';
+
+  @override
+  String get updateOpenFailed => 'Impossible d\'ouvrir le navigateur.';
+
+  @override
+  String get devUpdateTrial => 'Essai de mise à jour (prereleases)';
 }

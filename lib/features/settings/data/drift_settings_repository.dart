@@ -13,6 +13,10 @@ abstract final class SettingKeys {
   static const String locale = 'locale';
   static const String audioLanguage = 'audio_language';
   static const String crashReports = 'crash_reports';
+
+  /// Dernière vérification des mises à jour (US17), hors [AppSettings] :
+  /// ce n'est pas un réglage.
+  static const String updateCheckedAt = 'update_checked_at';
 }
 
 /// Réglages dans drift : une valeur JSON par clé (ADR 0003).
@@ -91,6 +95,30 @@ final class DriftSettingsRepository implements SettingsRepository {
         }
       }
     });
+  }
+
+  @override
+  Future<DateTime?> lastUpdateCheck() async {
+    final row =
+        await (_db.select(_db.settings)
+              ..where((s) => s.cle.equals(SettingKeys.updateCheckedAt)))
+            .getSingleOrNull();
+    final value = row == null ? null : _decode(row.valeur);
+    return value is String ? DateTime.tryParse(value)?.toUtc() : null;
+  }
+
+  @override
+  Future<void> saveLastUpdateCheck(DateTime at) {
+    final utc = at.toUtc();
+    return _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            cle: SettingKeys.updateCheckedAt,
+            valeur: jsonEncode(utc.toIso8601String()),
+            majLe: utc,
+          ),
+        );
   }
 
   /// Valeur JSON décodée ; `null` si elle est illisible.

@@ -1885,6 +1885,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Groupe de réglages'**
   String get gallerySectionSettingsGroup;
+
+  /// Réglages › À propos : vérifie si une nouvelle version est publiée (US17).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une mise à jour'**
+  String get settingsCheckUpdate;
+
+  /// Valeur de la ligne « Rechercher une mise à jour » pendant la vérification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche…'**
+  String get settingsCheckingUpdate;
+
+  /// Titre du dialogue de mise à jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle version disponible'**
+  String get updateAvailableTitle;
+
+  /// Texte du dialogue de mise à jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'dastv {latest} est disponible. Vous utilisez la {current}.'**
+  String updateAvailableText(String latest, String current);
+
+  /// Ouvre la page de la release dans le navigateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la nouvelle version'**
+  String get updateOpenRelease;
+
+  /// Ferme le dialogue de mise à jour ; il revient le lendemain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get updateLater;
+
+  /// Toast après une vérification manuelle sans nouvelle version.
+  ///
+  /// In fr, this message translates to:
+  /// **'dastv est à jour (version {version}).'**
+  String updateUpToDate(String version);
+
+  /// Toast d'erreur après une vérification manuelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de vérifier les mises à jour. Vérifiez la connexion.'**
+  String get updateCheckFailed;
+
+  /// Toast si la page de la release ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le navigateur.'**
+  String get updateOpenFailed;
+
+  /// Outils de développement : vérifie les mises à jour contre les prereleases, comme une version 0.0.0.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai de mise à jour (prereleases)'**
+  String get devUpdateTrial;
 }
 
 class _AppLocalizationsDelegate

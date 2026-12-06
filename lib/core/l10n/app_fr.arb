@@ -1464,5 +1464,61 @@
   "gallerySectionSettingsGroup": "Groupe de réglages",
   "@gallerySectionSettingsGroup": {
     "description": "Galerie : titre de section."
+  },
+  "settingsCheckUpdate": "Rechercher une mise à jour",
+  "@settingsCheckUpdate": {
+    "description": "Réglages › À propos : vérifie si une nouvelle version est publiée (US17)."
+  },
+  "settingsCheckingUpdate": "Recherche…",
+  "@settingsCheckingUpdate": {
+    "description": "Valeur de la ligne « Rechercher une mise à jour » pendant la vérification."
+  },
+  "updateAvailableTitle": "Nouvelle version disponible",
+  "@updateAvailableTitle": {
+    "description": "Titre du dialogue de mise à jour."
+  },
+  "updateAvailableText": "dastv {latest} est disponible. Vous utilisez la {current}.",
+  "@updateAvailableText": {
+    "description": "Texte du dialogue de mise à jour.",
+    "placeholders": {
+      "latest": {
+        "type": "String",
+        "example": "1.1.0"
+      },
+      "current": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "updateOpenRelease": "Voir la nouvelle version",
+  "@updateOpenRelease": {
+    "description": "Ouvre la page de la release dans le navigateur."
+  },
+  "updateLater": "Plus tard",
+  "@updateLater": {
+    "description": "Ferme le dialogue de mise à jour ; il revient le lendemain."
+  },
+  "updateUpToDate": "dastv est à jour (version {version}).",
+  "@updateUpToDate": {
+    "description": "Toast après une vérification manuelle sans nouvelle version.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "updateCheckFailed": "Impossible de vérifier les mises à jour. Vérifiez la connexion.",
+  "@updateCheckFailed": {
+    "description": "Toast d'erreur après une vérification manuelle."
+  },
+  "updateOpenFailed": "Impossible d'ouvrir le navigateur.",
+  "@updateOpenFailed": {
+    "description": "Toast si la page de la release ne s'ouvre pas."
+  },
+  "devUpdateTrial": "Essai de mise à jour (prereleases)",
+  "@devUpdateTrial": {
+    "description": "Outils de développement : vérifie les mises à jour contre les prereleases, comme une version 0.0.0."
   }
 }
