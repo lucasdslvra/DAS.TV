@@ -196,6 +196,8 @@ String _failureLabel(AppLocalizations l10n, PlayerFailure failure) =>
     switch (failure.kind) {
       PlayerFailureKind.network => l10n.playerFailureNetwork,
       PlayerFailureKind.unsupported => l10n.playerFailureUnsupported,
+      PlayerFailureKind.credentialsMissing =>
+        l10n.playerFailureCredentialsMissing,
       PlayerFailureKind.unknown => l10n.playerFailureUnknown,
     };
 

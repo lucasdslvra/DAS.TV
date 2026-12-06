@@ -31,6 +31,9 @@ final class EmptySourceRepository implements SourceRepository {
   Future<void> setActive(int id, {required bool active}) async {}
 
   @override
+  Future<String?> xtreamUsername(int id) async => null;
+
+  @override
   Future<void> update(int id, SourceEdit edit) async {}
 
   @override

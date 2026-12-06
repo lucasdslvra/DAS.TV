@@ -1,4 +1,5 @@
 import 'source_naming.dart';
+import 'xtream_account.dart';
 
 /// Type de source (RG1).
 enum SourceType { m3u, xtream }
@@ -20,6 +21,9 @@ final class Source {
     this.userAgent,
     this.referer,
     this.updatedAt,
+    this.accountStatus,
+    this.expiresAt,
+    this.maxConnections,
   });
 
   final int id;
@@ -37,6 +41,18 @@ final class Source {
   /// Chaînes live importées.
   final int channelCount;
 
+  /// Compte Xtream (US05), relu à chaque rafraîchissement ; `null` pour une
+  /// M3U.
+  final XtreamAccountStatus? accountStatus;
+
+  /// Date d'expiration du compte Xtream, en UTC.
+  final DateTime? expiresAt;
+
+  /// Connexions simultanées du compte Xtream.
+  final int? maxConnections;
+
+  bool get isXtream => type == SourceType.xtream;
+
   /// Source issue d'un fichier local : pas de rafraîchissement automatique,
   /// « Rafraîchir » redemande le fichier.
   bool get isLocalFile => type == SourceType.m3u && isLocalFileSourceUrl(url);
@@ -51,20 +67,37 @@ final class SourceEdit {
     this.epgUrl,
     this.userAgent,
     this.referer,
+    this.username,
+    this.newPassword,
   });
 
   final String name;
+
+  /// URL de la playlist, ou serveur Xtream normalisé.
   final String url;
   final String? epgUrl;
   final String? userAgent;
   final String? referer;
 
-  /// Vrai si l'enregistrement change ce que télécharge la source (URL ou
-  /// en-têtes) : il faut alors la rafraîchir.
-  bool changesDownload(Source source) =>
+  /// Identifiant Xtream à ranger dans le coffre (US05) ; `null` : pas de
+  /// changement d'identifiants.
+  final String? username;
+
+  /// Nouveau mot de passe Xtream ; `null` : celui du coffre est gardé.
+  final String? newPassword;
+
+  /// Vrai si l'enregistrement change ce que télécharge la source (URL,
+  /// en-têtes ou identifiants Xtream différents de [currentUsername]) : il
+  /// faut alors la rafraîchir.
+  bool changesDownload(Source source, {String? currentUsername}) =>
       url != source.url ||
       userAgent != source.userAgent ||
-      referer != source.referer;
+      referer != source.referer ||
+      (username != null && username != currentUsername) ||
+      newPassword != null;
+
+  @override
+  String toString() => 'SourceEdit($name)';
 }
 
 /// Nom déjà pris par une autre source (RG1).

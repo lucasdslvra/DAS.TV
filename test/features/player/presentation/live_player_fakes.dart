@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/channels/domain/favorites_repository.dart';
 import 'package:dastv/features/channels/domain/history_repository.dart';
+import 'package:dastv/features/channels/domain/stream_locator.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/player/data/engine_player_service.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
@@ -270,6 +271,10 @@ final class ScriptedPlayerService implements PlayerService {
 
 /// Doublures pour les tests d'écran, autour d'un [ScriptedPlayerService].
 final class ScreenTestBed {
+  ScreenTestBed({this.locator});
+
+  /// Remplace la lecture directe des URL (sources Xtream, US05).
+  final StreamLocator? locator;
   final service = ScriptedPlayerService();
   final history = FakeHistory();
   final favorites = FakeFavorites();
@@ -287,5 +292,7 @@ final class ScreenTestBed {
     settingsRepositoryProvider.overrideWithValue(settings),
     initialSettingsProvider.overrideWith((ref) => settings.value),
     channelLogoImageProvider.overrideWithValue((_) => null),
+    if (locator case final locator?)
+      streamLocatorProvider.overrideWithValue(locator),
   ];
 }

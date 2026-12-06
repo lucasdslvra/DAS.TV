@@ -12,6 +12,7 @@ import '../features/channels/data/drift_channel_repository.dart';
 import '../features/channels/data/drift_favorites_repository.dart';
 import '../features/channels/data/drift_history_repository.dart';
 import '../features/channels/presentation/channels_providers.dart';
+import '../features/epg/data/drift_epg_importer.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/data/native_screen_mode.dart';
@@ -23,8 +24,11 @@ import '../features/settings/data/github_release_source.dart';
 import '../features/settings/presentation/settings_providers.dart';
 import '../features/sources/data/drift_playlist_importer.dart';
 import '../features/sources/data/drift_source_repository.dart';
+import '../features/sources/data/drift_xtream_importer.dart';
 import '../features/sources/data/file_playlist_picker.dart';
 import '../features/sources/data/network_playlist_loader.dart';
+import '../features/sources/data/source_stream_locator.dart';
+import '../features/sources/data/xtream_api.dart';
 import '../features/sources/presentation/sources_providers.dart';
 
 /// Implémentations des dépôts du domaine (drift, réseau, sélecteur de
@@ -39,6 +43,23 @@ final List<Override> appProviderOverrides = [
   ),
   playlistImporterProvider.overrideWith(
     (ref) => DriftPlaylistImporter(ref.watch(appDatabaseProvider)),
+  ),
+  xtreamImporterProvider.overrideWith(
+    (ref) => DriftXtreamImporter(
+      ref.watch(appDatabaseProvider),
+      XtreamApi(ref.watch(networkClientProvider)),
+      ref.watch(secureVaultProvider),
+      DriftEpgImporter(
+        ref.watch(appDatabaseProvider),
+        ref.watch(networkClientProvider),
+      ),
+    ),
+  ),
+  streamLocatorProvider.overrideWith(
+    (ref) => SourceStreamLocator(
+      ref.watch(appDatabaseProvider),
+      ref.watch(secureVaultProvider),
+    ),
   ),
   playlistLoaderProvider.overrideWith(
     (ref) => NetworkPlaylistLoader(ref.watch(networkClientProvider)),

@@ -25,8 +25,15 @@ abstract interface class SourceRepository {
   /// Active ou désactive une source : ses chaînes restent en base (US11).
   Future<void> setActive(int id, {required bool active});
 
+  /// Identifiant Xtream rangé dans le coffre, pour « Modifier » (US05) ;
+  /// `null` s'il n'y est plus ou si le coffre est inaccessible. Le mot de
+  /// passe, lui, ne sort jamais du coffre vers l'écran.
+  Future<String?> xtreamUsername(int id);
+
   /// Enregistre « Modifier ». Lève [SourceNameTakenException] si une autre
-  /// source porte déjà ce nom, sans tenir compte de la casse.
+  /// source porte déjà ce nom, sans tenir compte de la casse, et
+  /// `PlaylistImportException` (`vault`, `credentialsMissing`) si les
+  /// identifiants Xtream ne peuvent pas être rangés.
   Future<void> update(int id, SourceEdit edit);
 
   /// Supprime la source, ses chaînes, ses favoris, son historique et ses

@@ -6,6 +6,7 @@ import '../../../core/network/network_provider.dart';
 import '../../../core/network/source_headers.dart';
 import '../../../core/utils/app_log.dart';
 import '../../channels/domain/channel.dart';
+import '../../channels/domain/stream_locator.dart';
 import '../../channels/presentation/channels_providers.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../domain/audio_language.dart';
@@ -77,6 +78,10 @@ class LivePlayerController extends Notifier<LivePlayerState> {
   /// Langue audio préférée, fixée au lancement d'une liste.
   String? _preferredLanguage;
 
+  /// Numéro de la dernière ouverture : une URL trouvée trop tard (zapping
+  /// rapide) n'est pas lancée.
+  int _generation = 0;
+
   @override
   LivePlayerState build() {
     _service = ref.watch(playerServiceProvider);
@@ -143,6 +148,7 @@ class LivePlayerController extends Notifier<LivePlayerState> {
   /// déjà libéré (fermeture de l'app) : le lecteur l'est avec lui.
   Future<void> close() async {
     if (!ref.mounted) return;
+    _generation++;
     _audioPending = false;
     _localFailure = false;
     state = state.withQueue(null);
@@ -165,19 +171,31 @@ class LivePlayerController extends Notifier<LivePlayerState> {
       muted: state.muted,
     );
     final channel = queue.current;
-    final url = Uri.tryParse(channel.streamUrl);
-    if (url == null || !url.hasScheme) {
-      // URL illisible : format non pris en charge, sans plantage.
+    final generation = ++_generation;
+    final LocatedStream located;
+    try {
+      // URL Xtream reconstruite avec les identifiants du coffre (US05).
+      located = await ref.read(streamLocatorProvider).locate(channel);
+    } on StreamLocateException catch (error) {
+      if (generation != _generation || !ref.mounted) return;
+      // URL illisible ou identifiants manquants : échec affiché, sans
+      // plantage.
       _localFailure = true;
       state = state.copyWith(
-        playback: const PlaybackState(
+        playback: PlaybackState(
           status: PlaybackStatus.failed,
-          failure: PlayerFailure(PlayerFailureKind.unsupported),
+          failure: PlayerFailure(switch (error.failure) {
+            StreamLocateFailure.unsupported => PlayerFailureKind.unsupported,
+            StreamLocateFailure.credentialsMissing =>
+              PlayerFailureKind.credentialsMissing,
+          }),
         ),
       );
       await _service.stop();
       return;
     }
+    // Zapping rapide : une chaîne plus récente a été demandée entre temps.
+    if (generation != _generation || !ref.mounted) return;
     // En-têtes : chaîne, puis source (déjà fusionnés par le dépôt), puis
     // réglage par défaut (décision US02).
     final headers = ref
@@ -190,7 +208,7 @@ class LivePlayerController extends Notifier<LivePlayerState> {
     final bufferSeconds = ref.read(settingsControllerProvider).bufferSeconds;
     await _service.open(
       PlayableMedia(
-        url: url,
+        url: located.url,
         userAgent: headers.userAgent,
         referer: headers.referer,
         buffer: Duration(seconds: bufferSeconds),

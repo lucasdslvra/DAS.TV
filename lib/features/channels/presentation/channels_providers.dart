@@ -8,6 +8,7 @@ import '../domain/channel.dart';
 import '../domain/channel_repository.dart';
 import '../domain/favorites_repository.dart';
 import '../domain/history_repository.dart';
+import '../domain/stream_locator.dart';
 
 /// Fourni par `app/providers.dart` (drift), ou par une doublure en test.
 final channelRepositoryProvider = Provider<ChannelRepository>(
@@ -15,6 +16,12 @@ final channelRepositoryProvider = Provider<ChannelRepository>(
     'channelRepositoryProvider : fourni par appProviderOverrides '
     '(app/providers.dart).',
   ),
+);
+
+/// URL de lecture d'une chaîne : telle quelle par défaut (M3U) ;
+/// `app/providers.dart` branche la reconstruction des URL Xtream (US05).
+final streamLocatorProvider = Provider<StreamLocator>(
+  (ref) => const DirectStreamLocator(),
 );
 
 /// Fourni par `app/providers.dart` (drift), ou par une doublure en test.
