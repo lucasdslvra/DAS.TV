@@ -122,6 +122,9 @@ class VChip extends StatelessWidget {
 
 /// Contrôle segmenté (fiche Chips) : 2 à 4 vues exclusives, comme
 /// « Playlist M3U / Fichier local ».
+///
+/// [inGroup] : posé dans une ligne de réglages `surface-1` (thème, PC-14) :
+/// piste `surface-2`, segment choisi en blanc inversé.
 class VSegmented extends StatelessWidget {
   const VSegmented({
     super.key,
@@ -130,6 +133,7 @@ class VSegmented extends StatelessWidget {
     required this.onSelected,
     this.semanticLabel,
     this.expand = true,
+    this.inGroup = false,
   }) : assert(labels.length >= 2 && labels.length <= 4);
 
   final List<String> labels;
@@ -142,6 +146,9 @@ class VSegmented extends StatelessWidget {
   /// Pleine largeur, segments égaux (formulaires).
   final bool expand;
 
+  /// Dans une ligne de réglages (`VSettingsRow`).
+  final bool inGroup;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
@@ -151,6 +158,7 @@ class VSegmented extends StatelessWidget {
         _Segment(
           label: labels[i],
           selected: i == selectedIndex,
+          inverse: inGroup,
           onPressed: onSelected == null ? null : () => onSelected!(i),
         ),
     ];
@@ -161,7 +169,7 @@ class VSegmented extends StatelessWidget {
       child: FocusTraversalGroup(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.surface1,
+            color: inGroup ? colors.surface2 : colors.surface1,
             borderRadius: BorderRadius.circular(VerreMetrics.segmentedRadius),
           ),
           child: Padding(
@@ -186,11 +194,13 @@ class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
     required this.selected,
+    required this.inverse,
     required this.onPressed,
   });
 
   final String label;
   final bool selected;
+  final bool inverse;
   final VoidCallback? onPressed;
 
   @override
@@ -208,7 +218,7 @@ class _Segment extends StatelessWidget {
       builder: (context, state) => DecoratedBox(
         decoration: BoxDecoration(
           color: selected
-              ? colors.surface2
+              ? (inverse ? colors.inverseBg : colors.surface2)
               : state.highlighted
               ? colors.surface2.withValues(
                   alpha: VerreMetrics.segmentedHoverOpacity,
@@ -235,7 +245,9 @@ class _Segment extends StatelessWidget {
                   style: verre.text.callout.copyWith(
                     fontSize: VerreMetrics.segmentedFontSize,
                     fontWeight: VerreMetrics.segmentedWeight,
-                    color: selected ? colors.textPrimary : colors.textSecondary,
+                    color: selected
+                        ? (inverse ? colors.inverseText : colors.textPrimary)
+                        : colors.textSecondary,
                   ),
                 ),
               ),

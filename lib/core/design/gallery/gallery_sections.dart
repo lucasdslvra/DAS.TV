@@ -27,6 +27,7 @@ import '../widgets/v_player_controls.dart';
 import '../widgets/v_progress.dart';
 import '../widgets/v_rail.dart';
 import '../widgets/v_search_field.dart';
+import '../widgets/v_settings_group.dart';
 import '../widgets/v_source_card.dart';
 import '../widgets/v_toast.dart';
 import '../widgets/v_toggle.dart';
@@ -910,6 +911,114 @@ class GalleryRailSamples extends StatelessWidget {
         final tile = VChannelTile(name: names[index], onPressed: () {});
         return index == 1 ? VFocusPreview(child: tile) : tile;
       },
+    );
+  }
+}
+
+/// Groupes de réglages (fiche Groupe de réglages, US15) : lien, contrôle
+/// segmenté, interrupteur, action destructrice, valeur seule ; liste de
+/// choix ; ligne focalisée sur TV.
+class GallerySettingsGroupSamples extends StatefulWidget {
+  const GallerySettingsGroupSamples({super.key});
+
+  @override
+  State<GallerySettingsGroupSamples> createState() =>
+      _GallerySettingsGroupSamplesState();
+}
+
+class _GallerySettingsGroupSamplesState
+    extends State<GallerySettingsGroupSamples> {
+  int _theme = 0;
+  bool _reports = false;
+  int _buffer = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    final themes = [
+      l10n.settingsThemeDark,
+      l10n.settingsThemeLight,
+      l10n.settingsThemeSystem,
+    ];
+    const buffers = [1, 3, 5, 10];
+    return Wrap(
+      spacing: space.s6,
+      runSpacing: space.s6,
+      crossAxisAlignment: WrapCrossAlignment.start,
+      children: [
+        SizedBox(
+          width: VerreMetrics.settingsColumnMinWidth + space.s10,
+          child: VSettingsGroup(
+            title: l10n.settingsGroupDisplay,
+            footer: l10n.settingsNoContent,
+            children: [
+              VSettingsRow.link(
+                label: l10n.sourcesTitle,
+                subtitle: l10n.settingsSourcesSubtitle,
+                icon: VIcons.source,
+                value: l10n.settingsSourcesActive(3),
+                onPressed: () {},
+              ),
+              VSettingsRow.custom(
+                label: l10n.settingsTheme,
+                trailing: VSegmented(
+                  labels: themes,
+                  selectedIndex: _theme,
+                  onSelected: (index) => setState(() => _theme = index),
+                  expand: false,
+                  inGroup: true,
+                ),
+              ),
+              VSettingsRow.toggle(
+                label: l10n.settingsCrashReports,
+                subtitle: l10n.settingsCrashReportsSubtitle,
+                toggled: _reports,
+                onChanged: (value) => setState(() => _reports = value),
+              ),
+              VSettingsRow.action(
+                label: l10n.settingsClearCache,
+                value: l10n.settingsSizeMb('312'),
+                danger: true,
+                onPressed: () {},
+              ),
+              VSettingsRow.value(label: l10n.settingsVersion, value: '1.0.0'),
+            ],
+          ),
+        ),
+        SizedBox(
+          width: _phoneWidth,
+          child: VSettingsGroup(
+            title: l10n.settingsBuffer,
+            children: [
+              for (final (index, seconds) in buffers.indexed)
+                VSettingsRow.choice(
+                  label: l10n.settingsBufferValue(seconds),
+                  selected: index == _buffer,
+                  onPressed: () => setState(() => _buffer = index),
+                ),
+            ],
+          ),
+        ),
+        SizedBox(
+          width: _phoneWidth,
+          child: VerreLayout(
+            formFactor: FormFactor.tv,
+            child: VFocusPreview(
+              child: VSettingsGroup(
+                title: l10n.settingsGroupPlayback,
+                children: [
+                  VSettingsRow.link(
+                    label: l10n.settingsBuffer,
+                    value: l10n.settingsBufferValue(3),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

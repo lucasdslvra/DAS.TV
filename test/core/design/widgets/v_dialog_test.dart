@@ -136,5 +136,50 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('contenu (US15) : champ de saisie et choix qui ferme le '
+        'dialogue avec sa valeur', (tester) async {
+      setSurface(tester, const Size(390, 844));
+      String? answer;
+      await tester.pumpWidget(
+        verreHarness(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                answer = await showVDialog<String?>(
+                  context,
+                  title: 'Mémoire tampon',
+                  content: (dialogContext) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const TextField(),
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop('5 s'),
+                        child: const Text('5 s'),
+                      ),
+                    ],
+                  ),
+                  actions: const [VDialogAction(label: 'Annuler', value: null)],
+                );
+              },
+              child: const Text('Ouvrir'),
+            ),
+          ),
+          formFactor: FormFactor.mobile,
+        ),
+      );
+      await tester.tap(find.text('Ouvrir'));
+      await tester.pumpAndSettle();
+      // Un champ de saisie trouve son Material dans la feuille.
+      expect(find.byType(TextField), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text('5 s')).dy,
+        lessThan(tester.getTopLeft(find.text('Annuler')).dy),
+      );
+      await tester.tap(find.text('5 s'));
+      await tester.pumpAndSettle();
+      expect(answer, '5 s');
+    });
   });
 }

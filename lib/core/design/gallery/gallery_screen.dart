@@ -155,6 +155,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: const GalleryDialogSamples(),
               ),
               _Section(
+                title: l10n.gallerySectionSettingsGroup,
+                child: const GallerySettingsGroupSamples(),
+              ),
+              _Section(
                 title: l10n.gallerySectionBadge,
                 child: const GalleryBadgeSamples(),
               ),
