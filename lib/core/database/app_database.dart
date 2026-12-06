@@ -19,7 +19,17 @@ const databaseFileName = 'dastv.sqlite';
 /// Les URL de flux M3U y sont stockées telles quelles et peuvent contenir
 /// des identifiants (ADR 0002) : la base ne quitte jamais le dossier privé
 /// de l'app. Aucun identifiant Xtream ici (RG6).
-@DriftDatabase(tables: [Sources, Channels, Favorites, History, Settings])
+@DriftDatabase(
+  tables: [
+    Sources,
+    Channels,
+    Favorites,
+    History,
+    Settings,
+    EpgChannels,
+    Programmes,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   /// Base sur [executor] : `NativeDatabase.memory()` dans les tests.
   AppDatabase(super.executor, {Map<int, MigrationStep>? migrationSteps})
@@ -39,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   final Map<int, MigrationStep> _migrationSteps;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

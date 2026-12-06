@@ -27,7 +27,52 @@ final Map<int, MigrationStep> appMigrationSteps = {
   // US16 : la recherche passe par `nom_normalise` (ADR 0019), la table FTS5
   // de T04 et ses triggers ne servent plus.
   2: dropChannelsFts,
+  // US05 : compte Xtream sur `sources`, tables du guide XMLTV (ADR 0024).
+  3: addXtreamAccountAndEpg,
 };
+
+/// Ajoute les colonnes du compte Xtream et crée les tables du guide.
+///
+/// Écrit en SQL figé, et non avec les tables générées : elles décrivent le
+/// dernier schéma, qui pourra changer après la v4.
+Future<void> addXtreamAccountAndEpg(Migrator m) async {
+  final db = m.database;
+  for (final column in const [
+    'statut_compte TEXT NULL',
+    'expire_le INTEGER NULL',
+    'connexions_max INTEGER NULL',
+  ]) {
+    await db.customStatement('ALTER TABLE sources ADD COLUMN $column');
+  }
+  await db.customStatement(
+    'CREATE TABLE IF NOT EXISTS epg_channels ('
+    'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+    'source_id INTEGER NULL REFERENCES sources (id) ON DELETE CASCADE, '
+    'tvg_id TEXT NOT NULL, '
+    'nom TEXT NULL, '
+    'logo TEXT NULL)',
+  );
+  await db.customStatement(
+    'CREATE UNIQUE INDEX IF NOT EXISTS epg_channels_source_tvg '
+    'ON epg_channels (ifnull(source_id, 0), tvg_id)',
+  );
+  await db.customStatement(
+    'CREATE TABLE IF NOT EXISTS programmes ('
+    'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+    'epg_channel_id INTEGER NOT NULL '
+    'REFERENCES epg_channels (id) ON DELETE CASCADE, '
+    'debut_utc INTEGER NOT NULL, '
+    'fin_utc INTEGER NOT NULL, '
+    'titre TEXT NOT NULL, '
+    'description TEXT NULL, '
+    'categorie TEXT NULL, '
+    'image TEXT NULL)',
+  );
+  await db.customStatement(
+    'CREATE INDEX IF NOT EXISTS programmes_chaine_debut '
+    'ON programmes (epg_channel_id, debut_utc)',
+  );
+}
 
 /// Retire la table FTS5 `channels_fts` et ses trois triggers (ADR 0019).
 Future<void> dropChannelsFts(Migrator m) async {
