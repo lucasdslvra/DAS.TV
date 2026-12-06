@@ -1,3 +1,4 @@
+import 'package:dastv/features/sources/domain/source.dart';
 import 'package:dastv/features/sources/domain/source_repository.dart';
 import 'package:dastv/features/sources/presentation/sources_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,21 @@ final class EmptySourceRepository implements SourceRepository {
 
   @override
   Stream<int> watchActiveCount() => Stream.value(0);
+
+  @override
+  Stream<List<Source>> watchSources() => Stream.value(const []);
+
+  @override
+  Future<Source?> find(int id) async => null;
+
+  @override
+  Future<void> setActive(int id, {required bool active}) async {}
+
+  @override
+  Future<void> update(int id, SourceEdit edit) async {}
+
+  @override
+  Future<void> delete(int id) async {}
 }
 
 /// Enveloppe l'app (ou un écran) dans un `ProviderScope` sans base ni
