@@ -17,13 +17,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/player_fakes.dart';
 
-/// Historique en mémoire : chaque lecture notée.
+/// Historique en mémoire : chaque lecture notée. [lastWatched] est la
+/// dernière chaîne regardée renvoyée à l'Accueil.
 final class FakeHistory implements HistoryRepository {
   final List<ChannelKey> views = [];
+  Channel? lastWatched;
 
   @override
   Future<void> recordView(ChannelKey key, {required DateTime at}) async =>
       views.add(key);
+
+  @override
+  Stream<Channel?> watchLastWatched() => Stream.value(lastWatched);
 }
 
 /// Favoris en mémoire, dans l'ordre d'ajout.

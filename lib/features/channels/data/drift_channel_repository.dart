@@ -73,7 +73,7 @@ final class DriftChannelRepository implements ChannelRepository {
     return query.watch().map(
       (rows) => [
         for (final row in rows)
-          _channel(row.readTable(channels), row.readTable(sources)),
+          channelFromRows(row.readTable(channels), row.readTable(sources)),
       ],
     );
   }
@@ -101,27 +101,26 @@ final class DriftChannelRepository implements ChannelRepository {
           ..where(_db.sources.active.equals(true));
     return query.watchSingle().map((row) => row.read(count) ?? 0);
   }
+}
 
-  /// En-têtes de la chaîne (`#EXTVLCOPT`), à défaut ceux de la source
-  /// (décision US02) ; le réglage par défaut s'applique à la lecture.
-  static Channel _channel(ChannelRow row, SourceRow source) {
-    final headers =
-        SourceHeaders(
-          userAgent: source.userAgent,
-          referer: source.referer,
-        ).overriddenBy(
-          SourceHeaders(userAgent: row.userAgent, referer: row.referer),
-        );
-    return Channel(
-      sourceId: row.sourceId,
-      streamUrl: row.streamUrl,
-      name: row.nom,
-      position: row.position,
-      group: row.groupe,
-      logo: row.logo,
-      tvgId: row.tvgId,
-      userAgent: headers.userAgent,
-      referer: headers.referer,
-    );
-  }
+/// Chaîne d'une ligne de `channels` et de sa source.
+///
+/// En-têtes de la chaîne (`#EXTVLCOPT`), à défaut ceux de la source
+/// (décision US02) ; le réglage par défaut s'applique à la lecture.
+Channel channelFromRows(ChannelRow row, SourceRow source) {
+  final headers = SourceHeaders(
+    userAgent: source.userAgent,
+    referer: source.referer,
+  ).overriddenBy(SourceHeaders(userAgent: row.userAgent, referer: row.referer));
+  return Channel(
+    sourceId: row.sourceId,
+    streamUrl: row.streamUrl,
+    name: row.nom,
+    position: row.position,
+    group: row.groupe,
+    logo: row.logo,
+    tvgId: row.tvgId,
+    userAgent: headers.userAgent,
+    referer: headers.referer,
+  );
 }
