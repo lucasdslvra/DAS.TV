@@ -13,6 +13,7 @@ import '../widgets/v_channel_logo.dart';
 import '../widgets/v_channel_row.dart';
 import '../widgets/v_channel_tile.dart';
 import '../widgets/v_chips.dart';
+import '../widgets/v_dialog.dart';
 import '../widgets/v_empty_state.dart';
 import '../widgets/v_feature_card.dart';
 import '../widgets/v_field.dart';
@@ -28,6 +29,7 @@ import '../widgets/v_rail.dart';
 import '../widgets/v_search_field.dart';
 import '../widgets/v_source_card.dart';
 import '../widgets/v_toast.dart';
+import '../widgets/v_toggle.dart';
 
 /// Noms fictifs de la charte : aucun nom de chaîne réel.
 const List<String> _sampleChannels = [
@@ -653,31 +655,232 @@ class GalleryFeatureCardSamples extends StatelessWidget {
   }
 }
 
-/// Cartes de choix de l'écran Bienvenue PC (fiche Carte source, US13).
-class GallerySourceCardSamples extends StatelessWidget {
+/// Cartes de choix de l'écran Bienvenue PC (US13) et lignes de l'écran
+/// Sources (US11) : à jour, mise à jour en cours, erreur, désactivée ; menu
+/// du bouton « Plus » (fiches Carte source et Panneau d'options).
+class GallerySourceCardSamples extends StatefulWidget {
   const GallerySourceCardSamples({super.key});
+
+  @override
+  State<GallerySourceCardSamples> createState() =>
+      _GallerySourceCardSamplesState();
+}
+
+class _GallerySourceCardSamplesState extends State<GallerySourceCardSamples> {
+  bool _active = true;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final space = context.verre.space;
-    return Wrap(
-      spacing: space.s4,
-      runSpacing: space.s4,
+    String summary(int count) =>
+        '${l10n.sourceTypeM3u} · ${l10n.sourceChannelCount(count)}';
+    final name = l10n.gallerySampleSource;
+    final rows = <Widget>[
+      VSourceCard.row(
+        icon: VIcons.link,
+        title: name,
+        meta: [summary(1284), l10n.sourceUpdatedHours(3)],
+        status: VBadge(
+          label: l10n.sourceStatusUpToDate,
+          tone: VBadgeTone.success,
+        ),
+        trailing: VIconButton(
+          icon: VIcons.refresh,
+          semanticLabel: l10n.sourceRefreshLabel(name),
+          variant: VIconButtonVariant.solid,
+          size: VIconButtonSize.small,
+          onPressed: () {},
+        ),
+        active: _active,
+        onActiveChanged: (value) => setState(() => _active = value),
+        activeLabel: l10n.sourceActiveLabel(name),
+        onMore: () {},
+        moreLabel: l10n.sourceOptionsLabel(name),
+      ),
+      VSourceCard.row(
+        icon: VIcons.link,
+        title: _sampleChannels[1],
+        meta: [summary(3410)],
+        active: true,
+        onActiveChanged: (_) {},
+        activeLabel: l10n.sourceActiveLabel(_sampleChannels[1]),
+        onMore: () {},
+        moreLabel: l10n.sourceOptionsLabel(_sampleChannels[1]),
+        progress: 0.72,
+        progressLabel: l10n.sourceStatusUpdating,
+        progressValueLabel: '72 %',
+      ),
+      VSourceCard.row(
+        icon: VIcons.link,
+        title: _sampleChannels[2],
+        meta: [summary(24)],
+        status: VBadge(
+          label: l10n.sourceErrorUnreachable,
+          tone: VBadgeTone.danger,
+        ),
+        trailing: VButton(
+          label: l10n.actionRetry,
+          variant: VButtonVariant.plain,
+          size: VButtonSize.small,
+          onPressed: () {},
+        ),
+        active: true,
+        onActiveChanged: (_) {},
+        activeLabel: l10n.sourceActiveLabel(_sampleChannels[2]),
+        onMore: () {},
+        moreLabel: l10n.sourceOptionsLabel(_sampleChannels[2]),
+      ),
+      VSourceCard.row(
+        icon: VIcons.file,
+        title: _sampleChannels[3],
+        meta: [summary(860), l10n.sourceStatusDisabled],
+        active: false,
+        onActiveChanged: (_) {},
+        activeLabel: l10n.sourceActiveLabel(_sampleChannels[3]),
+        onMore: () {},
+        moreLabel: l10n.sourceOptionsLabel(_sampleChannels[3]),
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (icon, title, text) in [
-          (VIcons.link, l10n.welcomeChoiceM3u, l10n.welcomeChoiceM3uText),
-          (VIcons.file, l10n.welcomeChoiceFile, l10n.welcomeChoiceFileText),
-        ])
-          SizedBox(
-            width: VerreMetrics.sourceChoiceMinWidth,
-            child: VSourceCard.choice(
-              icon: icon,
-              title: title,
-              description: text,
-              onPressed: () {},
-            ),
+        Wrap(
+          spacing: space.s4,
+          runSpacing: space.s4,
+          children: [
+            for (final (icon, title, text) in [
+              (VIcons.link, l10n.welcomeChoiceM3u, l10n.welcomeChoiceM3uText),
+              (VIcons.file, l10n.welcomeChoiceFile, l10n.welcomeChoiceFileText),
+            ])
+              SizedBox(
+                width: VerreMetrics.sourceChoiceMinWidth,
+                child: VSourceCard.choice(
+                  icon: icon,
+                  title: title,
+                  description: text,
+                  onPressed: () {},
+                ),
+              ),
+          ],
+        ),
+        SizedBox(height: space.s6),
+        for (final row in rows) ...[row, SizedBox(height: space.s3)],
+        SizedBox(height: space.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: VOptionsPanel.menu(
+            title: name,
+            options: [l10n.sourceActionEdit, l10n.sourceActionDelete],
+            destructive: const {1},
+            onSelected: (_) {},
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Interrupteurs activé, désactivé et indisponible (fiche Interrupteur).
+class GalleryToggleSamples extends StatefulWidget {
+  const GalleryToggleSamples({super.key});
+
+  @override
+  State<GalleryToggleSamples> createState() => _GalleryToggleSamplesState();
+}
+
+class _GalleryToggleSamplesState extends State<GalleryToggleSamples> {
+  bool _on = true;
+  bool _off = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = l10n.gallerySampleSource;
+    return Wrap(
+      spacing: context.verre.space.s6,
+      runSpacing: context.verre.space.s4,
+      children: [
+        VToggle(
+          value: _on,
+          onChanged: (value) => setState(() => _on = value),
+          semanticLabel: l10n.sourceActiveLabel(name),
+        ),
+        VToggle(
+          value: _off,
+          onChanged: (value) => setState(() => _off = value),
+          semanticLabel: l10n.sourceActiveLabel(name),
+        ),
+        VToggle(
+          value: true,
+          onChanged: null,
+          semanticLabel: l10n.sourceActiveLabel(name),
+        ),
+      ],
+    );
+  }
+}
+
+/// Dialogue centré (PC) et feuille (mobile) de confirmation de suppression
+/// d'une source (fiche Dialogue et feuille, US11), plus un bouton qui ouvre
+/// le vrai dialogue.
+class GalleryDialogSamples extends StatelessWidget {
+  const GalleryDialogSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    final name = l10n.gallerySampleSource;
+    final actions = [
+      VDialogAction(
+        label: l10n.sourceDeleteConfirm,
+        value: true,
+        variant: VButtonVariant.danger,
+      ),
+      VDialogAction(label: l10n.actionCancel, value: false),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: space.s6,
+          runSpacing: space.s6,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            SizedBox(
+              width: VerreMetrics.dialogMaxWidth,
+              child: VDialog(
+                title: l10n.sourceDeleteTitle(name),
+                text: l10n.sourceDeleteText(1284),
+                actions: actions,
+                onSelected: (_) {},
+              ),
+            ),
+            SizedBox(
+              width: _phoneWidth,
+              child: VDialog(
+                title: l10n.sourceDeleteTitle(name),
+                text: l10n.sourceDeleteText(1284),
+                actions: actions,
+                sheet: true,
+                onSelected: (_) {},
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: space.s4),
+        VButton(
+          label: l10n.sourceActionDelete,
+          variant: VButtonVariant.danger,
+          size: VButtonSize.small,
+          onPressed: () => showVDialog<bool>(
+            context,
+            title: l10n.sourceDeleteTitle(name),
+            text: l10n.sourceDeleteText(1284),
+            actions: actions,
+          ),
+        ),
       ],
     );
   }

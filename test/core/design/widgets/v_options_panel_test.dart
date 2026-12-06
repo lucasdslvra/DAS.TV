@@ -80,4 +80,42 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('VOptionsPanel.menu (US11, bouton « Plus » d\'une source)', () {
+    Widget menu({ValueChanged<int>? onSelected}) => VOptionsPanel.menu(
+      title: 'Maison',
+      options: const ['Modifier', 'Supprimer'],
+      destructive: const {1},
+      onSelected: onSelected ?? (_) {},
+    );
+
+    testWidgets('couleurs du thème, action destructrice en danger, sans '
+        'coche', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(menu(), brightness: Brightness.light),
+      );
+      final theme = VerreTheme.light;
+      Color? colorOf(String text) =>
+          tester.widget<Text>(find.text(text)).style?.color;
+      expect(colorOf('Maison'), theme.colors.textPrimary);
+      expect(colorOf('Modifier'), theme.colors.textPrimary);
+      expect(colorOf('Supprimer'), theme.colors.danger);
+      expect(find.byType(VIcon), findsNothing);
+    });
+
+    testWidgets('boutons simples pour les lecteurs d\'écran, tap et '
+        'clavier', (tester) async {
+      final handle = tester.ensureSemantics();
+      final chosen = <int>[];
+      await tester.pumpWidget(verreHarness(menu(onSelected: chosen.add)));
+      final item = tester.getSemantics(find.text('Modifier'));
+      expect(item.flagsCollection.isChecked, CheckedState.none);
+      expect(item.flagsCollection.isInMutuallyExclusiveGroup, isFalse);
+      await tester.tap(find.text('Supprimer'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(chosen, [1, 0]);
+      handle.dispose();
+    });
+  });
 }

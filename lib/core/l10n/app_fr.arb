@@ -698,7 +698,7 @@
   },
   "gallerySampleSource": "Maison",
   "@gallerySampleSource": {
-    "description": "Galerie : nom fictif d'une source, affiché à droite d'un résultat de recherche."
+    "description": "Galerie : nom de source fictif."
   },
   "actionPlay": "Lecture",
   "@actionPlay": {
@@ -939,7 +939,7 @@
   "@gallerySectionFeatureCard": {
     "description": "Galerie : titre de section."
   },
-  "gallerySectionSourceCard": "Cartes de choix d'une source",
+  "gallerySectionSourceCard": "Cartes source",
   "@gallerySectionSourceCard": {
     "description": "Galerie : titre de section."
   },
@@ -950,5 +950,244 @@
   "gallerySampleGroup": "Généralistes",
   "@gallerySampleGroup": {
     "description": "Galerie : groupe de chaînes fictif (sur-titre du hero, légende de la carte vedette)."
+  },
+  "navSources": "Sources",
+  "@navSources": {
+    "description": "Bouton icône de la navigation qui ouvre l'écran Sources (en attendant Réglages, US15)."
+  },
+  "sourcesTitle": "Sources",
+  "@sourcesTitle": {
+    "description": "Titre de l'écran Sources (US11)."
+  },
+  "sourcesNote": "Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre historique sont conservés.",
+  "@sourcesNote": {
+    "description": "Note sous la liste des sources (PC-03)."
+  },
+  "sourcesSwipeHint": "Balayez une source vers la gauche pour la rafraîchir, la modifier ou la supprimer.",
+  "@sourcesSwipeHint": {
+    "description": "Note sous la liste des sources sur mobile (MO-03)."
+  },
+  "sourceTypeM3u": "M3U",
+  "@sourceTypeM3u": {
+    "description": "Type de source M3U."
+  },
+  "sourceTypeXtream": "Xtream",
+  "@sourceTypeXtream": {
+    "description": "Type de source Xtream Codes."
+  },
+  "sourceChannelCount": "{count, plural, =0{aucune chaîne} =1{1 chaîne} other{{count} chaînes}}",
+  "@sourceChannelCount": {
+    "description": "Nombre de chaînes d'une source.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceUpdatedJustNow": "Mise à jour à l'instant",
+  "@sourceUpdatedJustNow": {
+    "description": "Dernière mise à jour il y a moins d'une minute."
+  },
+  "sourceUpdatedMinutes": "Mise à jour il y a {count} min",
+  "@sourceUpdatedMinutes": {
+    "description": "Dernière mise à jour, en minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceUpdatedHours": "Mise à jour il y a {count} h",
+  "@sourceUpdatedHours": {
+    "description": "Dernière mise à jour, en heures.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceUpdatedDays": "{count, plural, =1{Mise à jour il y a 1 jour} other{Mise à jour il y a {count} jours}}",
+  "@sourceUpdatedDays": {
+    "description": "Dernière mise à jour, en jours.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceNeverUpdated": "Jamais mise à jour",
+  "@sourceNeverUpdated": {
+    "description": "Source sans mise à jour réussie."
+  },
+  "sourceStatusUpToDate": "À jour",
+  "@sourceStatusUpToDate": {
+    "description": "Badge d'état : source à jour."
+  },
+  "sourceStatusDisabled": "Désactivée",
+  "@sourceStatusDisabled": {
+    "description": "État d'une source désactivée."
+  },
+  "sourceStatusUpdating": "Mise à jour…",
+  "@sourceStatusUpdating": {
+    "description": "Libellé de la barre de progression d'une source en cours de mise à jour."
+  },
+  "sourceActiveLabel": "Source {name} active",
+  "@sourceActiveLabel": {
+    "description": "Libellé de l'interrupteur d'activation d'une source.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceRefreshLabel": "Rafraîchir {name}",
+  "@sourceRefreshLabel": {
+    "description": "Bouton icône Rafraîchir d'une source.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceOptionsLabel": "Options de {name}",
+  "@sourceOptionsLabel": {
+    "description": "Bouton « Plus » d'une source.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceActionRefresh": "Rafraîchir",
+  "@sourceActionRefresh": {
+    "description": "Action : rafraîchir une source."
+  },
+  "sourceActionEdit": "Modifier",
+  "@sourceActionEdit": {
+    "description": "Action : modifier une source."
+  },
+  "sourceActionDelete": "Supprimer",
+  "@sourceActionDelete": {
+    "description": "Action : supprimer une source."
+  },
+  "sourceErrorUnreachable": "Impossible de joindre le serveur",
+  "@sourceErrorUnreachable": {
+    "description": "Badge d'erreur : serveur injoignable ou hors ligne."
+  },
+  "sourceErrorAccessDenied": "Accès refusé ({code})",
+  "@sourceErrorAccessDenied": {
+    "description": "Badge d'erreur : HTTP 401 ou 403.",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceErrorNotFound": "Playlist introuvable ({code})",
+  "@sourceErrorNotFound": {
+    "description": "Badge d'erreur : HTTP 404 ou 410.",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceErrorServer": "Erreur du serveur ({code})",
+  "@sourceErrorServer": {
+    "description": "Badge d'erreur : autre réponse HTTP.",
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceErrorBadCertificate": "Certificat refusé",
+  "@sourceErrorBadCertificate": {
+    "description": "Badge d'erreur : certificat TLS refusé."
+  },
+  "sourceErrorUnreadableFile": "Fichier illisible",
+  "@sourceErrorUnreadableFile": {
+    "description": "Badge d'erreur : fichier local illisible."
+  },
+  "sourceErrorNotM3u": "Pas une playlist M3U",
+  "@sourceErrorNotM3u": {
+    "description": "Badge d'erreur : contenu non M3U."
+  },
+  "sourceErrorEmpty": "Aucune chaîne",
+  "@sourceErrorEmpty": {
+    "description": "Badge d'erreur : playlist sans chaîne."
+  },
+  "sourceErrorOnlyVod": "Films et séries seulement",
+  "@sourceErrorOnlyVod": {
+    "description": "Badge d'erreur : playlist sans chaîne live."
+  },
+  "sourceErrorStorage": "Échec de la mise à jour",
+  "@sourceErrorStorage": {
+    "description": "Badge d'erreur : erreur inattendue."
+  },
+  "sourceDeleteTitle": "Supprimer « {name} » ?",
+  "@sourceDeleteTitle": {
+    "description": "Titre de la confirmation de suppression d'une source.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceDeleteText": "{count, plural, =0{Ses favoris et son historique seront effacés de cet appareil.} =1{Sa chaîne, ses favoris et son historique seront effacés de cet appareil.} other{Ses {count} chaînes, ses favoris et son historique seront effacés de cet appareil.}}",
+  "@sourceDeleteText": {
+    "description": "Texte de la confirmation de suppression d'une source.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sourceDeleteConfirm": "Supprimer la source",
+  "@sourceDeleteConfirm": {
+    "description": "Bouton de confirmation de suppression d'une source."
+  },
+  "sourceDeleted": "« {name} » supprimée",
+  "@sourceDeleted": {
+    "description": "Toast après la suppression d'une source.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editSourceTitle": "Modifier la source",
+  "@editSourceTitle": {
+    "description": "Titre du formulaire Modifier une source."
+  },
+  "editSourceSave": "Enregistrer",
+  "@editSourceSave": {
+    "description": "Bouton Enregistrer du formulaire Modifier."
+  },
+  "editSourceFileHint": "Rafraîchissez la source pour choisir un autre fichier.",
+  "@editSourceFileHint": {
+    "description": "Aide sous le nom du fichier d'une source locale, dans Modifier."
+  },
+  "editSourceSaved": "« {name} » enregistrée",
+  "@editSourceSaved": {
+    "description": "Toast après l'enregistrement d'une source modifiée.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySectionToggle": "Interrupteur",
+  "@gallerySectionToggle": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionDialog": "Dialogue et feuille",
+  "@gallerySectionDialog": {
+    "description": "Galerie : titre de section."
   }
 }

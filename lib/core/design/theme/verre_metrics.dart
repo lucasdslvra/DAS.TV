@@ -450,6 +450,79 @@ abstract final class VerreMetrics {
   /// Largeur minimale d'une carte de choix (`minmax(260px, 1fr)`).
   static const double sourceChoiceMinWidth = 260;
 
+  /// Ligne de l'écran Sources (.v-source) : 18 px de marge, 16 px entre les
+  /// éléments ; mobile (MO-03) : 14 px et 12 px, icône de 40 px.
+  static const double sourceRowPadding = 18;
+  static const double sourceRowGap = 16;
+  static const double sourceRowPaddingMobile = 14;
+  static const double sourceRowGapMobile = 12;
+  static const double sourceIconSizeMobile = 40;
+
+  /// `.v-source__name` : 17 px en 600 (16 px sur mobile).
+  static const double sourceNameFontSize = 17;
+  static const double sourceNameFontSizeMobile = 16;
+  static const FontWeight sourceNameWeight = FontWeight.w600;
+
+  /// `.v-source__meta` : 13 px (12 px sur mobile), 6 px × 14 px entre les
+  /// méta, 4 px sous le nom.
+  static const double sourceMetaFontSizeMobile = 12;
+  static const double sourceMetaGapX = 14;
+  static const double sourceMetaGapY = 6;
+  static const double sourceBodyGap = 4;
+
+  /// À partir de cet agrandissement du texte, les commandes d'une ligne
+  /// source passent sous le nom (décision US11, texte à 200 %).
+  static const double sourceRowStackedTextScale = 1.5;
+
+  /// `.v-source--off`.
+  static const double sourceOffOpacity = 0.55;
+
+  /// Progression sous la ligne : alignée sur le texte (icône + écart), 8 px
+  /// au-dessus (6 px sur mobile).
+  static const double sourceProgressGap = 8;
+  static const double sourceProgressGapMobile = 6;
+
+  // ---- Interrupteur (.v-toggle)
+  static const double toggleWidth = 51;
+  static const double toggleHeight = 31;
+  static const double toggleThumbSize = 27;
+  static const double toggleInset = 2;
+
+  /// `box-shadow: 0 2px 6px rgba(0,0,0,0.3)` du curseur.
+  static const List<BoxShadow> toggleThumbShadow = [
+    BoxShadow(color: Color(0x4D000000), offset: Offset(0, 2), blurRadius: 6),
+  ];
+
+  // ---- Dialogue et feuille (.v-dialog, .v-sheet, .v-backdrop)
+  static const double dialogMaxWidth = 420;
+  static const double dialogPadding = 28;
+  static const double dialogGap = 18;
+  static const double dialogActionsGap = 10;
+  static const double dialogMargin = 24;
+
+  /// `.v-dialog__title` : 22/28 px en 700, -0.015em.
+  static const double dialogTitleFontSize = 22;
+  static const double dialogTitleLineHeight = 28 / 22;
+  static const FontWeight dialogTitleWeight = FontWeight.w700;
+  static const double dialogTitleLetterSpacingEm = -0.015;
+
+  /// `.v-dialog__text` : 15/22 px.
+  static const double dialogTextFontSize = 15;
+  static const double dialogTextLineHeight = 22 / 15;
+
+  /// `.v-backdrop` : noir à 55 %.
+  static const Color dialogBackdrop = Color(0x8C000000);
+
+  /// `.v-sheet` : 10 px en haut, 20 px sur les côtés, 34 px en bas, 16 px
+  /// entre les éléments, coins de 28 px en haut.
+  static const EdgeInsets sheetPadding = EdgeInsets.fromLTRB(20, 10, 20, 34);
+  static const double sheetGap = 16;
+  static const double sheetRadius = 28;
+
+  /// `.v-sheet__grabber` : 36 × 5 px, `text-tertiary` à 60 %.
+  static const Size sheetGrabberSize = Size(36, 5);
+  static const double sheetGrabberOpacity = 0.6;
+
   // ---- Écran Bienvenue (PC-01, MO-01)
   /// Colonne centrale PC : 860 px au plus, 40 px entre les blocs.
   static const double welcomeMaxWidth = 860;
