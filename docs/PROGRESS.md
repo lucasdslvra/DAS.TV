@@ -68,7 +68,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | Terminé | `feat/us11-gerer-mes-sources` | Clôturé le 06/12/2026 ; ADR 0020 ; écran Sources (PC-03, MO-03), Modifier, VToggle, VDialog, `VSourceCard.row`, `VOptionsPanel.menu` ; rafraîchissement au lancement (RG4) dans une file unique ; accès par le bouton icône Réglages, libellé « Sources », jusqu'à US15 |
 | [US15](us/US15-reglages.md) | Régler l'application | Terminé | `feat/us15-reglages` | Clôturé le 06/12/2026 ; ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | Terminé | `feat/us12-chaines-recentes` | Clôturé le 06/12/2026 ; rangée « Récemment regardées » sur l'Accueil, sous Favoris ; `HistoryRepository.watchRecent()` ; aucun composant nouveau, pas de migration ; pas de chip « Récents » dans Direct |
-| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | En revue | `feat/us17-mise-a-jour-application` (non poussée) | ADR 0023 ; requête anonyme à `api.github.com/…/releases/latest` (sans les en-têtes des réglages), au démarrage au plus une fois par jour et depuis Réglages › Rechercher une mise à jour ; `VDialog` vers la page de la release, jamais sur le lecteur plein écran ; date `update_checked_at` dans `settings`, sans migration ; essai contre une prerelease depuis `/dev` ; aucun composant nouveau |
+| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | Terminé | `feat/us17-mise-a-jour-application` | Clôturé le 06/12/2026, essai à la main contre `v1.0.0-rc3` validé ; ADR 0023 ; requête anonyme à `api.github.com/…/releases/latest` (sans les en-têtes des réglages), au démarrage au plus une fois par jour et depuis Réglages › Rechercher une mise à jour ; `VDialog` vers la page de la release, jamais sur le lecteur plein écran ; date `update_checked_at` dans `settings`, sans migration ; essai contre une prerelease depuis `/dev` ; aucun composant nouveau |
 | [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | Terminé | `feat/t05-release-github`, `fix/t05-release`, `fix/t05-sans-appimage` | Clôturé le 06/12/2026 ; ADR 0022 ; prerelease `v1.0.0-rc3` publiée et recettée ; icône de l'app (logo `VBrand`, `tool/gen_icons.dart`) ; relevé de licence automatisé ; tar.gz Linux sur Ubuntu 24.04 ; AppImage mise de côté (`appimage.yml`, lancé à la main) |
 
 ### Ordre jusqu'à la v1.0
@@ -78,8 +78,8 @@ Décidé le 06/12/2026.
 1. ~~Relire et clôturer US01, US16 et US15~~ : clôturées le 06/12/2026 (commits déjà sur `main`, format, analyse et tests verts) ; la mesure Galaxy S8+ d'US01 passe en dette.
 2. ~~US12~~ : clôturée le 06/12/2026 (commits déjà sur `main`, format, analyse et tests verts).
 3. ~~T05~~ : clôturée le 06/12/2026, prerelease `v1.0.0-rc3` publiée (AppImage mise de côté).
-4. US17 : en revue ; essai à la main contre `v1.0.0-rc3` par `/dev` › « Essai de mise à jour (prereleases) » (détail dans le fichier de l'US).
-5. Tag `v1.0.0`, après être passé à `version: 1.0.0+2` dans `pubspec.yaml` (le rc3 est en build 1 : Android refuserait la mise à jour avec le même numéro).
+4. ~~US17~~ : clôturée le 06/12/2026, essai à la main contre `v1.0.0-rc3` validé.
+5. Tag `v1.0.0` : `pubspec.yaml` passé à `version: 1.0.0+2` (le rc3 est en build 1 : Android refuserait la mise à jour avec le même numéro), README au présent, cache Gradle dans `ci.yml` et `release.yml` (branche `chore/release-1.0.0`). Reste à poser le tag une fois la branche fusionnée.
 
 ### Lecture d'une chaîne (US02)
 
@@ -224,7 +224,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Pipeline EPG (repo `epg-pipeline`, GitHub Actions + Pages) : P1 v1.1, aucune US ni tâche ; prérequis de US04.
 - Catch-up / replay : P1 v1.2, aucune US.
 - Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
-- Guide d'installation iOS dans le README et source AltStore : jalon 3. README : remplacer « Format prévu » et « aucun binaire » quand T05 publiera la v1.0.
+- Guide d'installation iOS dans le README et source AltStore : jalon 3.
 - Écran Licences sous Linux (T05) : il indique « libmpv du système », faux dans l'AppImage (libmpv d'Ubuntu, GPL-2.0). Détecter l'AppImage (`APPIMAGE` dans l'environnement) et afficher la GPL-2.0 et le renvoi vers l'archive des sources ; le fichier de mentions joint suffit en attendant (ADR 0022).
 - `ci.yml` et `ios-prototype.yml` : passer aux versions actuelles des actions (`checkout@v7`, `setup-java@v6`, `upload-artifact@v7`) et à Java 21, comme `release.yml` (T05).
 - Écran de lancement Android : encore celui de Flutter (fond blanc en thème clair du système, noir en sombre), avant le fond `bg` de l'app. À aligner sur le thème Verre (T05 n'a traité que l'icône).

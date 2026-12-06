@@ -1,6 +1,6 @@
 # US17 — Être prévenu d'une nouvelle version
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé (06/12/2026)
 
 > **US ajoutée (validée le 06/12/2026, v1.0).** La spec décrit la vérification des mises à jour dans « Canaux de distribution » sans la rattacher à une US ni à une version. Elle entre dans la v1.0 : sans elle, les utilisateurs de la v1.0 ne sauraient jamais qu'une v1.1 existe. Ordre : après T05 (essai sur une vraie prérelease), avant le tag `v1.0.0`.
 
@@ -56,7 +56,7 @@ Date de la dernière vérification (réglages).
 - Présentation : `StartupUpdateCheck` dans `DastvApp`, après la première image, sans dialogue sur `/` ni sur le lecteur plein écran ; `presentUpdateResult` (dialogue, toasts) partagé avec la ligne « Rechercher une mise à jour » (PC : entre Version et Licences ; mobile : avant Licences), qui affiche « Recherche… » pendant la vérification.
 - Décisions du plan (06/12/2026) : `VDialog` plutôt qu'un toast à action ; date enregistrée avant la requête ; essai contre une prerelease par `/dev`. Aucun composant nouveau (`VToast` reste sans action).
 
-### Essai à la main contre `v1.0.0-rc3`
+### Essai à la main contre `v1.0.0-rc3` (validé le 06/12/2026)
 
 1. `flutter run -d linux` (debug), avec au moins une source, puis le bouton « Outils de développement » (icône « plus ») de la barre de navigation.
 2. « Essai de mise à jour (prereleases) » : dialogue « dastv 1.0.0-rc3 est disponible. Vous utilisez la 0.0.0. » ; « Voir la nouvelle version » ouvre `https://github.com/lucasdslvra/DAS.TV/releases/tag/v1.0.0-rc3`.
