@@ -19,14 +19,16 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/source_naming.dart';
+import '../domain/xtream_server.dart';
 import 'add_source_controller.dart';
 import 'sources_providers.dart';
 
 /// Largeur maximale du formulaire sur PC (maquette PC-02).
 const double _formMaxWidth = 640;
 
-/// Ajouter une source M3U : URL ou fichier local (US01 ; maquettes PC-02 et
-/// MO-02). Xtream arrive avec US05.
+/// Ajouter une source : playlist M3U par URL ou fichier local (US01), ou
+/// compte Xtream Codes (US05 ; maquettes PC-02 et MO-02). Les identifiants
+/// Xtream vont au coffre du système, jamais en base (RG6).
 ///
 /// Pendant l'import, le formulaire laisse la place à la progression ; à la
 /// fin, un toast résume l'import et [onImported] ouvre la liste des
@@ -43,8 +45,8 @@ class AddSourceScreen extends ConsumerStatefulWidget {
   /// des chaînes.
   final VoidCallback onImported;
 
-  /// Onglet ouvert d'abord : URL, ou fichier (« Fichier local » de l'écran
-  /// Bienvenue, US13).
+  /// Onglet ouvert d'abord : URL, Xtream ou fichier (cartes de l'écran
+  /// Bienvenue, US13, US05).
   final AddSourceMode initialMode;
 
   /// Annuler ou revenir en arrière.
@@ -60,6 +62,9 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   final _epg = TextEditingController();
   final _userAgent = TextEditingController();
   final _referer = TextEditingController();
+  final _server = TextEditingController();
+  final _username = TextEditingController();
+  final _password = TextEditingController();
 
   late AddSourceMode _mode = widget.initialMode;
   PickedPlaylistFile? _file;
@@ -68,6 +73,20 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   /// Erreurs de saisie relevées avant l'import.
   String? _urlError;
   String? _fileError;
+  String? _serverError;
+  String? _usernameError;
+  String? _passwordError;
+
+  List<TextEditingController> get _controllers => [
+    _name,
+    _url,
+    _epg,
+    _userAgent,
+    _referer,
+    _server,
+    _username,
+    _password,
+  ];
 
   @override
   void initState() {
@@ -77,7 +96,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _url, _epg, _userAgent, _referer]) {
+    for (final controller in _controllers) {
       controller.dispose();
     }
     super.dispose();
@@ -92,9 +111,30 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   void _setMode(int index) {
     setState(() {
       _mode = AddSourceMode.values[index];
-      _urlError = null;
-      _fileError = null;
+      _clearInputErrors();
     });
+    ref.read(addSourceControllerProvider.notifier).clearError();
+  }
+
+  void _clearInputErrors() {
+    _urlError = null;
+    _fileError = null;
+    _serverError = null;
+    _usernameError = null;
+    _passwordError = null;
+  }
+
+  /// Saisie corrigée : l'erreur affichée s'efface.
+  void _onEdited() {
+    if (_serverError != null ||
+        _usernameError != null ||
+        _passwordError != null) {
+      setState(() {
+        _serverError = null;
+        _usernameError = null;
+        _passwordError = null;
+      });
+    }
     ref.read(addSourceControllerProvider.notifier).clearError();
   }
 
@@ -113,17 +153,39 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     if (ref.read(addSourceControllerProvider).busy) return;
     String? urlError;
     String? fileError;
-    if (_mode == AddSourceMode.url && !isValidPlaylistUrl(_url.text)) {
-      urlError = l10n.errorUrlInvalid;
-    }
-    if (_mode == AddSourceMode.file && _file == null) {
-      fileError = l10n.errorFileMissing;
+    String? serverError;
+    String? usernameError;
+    String? passwordError;
+    switch (_mode) {
+      case AddSourceMode.url:
+        if (!isValidPlaylistUrl(_url.text)) urlError = l10n.errorUrlInvalid;
+      case AddSourceMode.file:
+        if (_file == null) fileError = l10n.errorFileMissing;
+      case AddSourceMode.xtream:
+        if (normalizeXtreamServer(_server.text) == null) {
+          serverError = l10n.errorServerInvalid;
+        }
+        if (_username.text.trim().isEmpty) {
+          usernameError = l10n.errorUsernameMissing;
+        }
+        if (_password.text.isEmpty) passwordError = l10n.errorPasswordMissing;
     }
     setState(() {
       _urlError = urlError;
       _fileError = fileError;
+      _serverError = serverError;
+      _usernameError = usernameError;
+      _passwordError = passwordError;
     });
-    if (urlError != null || fileError != null) return;
+    if ([
+      urlError,
+      fileError,
+      serverError,
+      usernameError,
+      passwordError,
+    ].any((error) => error != null)) {
+      return;
+    }
 
     controller.submit(
       AddSourceRequest(
@@ -134,6 +196,9 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
         epgUrl: _epg.text,
         userAgent: _userAgent.text,
         referer: _referer.text,
+        server: _server.text,
+        username: _username.text,
+        password: _password.text,
         untitledName: l10n.channelUntitled('{n}'),
       ),
     );
@@ -148,9 +213,12 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     widget.onImported();
   }
 
-  String? get _proposedName => _mode == AddSourceMode.file
-      ? (_file == null ? null : proposedNameForFile(_file!.name))
-      : proposedNameForUrl(_url.text);
+  String? get _proposedName => switch (_mode) {
+    AddSourceMode.file =>
+      _file == null ? null : proposedNameForFile(_file!.name),
+    AddSourceMode.url => proposedNameForUrl(_url.text),
+    AddSourceMode.xtream => proposedNameForXtream(_server.text),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +269,9 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
           trailing: VButton(
             label: l10n.addSourceSubmit,
             variant: VButtonVariant.link,
-            onPressed: state.busy ? null : () => _submit(l10n),
+            onPressed: state.busy || state.phase == AddSourcePhase.done
+                ? null
+                : () => _submit(l10n),
           ),
         ),
         Expanded(
@@ -272,12 +342,19 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     final gap = mobile ? verre.space.s5 : verre.space.s6;
     final failure = state.error;
     final fromFile = _mode == AddSourceMode.file;
+    final xtream = _mode == AddSourceMode.xtream;
     final nameError = failure?.failure == PlaylistImportFailure.nameTaken
         ? l10n.errorNameTaken
         : null;
     final sourceError = failure == null || nameError != null
         ? null
-        : importErrorMessage(l10n, failure, fromFile: fromFile);
+        : importErrorMessage(l10n, failure, mode: _mode);
+    // Identifiants refusés : sous le mot de passe ; le reste (réseau,
+    // serveur) sous le serveur.
+    final rejected = failure?.failure == PlaylistImportFailure.rejected;
+    final intro = xtream
+        ? (mobile ? l10n.addSourceXtreamIntroMobile : l10n.addSourceXtreamIntro)
+        : l10n.addSourceIntro;
 
     final children = <Widget>[
       if (!mobile)
@@ -290,14 +367,24 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
             ),
             SizedBox(height: verre.space.s2),
             Text(
-              l10n.addSourceIntro,
+              intro,
               style: verre.text.body.copyWith(color: colors.textSecondary),
             ),
           ],
         ),
       VSegmented(
         semanticLabel: l10n.addSourceType,
-        labels: [l10n.addSourceTypeM3u, l10n.addSourceTypeFile],
+        labels: mobile
+            ? [
+                l10n.addSourceTypeM3uShort,
+                l10n.addSourceTypeXtreamShort,
+                l10n.addSourceTypeFileShort,
+              ]
+            : [
+                l10n.addSourceTypeM3u,
+                l10n.addSourceTypeXtream,
+                l10n.addSourceTypeFile,
+              ],
         selectedIndex: _mode.index,
         onSelected: _setMode,
       ),
@@ -311,7 +398,30 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
         onChanged: (_) =>
             ref.read(addSourceControllerProvider.notifier).clearError(),
       ),
-      if (fromFile)
+      if (xtream) ...[
+        VField(
+          label: l10n.addSourceServer,
+          controller: _server,
+          placeholder: 'http://',
+          error: _serverError ?? (rejected ? null : sourceError),
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.url],
+          onChanged: (_) {
+            // Le nom proposé suit le serveur saisi.
+            setState(() {});
+            _onEdited();
+          },
+        ),
+        XtreamCredentialsFields(
+          username: _username,
+          password: _password,
+          usernameError: _usernameError,
+          passwordError: _passwordError ?? (rejected ? sourceError : null),
+          onChanged: _onEdited,
+        ),
+      ] else if (fromFile)
         _FilePicker(
           file: _file,
           error: _fileError ?? sourceError,
@@ -331,8 +441,10 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
       VField(
         label: l10n.addSourceEpg,
         controller: _epg,
-        placeholder: l10n.addSourceEpgPlaceholder,
-        hint: l10n.addSourceEpgHint,
+        placeholder: xtream
+            ? l10n.addSourceXtreamEpgPlaceholder
+            : l10n.addSourceEpgPlaceholder,
+        hint: xtream ? l10n.addSourceXtreamEpgHint : l10n.addSourceEpgHint,
         keyboardType: TextInputType.url,
         autocorrect: false,
       ),
@@ -359,7 +471,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
       ),
       if (mobile)
         Text(
-          l10n.addSourceIntro,
+          intro,
           style: verre.text.footnote.copyWith(color: colors.textTertiary),
         )
       else
@@ -374,7 +486,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
               onPressed: widget.onClose,
             ),
             VButton(
-              label: l10n.addSourceSubmit,
+              label: xtream ? l10n.addSourceConnect : l10n.addSourceSubmit,
               onPressed: () => _submit(l10n),
             ),
           ],
@@ -588,10 +700,15 @@ class _ImportProgressPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final title = switch (state.phase) {
+      AddSourcePhase.connecting => l10n.importConnecting,
       AddSourcePhase.downloading => l10n.importDownloading,
+      AddSourcePhase.catalog => l10n.importDownloadingChannels,
       AddSourcePhase.reading => l10n.importReading,
       AddSourcePhase.analysing => l10n.importAnalysing,
-      AddSourcePhase.inserting || AddSourcePhase.done => l10n.importSaving,
+      AddSourcePhase.inserting => l10n.importSaving,
+      AddSourcePhase.guide => l10n.importGuide,
+      AddSourcePhase.done =>
+        state.report?.guide == null ? l10n.importSaving : l10n.importGuide,
       AddSourcePhase.idle => '',
     };
     final detail = switch (state.phase) {
@@ -601,8 +718,12 @@ class _ImportProgressPanel extends StatelessWidget {
             : l10n.importDownloaded(
                 NumberFormat('0.0', locale).format(state.receivedBytes / 1e6),
               ),
-      AddSourcePhase.inserting ||
-      AddSourcePhase.done => l10n.importInserting(state.inserted, state.total),
+      AddSourcePhase.inserting => l10n.importInserting(
+        state.inserted,
+        state.total,
+      ),
+      AddSourcePhase.done when state.report?.guide == null =>
+        l10n.importInserting(state.inserted, state.total),
       _ => null,
     };
     final percent = NumberFormat.percentPattern(locale).format(state.progress);
@@ -660,23 +781,34 @@ class _ImportProgressPanel extends StatelessWidget {
 }
 
 /// Résumé du toast de fin d'import (maquette PC-03) : « Maison : 1 284
-/// chaînes importées · 212 films et séries masqués · 3 entrées ignorées ».
-String importSummary(AppLocalizations l10n, String name, ImportReport report) =>
-    [
-      l10n.importDoneChannels(name, report.channelCount),
-      if (report.hiddenVodCount > 0)
-        l10n.importDoneHidden(report.hiddenVodCount),
-      if (report.skippedCount > 0) l10n.importDoneSkipped(report.skippedCount),
-    ].join(' · ');
+/// chaînes importées · 212 films et séries masqués · 3 entrées ignorées »,
+/// et pour Xtream le guide (« guide : 12 400 programmes » ou « guide
+/// indisponible »).
+String importSummary(AppLocalizations l10n, String name, ImportReport report) {
+  final guide = report.guide;
+  return [
+    l10n.importDoneChannels(name, report.channelCount),
+    if (report.hiddenVodCount > 0) l10n.importDoneHidden(report.hiddenVodCount),
+    if (report.skippedCount > 0) l10n.importDoneSkipped(report.skippedCount),
+    if (guide != null)
+      switch (guide.programmeCount) {
+        final count? => l10n.importDoneGuide(count),
+        null => l10n.importDoneGuideFailed,
+      },
+  ].join(' · ');
+}
 
-/// Message d'erreur affiché sous l'URL ou le fichier : ce qui s'est passé,
-/// puis quoi faire. Jamais le texte d'une exception (ADR 0002).
+/// Message d'erreur affiché sous l'URL, le fichier, le serveur ou le mot de
+/// passe : ce qui s'est passé, puis quoi faire. Jamais le texte d'une
+/// exception (ADR 0002) ; pour des identifiants Xtream refusés, le message
+/// du serveur, déjà masqué, s'il en donne un (décision US05).
 String importErrorMessage(
   AppLocalizations l10n,
   PlaylistImportException error, {
-  required bool fromFile,
+  AddSourceMode mode = AddSourceMode.url,
 }) {
   final code = error.statusCode ?? 0;
+  final fromFile = mode == AddSourceMode.file;
   return switch (error.failure) {
     PlaylistImportFailure.unreachable ||
     PlaylistImportFailure.cancelled => l10n.errorUnreachable,
@@ -687,10 +819,97 @@ String importErrorMessage(
     PlaylistImportFailure.unreadableFile => l10n.errorUnreadableFile,
     PlaylistImportFailure.notM3u =>
       fromFile ? l10n.errorNotM3uFile : l10n.errorNotM3uUrl,
-    PlaylistImportFailure.empty => l10n.errorEmpty,
+    PlaylistImportFailure.empty =>
+      mode == AddSourceMode.xtream ? l10n.errorXtreamEmpty : l10n.errorEmpty,
     PlaylistImportFailure.onlyVod => l10n.errorOnlyVod,
     PlaylistImportFailure.nameTaken => l10n.errorNameTaken,
+    PlaylistImportFailure.rejected =>
+      error.serverMessage ?? l10n.errorXtreamRejected,
+    PlaylistImportFailure.notXtream => l10n.errorNotXtream,
+    PlaylistImportFailure.credentialsMissing => l10n.errorCredentialsMissing,
+    PlaylistImportFailure.vault => l10n.errorVault,
     PlaylistImportFailure.storage ||
     PlaylistImportFailure.sourceMissing => l10n.errorStorage,
   };
+}
+
+/// Largeur minimale d'un champ d'identifiant côte à côte (PC-02 :
+/// `minmax(240px, 1fr)`).
+const double _credentialFieldMinWidth = 240;
+
+/// Identifiant et mot de passe Xtream, côte à côte s'il y a la place, l'un
+/// sous l'autre sinon (ajout PC-02 et MO-02, modification US05).
+class XtreamCredentialsFields extends StatelessWidget {
+  const XtreamCredentialsFields({
+    super.key,
+    required this.username,
+    required this.password,
+    this.usernameError,
+    this.passwordError,
+    this.passwordPlaceholder,
+    this.passwordHint,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final TextEditingController username;
+  final TextEditingController password;
+  final String? usernameError;
+  final String? passwordError;
+  final String? passwordPlaceholder;
+  final String? passwordHint;
+  final VoidCallback? onChanged;
+  final VoidCallback? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final gap = context.verre.space.s4;
+    final user = VField(
+      label: l10n.addSourceUsername,
+      controller: username,
+      error: usernameError,
+      autocorrect: false,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.username],
+      onChanged: (_) => onChanged?.call(),
+    );
+    final secret = VField(
+      label: l10n.addSourcePassword,
+      controller: password,
+      error: passwordError,
+      placeholder: passwordPlaceholder,
+      hint: passwordHint,
+      obscureText: true,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.password],
+      onChanged: (_) => onChanged?.call(),
+      onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sideBySide =
+            constraints.maxWidth >= 2 * _credentialFieldMinWidth + gap &&
+            MediaQuery.textScalerOf(context).scale(1) < 1.5;
+        if (!sideBySide) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              user,
+              SizedBox(height: gap),
+              secret,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: user),
+            SizedBox(width: gap),
+            Expanded(child: secret),
+          ],
+        );
+      },
+    );
+  }
 }

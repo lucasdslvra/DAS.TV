@@ -14,10 +14,12 @@ void main() {
   setUpAll(loadInter);
 
   late int urlRequests;
+  late int xtreamRequests;
   late int fileRequests;
 
   setUp(() {
     urlRequests = 0;
+    xtreamRequests = 0;
     fileRequests = 0;
   });
 
@@ -38,6 +40,7 @@ void main() {
       verreHarness(
         WelcomeScreen(
           onAddUrl: () => urlRequests++,
+          onAddXtream: () => xtreamRequests++,
           onAddFile: () => fileRequests++,
           actions: actions,
         ),
@@ -51,15 +54,15 @@ void main() {
   }
 
   group('Texte, choix et mention « aucun contenu » (US13)', () {
-    testWidgets('PC : principe, cartes Playlist M3U et Fichier local', (
+    testWidgets('PC : principe, cartes Playlist M3U, Xtream et Fichier local', (
       tester,
     ) async {
       await pumpScreen(tester);
       expect(find.text('Bienvenue sur dastv'), findsOneWidget);
       expect(
         find.text(
-          'Ajoutez la playlist fournie par votre opérateur pour retrouver '
-          'vos chaînes.',
+          'Ajoutez la playlist ou le compte fourni par votre opérateur pour '
+          'retrouver vos chaînes et le guide des programmes.',
         ),
         findsOneWidget,
       );
@@ -73,16 +76,25 @@ void main() {
           .toList();
       expect(cards.map((card) => card.title), [
         'Playlist M3U',
+        'Compte Xtream Codes',
         'Fichier local',
       ]);
-      expect(cards.map((card) => card.icon), [VIcons.link, VIcons.file]);
+      expect(cards.map((card) => card.icon), [
+        VIcons.link,
+        VIcons.server,
+        VIcons.file,
+      ]);
+      expect(
+        find.text('Serveur, identifiant et mot de passe de votre fournisseur.'),
+        findsOneWidget,
+      );
 
-      // Les deux cartes côte à côte, de même hauteur.
+      // Les trois cartes côte à côte, de même hauteur (PC-01).
       final first = tester.getRect(find.byType(VSourceCard).first);
-      final second = tester.getRect(find.byType(VSourceCard).last);
-      expect(first.top, second.top);
-      expect(first.height, second.height);
-      expect(second.left, greaterThan(first.right));
+      final last = tester.getRect(find.byType(VSourceCard).last);
+      expect(first.top, last.top);
+      expect(first.height, last.height);
+      expect(last.left, greaterThan(first.right));
     });
 
     testWidgets('PC : chaque carte ouvre le formulaire dans son mode', (
@@ -91,13 +103,16 @@ void main() {
       await pumpScreen(tester);
       await tester.tap(find.text('Playlist M3U'));
       await tester.pump();
-      expect((urlRequests, fileRequests), (1, 0));
+      expect((urlRequests, xtreamRequests, fileRequests), (1, 0, 0));
+      await tester.tap(find.text('Compte Xtream Codes'));
+      await tester.pump();
+      expect((urlRequests, xtreamRequests, fileRequests), (1, 1, 0));
       await tester.tap(find.text('Fichier local'));
       await tester.pump();
-      expect((urlRequests, fileRequests), (1, 1));
+      expect((urlRequests, xtreamRequests, fileRequests), (1, 1, 1));
     });
 
-    testWidgets('mobile : bouton principal, lien et note en bas', (
+    testWidgets('mobile : bouton principal, Xtream, lien et note en bas', (
       tester,
     ) async {
       await pumpScreen(tester, formFactor: FormFactor.mobile);
@@ -107,17 +122,21 @@ void main() {
 
       final note = tester.getRect(find.text('dastv ne fournit aucun contenu.'));
       final button = tester.getRect(find.text('Coller une URL M3U'));
+      final xtream = tester.getRect(find.text('Compte Xtream Codes'));
       final link = tester.getRect(find.text('Importer un fichier .m3u'));
       final title = tester.getRect(find.text('Bienvenue sur dastv'));
       expect(title.bottom, lessThan(button.top));
-      expect(button.bottom, lessThan(link.top));
+      expect(button.bottom, lessThan(xtream.top));
+      expect(xtream.bottom, lessThan(link.top));
       expect(link.bottom, lessThan(note.top));
 
       await tester.tap(find.text('Coller une URL M3U'));
       await tester.pump();
+      await tester.tap(find.text('Compte Xtream Codes'));
+      await tester.pump();
       await tester.tap(find.text('Importer un fichier .m3u'));
       await tester.pump();
-      expect((urlRequests, fileRequests), (1, 1));
+      expect((urlRequests, xtreamRequests, fileRequests), (1, 1, 1));
     });
 
     for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
@@ -130,7 +149,8 @@ void main() {
         expect(find.text('Welcome to dastv'), findsOneWidget);
         expect(
           find.text(
-            'Add the playlist from your provider to find your channels.',
+            'Add the playlist or account from your provider to find your '
+            'channels and the programme guide.',
           ),
           findsOneWidget,
         );
@@ -145,6 +165,7 @@ void main() {
           expect(find.text('M3U playlist'), findsOneWidget);
           expect(find.text('Local file'), findsOneWidget);
         }
+        expect(find.text('Xtream Codes account'), findsOneWidget);
       });
 
       testWidgets('texte à 200 % sans débordement (${formFactor.name})', (
@@ -187,20 +208,5 @@ void main() {
       );
       expect(find.bySemanticsLabel('Outils'), findsOneWidget);
     });
-  });
-
-  group('Xtream masqué au MVP (US13)', () {
-    for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
-      for (final locale in [const Locale('fr'), const Locale('en')]) {
-        testWidgets('aucun choix Xtream '
-            '(${formFactor.name}, ${locale.languageCode})', (tester) async {
-          await pumpScreen(tester, formFactor: formFactor, locale: locale);
-          expect(find.textContaining('Xtream'), findsNothing);
-          for (final icon in tester.widgetList<VIcon>(find.byType(VIcon))) {
-            expect(icon.icon, isNot(VIcons.server));
-          }
-        });
-      }
-    }
   });
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -39,6 +40,9 @@ const List<String> _sampleChannels = [
   'Découverte HD',
   'Horizon Sport',
 ];
+
+/// Nom fictif d'un compte Xtream (maquette PC-03).
+const String _sampleXtream = 'Fournisseur Xtream';
 
 /// Largeur d'un téléphone de référence (maquettes mobiles, 390 pt).
 const double _phoneWidth = 390;
@@ -732,6 +736,34 @@ class _GallerySourceCardSamplesState extends State<GallerySourceCardSamples> {
         onMore: () {},
         moreLabel: l10n.sourceOptionsLabel(_sampleChannels[2]),
       ),
+      // Compte Xtream qui expire dans moins de 7 jours (US05).
+      VSourceCard.row(
+        icon: VIcons.server,
+        title: _sampleXtream,
+        meta: [
+          '${l10n.sourceTypeXtream} · ${l10n.sourceChannelCount(3410)}',
+          l10n.sourceMaxConnections(2),
+        ],
+        status: VBadge(
+          label: l10n.sourceExpiresOn(
+            DateFormat.MMMd(Localizations.localeOf(context).toString())
+                .format(DateTime(2026, 12, 2)),
+          ),
+          tone: VBadgeTone.warning,
+        ),
+        trailing: VIconButton(
+          icon: VIcons.refresh,
+          semanticLabel: l10n.sourceRefreshLabel(_sampleXtream),
+          variant: VIconButtonVariant.solid,
+          size: VIconButtonSize.small,
+          onPressed: () {},
+        ),
+        active: true,
+        onActiveChanged: (_) {},
+        activeLabel: l10n.sourceActiveLabel(_sampleXtream),
+        onMore: () {},
+        moreLabel: l10n.sourceOptionsLabel(_sampleXtream),
+      ),
       VSourceCard.row(
         icon: VIcons.file,
         title: _sampleChannels[3],
@@ -752,6 +784,11 @@ class _GallerySourceCardSamplesState extends State<GallerySourceCardSamples> {
           children: [
             for (final (icon, title, text) in [
               (VIcons.link, l10n.welcomeChoiceM3u, l10n.welcomeChoiceM3uText),
+              (
+                VIcons.server,
+                l10n.welcomeChoiceXtream,
+                l10n.welcomeChoiceXtreamText,
+              ),
               (VIcons.file, l10n.welcomeChoiceFile, l10n.welcomeChoiceFileText),
             ])
               SizedBox(

@@ -40,7 +40,7 @@ void main() {
       final display = tester.getTopLeft(groupTitled('Affichage'));
       expect(display.dx, greaterThan(content.dx));
       expect(display.dy, content.dy);
-      expect(find.text('Playlists M3U'), findsOneWidget);
+      expect(find.text('Playlists M3U et comptes Xtream'), findsOneWidget);
       expect(find.text('1 active'), findsOneWidget);
       expect(find.text('User-Agent par défaut'), findsOneWidget);
       expect(find.text('dastv/$appVersion'), findsOneWidget);
@@ -160,7 +160,7 @@ void main() {
       expect(find.bySemanticsLabel('Retour'), findsOneWidget);
       expect(find.text('En-têtes HTTP par défaut'), findsOneWidget);
       expect(find.text('User-Agent par défaut'), findsNothing);
-      expect(find.text('Playlists M3U'), findsNothing);
+      expect(find.text('Playlists M3U et comptes Xtream'), findsNothing);
       expect(find.text('Sombre'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('STOCKAGE ET CONFIDENTIALITÉ'),

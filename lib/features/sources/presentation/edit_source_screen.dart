@@ -15,9 +15,12 @@ import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/app_log.dart';
+import '../domain/playlist_importer.dart';
 import '../domain/source.dart';
 import '../domain/source_naming.dart';
-import 'add_source_screen.dart' show SourceAdvancedSection;
+import '../domain/xtream_server.dart';
+import 'add_source_screen.dart'
+    show SourceAdvancedSection, XtreamCredentialsFields;
 import 'source_refresh_controller.dart';
 import 'sources_providers.dart';
 
@@ -28,8 +31,11 @@ const double _formMaxWidth = 640;
 /// User-Agent et Referer. Même présentation que l'ajout (PC-02, MO-02).
 ///
 /// Une source issue d'un fichier local n'a pas d'URL à modifier :
-/// « Rafraîchir » redemande le fichier. Si l'URL ou les en-têtes changent,
-/// la source se rafraîchit dès l'enregistrement, pour ne pas garder les
+/// « Rafraîchir » redemande le fichier. Une source Xtream montre son
+/// serveur, son identifiant et un mot de passe vide qui garde l'actuel
+/// (US05) ; si ses identifiants ne sont plus dans le coffre, ils sont
+/// redemandés. Si l'URL, les en-têtes ou les identifiants changent, la
+/// source se rafraîchit dès l'enregistrement, pour ne pas garder les
 /// chaînes de l'ancienne adresse sous l'état « À jour ».
 class EditSourceScreen extends ConsumerStatefulWidget {
   const EditSourceScreen({
@@ -53,6 +59,8 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
   final _epg = TextEditingController();
   final _userAgent = TextEditingController();
   final _referer = TextEditingController();
+  final _username = TextEditingController();
+  final _password = TextEditingController();
 
   Source? _source;
   bool _loaded = false;
@@ -60,6 +68,11 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
   bool _saving = false;
   String? _nameError;
   String? _urlError;
+  String? _usernameError;
+  String? _passwordError;
+
+  /// Identifiant Xtream du coffre ; `null` : identifiants à ressaisir.
+  String? _currentUsername;
 
   @override
   void initState() {
@@ -69,7 +82,15 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _url, _epg, _userAgent, _referer]) {
+    for (final controller in [
+      _name,
+      _url,
+      _epg,
+      _userAgent,
+      _referer,
+      _username,
+      _password,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -83,6 +104,13 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
     if (source == null) {
       widget.onDone();
       return;
+    }
+    if (source.isXtream) {
+      _currentUsername = await ref
+          .read(sourceRepositoryProvider)
+          .xtreamUsername(source.id);
+      if (!mounted) return;
+      _username.text = _currentUsername ?? '';
     }
     _name.text = source.name;
     if (!source.isLocalFile) _url.text = source.url;
@@ -100,16 +128,40 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
     final source = _source;
     if (source == null || _saving) return;
     final typedName = _name.text.trim();
-    final url = source.isLocalFile ? source.url : _url.text.trim();
-    final urlError = !source.isLocalFile && !isValidPlaylistUrl(url)
-        ? l10n.errorUrlInvalid
+    final xtream = source.isXtream;
+    final server = xtream ? normalizeXtreamServer(_url.text) : null;
+    final url = source.isLocalFile
+        ? source.url
+        : (server != null ? xtreamServerUrl(server) : _url.text.trim());
+    final String? urlError;
+    if (xtream) {
+      urlError = server == null ? l10n.errorServerInvalid : null;
+    } else {
+      urlError = !source.isLocalFile && !isValidPlaylistUrl(url)
+          ? l10n.errorUrlInvalid
+          : null;
+    }
+    final username = _username.text.trim();
+    final password = _password.text;
+    final usernameError = xtream && username.isEmpty
+        ? l10n.errorUsernameMissing
+        : null;
+    // Sans identifiants dans le coffre, le mot de passe est obligatoire.
+    final passwordError = xtream && _currentUsername == null && password.isEmpty
+        ? l10n.errorPasswordMissing
         : null;
     setState(() {
       _urlError = urlError;
+      _usernameError = usernameError;
+      _passwordError = passwordError;
       _nameError = null;
     });
-    if (urlError != null) return;
+    if (urlError != null || usernameError != null || passwordError != null) {
+      return;
+    }
 
+    final credentialsChanged =
+        xtream && (username != _currentUsername || password.isNotEmpty);
     final edit = SourceEdit(
       // Nom effacé : l'actuel est gardé.
       name: typedName.isEmpty ? source.name : typedName,
@@ -117,10 +169,24 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
       epgUrl: _filled(_epg.text),
       userAgent: _filled(_userAgent.text),
       referer: _filled(_referer.text),
+      username: credentialsChanged ? username : null,
+      newPassword: credentialsChanged && password.isNotEmpty ? password : null,
     );
     setState(() => _saving = true);
     try {
       await ref.read(sourceRepositoryProvider).update(source.id, edit);
+    } on PlaylistImportException catch (error) {
+      // Coffre inaccessible : le reste est enregistré, pas les identifiants.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showVToast(
+        context,
+        message: error.failure == PlaylistImportFailure.credentialsMissing
+            ? l10n.errorCredentialsMissing
+            : l10n.errorVault,
+        tone: VToastTone.error,
+      );
+      return;
     } on SourceNameTakenException {
       if (!mounted) return;
       setState(() {
@@ -140,7 +206,8 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
       return;
     }
     if (!mounted) return;
-    if (edit.changesDownload(source) && !source.isLocalFile) {
+    if (edit.changesDownload(source, currentUsername: _currentUsername) &&
+        !source.isLocalFile) {
       final updated = await ref.read(sourceRepositoryProvider).find(source.id);
       if (updated != null && mounted) {
         unawaited(
@@ -250,6 +317,8 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
     final colors = verre.colors;
     final source = _source!;
     final gap = mobile ? verre.space.s5 : verre.space.s6;
+    final xtream = source.isXtream;
+    final missing = xtream && _currentUsername == null;
 
     final children = <Widget>[
       if (!mobile)
@@ -295,9 +364,9 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
         )
       else
         VField(
-          label: l10n.addSourceUrl,
+          label: xtream ? l10n.addSourceServer : l10n.addSourceUrl,
           controller: _url,
-          placeholder: 'https://',
+          placeholder: xtream ? 'http://' : 'https://',
           error: _urlError,
           keyboardType: TextInputType.url,
           autocorrect: false,
@@ -307,10 +376,30 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
             if (_urlError != null) setState(() => _urlError = null);
           },
         ),
+      if (xtream)
+        XtreamCredentialsFields(
+          username: _username,
+          password: _password,
+          usernameError: _usernameError,
+          passwordError: _passwordError,
+          passwordPlaceholder: missing ? null : l10n.editSourcePasswordKeep,
+          passwordHint: missing
+              ? l10n.errorCredentialsMissing
+              : l10n.editSourcePasswordHint,
+          onChanged: () {
+            if (_usernameError != null || _passwordError != null) {
+              setState(() {
+                _usernameError = null;
+                _passwordError = null;
+              });
+            }
+          },
+        ),
       VField(
         label: l10n.addSourceEpg,
         controller: _epg,
-        hint: l10n.addSourceEpgHint,
+        placeholder: xtream ? l10n.addSourceXtreamEpgPlaceholder : null,
+        hint: xtream ? l10n.addSourceXtreamEpgHint : l10n.addSourceEpgHint,
         keyboardType: TextInputType.url,
         autocorrect: false,
       ),

@@ -8,7 +8,7 @@
   "@welcomeTitle": {
     "description": "Écran Bienvenue (premier lancement, US13) : titre."
   },
-  "welcomeText": "Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes.",
+  "welcomeText": "Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes et le guide des programmes.",
   "@welcomeText": {
     "description": "Écran Bienvenue : le principe de l'application en une phrase."
   },
@@ -1222,9 +1222,9 @@
   "@settingsGroupAbout": {
     "description": "Réglages : titre de groupe."
   },
-  "settingsSourcesSubtitle": "Playlists M3U",
+  "settingsSourcesSubtitle": "Playlists M3U et comptes Xtream",
   "@settingsSourcesSubtitle": {
-    "description": "Réglages : sous-titre de la ligne Sources (Xtream arrive avec US05)."
+    "description": "Réglages : sous-titre de la ligne Sources."
   },
   "settingsSourcesActive": "{count, plural, =0{aucune active} =1{1 active} other{{count} actives}}",
   "@settingsSourcesActive": {
@@ -1520,5 +1520,181 @@
   "devUpdateTrial": "Essai de mise à jour (prereleases)",
   "@devUpdateTrial": {
     "description": "Outils de développement : vérifie les mises à jour contre les prereleases, comme une version 0.0.0."
+  },
+  "welcomeChoiceXtream": "Compte Xtream Codes",
+  "@welcomeChoiceXtream": {
+    "description": "Écran Bienvenue : carte (PC) et bouton (mobile) d'ajout d'un compte Xtream (US05)."
+  },
+  "welcomeChoiceXtreamText": "Serveur, identifiant et mot de passe de votre fournisseur.",
+  "@welcomeChoiceXtreamText": {
+    "description": "Écran Bienvenue PC : description de la carte « Compte Xtream Codes »."
+  },
+  "addSourceTypeXtream": "Xtream Codes",
+  "@addSourceTypeXtream": {
+    "description": "Segment : compte Xtream Codes (US05)."
+  },
+  "addSourceTypeM3uShort": "M3U",
+  "@addSourceTypeM3uShort": {
+    "description": "Segment mobile (MO-02) : playlist en ligne."
+  },
+  "addSourceTypeXtreamShort": "Xtream",
+  "@addSourceTypeXtreamShort": {
+    "description": "Segment mobile (MO-02) : compte Xtream Codes."
+  },
+  "addSourceTypeFileShort": "Fichier",
+  "@addSourceTypeFileShort": {
+    "description": "Segment mobile (MO-02) : fichier sur l'appareil."
+  },
+  "addSourceXtreamIntro": "Les identifiants restent sur cet appareil, dans le coffre sécurisé du système.",
+  "@addSourceXtreamIntro": {
+    "description": "Ajout Xtream (PC-02) : où vont les identifiants (RG6)."
+  },
+  "addSourceXtreamIntroMobile": "Les identifiants restent sur ce téléphone, dans le trousseau sécurisé.",
+  "@addSourceXtreamIntroMobile": {
+    "description": "Ajout Xtream mobile (MO-02) : où vont les identifiants (RG6)."
+  },
+  "addSourceServer": "Serveur",
+  "@addSourceServer": {
+    "description": "Ajout Xtream : champ adresse du serveur."
+  },
+  "addSourceUsername": "Identifiant",
+  "@addSourceUsername": {
+    "description": "Ajout Xtream : champ identifiant."
+  },
+  "addSourcePassword": "Mot de passe",
+  "@addSourcePassword": {
+    "description": "Ajout Xtream : champ mot de passe."
+  },
+  "addSourceXtreamEpgPlaceholder": "Utiliser le guide du fournisseur (xmltv.php)",
+  "@addSourceXtreamEpgPlaceholder": {
+    "description": "Ajout Xtream : texte indicatif du champ guide."
+  },
+  "addSourceXtreamEpgHint": "Laissez vide pour utiliser le guide fourni par le serveur.",
+  "@addSourceXtreamEpgHint": {
+    "description": "Ajout et modification Xtream : aide du champ guide."
+  },
+  "addSourceConnect": "Se connecter",
+  "@addSourceConnect": {
+    "description": "Ajout Xtream PC (PC-02) : bouton principal."
+  },
+  "importConnecting": "Connexion au serveur…",
+  "@importConnecting": {
+    "description": "Ajout Xtream : lecture du compte."
+  },
+  "importDownloadingChannels": "Téléchargement des chaînes…",
+  "@importDownloadingChannels": {
+    "description": "Ajout Xtream : téléchargement du catalogue live."
+  },
+  "importGuide": "Téléchargement du guide des programmes…",
+  "@importGuide": {
+    "description": "Ajout Xtream : import du guide xmltv.php."
+  },
+  "importDoneGuide": "guide : {count, plural, =0{aucun programme} =1{1 programme} other{{count} programmes}}",
+  "@importDoneGuide": {
+    "description": "Toast de fin d'import Xtream : programmes du guide gardés.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneGuideFailed": "guide indisponible",
+  "@importDoneGuideFailed": {
+    "description": "Toast de fin d'import Xtream : le guide n'a pas pu être importé."
+  },
+  "errorServerInvalid": "Saisissez l'adresse du serveur, par exemple http://fournisseur.exemple:8080.",
+  "@errorServerInvalid": {
+    "description": "Ajout Xtream : adresse du serveur vide ou illisible."
+  },
+  "errorUsernameMissing": "Saisissez l'identifiant fourni par votre opérateur.",
+  "@errorUsernameMissing": {
+    "description": "Ajout Xtream : identifiant vide."
+  },
+  "errorPasswordMissing": "Saisissez le mot de passe fourni par votre opérateur.",
+  "@errorPasswordMissing": {
+    "description": "Ajout Xtream : mot de passe vide."
+  },
+  "errorXtreamRejected": "Identifiant ou mot de passe refusé par le serveur.",
+  "@errorXtreamRejected": {
+    "description": "Ajout Xtream : identifiants refusés, le serveur ne donne pas de message (décision US05)."
+  },
+  "errorNotXtream": "Ce serveur ne répond pas comme un serveur Xtream Codes. Vérifiez l'adresse fournie par votre opérateur.",
+  "@errorNotXtream": {
+    "description": "Ajout Xtream : réponse inattendue du serveur."
+  },
+  "errorXtreamEmpty": "Ce compte ne contient aucune chaîne.",
+  "@errorXtreamEmpty": {
+    "description": "Ajout Xtream : aucune chaîne live."
+  },
+  "errorCredentialsMissing": "Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau.",
+  "@errorCredentialsMissing": {
+    "description": "Source Xtream sans identifiants dans le coffre (restauration, changement d'appareil)."
+  },
+  "errorVault": "Impossible d'utiliser le coffre sécurisé du système. Déverrouillez-le, puis réessayez.",
+  "@errorVault": {
+    "description": "Coffre du système inaccessible (trousseau verrouillé…)."
+  },
+  "sourceErrorRejected": "Identifiants refusés",
+  "@sourceErrorRejected": {
+    "description": "Badge d'erreur d'une source Xtream : identifiants refusés."
+  },
+  "sourceErrorNotXtream": "Réponse inattendue du serveur",
+  "@sourceErrorNotXtream": {
+    "description": "Badge d'erreur d'une source Xtream : réponse qui n'est pas celle d'un serveur Xtream."
+  },
+  "sourceErrorCredentialsMissing": "Identifiants manquants",
+  "@sourceErrorCredentialsMissing": {
+    "description": "Badge d'erreur d'une source Xtream : identifiants absents du coffre."
+  },
+  "sourceErrorVault": "Coffre inaccessible",
+  "@sourceErrorVault": {
+    "description": "Badge d'erreur : coffre du système inaccessible."
+  },
+  "sourceMaxConnections": "{count, plural, =1{1 connexion max} other{{count} connexions max}}",
+  "@sourceMaxConnections": {
+    "description": "Ligne d'une source Xtream (PC-03) : connexions simultanées.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceExpiresOn": "Expire le {date}",
+  "@sourceExpiresOn": {
+    "description": "Ligne d'une source Xtream (PC-03) : date d'expiration du compte.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceExpiredOn": "Expiré le {date}",
+  "@sourceExpiredOn": {
+    "description": "Ligne d'une source Xtream : compte expiré à cette date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceAccountExpired": "Compte expiré",
+  "@sourceAccountExpired": {
+    "description": "Ligne d'une source Xtream : compte expiré, sans date."
+  },
+  "sourceAccountSuspended": "Compte suspendu",
+  "@sourceAccountSuspended": {
+    "description": "Ligne d'une source Xtream : compte banni ou désactivé par le fournisseur."
+  },
+  "editSourcePasswordKeep": "Inchangé",
+  "@editSourcePasswordKeep": {
+    "description": "Modifier une source Xtream : texte indicatif du mot de passe."
+  },
+  "editSourcePasswordHint": "Laissez vide pour garder le mot de passe actuel.",
+  "@editSourcePasswordHint": {
+    "description": "Modifier une source Xtream : aide du mot de passe."
+  },
+  "playerFailureCredentialsMissing": "Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau dans Réglages › Sources.",
+  "@playerFailureCredentialsMissing": {
+    "description": "Lecteur : source Xtream sans identifiants dans le coffre."
   }
 }

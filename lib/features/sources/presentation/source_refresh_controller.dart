@@ -9,6 +9,7 @@ import '../domain/playlist_loader.dart';
 import '../domain/refresh_policy.dart';
 import '../domain/source.dart';
 import '../domain/source_naming.dart';
+import '../domain/xtream_importer.dart';
 import 'add_source_controller.dart' show downloadShare, insertStart;
 import 'sources_providers.dart';
 
@@ -67,11 +68,15 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
   final Map<int, Future<RefreshOutcome>> _pending = {};
   int? _current;
   PlaylistDownload? _download;
+  ImportCancellation? _cancellation;
   final Set<int> _forgotten = {};
 
   @override
   Map<int, SourceActivity> build() {
-    ref.onDispose(() => _download?.cancel());
+    ref.onDispose(() {
+      _download?.cancel();
+      _cancellation?.cancel();
+    });
     return const {};
   }
 
@@ -123,7 +128,10 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
   /// demande en attente est abandonnée, son état disparaît.
   void forget(int sourceId) {
     _forgotten.add(sourceId);
-    if (_current == sourceId) _download?.cancel();
+    if (_current == sourceId) {
+      _download?.cancel();
+      _cancellation?.cancel();
+    }
     _set(sourceId, null);
   }
 
@@ -154,6 +162,11 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
       final source = await ref.read(sourceRepositoryProvider).find(sourceId);
       if (source == null || !ref.mounted) return const RefreshSkipped();
       _current = sourceId;
+      if (source.isXtream) {
+        final report = await _refreshXtream(source, untitledName);
+        _set(sourceId, null);
+        return RefreshSucceeded(source.name, report);
+      }
       final bytes = file != null
           ? await file.readBytes()
           : await _fetch(source);
@@ -196,8 +209,25 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
     } finally {
       _current = null;
       _download = null;
+      _cancellation = null;
       _pending.removeWhere((id, _) => id == sourceId);
     }
+  }
+
+  /// Compte, chaînes et guide d'une source Xtream (US05).
+  Future<ImportReport> _refreshXtream(Source source, String untitledName) {
+    final cancellation = _cancellation = ImportCancellation();
+    return ref
+        .read(xtreamImporterProvider)
+        .refreshSource(
+          sourceId: source.id,
+          untitledName: untitledName,
+          cancellation: cancellation,
+          onProgress: (progress) {
+            if (_forgotten.contains(source.id)) return;
+            _set(source.id, SourceRefreshing(progress.progress));
+          },
+        );
   }
 
   Future<Uint8List> _fetch(Source source) {
