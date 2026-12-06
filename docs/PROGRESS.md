@@ -65,7 +65,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
 | [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | Terminé | `feat/us03-retrouver-mes-chaines` | Clôturé le 06/12/2026 ; ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
 | [US16](us/US16-recherche-globale.md) | Recherche globale | En revue | `feat/us16-recherche-globale` (non poussée) | ADR 0019 ; chaînes seulement au MVP, sans onglets ; schéma v3 (table FTS5 retirée) ; source affichée dès deux sources actives ; partie trouvée mise en évidence (Recherche et Direct) |
-| [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | À faire | | US ajoutée |
+| [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | En revue | `feat/us11-gerer-mes-sources` (non poussée) | ADR 0020 ; écran Sources (PC-03, MO-03), Modifier, VToggle, VDialog, `VSourceCard.row`, `VOptionsPanel.menu` ; rafraîchissement au lancement (RG4) dans une file unique ; accès par le bouton icône Réglages, libellé « Sources », jusqu'à US15 |
 | [US15](us/US15-reglages.md) | Régler l'application | À faire | | US ajoutée |
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | À valider | | Emplacement de l'affichage à décider |
 | [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À valider | | Version à décider |
@@ -170,6 +170,19 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Bouton Rechercher (remplace en partie la ligne « Boutons Rechercher et Réglages ») | Barre du haut et en-têtes mobiles | Barre PC et en-tête mobile de l'Accueil ; ni dans l'en-tête mobile de Direct (son propre champ, MO-05) ni sur l'écran Bienvenue | US16, ADR 0019 |
 | Recherche avant le 2e caractère | — | Rien sous le champ ; texte indicatif « Rechercher une chaîne » | US16 |
 | Mise en évidence du terme cherché | Maquettes Recherche seulement | Aussi dans la recherche de Direct | US16 |
+| Accès à l'écran Sources | Sous Réglages (PC-03 : fil d'Ariane « Réglages » ; MO-03 : retour « Réglages ») | Jusqu'à US15 : bouton icône Réglages, libellé « Sources », dans la barre PC et les en-têtes mobiles de l'Accueil et de Direct, qui ouvre Sources ; pas de fil d'Ariane ; retour « Retour » sur mobile ; absent de l'écran Bienvenue | US11, ADR 0020 |
+| Rafraîchir sur mobile | MO-03 : « Balayez une source vers la gauche pour la modifier ou la supprimer » | Le balayage montre Rafraîchir, Modifier et Supprimer, aussi déclarées en actions d'accessibilité | US11 |
+| Bouton « Plus » (PC-03) | Contenu non décrit | Menu Modifier, Supprimer : `VOptionsPanel.menu`, variante d'actions du panneau d'options, aux couleurs du thème | US11, ADR 0020 |
+| Enregistrer « Modifier » | — | URL ou en-têtes changés : la source se rafraîchit aussitôt ; nom effacé = nom actuel gardé ; fichier local : pas d'URL à modifier (« Rafraîchir » redemande le fichier) | US11, ADR 0020 |
+| État « erreur » d'une source | — | En mémoire seulement, sans colonne ; un échec au lancement ne s'affiche que dans l'écran Sources | US11, ADR 0020 |
+| Ligne en erreur sur mobile | MO-03 : « Réessayer » sans interrupteur | Comme la maquette : désactiver passe par une réussite ou le balayage | US11 |
+| Source désactivée | — | Ni bouton Rafraîchir ni rafraîchissement au lancement ; Modifier et Supprimer restent | US11 |
+| Badge « À jour » | PC-03 : sur la source à jour | Seulement si la dernière mise à jour date de 24 h au plus ; au-delà (fichier local), la date seule | US11 |
+| Note sous la liste (PC-03) | « Vos favoris et votre progression sont conservés. » | « Vos favoris et votre historique sont conservés. » jusqu'à la v1.2 | US11 |
+| Badge d'erreur | PC-03 « Impossible de joindre le serveur », MO-03 « Serveur injoignable » | Un libellé court par type d'échec, le même sur PC et mobile (« Impossible de joindre le serveur », « Playlist introuvable (404) »…) ; réduit s'il dépasse la place | US11 |
+| Ligne source à 200 % | — | À partir de 150 % de texte, interrupteur, « Plus » et action passent sous le nom | US11 |
+| Icône d'une source | PC-03 : fichier et lien sans règle | Lien : playlist en ligne ; fichier : fichier local ; serveur : Xtream | US11 |
+| Retour après un ajout | Direct après l'import (US01) | Retour à l'écran d'où l'ajout a été ouvert (Direct ou Sources) | US11 |
 
 ## À traiter
 
@@ -209,7 +222,10 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US04 et US14 : image du programme dans le hero et la carte vedette (texte `on-media`, voiles), programme en cours, temps restant, bouton Guide du hero ; progression et heure de fin dans `VChannelTile`.
 - Hero sans image ni logo : le haut du hero reste vide sur `surface-1`. À revoir avec l'image d'US04, ou avec un visuel de remplacement si la charte en prévoit un.
 - Accueil TV (jalon 4) : hero sur tout l'écran, une seule rangée qui dépasse en bas, pilule visible seulement en haut de l'accueil, rangées calées sur l'élément focalisé.
-- US11 : variante « ligne » de `VSourceCard` (fiche Carte source : nom, chaînes, interrupteur, bouton « Plus ») ; seule la carte de choix existe (US13).
 - US05 : carte « Compte Xtream Codes » de l'écran Bienvenue PC et bouton « Compte Xtream Codes » de MO-01, masqués au MVP (US13).
 - US15 : bouton Réglages dans la barre de l'écran Bienvenue PC (PC-01), via `mainActions`.
 - US09 : écran Bienvenue TV (TV-01, jumelage) ; route à ajouter aux routes ouvertes sans source (`redirectForSources`, ADR 0018).
+- US15 : intercaler l'écran Réglages entre le bouton icône (aujourd'hui « Sources ») et l'écran Sources : libellé « Réglages », fil d'Ariane de PC-03, retour « Réglages » de MO-03 (ADR 0020).
+- US05 : ligne d'une source Xtream (films, séries, « 2 connexions max », date d'expiration en `warning` à moins de 7 jours) ; rafraîchissement Xtream dans la file de `SourceRefreshController` ; modification des identifiants dans « Modifier ».
+- US04 : méta « Guide : … » et progression « Mise à jour du guide… » de PC-03.
+- Écran Sources TV (TV-03, jalon 4) : liste et panneau de détail (« Rafraîchir maintenant », « Source active », « Supprimer la source »), tailles `.v-tv` de la ligne et de l'interrupteur.
