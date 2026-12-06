@@ -526,6 +526,11 @@ abstract final class VerreMetrics {
   /// `.v-group__value` : 15 px.
   static const double settingsValueFontSize = 15;
 
+  /// Largeur maximale de la valeur, en part de la ligne : `.v-group__label`
+  /// prend la place libre (`flex: 1`), la valeur sa largeur naturelle,
+  /// réduite seulement si la ligne manque de place.
+  static const double settingsValueMaxWidthFraction = 0.5;
+
   /// `.v-group__icon` : carré de 32 px, coins de 9 px, fond `surface-2`.
   static const double settingsIconBox = 32;
   static const double settingsIconRadius = 9;

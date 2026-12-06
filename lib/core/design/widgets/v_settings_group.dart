@@ -379,8 +379,18 @@ class VSettingsRow extends StatelessWidget {
             overflow: stacked ? null : TextOverflow.ellipsis,
           );
 
-    final end = <Widget>[
-      if (!stacked && valueText != null) Flexible(child: valueText),
+    // Valeur à sa largeur naturelle, calée à droite ; le libellé prend le
+    // reste (`.v-group__label { flex: 1 }`). Un `Flexible` partagerait la
+    // ligne en deux moitiés et poserait la valeur au milieu.
+    Widget cappedValue(double rowWidth) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: rowWidth * VerreMetrics.settingsValueMaxWidthFraction,
+      ),
+      child: valueText,
+    );
+
+    List<Widget> end(double rowWidth) => [
+      if (!stacked && valueText != null) cappedValue(rowWidth),
       if (_kind == _RowKind.link)
         VIcon(
           VIcons.right,
@@ -429,15 +439,20 @@ class VSettingsRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              children: [
-                if (icon != null) ...[
-                  _RowIcon(icon: icon!, tv: tv),
-                  SizedBox(width: gap),
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  if (icon != null) ...[
+                    _RowIcon(icon: icon!, tv: tv),
+                    SizedBox(width: gap),
+                  ],
+                  Expanded(child: labelColumn),
+                  for (final widget in end(constraints.maxWidth)) ...[
+                    SizedBox(width: gap),
+                    widget,
+                  ],
                 ],
-                Expanded(child: labelColumn),
-                for (final widget in end) ...[SizedBox(width: gap), widget],
-              ],
+              ),
             ),
             if (stacked && trailing != null) ...[
               SizedBox(height: verre.space.s2),

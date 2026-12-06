@@ -139,6 +139,44 @@ void main() {
       );
     });
 
+    testWidgets('valeur calée à droite, libellé sur le reste de la ligne', (
+      tester,
+    ) async {
+      await tester.pumpWidget(verreHarness(sample()));
+      final group = tester.getRect(find.byType(VSettingsGroup));
+      // Ligne sans chevron : la valeur touche le bord droit (padding 16).
+      final version = tester.getRect(find.text('1.0.0'));
+      expect(version.right, closeTo(group.right - 16, 1));
+      expect(version.left, greaterThan(group.center.dx));
+      // Ligne avec chevron : la valeur le précède, près du bord.
+      final buffer = tester.getRect(find.text('3 s'));
+      final chevron = tester.getRect(find.byType(VIcon).at(1));
+      expect(buffer.right, closeTo(chevron.left - 14, 1));
+      expect(chevron.right, closeTo(group.right - 16, 1));
+      // Valeur trop longue : réduite à la moitié de la ligne, avec « … ».
+      await tester.pumpWidget(
+        verreHarness(
+          const SizedBox(
+            width: 460,
+            child: VSettingsGroup(
+              children: [
+                VSettingsRow.value(
+                  label: 'User-Agent',
+                  value:
+                      'Mozilla/5.0 (X11; Linux x86_64) Lecteur/2.0 '
+                      'AppleWebKit/537.36 (KHTML, like Gecko)',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final row = tester.getRect(find.byType(VSettingsGroup));
+      final long = tester.getRect(find.textContaining('Mozilla'));
+      expect(long.width, lessThanOrEqualTo((row.width - 32) / 2 + 1));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('segmenté dans un groupe : piste surface-2, choix inversé', (
       tester,
     ) async {
