@@ -98,8 +98,9 @@ Porte : US4 et US5 validées, guide affiché en moins de 1 s.
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| [US04](us/US04-voir-le-programme.md) | Voir le programme | À faire | | Dépend du repo `epg-pipeline` |
-| [US05](us/US05-se-connecter-en-xtream.md) | Se connecter en Xtream | En revue | `feat/us05-se-connecter-en-xtream` | ADR 0024 ; onglet Xtream de l'ajout (PC-02, MO-02), carte Bienvenue et bouton MO-01, ligne Xtream de Sources (connexions, expiration, statut du compte), identifiants dans « Modifier » ; URL `/live/{id}.ts` reconstruite à la lecture (`StreamLocator`) ; schéma v4 : compte sur `sources`, tables `epg_channels` et `programmes` ; guide `xmltv.php` en flux, gzip, isolate, lots de 500, fenêtre J-1 à J+3 ; aucun composant nouveau |
+| [US04](us/US04-voir-le-programme.md) | Voir le programme | En revue | `feat/us04-voir-le-programme` | Sans l'EPG public (T08 mis de côté le 06/12/2026) : guide de chaque source seulement (Xtream, `url-tvg` M3U, champ Guide) ; ADR 0025 ; schéma v5 (clés RG3, `channels.epg_channel_id`, `programmes.titre_normalise`) ; programme en cours dans Direct, l'aperçu PC (« Ensuite sur … »), le lecteur (barre de temps, « Ensuite », bouton Guide), l'Accueil (hero, carte vedette, tuiles) ; écran Guide et onglet Guide ; section Programmes et chips de la Recherche ; « Guide : fournisseur » et « Mise à jour du guide… » dans Sources ; guide depuis un fichier XMLTV de l'appareil et guide par défaut epgshare01 sur accord (écarts du 06/12/2026, ADR 0026, `connectivity_plus`) ; purge RG5 au lancement ; VEpgGrid, VEpgDetails, VLiveScrubber ; format, analyse et tests verts ; mesure du Guide en profile sur appareil en dette |
+| [T08](us/T08-pipeline-epg.md) | Pipeline EPG public (dossier `epg_pipeline/`, GitHub Actions + Pages) | À faire | | Mise de côté le 06/12/2026, à reprendre plus tard ; tâche ajoutée le 06/12/2026 ; aucune source publique n'autorise la redistribution ; retenu : titres et horaires seuls, toutes les chaînes françaises (`france.tv`, `canalplus.com`), même repo ; plan non validé (même repo, exception aux noms de chaînes réels) ; prérequis de l'EPG public d'US04 |
+| [US05](us/US05-se-connecter-en-xtream.md) | Se connecter en Xtream | Terminé | `feat/us05-se-connecter-en-xtream` | Clôturé le 06/12/2026 (commits sur `main`, format, analyse et 969 tests verts), essai contre un vrai compte en dette (« À traiter ») ; ADR 0024 ; onglet Xtream de l'ajout (PC-02, MO-02), carte Bienvenue et bouton MO-01, ligne Xtream de Sources (connexions, expiration, statut du compte), identifiants dans « Modifier » ; URL `/live/{id}.ts` reconstruite à la lecture (`StreamLocator`) ; schéma v4 : compte sur `sources`, tables `epg_channels` et `programmes` ; guide `xmltv.php` en flux, gzip, isolate, lots de 500, fenêtre J-1 à J+3 ; aucun composant nouveau |
 
 ## Jalon 3 — v1.2 : films et séries
 
@@ -152,20 +153,20 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Écran Direct PC | Liste + aperçu (PC-05) | Aperçu à droite si la place le permet (liste 380 à 460 px + 40 + aperçu 520 px au moins) ; sinon liste seule et un clic ouvre le plein écran | US01, US02 |
 | Numéros de chaîne | PC-05 et PC-11 les affichent | Pas de numéro au MVP : rien ne les porte en base (`tvg-chno` non lu) | US02 |
 | Bouton Volume (PC-11) | Bouton sans réglage décrit | Couper ou rétablir le son, sur PC seulement ; sans icône « son coupé » dans la fiche Icônes, le bouton passe en blanc inversé quand le son est coupé | US02 |
-| Lecteur sans guide (avant US04) | Titre du programme, horaires et barre de temps | Titre = nom de la chaîne, sur-titre = groupe, badge DIRECT seul ; bouton Guide masqué jusqu'à US04 (Favoris ajouté par US03) | US02, US03 |
+| Lecteur sans guide | Titre du programme, horaires et barre de temps | Chaîne sans programme en cours : titre = nom de la chaîne, sur-titre = groupe, badge DIRECT seul. Bouton Guide affiché depuis US04 (Favoris ajouté par US03) | US02, US03, US04 |
 | Écriture de l'historique | « Chaque lecture » | À la première image, pas à l'ouverture ; une ligne par chaîne, 50 au plus | US02, ADR 0012 |
 | Glisser sur mobile | Charte : « glisser haut/bas = zapping » | Pas de glisser (décision du 06/12/2026, remplace « vers le haut = suivante ») : on zappe avec les boutons Chaîne précédente / suivante des commandes | US02 |
 | Plein écran PC | « Plein écran » | Le lecteur couvre la fenêtre et la passe en plein écran natif ; son bouton ne bascule que la fenêtre ; Échap ou Fermer revient à l'aperçu sans couper la lecture | US02, ADR 0012 |
 | Logos de chaîne | « Cache disque » | `LogoCache` maison (hachage FNV-1a, 6 téléchargements simultanés), sans dépendance | ADR 0011, US01 |
 | Recherche de chaînes | « FTS5 sur nom » | `LIKE` sur `nom_normalise` (sous-chaîne, accents et casse ignorés) ; FTS5 gardée pour US16 | US03, ADR 0016 |
 | Normalisation des noms | Minuscules, sans accents | Plus de lettres latines et accents combinants ; migration 1 → 2 qui recalcule `nom_normalise` | US03, ADR 0016 |
-| Champ de recherche de Direct | Texte indicatif « Chaînes, programmes » (PC-05, MO-05) | « Rechercher une chaîne » tant que les programmes ne sont pas cherchables (US04) | US03 |
+| Champ de recherche de Direct | Texte indicatif « Chaînes, programmes » (PC-05, MO-05) | « Rechercher une chaîne » : Direct ne cherche que les chaînes ; les programmes se cherchent dans l'écran Recherche (US04) | US03, US04 |
 | Favoris sur mobile | MO-05 et MO-11 sans bouton favori | Cœur dans le transport du lecteur mobile, comme PC-11 | US03 |
 | Chips de Direct | Maquettes : « Favoris » choisi | « Favoris » en premier, « Toutes » choisi par défaut ; choisir un chip efface la recherche | US03 |
 | Icône cœur plein | Fiche Icônes : cœur en trait seulement | `heartFill`, même tracé rempli, comme « Retirer des favoris » dans PC-05 | US03 |
 | Focus PC des éléments posés dans un conteneur | `focus-scale` et `shadow-focus` partout (CLAUDE.md) | Segment, chip et en-tête « Options avancées » ne grandissent pas (ils débordaient de leur piste ou de leur carte, et la rangée de chips rogne) : survol en `surface-2`, focus clavier en liseré `accent` 2 px (`vInsetFocusBorder`). La fiche Chips ne prévoit d'agrandissement qu'en TV, qui reste à faire au jalon 4 | US01 |
 | Boutons Rechercher et Réglages (US14) | Toujours dans la barre du haut et les en-têtes mobiles | Masqués tant que leur écran n'existe pas (US16, US15) | US14, ADR 0017 |
-| Hero et carte vedette sans image | Texte `on-media` (blanc) quel que soit le thème | Sans image (avant US04) : fond `surface-1`, couleurs du thème, logo de la chaîne à droite (PC) ou en haut à droite (mobile) | US14 |
+| Hero et carte vedette sans image | Texte `on-media` (blanc) quel que soit le thème | Sans image (pas de guide, ou programme sans `<icon>`) : fond `surface-1`, couleurs du thème, logo de la chaîne à droite (PC) ou en haut à droite (mobile) ; avec image : fond sombre sous l'image pendant le chargement | US14, US04 |
 | Carte vedette mobile | MO-04 : 196 px | 176 px, comme la fiche Carte vedette et la charte | US14 |
 | Zapping depuis l'Accueil | — | Tuile favorite : dans les favoris. Hero : dans les favoris si la chaîne en fait partie, sinon dans toutes les chaînes | US14 |
 | Accueil sans chaîne récente ni favori | — | État vide « Votre accueil est encore vide », bouton « Voir les chaînes » | US14 |
@@ -195,7 +196,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Retour après un ajout | Direct après l'import (US01) | Retour à l'écran d'où l'ajout a été ouvert (Direct ou Sources) | US11 |
 | Retour des Réglages sur mobile | MO-14 : « Accueil » | Bouton rond « Retour » : les Réglages s'ouvrent aussi depuis Direct et l'écran Bienvenue | US15 |
 | Boutons retour | Liens texte : fil d'Ariane « Réglages » (PC-03), « Réglages » (MO-03), « Accueil » (MO-14), « Retour » (PC-02, Modifier) | Partout un bouton icône rond plein, chevron gauche, libellé d'accessibilité « Retour », plus pratique (décision du 06/12/2026) : Réglages, Sources, rapports de plantage, Ajouter et Modifier une source sur PC, outils de développement. Les formulaires mobiles gardent « Annuler », qui annule la saisie | US15, ADR 0021 |
-| Lignes des Réglages d'autres US | PC-14 et MO-14 : Guide, Préfixes films et séries, Épisode suivant, Limite du cache, Rechercher une mise à jour | Masquées jusqu'à leur US (US04, US06, US07) ; « Rechercher une mise à jour » affichée depuis US17, aussi sur mobile (avant Licences) | US15, US17 |
+| Lignes des Réglages d'autres US | PC-14 et MO-14 : Guide, Préfixes films et séries, Épisode suivant, Limite du cache, Rechercher une mise à jour | Masquées jusqu'à leur US (US06, US07) ; ligne Guide affichée depuis US04 (guide par défaut, ADR 0026), valeur « Par défaut » ou « Sources seules » ; « Rechercher une mise à jour » affichée depuis US17, aussi sur mobile (avant Licences) | US15, US17 |
 | Cache des images (PC-14) | « 312 Mo sur 500 Mo » et jauge | Taille seule, sans jauge, tant que la limite n'existe pas (US06) | US15, ADR 0021 |
 | Réglages sur mobile | MO-14 sans langue audio ni licences | « Langue audio préférée » (Lecture) et groupe « À propos » avec « Licences open source », exigés par les critères ; mention « dastv 1.0.0 · ne fournit aucun contenu. » sous ce groupe | US15 |
 | Sous-titre de Sources (PC-14) | « Playlists M3U et comptes Xtream » | Comme la maquette depuis US05 (« Playlists M3U » avant) | US15, US05 |
@@ -214,13 +215,19 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Installeur Windows | Inno Setup ou MSIX | Inno Setup, par utilisateur sans droits administrateur (« pour tous » au choix) ; runtime Visual C++ copié à côté de l'exe | T05, ADR 0022 |
 | Icône de l'application | Absente de la spec et de la charte | Logo `VBrand` (pastille `inverse-bg`, icône lecture `inverse-text`) sur le fond `bg` sombre, sur les 4 plateformes ; générée par `tool/gen_icons.dart` depuis `tokens.json` (décision du 06/12/2026, intégrée à T05) | T05, ADR 0022 |
 | AppImage (remplace en partie la ligne « Paquets Linux ») | AppImage + tar.gz | La v1.0 sort avec le tar.gz seul sous Linux (Ubuntu 24.04+, Debian 13+, Fedora) ; AppImage mise de côté (décision du 06/12/2026), job dans `appimage.yml` lancé à la main. Ubuntu 22.04 n'a pas de paquet dastv d'ici là | T05, ADR 0022 |
-| Chaîne XMLTV (option A, 06/12/2026) | US04 puis US05 (« même chaîne de parsing que US04 ») | US05 pose la chaîne commune (tables, parseur en isolate, gzip, lots de 500, UTC, purge RG5) pour Xtream seulement ; US04 ajoute le rapprochement RG3, l'EPG public et l'affichage | US05, ADR 0024 |
+| Chaîne XMLTV (option A, 06/12/2026) | US04 puis US05 (« même chaîne de parsing que US04 ») | US05 pose la chaîne commune (tables, parseur en isolate, gzip, lots de 500, UTC, purge RG5) pour Xtream seulement ; US04 ajoute le rapprochement RG3, le guide `url-tvg` des M3U et l'affichage ; l'EPG public attend T08 | US05, US04, ADR 0024, ADR 0025 |
 | Modèle EPG | `epg_channels` sans source | `source_id` nullable (NULL = EPG public), index unique `(ifnull(source_id, 0), tvg_id)` ; un guide par source | US05, ADR 0024 |
 | Extension des flux Xtream | `.ts` ou `.m3u8` | `ts`, `m3u8` seulement si le compte n'autorise pas `ts` ; fixée à l'import | US05, ADR 0024 |
 | Fiche d'une source Xtream (PC-03) | « Expire le 2 déc. », « 2 connexions max », films et séries | Méta « 2 connexions max » ; expiration à moins de 7 jours : badge `warning` « Expire le … », au-delà : méta « Expire le … », passée : badge `danger` « Expiré le … », sans date : rien ; un seul badge (erreur, puis compte, puis « À jour ») ; compteurs films et séries en v1.2 | US05 |
 | URL du guide Xtream | `xmltv.php` | Le champ Guide sert s'il est rempli, sinon `xmltv.php`, jamais stockée ; un échec du guide ne bloque pas l'ajout (toast « guide indisponible ») | US05, ADR 0024 |
 | Identifiants Xtream | Modifier non décrit | Dans « Modifier » : identifiant prérempli, mot de passe vide = inchangé ; sans identifiants dans le coffre : badge « Identifiants manquants », ressaisie obligatoire, échec sans « Réessayer » au lecteur | US05, ADR 0024 |
 | Texte de l'écran Bienvenue | — | « Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes et le guide des programmes. » | US05 |
+| EPG public (06/12/2026) | Repli sur l'EPG public du pipeline (Pages) quand la source n'a pas de guide | Mis de côté avec T08. Repli sur le guide par défaut (epgshare01) si l'utilisateur l'a activé, sinon aucun programme sans guide de source | US04, T08, ADR 0026 |
+| Guide par défaut (06/12/2026) | Aucun appel réseau hors fournisseur et GitHub ; EPG public seulement par Pages | Guide public epgshare01 proposé une fois après l'ajout d'une source, et dans Réglages et l'écran Guide vide ; téléchargé seulement après « Activer ». Mise à jour une fois par jour app ouverte (démarrage puis toutes les heures), ETag, Wi-Fi seulement sur téléphone sauf réglage. Un seul guide gardé, programmes des seules chaînes sans guide propre, fichier téléchargé supprimé, `VACUUM` quand plus d'un quart de la base est libre. Exception ajoutée à CLAUDE.md ; `connectivity_plus` ajouté | US04, ADR 0026 |
+| Rapprochement RG3 | `tvg-id`, puis nom normalisé si `tvg-id` absent | Le nom sert aussi quand le `tvg-id` existe mais est absent du guide ; d'abord dans le guide de la source de la chaîne, puis dans le guide par défaut ; entre homonymes, la chaîne du pays de l'appareil (`tvg-id` en `.fr`) d'abord ; calculé à l'import (`channels.epg_channel_id`) | US04, ADR 0025, ADR 0026 |
+| Onglets de la Recherche (avec US04) | Tout, Chaînes, Programmes, Films, Séries | Tout, Chaînes, Programmes dès qu'une source active a un guide ; sinon aucun onglet. Un programme à venir ouvre le Guide (sur aujourd'hui, à l'heure courante) ; un programme en cours lance sa chaîne | US04, US16 |
+| Méta « Guide : … » d'une source (PC-03) | « Guide : public (GitHub Pages) » | « Guide : fournisseur » sur PC quand la source a des programmes ; « Guide : fichier local » pour un guide choisi sur l'appareil ; « Guide : par défaut » quand des chaînes suivent le guide par défaut ; pas sur mobile (MO-03) ; « Guide : public » attend T08 | US04 |
+| Guide depuis un fichier local (06/12/2026) | Guide d'une source par URL seulement (champ « Guide des programmes », `url-tvg`, `xmltv.php`) | « Choisir un fichier… » sous le champ Guide (Ajout et Modifier, M3U et Xtream) : fichier XMLTV `.xml` ou `.xml.gz` lu sur place, jamais copié ni gardé ; seul son nom est enregistré (`file:///nom.xml` dans `sources.epg_url`). Importé à l'ajout puis à chaque nouveau choix dans Modifier ; jamais relu au rafraîchissement, donc vidé par la purge RG5 au bout de 3 jours. Échec : « guide indisponible » dans le toast d'ajout, badge « Guide illisible » dans Sources après Modifier | US04, ADR 0025 |
 
 ## À traiter
 
@@ -228,7 +235,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 
 - **Dette, essais à la main** (décision du 06/12/2026, ne bloquent pas la v1.0) : lecture sur les 4 plateformes (tableau T03, iOS à relancer avec le correctif `fix/t03-erreurs-mpv`) ; coffre sur les 4 plateformes (tableau T04) ; mesures Galaxy S8+ : import à 60 i/s (US01), démarrage d'une chaîne et mémoire 1080p (US02), recherche sur 10 000 chaînes en moins de 50 ms (US03). Détail des commandes dans les lignes US01, US02 et US03 ci-dessous.
 - Chip « Récents » dans Direct (US12) : plus tard, aucune maquette.
-- Pipeline EPG (repo `epg-pipeline`, GitHub Actions + Pages) : P1 v1.1, aucune US ni tâche ; prérequis de US04.
+- **EPG public mis de côté le 06/12/2026** : T08 (pipeline public) attend votre reprise ; recherche et décisions dans la fiche T08. À la reprise : guide public en repli dans le rapprochement RG3 (`matchChannelsToGuideSql`) et dans `watchHasGuide`, méta « Guide : public » de Sources (ADR 0025).
 - Catch-up / replay : P1 v1.2, aucune US.
 - Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
 - Guide d'installation iOS dans le README et source AltStore : jalon 3.
@@ -243,7 +250,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
 - Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
-- Questions ouvertes de la spec : sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
+- Questions ouvertes de la spec : sources EPG publiques et droits de redistribution, `channelFilter` du pipeline (tranchées dans T08 le 06/12/2026) ; version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
 - Réglages TV à deux volets (charte, TV-14) : jalon 4 ; US15 reprend la mise en page PC sans le thème.
 - Limite du cache des images et jauge « 312 Mo sur 500 Mo » (PC-14) : avec US06.
 - Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
@@ -254,7 +261,6 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US15 : brancher `defaultHeadersProvider` (`core/network/network_provider.dart`) sur les réglages `user_agent` et `referer` ; brancher les rapports de plantage (ADR 0005) sur `AppLog`.
 - US01 : mesurer à la main l'import de 10 000 entrées avec la vraie barre de progression sur Galaxy S8+ (`flutter run --profile -d <appareil>`, « Ajouter une source » avec un fichier de 10 000 entrées, DevTools) et compléter le tableau T07 ; objectif 60 i/s.
 - US15 : « Vider le cache » doit vider aussi `<cache de l'app>/logos` (ADR 0011).
-- US04 : programme en cours dans l'écran Direct, l'aperçu PC et le lecteur (titre, horaires, barre de temps de PC-11, « Ensuite »), bouton Guide du lecteur.
 - Numéros de chaîne (PC-05, PC-11) : lire `tvg-chno` à l'import (colonne et migration) ; aucune US ne le prévoit.
 - Icône « son coupé » : absente de la fiche Icônes ; à ajouter si la variante pleine du bouton Volume ne suffit pas (US02).
 - US02 : mesurer à la main sur Galaxy S8+ le démarrage d'une chaîne et la mémoire pendant un flux 1080p, compléter le tableau US02.
@@ -264,18 +270,22 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Route `/dev/import` (T07) : peut être retirée quand la mesure US01 sur appareil sera faite.
 - US03 : mesurer sur Galaxy S8+ une recherche sur 10 000 chaînes (objectif : moins de 50 ms, ADR 0016).
 - US15 : ajouter Réglages à `mainActions` (`lib/app/main_shell.dart`) ; boutons icône de la barre PC et des en-têtes mobiles (Rechercher y est depuis US16).
-- US04 et US16 : section Programmes de la Recherche (en cours et à venir, badge DIRECT, horaires), puis chips Tout, Chaînes, Programmes ; programme en cours et progression sous les chaînes trouvées.
 - v1.2 et US16 : section Films et séries de la Recherche (affiches), chips Films et Séries.
 - Recherche TV (TV-13, jalon 4) : clavier `VTvKeyboard`, résultats en cartes `VMediaCard` et `VPoster`.
-- US04 et US14 : image du programme dans le hero et la carte vedette (texte `on-media`, voiles), programme en cours, temps restant, bouton Guide du hero ; progression et heure de fin dans `VChannelTile`.
-- Hero sans image ni logo : le haut du hero reste vide sur `surface-1`. À revoir avec l'image d'US04, ou avec un visuel de remplacement si la charte en prévoit un.
+- Hero sans image ni logo : le haut du hero reste vide sur `surface-1` (chaîne sans guide, ou programme sans `<icon>`). Visuel de remplacement si la charte en prévoit un.
 - Accueil TV (jalon 4) : hero sur tout l'écran, une seule rangée qui dépasse en bas, pilule visible seulement en haut de l'accueil, rangées calées sur l'élément focalisé.
 - US15 : bouton Réglages dans la barre de l'écran Bienvenue PC (PC-01), via `mainActions`.
 - US09 : écran Bienvenue TV (TV-01, jumelage) ; route à ajouter aux routes ouvertes sans source (`redirectForSources`, ADR 0018).
 - US15 : intercaler l'écran Réglages entre le bouton icône (aujourd'hui « Sources ») et l'écran Sources : libellé « Réglages », fil d'Ariane de PC-03, retour « Réglages » de MO-03 (ADR 0020).
-- US04 : méta « Guide : … » et progression « Mise à jour du guide… » de PC-03.
-- US04 : `get_short_epg` (programme en cours d'une chaîne Xtream sans attendre le guide complet), non utilisé par US05 (ADR 0024).
-- US04 : brancher `DriftEpgImporter` sur l'EPG public (`source_id` NULL) et sur l'`url-tvg` des M3U ; purge RG5 au lancement (aujourd'hui après chaque import de guide).
+- `get_short_epg` (programme en cours d'une chaîne Xtream sans attendre le guide complet) : non utilisé par US05 ni US04 (ADR 0024, 0025).
+- US04 : mesurer à la main, en mode profile sur Galaxy S8+, l'ouverture du Guide sur une journée en cache (objectif : moins de 1 s), avec un vrai guide de plusieurs centaines de chaînes.
+- Guide par défaut : mesurer sur Galaxy S8+ la durée de la mise à jour (fichier de 1,8 Go décompressé, 1 min 33 s sur PC) et l'effet sur la batterie ; mise à jour app fermée (`workmanager`, Android) si le besoin se confirme.
+- Guide par défaut : une source rafraîchie qui apporte de nouvelles chaînes attend la mise à jour quotidienne suivante pour leurs programmes (seul l'ajout d'une source force une relecture).
+- Guide local sur Android et iOS : vérifier sur appareil si le sélecteur du système copie le fichier dans le cache de l'app avant de le donner (place prise par un guide de plus de 1 Go) et la durée de lecture d'un tel guide sur Galaxy S8+.
+- Guide local : rappeler qu'il faut le choisir de nouveau (il n'est jamais relu) ; un guide `.xml.gz` est bien plus léger à garder et à lire qu'un `.xml`.
+- Recherche : un programme à venir ouvre le Guide sur aujourd'hui à l'heure courante ; l'ouvrir sur le jour et l'heure du programme, programme sélectionné.
+- Sources : pendant l'import du guide Xtream, la barre « Mise à jour du guide… » montre l'avancement global de l'import, pas celui du guide seul.
+- Guide TV (TV-06, jalon 4) : aperçu du programme focalisé, 2 h × 6 chaînes, tailles `.v-tv`.
 - v1.2 : compteurs films et séries de la ligne d'une source Xtream (PC-03).
 - Essai à la main de US05 contre un vrai compte Xtream (catalogue de plusieurs milliers de chaînes, guide de plusieurs dizaines de Mo) sur Galaxy S8+ : durée et mémoire de l'import du guide.
 - Écran Sources TV (TV-03, jalon 4) : liste et panneau de détail (« Rafraîchir maintenant », « Source active », « Supprimer la source »), tailles `.v-tv` de la ligne et de l'interrupteur.

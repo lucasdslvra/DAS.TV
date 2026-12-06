@@ -21,7 +21,7 @@ En tant qu'utilisateur, je veux chercher au même endroit une chaîne, un progra
 - [x] Un résultat lance la chaîne ; le zapping parcourt alors la liste des résultats (US02).
 - [x] Aucun résultat : état vide explicite.
 - [x] Au MVP, seuls les onglets disponibles s'affichent : sans Programmes ni Films et séries, l'écran n'a pas d'onglets.
-- [ ] *(v1.1, avec US04)* Les programmes en cours et à venir apparaissent dans l'onglet Programmes.
+- [x] *(v1.1, avec US04)* Les programmes en cours et à venir apparaissent dans l'onglet Programmes. *(Fait avec US04, le 06/12/2026 : chips Tout, Chaînes, Programmes dès qu'une source a un guide.)*
 - [ ] *(v1.2, avec US06 et US07)* Les films et séries apparaissent dans l'onglet Films et séries.
 
 ## Règles de gestion
