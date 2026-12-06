@@ -1,6 +1,6 @@
 # US15 — Régler l'application
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
 
 > **US ajoutée (validée le 30/11/2026).** L'écran Réglages fait partie des 6 écrans du MVP, sans US. Écart validé : ajout de trois réglages présents dans les maquettes mais absents de la spec (thème « Système », langue audio préférée, rapports de plantage).
 
@@ -17,15 +17,15 @@ En tant qu'utilisateur, je veux adapter l'app à mon fournisseur et à mes préf
 
 ## Critères d'acceptation
 
-- [ ] User-Agent (« PhoneTv/<version> » par défaut) et Referer (vide par défaut) s'appliquent à toute source et chaîne qui n'en définit pas.
-- [ ] La mémoire tampon se règle à 1, 3 (défaut), 5 ou 10 s et s'applique à la lecture suivante.
-- [ ] Le thème Sombre (défaut), Clair ou Système s'applique immédiatement et persiste ; sur TV, seul le thème sombre existe et le réglage est masqué.
-- [ ] La langue Système (défaut, repli en français), Français ou English s'applique immédiatement et persiste.
-- [ ] La langue audio préférée (Langue de l'app par défaut, ou une langue de la liste) sélectionne la piste correspondante au démarrage de la lecture si le flux la propose.
-- [ ] « Vider le cache » supprime les logos et affiches en cache disque sans toucher aux sources, favoris et historique, et affiche la place libérée.
-- [ ] « Rapports de plantage » est désactivé par défaut. Activé, il garde localement les 5 derniers rapports (secrets masqués) que l'on peut voir, copier, ou signaler sur GitHub dans un ticket pré-rempli envoyé par l'utilisateur. L'app n'envoie rien d'elle-même.
-- [ ] « À propos » affiche la version, « PhoneTv ne fournit aucun contenu. » et ouvre l'écran des licences open source.
-- [ ] L'écran des licences liste aussi les bibliothèques natives, que `showLicensePage` ne voit pas : mpv (LGPL-2.1), FFmpeg (LGPL-3.0) et leurs dépendances (libass, freetype, fribidi, harfbuzz, libpng, uchardet, mbedtls, dav1d, libxml2), enregistrées dans `LicenseRegistry` ([ADR 0010](../adr/0010-licence-du-projet.md)).
+- [x] User-Agent (« PhoneTv/<version> » par défaut) et Referer (vide par défaut) s'appliquent à toute source et chaîne qui n'en définit pas.
+- [x] La mémoire tampon se règle à 1, 3 (défaut), 5 ou 10 s et s'applique à la lecture suivante.
+- [x] Le thème Sombre (défaut), Clair ou Système s'applique immédiatement et persiste ; sur TV, seul le thème sombre existe et le réglage est masqué.
+- [x] La langue Système (défaut, repli en français), Français ou English s'applique immédiatement et persiste.
+- [x] La langue audio préférée (Langue de l'app par défaut, ou une langue de la liste) sélectionne la piste correspondante au démarrage de la lecture si le flux la propose.
+- [x] « Vider le cache » supprime les logos et affiches en cache disque sans toucher aux sources, favoris et historique, et affiche la place libérée.
+- [x] « Rapports de plantage » est désactivé par défaut. Activé, il garde localement les 5 derniers rapports (secrets masqués) que l'on peut voir, copier, ou signaler sur GitHub dans un ticket pré-rempli envoyé par l'utilisateur. L'app n'envoie rien d'elle-même.
+- [x] « À propos » affiche la version, « PhoneTv ne fournit aucun contenu. » et ouvre l'écran des licences open source.
+- [x] L'écran des licences liste aussi les bibliothèques natives, que `showLicensePage` ne voit pas : mpv (LGPL-2.1), FFmpeg (LGPL-3.0) et leurs dépendances (libass, freetype, fribidi, harfbuzz, libpng, uchardet, mbedtls, dav1d, libxml2), enregistrées dans `LicenseRegistry` ([ADR 0010](../adr/0010-licence-du-projet.md)).
 
 ## Règles de gestion
 
