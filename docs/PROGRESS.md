@@ -65,8 +65,8 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
 | [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | Terminé | `feat/us03-retrouver-mes-chaines` | Clôturé le 06/12/2026 ; ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
 | [US16](us/US16-recherche-globale.md) | Recherche globale | En revue | `feat/us16-recherche-globale` (non poussée) | ADR 0019 ; chaînes seulement au MVP, sans onglets ; schéma v3 (table FTS5 retirée) ; source affichée dès deux sources actives ; partie trouvée mise en évidence (Recherche et Direct) |
-| [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | En revue | `feat/us11-gerer-mes-sources` (non poussée) | ADR 0020 ; écran Sources (PC-03, MO-03), Modifier, VToggle, VDialog, `VSourceCard.row`, `VOptionsPanel.menu` ; rafraîchissement au lancement (RG4) dans une file unique ; accès par le bouton icône Réglages, libellé « Sources », jusqu'à US15 |
-| [US15](us/US15-reglages.md) | Régler l'application | À faire | | US ajoutée |
+| [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | Terminé | `feat/us11-gerer-mes-sources` | Clôturé le 06/12/2026 ; ADR 0020 ; écran Sources (PC-03, MO-03), Modifier, VToggle, VDialog, `VSourceCard.row`, `VOptionsPanel.menu` ; rafraîchissement au lancement (RG4) dans une file unique ; accès par le bouton icône Réglages, libellé « Sources », jusqu'à US15 |
+| [US15](us/US15-reglages.md) | Régler l'application | En revue | `feat/us15-reglages` (non poussée) | ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | À valider | | Emplacement de l'affichage à décider |
 | [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À valider | | Version à décider |
 | [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | À faire | | Nécessaire à la porte |
@@ -162,7 +162,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Démarrage | — | Accueil dès qu'une source existe, sinon écran provisoire (US13) ; outils de développement sur `/dev` | US14, ADR 0017 |
 | Textes de l'écran Bienvenue | « Bienvenue sur PhoneTv » ; PC-01 parle du compte, du guide et des films | « Bienvenue sur dastv » ; « Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes. » jusqu'aux v1.1 et v1.2 | US13 |
 | Mention « aucun contenu » | PC-01 : « PhoneTv est un lecteur : l'application ne fournit aucun contenu et n'en suggère aucun. » | « dastv ne fournit aucun contenu. » sur PC comme sur mobile | US13 |
-| Barre de l'écran Bienvenue PC | Logo et bouton Réglages | Logo seul jusqu'à US15 | US13 |
+| Barre de l'écran Bienvenue PC | Logo et bouton Réglages | Logo seul jusqu'à US15 ; depuis US15, bouton Réglages (aussi sur mobile), sans le groupe Contenu tant qu'aucune source n'existe | US13, US15 |
 | « Fichier local » | Lien vers le formulaire d'ajout | Formulaire ouvert sur l'onglet Fichier ; après le premier import, l'Accueil (depuis Direct, toujours Direct) | US13, ADR 0018 |
 | Démarrage (remplace la ligne précédente) | — | Redirection go_router : écran Bienvenue sans source, Accueil dès la première, retour à l'écran Bienvenue quand la dernière est supprimée | US13, ADR 0018 |
 | Recherche de chaînes (US16) | « FTS5 sur `channels.nom` » | `LIKE` sur `nom_normalise`, comme Direct ; table `channels_fts` et ses triggers retirés (migration 2 → 3) | US16, ADR 0019 |
@@ -170,7 +170,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Bouton Rechercher (remplace en partie la ligne « Boutons Rechercher et Réglages ») | Barre du haut et en-têtes mobiles | Barre PC et en-tête mobile de l'Accueil ; ni dans l'en-tête mobile de Direct (son propre champ, MO-05) ni sur l'écran Bienvenue | US16, ADR 0019 |
 | Recherche avant le 2e caractère | — | Rien sous le champ ; texte indicatif « Rechercher une chaîne » | US16 |
 | Mise en évidence du terme cherché | Maquettes Recherche seulement | Aussi dans la recherche de Direct | US16 |
-| Accès à l'écran Sources | Sous Réglages (PC-03 : fil d'Ariane « Réglages » ; MO-03 : retour « Réglages ») | Jusqu'à US15 : bouton icône Réglages, libellé « Sources », dans la barre PC et les en-têtes mobiles de l'Accueil et de Direct, qui ouvre Sources ; pas de fil d'Ariane ; retour « Retour » sur mobile ; absent de l'écran Bienvenue | US11, ADR 0020 |
+| Accès à l'écran Sources | Sous Réglages (PC-03 : fil d'Ariane « Réglages » ; MO-03 : retour « Réglages ») | Fin avec US15 : Réglages › Contenu › Sources ; retour par un bouton rond « Retour » (voir « Boutons retour »). Avant US15 : bouton icône Réglages, libellé « Sources », dans la barre PC et les en-têtes mobiles de l'Accueil et de Direct, qui ouvre Sources ; pas de fil d'Ariane ; retour « Retour » sur mobile ; absent de l'écran Bienvenue | US11, ADR 0020 |
 | Rafraîchir sur mobile | MO-03 : « Balayez une source vers la gauche pour la modifier ou la supprimer » | Le balayage montre Rafraîchir, Modifier et Supprimer, aussi déclarées en actions d'accessibilité | US11 |
 | Bouton « Plus » (PC-03) | Contenu non décrit | Menu Modifier, Supprimer : `VOptionsPanel.menu`, variante d'actions du panneau d'options, aux couleurs du thème | US11, ADR 0020 |
 | Enregistrer « Modifier » | — | URL ou en-têtes changés : la source se rafraîchit aussitôt ; nom effacé = nom actuel gardé ; fichier local : pas d'URL à modifier (« Rafraîchir » redemande le fichier) | US11, ADR 0020 |
@@ -183,6 +183,17 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Ligne source à 200 % | — | À partir de 150 % de texte, interrupteur, « Plus » et action passent sous le nom | US11 |
 | Icône d'une source | PC-03 : fichier et lien sans règle | Lien : playlist en ligne ; fichier : fichier local ; serveur : Xtream | US11 |
 | Retour après un ajout | Direct après l'import (US01) | Retour à l'écran d'où l'ajout a été ouvert (Direct ou Sources) | US11 |
+| Retour des Réglages sur mobile | MO-14 : « Accueil » | Bouton rond « Retour » : les Réglages s'ouvrent aussi depuis Direct et l'écran Bienvenue | US15 |
+| Boutons retour | Liens texte : fil d'Ariane « Réglages » (PC-03), « Réglages » (MO-03), « Accueil » (MO-14), « Retour » (PC-02, Modifier) | Partout un bouton icône rond plein, chevron gauche, libellé d'accessibilité « Retour », plus pratique (décision du 06/12/2026) : Réglages, Sources, rapports de plantage, Ajouter et Modifier une source sur PC, outils de développement. Les formulaires mobiles gardent « Annuler », qui annule la saisie | US15, ADR 0021 |
+| Lignes des Réglages d'autres US | PC-14 et MO-14 : Guide, Préfixes films et séries, Épisode suivant, Limite du cache, Rechercher une mise à jour | Masquées jusqu'à leur US (US04, US06, US07, US17) | US15 |
+| Cache des images (PC-14) | « 312 Mo sur 500 Mo » et jauge | Taille seule, sans jauge, tant que la limite n'existe pas (US06) | US15, ADR 0021 |
+| Réglages sur mobile | MO-14 sans langue audio ni licences | « Langue audio préférée » (Lecture) et groupe « À propos » avec « Licences open source », exigés par les critères ; mention « dastv 1.0.0 · ne fournit aucun contenu. » sous ce groupe | US15 |
+| Sous-titre de Sources (PC-14) | « Playlists M3U et comptes Xtream » | « Playlists M3U » jusqu'à US05 | US15 |
+| Choix d'un réglage | Lignes à chevron, détail non dessiné | Dialogue (feuille sur mobile) : liste à coche, « Annuler » ; en-têtes dans deux champs, « Enregistrer » | US15 |
+| User-Agent et Referer (PC-14) | Deux lignes | Les deux ouvrent le même dialogue (focus sur le champ de la ligne) ; champ vidé = défaut | US15, ADR 0021 |
+| Rapports de plantage | Interrupteur seul (PC-14, MO-14) ; ADR 0005 : « Voir », « Copier », « Signaler sur GitHub » | Une fois activé, ligne « Voir les rapports » vers un écran sans maquette (liste, puis dialogue Signaler sur GitHub / Copier / Fermer) ; désactiver efface les rapports ; sous-titre « Désactivés par défaut. Gardés sur cet appareil, rien n'est envoyé. » | US15, ADR 0005, ADR 0021 |
+| Langues audio proposées | — | Langue de l'app, puis français, anglais, allemand, espagnol, italien, portugais, néerlandais, arabe, turc, polonais (noms dans leur langue) | US15 |
+| Thème à 200 % (PC) | — | Le contrôle segmenté passe sous le libellé, réduit s'il dépasse la ligne | US15 |
 
 ## À traiter
 
@@ -197,6 +208,8 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
 - Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
 - Questions ouvertes de la spec : IPA iOS dès la v1.0 ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
+- Réglages TV à deux volets (charte, TV-14) : jalon 4 ; US15 reprend la mise en page PC sans le thème.
+- Limite du cache des images et jauge « 312 Mo sur 500 Mo » (PC-14) : avec US06.
 - Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
 - RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
 - Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).
