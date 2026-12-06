@@ -14,7 +14,7 @@ Tâche technique : publier automatiquement les binaires des 4 plateformes sur Gi
 - [ ] Android (ubuntu-latest) : APK par ABI et AAB, signés avec un keystore stocké en secret GitHub (base64).
 - [ ] Windows (windows-latest) : installeur Inno Setup et ZIP portable, sans signature. Inno Setup plutôt que MSIX, qui exige un certificat pour s'installer.
 - [ ] Linux (ubuntu-latest) : AppImage et tar.gz, avec sommes SHA-256 publiées.
-- [ ] iOS (macos-latest) : IPA non signée (`--no-codesign`, dossier `Payload` zippé) [dès la v1.0 ? question ouverte de la spec].
+- [ ] iOS (macos-latest) : IPA non signée (`--no-codesign`, dossier `Payload` zippé), dès la v1.0 (décision du 06/12/2026).
 - [ ] Aucun secret n'apparaît dans les journaux du workflow.
 - [ ] Chaque release joint un fichier de mentions tierces : textes LGPL-2.1 (mpv) et LGPL-3.0 (FFmpeg), mentions des dépendances natives, liens vers les sources exactes des binaires libmpv (`libmpv-android-video-build` v1.1.7, `libmpv-darwin-build` v0.6.0, `libmpv-win32-video-build` 2023-09-24) ([ADR 0010](../adr/0010-licence-du-projet.md)).
 - [ ] Si l'AppImage embarque la libmpv d'Ubuntu (compilée en GPL), elle joint le texte GPL-2.0 et le lien vers les sources de mpv et FFmpeg de la version embarquée ; sinon, elle embarque une libmpv compilée avec `-Dgpl=false`.
