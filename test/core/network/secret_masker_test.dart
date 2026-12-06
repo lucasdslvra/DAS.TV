@@ -162,4 +162,33 @@ void main() {
       expect(maskSecrets(text), text);
     });
   });
+
+  group('maskSecrets, textes longs', () {
+    test('temps linéaire : 200 000 caractères sans URL en moins d\'1 s', () {
+      final watch = Stopwatch()..start();
+      for (final text in [
+        'Bad state: ${'x' * 200000}',
+        'a.b+c-' * 40000,
+        'http://h.example.test/${'.' * 100000}x',
+      ]) {
+        maskSecrets(text);
+      }
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
+    test('URL collée à une longue suite de lettres : masquée quand même', () {
+      final masked = maskSecrets(
+        '${'x' * 50000}http://jdupont:s3cr3t@fournisseur.example.test/1.ts',
+      );
+      expect(masked, isNot(contains('s3cr3t')));
+      expect(masked, isNot(contains('jdupont')));
+    });
+
+    test('ponctuation finale gardée hors de l\'URL', () {
+      expect(
+        maskSecrets('voir http://h.example.test/live/u/p/1.ts?!). Fin'),
+        'voir http://h.example.test/…?!). Fin',
+      );
+    });
+  });
 }
