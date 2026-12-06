@@ -69,7 +69,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US15](us/US15-reglages.md) | Régler l'application | Terminé | `feat/us15-reglages` | Clôturé le 06/12/2026 ; ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | En revue | `feat/us12-chaines-recentes` (non poussée) | Rangée « Récemment regardées » sur l'Accueil, sous Favoris ; `HistoryRepository.watchRecent()` ; aucun composant nouveau, pas de migration ; pas de chip « Récents » dans Direct |
 | [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À faire | | Validée le 06/12/2026 pour la v1.0 : au démarrage au plus une fois par jour et depuis Réglages, page de la release sur toutes les plateformes ; après T05, avant le tag `v1.0.0` |
-| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | En revue | `feat/t05-release-github` (non poussée) | ADR 0022 ; AppImage sur Ubuntu 22.04 avec la libmpv d'Ubuntu (GPL, sources jointes), tar.gz sur 24.04 (`libmpv.so.2` du système) ; relevé de licence automatisé ; icône de l'app (logo `VBrand`, `tool/gen_icons.dart`) ; essai `v1.0.0-rc1` : Windows, tar.gz et iOS réussis, Android (Java 17) et AppImage (dépôts tiers du runner) corrigés, à relancer avec `v1.0.0-rc2` |
+| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | En revue | `feat/t05-release-github`, `fix/t05-release`, `fix/t05-sans-appimage` | ADR 0022 ; icône de l'app (logo `VBrand`, `tool/gen_icons.dart`) ; relevé de licence automatisé ; tar.gz Linux sur Ubuntu 24.04 ; AppImage mise de côté (`appimage.yml`, lancé à la main) ; `v1.0.0-rc2` : Android, Windows, tar.gz et iOS réussis ; à publier avec `v1.0.0-rc3` |
 
 ### Ordre jusqu'à la v1.0
 
@@ -213,6 +213,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Version d'une release | — | Le tag `vX.Y.Z[-suffixe]` doit porter la version de `pubspec.yaml`, sinon le workflow s'arrête ; le numéro de build vient de `pubspec.yaml`, à augmenter avant chaque tag | T05, ADR 0022 |
 | Installeur Windows | Inno Setup ou MSIX | Inno Setup, par utilisateur sans droits administrateur (« pour tous » au choix) ; runtime Visual C++ copié à côté de l'exe | T05, ADR 0022 |
 | Icône de l'application | Absente de la spec et de la charte | Logo `VBrand` (pastille `inverse-bg`, icône lecture `inverse-text`) sur le fond `bg` sombre, sur les 4 plateformes ; générée par `tool/gen_icons.dart` depuis `tokens.json` (décision du 06/12/2026, intégrée à T05) | T05, ADR 0022 |
+| AppImage (remplace en partie la ligne « Paquets Linux ») | AppImage + tar.gz | La v1.0 sort avec le tar.gz seul sous Linux (Ubuntu 24.04+, Debian 13+, Fedora) ; AppImage mise de côté (décision du 06/12/2026), job dans `appimage.yml` lancé à la main. Ubuntu 22.04 n'a pas de paquet dastv d'ici là | T05, ADR 0022 |
 
 ## À traiter
 
@@ -228,6 +229,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - `ci.yml` et `ios-prototype.yml` : passer aux versions actuelles des actions (`checkout@v7`, `setup-java@v6`, `upload-artifact@v7`) et à Java 21, comme `release.yml` (T05).
 - Écran de lancement Android : encore celui de Flutter (fond blanc en thème clair du système, noir en sombre), avant le fond `bg` de l'app. À aligner sur le thème Verre (T05 n'a traité que l'icône).
 - Release : lancer l'AppImage dans la CI (smoke test sous `xvfb-run`) si cela reste fiable sans GPU (T05).
+- **AppImage (T05), mise de côté le 06/12/2026** : la mettre au point avec `.github/workflows/appimage.yml` (Actions › AppImage (essai) › Run workflow), puis remettre le job dans `release.yml` et dans les `needs` de publish, les lignes AppImage des notes de release et du README, et retirer « not published yet » de `packaging/third_party_notices_header.txt`. Dernier échec : `jq` absent du conteneur pour `subosito/flutter-action` (ajouté depuis, non essayé).
 - AppImage (T05) : essayer sur un Ubuntu 22.04 de bureau neuf (libjack, libva-wayland présentes ?) ; l'essai du 06/12/2026 couvre Fedora 43 (lancement et lecture) et la résolution des bibliothèques sur Debian 13 et Ubuntu 24.04 (ADR 0022).
 - Archive des sources de l'AppImage : environ 500 Mo par release (option A). À réduire si besoin en retirant des dépendances de FFmpeg inutiles à dastv, ce qui demanderait une libmpv compilée par nos soins (option B).
 - Picture-in-picture et synchronisation multi-appareils : P2, plus tard.

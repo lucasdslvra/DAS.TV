@@ -13,7 +13,7 @@ Tâche technique : publier automatiquement les binaires des 4 plateformes sur Gi
 - [ ] `.github/workflows/release.yml` se déclenche sur un tag `v*` et lance des jobs parallèles, puis crée une GitHub Release qui regroupe les artefacts.
 - [x] Android (ubuntu-latest) : APK par ABI et AAB, signés avec un keystore stocké en secret GitHub (base64).
 - [ ] Windows (windows-latest) : installeur Inno Setup et ZIP portable, sans signature. Inno Setup plutôt que MSIX, qui exige un certificat pour s'installer.
-- [ ] Linux (ubuntu-latest) : AppImage et tar.gz, avec sommes SHA-256 publiées.
+- [ ] Linux (ubuntu-latest) : AppImage et tar.gz, avec sommes SHA-256 publiées. **AppImage mise de côté** (décision du 06/12/2026) : la v1.0 sort avec le tar.gz seul ; le job vit dans `.github/workflows/appimage.yml`, lancé à la main, en attendant d'être remis dans `release.yml`.
 - [ ] iOS (macos-latest) : IPA non signée (`--no-codesign`, dossier `Payload` zippé), dès la v1.0 (décision du 06/12/2026).
 - [ ] Aucun secret n'apparaît dans les journaux du workflow.
 - [x] Chaque release joint un fichier de mentions tierces : textes LGPL-2.1 (mpv) et LGPL-3.0 (FFmpeg), mentions des dépendances natives, liens vers les sources exactes des binaires libmpv (`libmpv-android-video-build` v1.1.7, `libmpv-darwin-build` v0.6.0, `libmpv-win32-video-build` 2023-09-24) ([ADR 0010](../adr/0010-licence-du-projet.md)).
@@ -73,11 +73,15 @@ Run 47663608245 : `check`, Windows, tar.gz et iOS réussis. Deux échecs, corrig
 - Android : le lint des builds release plante sous Java 17 (`List.removeLast`, API de Java 21). Le job passe à Java 21.
 - AppImage : 404 sur Launchpad en cherchant les sources d'une bibliothèque embarquée. Le runner `ubuntu-22.04` a des dépôts tiers (PPA) ; l'AppImage se construit maintenant dans un conteneur `ubuntu:22.04` propre, comme l'essai local. `collect_sources.sh` nomme désormais le paquet en cause.
 
+### Deuxième essai : `v1.0.0-rc2` (06/12/2026)
+
+Run 47666574743 : Android (Java 21), Windows, tar.gz et iOS réussis. AppImage en échec : `subosito/flutter-action` demande `jq`, absent du conteneur `ubuntu:22.04`. Aucune release créée, puisque la publication attendait tous les jobs. L'AppImage est mise de côté (décision du 06/12/2026) : retirée de `release.yml`, déplacée dans `appimage.yml` (lancé à la main, `jq` ajouté) ; notes de release et README sans AppImage.
+
 ### Essai sur la prérelease
 
 1. Mettre à jour `version:` dans `pubspec.yaml` si besoin (le tag doit porter la même version : `1.0.0` pour `v1.0.0-rc1`).
 2. Optionnel : lancer le workflow « Release » à la main (onglet Actions, *Run workflow*) : tout se construit, rien n'est publié.
-3. `git tag v1.0.0-rc2 && git push origin v1.0.0-rc2` (`v1.0.0-rc1` pointe sur la version d'avant les corrections).
-4. Vérifier la release, marquée prerelease : 3 APK, AAB, installeur et ZIP Windows, AppImage, tar.gz, archive des sources, IPA, `THIRD_PARTY_NOTICES.txt`, `SHA256SUMS.txt` ; le résumé du job « publish » (relevé de licence) et celui du job « android » (empreinte SHA-256 du certificat).
-5. Installer : APK sur un téléphone, installeur Windows, AppImage et tar.gz sous Linux, IPA par AltStore.
+3. `git tag v1.0.0-rc3 && git push origin v1.0.0-rc3` (`v1.0.0-rc1` et `rc2` pointent sur des versions d'avant les corrections).
+4. Vérifier la release, marquée prerelease : 3 APK, AAB, installeur et ZIP Windows, tar.gz, IPA, `THIRD_PARTY_NOTICES.txt`, `SHA256SUMS.txt` ; le résumé du job « publish » (relevé de licence) et celui du job « android » (empreinte SHA-256 du certificat).
+5. Installer : APK sur un téléphone, installeur Windows, tar.gz sous Linux, IPA par AltStore.
 6. Cocher les critères restants.
