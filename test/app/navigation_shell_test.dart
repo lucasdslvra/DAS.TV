@@ -1,0 +1,178 @@
+import 'package:dastv/app/app.dart';
+import 'package:dastv/app/router.dart';
+import 'package:dastv/core/design/widgets/v_chips.dart';
+import 'package:dastv/core/design/widgets/v_nav_pill.dart';
+import 'package:dastv/core/design/widgets/v_tab_bar.dart';
+import 'package:dastv/features/channels/presentation/channels_providers.dart';
+import 'package:dastv/features/channels/presentation/channels_screen.dart';
+import 'package:dastv/features/home/presentation/home_screen.dart';
+import 'package:dastv/features/player/presentation/live_player_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/design/verre_harness.dart';
+import '../features/channels/presentation/channels_harness.dart';
+import '../features/player/presentation/live_player_fakes.dart';
+import '../features/sources/presentation/sources_fakes.dart';
+import 'app_harness.dart';
+
+void main() {
+  setUpAll(loadInter);
+
+  late ScreenTestBed bed;
+
+  setUp(() => bed = ScreenTestBed());
+
+  Future<void> pumpApp(WidgetTester tester, {required Size size}) async {
+    setSurface(tester, size);
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      withProviders(
+        DastvApp(locale: const Locale('fr'), router: router),
+        sources: FakeSourceRepository(['Maison']),
+        overrides: [
+          ...bed.overrides,
+          channelRepositoryProvider.overrideWithValue(
+            FakeChannels(testPlaylist, bed.favorites),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  const desktop = Size(1440, 900);
+  const phone = Size(390, 844);
+
+  group('Navigation principale (US14)', () {
+    testWidgets('avec une source, l\'app s\'ouvre sur l\'Accueil', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: desktop);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('PC : la pilule n\'affiche qu\'Accueil et Direct', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: desktop);
+      final pill = tester.widget<VNavPill>(find.byType(VNavPill));
+      expect(pill.items, ['Accueil', 'Direct']);
+      expect(pill.selectedIndex, 0);
+      for (final hidden in ['Guide', 'Films', 'Séries', 'Vidéothèque']) {
+        expect(find.text(hidden), findsNothing);
+      }
+      expect(find.byType(VTabBar), findsNothing);
+      // Rechercher et Réglages attendent leur écran (US16, US15).
+      expect(find.bySemanticsLabel('Rechercher'), findsNothing);
+      expect(find.bySemanticsLabel('Réglages'), findsNothing);
+    });
+
+    testWidgets('PC : la pilule passe de l\'Accueil à Direct et retour', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VNavPill),
+          matching: find.text('Direct'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ChannelsScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+      final pill = tester.widget<VNavPill>(find.byType(VNavPill));
+      expect(pill.selectedIndex, 1);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VNavPill),
+          matching: find.text('Accueil'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('mobile : la barre d\'onglets n\'affiche qu\'Accueil et '
+        'Direct', (tester) async {
+      await pumpApp(tester, size: phone);
+      final bar = tester.widget<VTabBar>(find.byType(VTabBar));
+      expect(bar.items.map((item) => item.label), ['Accueil', 'Direct']);
+      expect(bar.selectedIndex, 0);
+      expect(find.byType(VNavPill), findsNothing);
+      for (final hidden in ['Guide', 'Vidéothèque']) {
+        expect(find.text(hidden), findsNothing);
+      }
+      expect(find.bySemanticsLabel('Rechercher'), findsNothing);
+      expect(find.bySemanticsLabel('Réglages'), findsNothing);
+      // Libellés stylés : pas le texte souligné de secours de Flutter.
+      for (final label in tester.widgetList<RichText>(
+        find.descendant(
+          of: find.byType(VTabBar),
+          matching: find.byType(RichText),
+        ),
+      )) {
+        expect(label.text.style?.decoration, isNot(TextDecoration.underline));
+      }
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VTabBar),
+          matching: find.text('Direct'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ChannelsScreen), findsOneWidget);
+      expect(tester.widget<VTabBar>(find.byType(VTabBar)).selectedIndex, 1);
+    });
+
+    testWidgets('mobile : retour depuis Direct revient à l\'Accueil', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: phone);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VTabBar),
+          matching: find.text('Direct'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('« Tout voir » ouvre Direct sur l\'onglet Favoris', (
+      tester,
+    ) async {
+      await bed.favorites.add(testPlaylist[1].key, at: DateTime.utc(2026));
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.text('Tout voir'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChannelsScreen), findsOneWidget);
+      final chips = tester.widget<VChips>(find.byType(VChips));
+      expect(chips.labels[chips.selectedIndex], 'Favoris');
+    });
+
+    testWidgets('le lecteur s\'ouvre sans barre d\'onglets', (tester) async {
+      bed.history.lastWatched = testPlaylist[0];
+      // Téléphone en paysage : le lecteur mobile force ce sens.
+      await pumpApp(tester, size: const Size(844, 390));
+      expect(find.byType(VTabBar), findsOneWidget);
+      await tester.tap(find.text('Canal Nord HD').first);
+      // Le lecteur s'ouvre (indicateur de chargement animé : pas de
+      // pumpAndSettle).
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(LivePlayerScreen), findsOneWidget);
+      expect(find.byType(VTabBar), findsNothing);
+    });
+
+    test('routes de la navigation', () {
+      expect(AppRoutes.home, '/home');
+      expect(AppRoutes.liveFavorites, '/live?tab=favorites');
+    });
+  });
+}

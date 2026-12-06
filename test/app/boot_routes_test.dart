@@ -1,13 +1,16 @@
 import 'package:dastv/app/app.dart';
+import 'package:dastv/app/boot_screen.dart';
 import 'package:dastv/app/router.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/channels/domain/channel_repository.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/channels/presentation/channels_screen.dart';
+import 'package:dastv/features/home/presentation/home_screen.dart';
 import 'package:dastv/features/sources/presentation/add_source_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/player/presentation/live_player_fakes.dart';
 import '../features/sources/presentation/sources_fakes.dart';
 import 'app_harness.dart';
 
@@ -34,6 +37,8 @@ void main() {
         overrides: [
           channelRepositoryProvider.overrideWithValue(_NoChannels()),
           channelLogoImageProvider.overrideWithValue((_) => null),
+          historyRepositoryProvider.overrideWithValue(FakeHistory()),
+          favoritesRepositoryProvider.overrideWithValue(FakeFavorites()),
         ],
       ),
     );
@@ -51,13 +56,26 @@ void main() {
       expect(find.byType(AddSourceScreen), findsOneWidget);
     });
 
-    testWidgets('avec une source : « Voir les chaînes » ouvre Direct', (
+    testWidgets('avec une source : l\'app s\'ouvre sur l\'Accueil (US14)', (
       tester,
     ) async {
       await pumpApp(tester, hasSources: true);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(BootScreen), findsNothing);
+      // Accueil sans chaîne récente ni favori : « Voir les chaînes ».
       await tester.tap(find.text('Voir les chaînes'));
       await tester.pumpAndSettle();
       expect(find.byType(ChannelsScreen), findsOneWidget);
+    });
+
+    testWidgets('outils de développement : l\'écran provisoire reste', (
+      tester,
+    ) async {
+      await pumpApp(tester, hasSources: true);
+      await tester.tap(find.bySemanticsLabel('Outils de développement'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BootScreen), findsOneWidget);
+      expect(find.text('Galerie de composants'), findsOneWidget);
     });
 
     test('routes d\'ajout et de liste', () {

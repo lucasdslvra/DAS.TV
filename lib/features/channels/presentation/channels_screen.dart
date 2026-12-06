@@ -58,14 +58,31 @@ const Duration _searchDebounce = Duration(milliseconds: 150);
 ///   un clic ouvre le plein écran.
 ///
 /// Hors aperçu, la lecture s'arrête à la fermeture du lecteur.
+///
+/// Navigation (US14) : barre du haut sur PC ([topBar], PC-05), boutons
+/// icône de l'en-tête sur mobile ([headerActions]) ; la barre d'onglets
+/// mobile est posée par le shell.
 class ChannelsScreen extends ConsumerStatefulWidget {
   const ChannelsScreen({
     super.key,
     required this.onAddSource,
     required this.onOpenPlayer,
+    this.initialFilter = const AllChannels(),
+    this.topBar,
+    this.headerActions = const [],
   });
 
   final VoidCallback onAddSource;
+
+  /// Chip choisi à l'ouverture : « Toutes », ou « Favoris » depuis le lien
+  /// « Tout voir » de l'Accueil.
+  final ChannelFilter initialFilter;
+
+  /// Barre de navigation PC, au-dessus de la liste.
+  final Widget? topBar;
+
+  /// Boutons icône de l'en-tête mobile, après « Ajouter une source ».
+  final List<Widget> headerActions;
 
   /// Ouvre le lecteur plein écran ; se termine à sa fermeture.
   final Future<void> Function() onOpenPlayer;
@@ -75,7 +92,7 @@ class ChannelsScreen extends ConsumerStatefulWidget {
 }
 
 class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
-  ChannelFilter _filter = const AllChannels();
+  late ChannelFilter _filter = widget.initialFilter;
   late final LivePlayerController _player;
 
   final _search = TextEditingController();
@@ -198,7 +215,7 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
           children: [
             VMobileHeader(
               title: l10n.navLive,
-              actions: [addButton],
+              actions: [addButton, ...widget.headerActions],
               bottom: [searchField, chips],
             ),
             SizedBox(height: verre.space.s2),
@@ -214,77 +231,85 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
     }
 
     final count = ref.watch(channelCountProvider).value;
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            verre.space.s12,
-            verre.space.s10,
-            verre.space.s12,
-            0,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final available = constraints.maxWidth;
-              final gap = verre.space.s10;
-              final preview =
-                  available >= _desktopListMinWidth + gap + _previewMinWidth;
-              _previewShown = preview;
-              final listWidth = preview
-                  ? (available - gap - _previewMinWidth).clamp(
-                      _desktopListMinWidth,
-                      _desktopListMaxWidth,
-                    )
-                  : _desktopListMaxWidth;
-              final column = Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(l10n.navLive, style: verre.text.title2),
+    final topBar = widget.topBar;
+    final body = SafeArea(
+      top: topBar == null,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          verre.space.s12,
+          verre.space.s10,
+          verre.space.s12,
+          0,
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final available = constraints.maxWidth;
+            final gap = verre.space.s10;
+            final preview =
+                available >= _desktopListMinWidth + gap + _previewMinWidth;
+            _previewShown = preview;
+            final listWidth = preview
+                ? (available - gap - _previewMinWidth).clamp(
+                    _desktopListMinWidth,
+                    _desktopListMaxWidth,
+                  )
+                : _desktopListMaxWidth;
+            final column = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(l10n.navLive, style: verre.text.title2),
+                      ),
+                    ),
+                    if (count != null)
+                      Text(
+                        l10n.channelsCount(count),
+                        style: verre.text.footnote.copyWith(
+                          color: verre.colors.textTertiary,
                         ),
                       ),
-                      if (count != null)
-                        Text(
-                          l10n.channelsCount(count),
-                          style: verre.text.footnote.copyWith(
-                            color: verre.colors.textTertiary,
-                          ),
-                        ),
-                      SizedBox(width: verre.space.s3),
-                      addButton,
-                    ],
-                  ),
-                  SizedBox(height: verre.space.s4),
-                  searchField,
-                  SizedBox(height: verre.space.s4),
-                  chips,
-                  SizedBox(height: verre.space.s4),
-                  Expanded(child: list(preview: preview)),
-                ],
-              );
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: listWidth),
-                    child: column,
-                  ),
-                  if (preview) ...[
-                    SizedBox(width: gap),
-                    Expanded(
-                      child: _LivePreview(onFullscreen: _openPlayerRoute),
-                    ),
+                    SizedBox(width: verre.space.s3),
+                    addButton,
                   ],
+                ),
+                SizedBox(height: verre.space.s4),
+                searchField,
+                SizedBox(height: verre.space.s4),
+                chips,
+                SizedBox(height: verre.space.s4),
+                Expanded(child: list(preview: preview)),
+              ],
+            );
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: listWidth),
+                  child: column,
+                ),
+                if (preview) ...[
+                  SizedBox(width: gap),
+                  Expanded(child: _LivePreview(onFullscreen: _openPlayerRoute)),
                 ],
-              );
-            },
-          ),
+              ],
+            );
+          },
         ),
+      ),
+    );
+    if (topBar == null) return Scaffold(body: body);
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          topBar,
+          Expanded(child: body),
+        ],
       ),
     );
   }
