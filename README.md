@@ -6,23 +6,26 @@ Lecteur IPTV gratuit et open source pour Android, iOS, Windows et Linux. Vous y 
 
 ## État du projet
 
-dastv est en développement. La v1.0 n'est pas encore publiée : aucun binaire n'est disponible pour l'instant. Pour l'essayer, compilez-le depuis les sources (voir plus bas).
+La v1.0 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android, iOS, Windows et Linux.
 
-Ce qui fonctionne déjà sur `main` :
+Ce que fait la v1.0 :
 
 - **Ajouter une playlist M3U** par URL ou depuis un fichier, avec un rapport d'import. Une playlist de 10 000 entrées s'importe en quelques secondes sans figer l'interface.
+- **Gérer plusieurs sources** : les activer ou les désactiver, les modifier, les rafraîchir (automatiquement au lancement après 24 h) ou les supprimer.
 - **Parcourir les chaînes** par groupe, avec les logos.
-- **Rechercher une chaîne** sans tenir compte des accents ni des majuscules.
+- **Rechercher une chaîne** dans toutes les sources, sans tenir compte des accents ni des majuscules.
 - **Ajouter des chaînes aux favoris** et les retrouver dans un onglet dédié.
 - **Regarder une chaîne** en plein écran, avec reconnexion automatique, zapping, choix des pistes audio et des sous-titres.
-- **Accueil** : dernière chaîne regardée et rangée des favoris.
+- **Accueil** : dernière chaîne regardée, favoris et chaînes récemment regardées.
+- **Réglages** : thème, langue, mémoire tampon, langue audio préférée, User-Agent et Referer par défaut, cache des images, rapports de plantage gardés sur l'appareil.
+- **Mises à jour** : l'app signale une nouvelle version publiée sur GitHub.
 - Thème « Verre » sombre et clair, en français et en anglais.
 
 Feuille de route :
 
 | Version | Contenu |
 | --- | --- |
-| v1.0 (MVP) | Plusieurs sources (activation, rafraîchissement, suppression), écran de bienvenue, recherche globale, réglages, publication sur GitHub Releases |
+| v1.0 (MVP), publiée | Plusieurs sources (activation, rafraîchissement, suppression), écran de bienvenue, recherche globale, réglages, publication sur GitHub Releases |
 | v1.1 | Guide des programmes (EPG), connexion Xtream Codes |
 | v1.2 | Films et séries, reprise de la lecture |
 | v2 | Android TV / Fire TV : navigation à la télécommande, ajout d'une source depuis le téléphone par QR code, démarrage sur la dernière chaîne |
@@ -32,16 +35,16 @@ L'avancement détaillé est suivi dans [docs/PROGRESS.md](docs/PROGRESS.md).
 ## Vie privée
 
 - Aucun compte, aucun serveur dastv, aucune télémétrie.
-- L'application ne contacte que votre fournisseur et GitHub (Releases et Pages).
+- L'application ne contacte que votre fournisseur et GitHub (Releases et Pages). Pour signaler une nouvelle version, elle interroge GitHub au plus une fois par jour, sans aucune donnée vous concernant.
 - Vos données restent sur votre appareil, dans une base SQLite locale.
 - Les identifiants Xtream (v1.1) iront dans le coffre sécurisé du système (Keystore, Keychain, Credential Manager, libsecret), jamais dans la base ni dans les journaux.
 - Les URL de flux contiennent souvent vos identifiants : dastv ne les écrit jamais en entier dans ses journaux ni dans ses messages d'erreur.
 
 ## Installation
 
-Les binaires seront publiés sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) à chaque version. C'est le seul canal de distribution : rien sur Google Play, l'App Store, F-Droid ni Flathub.
+Les binaires sont publiés sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) à chaque version. C'est le seul canal de distribution : rien sur Google Play, l'App Store, F-Droid ni Flathub.
 
-| Plateforme | Format prévu |
+| Plateforme | Format |
 | --- | --- |
 | Android 7+ | APK par architecture (`arm64-v8a` pour la plupart des téléphones), à installer en autorisant les sources inconnues ; [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions |
 | Windows 10+ | Installeur (sans droits administrateur) et ZIP portable, non signés : SmartScreen avertit au premier lancement |
