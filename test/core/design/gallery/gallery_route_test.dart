@@ -137,11 +137,13 @@ void main() {
       VerreTheme current() => tester.element(find.text('Couleurs')).verre;
       expect(current(), same(VerreTheme.dark));
 
-      await tester.tap(find.text('Clair'));
+      // Bascule de la barre de la galerie, au-dessus des exemples (le
+      // groupe de réglages a aussi « Sombre » et « Clair »).
+      await tester.tap(find.text('Clair').first);
       await tester.pumpAndSettle();
       expect(current(), same(VerreTheme.light));
 
-      await tester.tap(find.text('Sombre'));
+      await tester.tap(find.text('Sombre').first);
       await tester.pumpAndSettle();
       expect(current(), same(VerreTheme.dark));
     });

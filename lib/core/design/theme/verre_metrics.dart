@@ -493,6 +493,82 @@ abstract final class VerreMetrics {
     BoxShadow(color: Color(0x4D000000), offset: Offset(0, 2), blurRadius: 6),
   ];
 
+  // ---- Groupe de réglages (.v-group-title, .v-group, .v-group__row)
+  /// `.v-group-title` : 13/18 px en 600, capitales, 0.04em ; 16 px sur les
+  /// côtés, 8 px dessous.
+  static const FontWeight settingsTitleWeight = FontWeight.w600;
+  static const double settingsTitleLetterSpacingEm = 0.04;
+  static const EdgeInsets settingsTitlePadding = EdgeInsets.fromLTRB(
+    16,
+    0,
+    16,
+    8,
+  );
+
+  /// `.v-group__row` : 54 px au moins, 10 × 16 px de marge, 14 px entre les
+  /// éléments, texte de 16 px.
+  static const double settingsRowMinHeight = 54;
+  static const EdgeInsets settingsRowPadding = EdgeInsets.symmetric(
+    horizontal: 16,
+    vertical: 10,
+  );
+  static const double settingsRowGap = 14;
+  static const double settingsRowFontSize = 16;
+
+  /// `.v-group__label` : 2 px entre le libellé et le `small` (13 px).
+  static const double settingsLabelGap = 2;
+
+  /// `.v-group__value` : 15 px.
+  static const double settingsValueFontSize = 15;
+
+  /// `.v-group__icon` : carré de 32 px, coins de 9 px, fond `surface-2`.
+  static const double settingsIconBox = 32;
+  static const double settingsIconRadius = 9;
+
+  /// Survol d'une ligne cliquable (PC) : `surface-2` à 50 %.
+  static const double settingsRowHoverOpacity = 0.5;
+
+  /// À partir de cet agrandissement du texte, la valeur et le contrôle de
+  /// droite passent sous le libellé (texte à 200 %, décision US15).
+  static const double settingsStackedTextScale = 1.5;
+
+  /// `.v-tv .v-group*` : lignes de 84 px, 16 × 26 px de marge, 20 px entre
+  /// les éléments, texte de 26 px (20 px pour `small`, 24 px pour la
+  /// valeur), titre de 20 px, groupe aux coins de 24 px.
+  static const double settingsRowMinHeightTv = 84;
+  static const EdgeInsets settingsRowPaddingTv = EdgeInsets.symmetric(
+    horizontal: 26,
+    vertical: 16,
+  );
+  static const double settingsRowGapTv = 20;
+  static const double settingsRowFontSizeTv = 26;
+  static const double settingsSubtitleFontSizeTv = 20;
+  static const double settingsValueFontSizeTv = 24;
+  static const double settingsTitleFontSizeTv = 20;
+  static const EdgeInsets settingsTitlePaddingTv = EdgeInsets.fromLTRB(
+    24,
+    0,
+    24,
+    12,
+  );
+  static const double settingsGroupRadiusTv = 24;
+
+  /// `.v-tv .v-group__row.is-focused` : blanc inversé, coins de 18 px,
+  /// agrandi à 1.03 ; valeur et chevron à 72 %.
+  static const double settingsRowRadiusTv = 18;
+  static const double settingsRowFocusScaleTv = 1.03;
+  static const double settingsRowFocusedSecondaryOpacity = 0.72;
+
+  // ---- Écran Réglages (PC-14, MO-14)
+  /// PC : colonne de 1080 px au plus, deux colonnes de 420 px au moins,
+  /// 28 px entre les groupes, 32 px entre les colonnes.
+  static const double settingsMaxWidth = 1080;
+  static const double settingsColumnMinWidth = 420;
+  static const double settingsSectionGap = 28;
+
+  /// Mobile : 22 px entre les groupes.
+  static const double settingsSectionGapMobile = 22;
+
   // ---- Dialogue et feuille (.v-dialog, .v-sheet, .v-backdrop)
   static const double dialogMaxWidth = 420;
   static const double dialogPadding = 28;
