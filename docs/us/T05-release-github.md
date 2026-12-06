@@ -1,6 +1,6 @@
 # T05 — Publier les releases GitHub
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé (06/12/2026)
 
 > **Tâche ajoutée (validée le 30/11/2026).** Le jalon 1 de la spec inclut « CI et release GitHub automatique pour les 4 plateformes », et la porte P2 exige « v1.0 publiée sur GitHub Releases ». T01 ne couvre que `ci.yml`. Critères proposés à partir de la spec.
 
@@ -10,12 +10,12 @@ Tâche technique : publier automatiquement les binaires des 4 plateformes sur Gi
 
 ## Critères d'acceptation
 
-- [ ] `.github/workflows/release.yml` se déclenche sur un tag `v*` et lance des jobs parallèles, puis crée une GitHub Release qui regroupe les artefacts.
+- [x] `.github/workflows/release.yml` se déclenche sur un tag `v*` et lance des jobs parallèles, puis crée une GitHub Release qui regroupe les artefacts.
 - [x] Android (ubuntu-latest) : APK par ABI et AAB, signés avec un keystore stocké en secret GitHub (base64).
-- [ ] Windows (windows-latest) : installeur Inno Setup et ZIP portable, sans signature. Inno Setup plutôt que MSIX, qui exige un certificat pour s'installer.
-- [ ] Linux (ubuntu-latest) : AppImage et tar.gz, avec sommes SHA-256 publiées. **AppImage mise de côté** (décision du 06/12/2026) : la v1.0 sort avec le tar.gz seul ; le job vit dans `.github/workflows/appimage.yml`, lancé à la main, en attendant d'être remis dans `release.yml`.
-- [ ] iOS (macos-latest) : IPA non signée (`--no-codesign`, dossier `Payload` zippé), dès la v1.0 (décision du 06/12/2026).
-- [ ] Aucun secret n'apparaît dans les journaux du workflow.
+- [x] Windows (windows-latest) : installeur Inno Setup et ZIP portable, sans signature. Inno Setup plutôt que MSIX, qui exige un certificat pour s'installer.
+- [x] Linux (ubuntu-latest) : AppImage et tar.gz, avec sommes SHA-256 publiées. tar.gz et `SHA256SUMS.txt` publiés ; **AppImage mise de côté** (décision du 06/12/2026) : la v1.0 sort avec le tar.gz seul ; le job vit dans `.github/workflows/appimage.yml`, lancé à la main, en attendant d'être remis dans `release.yml`.
+- [x] iOS (macos-latest) : IPA non signée (`--no-codesign`, dossier `Payload` zippé), dès la v1.0 (décision du 06/12/2026).
+- [x] Aucun secret n'apparaît dans les journaux du workflow.
 - [x] Chaque release joint un fichier de mentions tierces : textes LGPL-2.1 (mpv) et LGPL-3.0 (FFmpeg), mentions des dépendances natives, liens vers les sources exactes des binaires libmpv (`libmpv-android-video-build` v1.1.7, `libmpv-darwin-build` v0.6.0, `libmpv-win32-video-build` 2023-09-24) ([ADR 0010](../adr/0010-licence-du-projet.md)).
 - [x] Si l'AppImage embarque la libmpv d'Ubuntu (compilée en GPL), elle joint le texte GPL-2.0 et le lien vers les sources de mpv et FFmpeg de la version embarquée ; sinon, elle embarque une libmpv compilée avec `-Dgpl=false`.
 - [x] Le README a une section Licence : MIT, avec renvoi aux licences LGPL de libmpv et FFmpeg.
@@ -76,6 +76,10 @@ Run 47663608245 : `check`, Windows, tar.gz et iOS réussis. Deux échecs, corrig
 ### Deuxième essai : `v1.0.0-rc2` (06/12/2026)
 
 Run 47666574743 : Android (Java 21), Windows, tar.gz et iOS réussis. AppImage en échec : `subosito/flutter-action` demande `jq`, absent du conteneur `ubuntu:22.04`. Aucune release créée, puisque la publication attendait tous les jobs. L'AppImage est mise de côté (décision du 06/12/2026) : retirée de `release.yml`, déplacée dans `appimage.yml` (lancé à la main, `jq` ajouté) ; notes de release et README sans AppImage.
+
+### Recette : `v1.0.0-rc3` (06/12/2026)
+
+Run 47667807570, tous les jobs réussis. Release publiée et marquée prerelease (https://github.com/lucasdslvra/DAS.TV/releases/tag/v1.0.0-rc3) : 3 APK, AAB, installeur et ZIP Windows, tar.gz, IPA, `THIRD_PARTY_NOTICES.txt`, `SHA256SUMS.txt`. Relevé de licence LGPL (`-Dgpl=false`, « LGPL version 3 or later ») sur Android, iOS et Windows. Secrets masqués (`***`) dans les journaux. Recette à la main validée par l'utilisateur.
 
 ### Essai sur la prérelease
 

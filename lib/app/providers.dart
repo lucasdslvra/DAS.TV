@@ -19,6 +19,7 @@ import '../features/player/presentation/player_providers.dart';
 import '../features/settings/data/directory_image_cache.dart';
 import '../features/settings/data/drift_settings_repository.dart';
 import '../features/settings/data/file_crash_report_store.dart';
+import '../features/settings/data/github_release_source.dart';
 import '../features/settings/presentation/settings_providers.dart';
 import '../features/sources/data/drift_playlist_importer.dart';
 import '../features/sources/data/drift_source_repository.dart';
@@ -77,6 +78,9 @@ final List<Override> appProviderOverrides = [
         );
       },
     ),
+  ),
+  releaseSourceProvider.overrideWith(
+    (ref) => GitHubReleaseSource(ref.watch(networkClientProvider)),
   ),
   urlOpenerProvider.overrideWithValue(
     (url) => launchUrl(url, mode: LaunchMode.externalApplication),

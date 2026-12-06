@@ -7,6 +7,7 @@ import '../core/design/theme/verre_theme_data.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/settings/presentation/settings_providers.dart';
+import '../features/settings/presentation/update_check.dart';
 import '../features/sources/presentation/sources_providers.dart';
 import '../features/sources/presentation/startup_refresh.dart';
 import 'router.dart';
@@ -57,7 +58,9 @@ Locale? localeFor(LanguagePreference language) => switch (language) {
 /// dernière, de nouveau l'écran Bienvenue.
 ///
 /// Thème et langue suivent les réglages (US15) et changent sans
-/// redémarrage. Sur TV, seul le thème sombre existe.
+/// redémarrage. Sur TV, seul le thème sombre existe. Au démarrage, les
+/// sources anciennes se rafraîchissent (RG4) et une nouvelle version est
+/// cherchée (US17).
 class DastvApp extends ConsumerStatefulWidget {
   const DastvApp({super.key, this.locale, this.themeMode, this.router});
 
@@ -85,6 +88,33 @@ class _DastvAppState extends ConsumerState<DastvApp> {
     super.dispose();
   }
 
+  /// Contexte de la route du haut du navigateur racine, pour un dialogue
+  /// ou un toast ouvert hors d'un écran (mise à jour au démarrage, US17).
+  BuildContext? _topRouteContext() {
+    Route<dynamic>? top;
+    // Parcours sans retrait : le prédicat s'arrête sur la première route.
+    _router.routerDelegate.navigatorKey.currentState?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return switch (top) {
+      final ModalRoute<dynamic> route => route.subtreeContext,
+      _ => null,
+    };
+  }
+
+  /// Pas de dialogue avant la redirection de l'écran de démarrage (elle
+  /// l'emporterait), ni sur le lecteur plein écran : il attend sa
+  /// fermeture.
+  bool _canPresentUpdate() {
+    final routes = _router.routerDelegate.currentConfiguration;
+    if (routes.isEmpty) return false;
+    // `uri` garde l'adresse de base après un `push` : on lit la route du
+    // haut.
+    final path = routes.last.matchedLocation;
+    return path != AppRoutes.boot && path != AppRoutes.livePlayer;
+  }
+
   @override
   Widget build(BuildContext context) {
     // Garde la présence de sources à jour et relance la redirection quand
@@ -102,9 +132,15 @@ class _DastvAppState extends ConsumerState<DastvApp> {
       themeMode: widget.themeMode ?? themeModeFor(settings.theme),
       routerConfig: _router,
       builder: (context, child) {
-        // Sources de plus de 24 h rafraîchies en arrière-plan (RG4).
+        // Sources de plus de 24 h rafraîchies en arrière-plan (RG4), puis
+        // nouvelle version cherchée au plus une fois par jour (US17).
         Widget app = StartupSourceRefresh(
-          child: child ?? const SizedBox.shrink(),
+          child: StartupUpdateCheck(
+            dialogContext: _topRouteContext,
+            canPresent: _canPresentUpdate,
+            changes: _router.routerDelegate,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
         // Sombre seul sur TV, quel que soit le réglage (charte).
         if (FormFactor.of(context) == FormFactor.tv &&

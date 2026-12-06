@@ -56,22 +56,33 @@ class NetworkClient {
   /// Corps de la réponse décodé en UTF-8, quel que soit le `charset` annoncé
   /// (souvent absent ou faux chez les fournisseurs) ; un octet invalide
   /// devient `�` au lieu de faire échouer la lecture.
+  ///
+  /// Avec [useDefaultHeaders] à `false`, seuls les [headers] passés sont
+  /// envoyés, sans le User-Agent ni le Referer des réglages.
   Future<String> getText(
     Uri url, {
     SourceHeaders? headers,
+    bool useDefaultHeaders = true,
     CancelToken? cancelToken,
   }) async => utf8.decode(
-    await getBytes(url, headers: headers, cancelToken: cancelToken),
+    await getBytes(
+      url,
+      headers: headers,
+      useDefaultHeaders: useDefaultHeaders,
+      cancelToken: cancelToken,
+    ),
     allowMalformed: true,
   );
 
   /// Corps de la réponse en octets.
   ///
   /// [onReceiveProgress] reçoit les octets reçus et la taille annoncée par
-  /// le serveur (`null` si elle ne l'est pas).
+  /// le serveur (`null` si elle ne l'est pas). [useDefaultHeaders] : voir
+  /// [getText].
   Future<Uint8List> getBytes(
     Uri url, {
     SourceHeaders? headers,
+    bool useDefaultHeaders = true,
     CancelToken? cancelToken,
     void Function(int received, int? total)? onReceiveProgress,
   }) async {
@@ -80,6 +91,7 @@ class NetworkClient {
       ResponseType.bytes,
       headers,
       cancelToken,
+      useDefaultHeaders: useDefaultHeaders,
       onReceiveProgress: onReceiveProgress == null
           ? null
           : (received, total) =>
@@ -122,6 +134,7 @@ class NetworkClient {
     ResponseType responseType,
     SourceHeaders? headers,
     CancelToken? cancelToken, {
+    bool useDefaultHeaders = true,
     ProgressCallback? onReceiveProgress,
   }) async {
     try {
@@ -131,7 +144,11 @@ class NetworkClient {
         onReceiveProgress: onReceiveProgress,
         options: Options(
           responseType: responseType,
-          extra: {SourceHeadersInterceptor.extraKey: ?headers},
+          extra: {
+            SourceHeadersInterceptor.extraKey: ?headers,
+            if (!useDefaultHeaders)
+              SourceHeadersInterceptor.withoutDefaultsKey: true,
+          },
         ),
       );
     } on DioException catch (error, stackTrace) {

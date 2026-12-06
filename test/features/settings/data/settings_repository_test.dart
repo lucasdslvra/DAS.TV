@@ -96,6 +96,26 @@ void main() {
       await store(SettingKeys.userAgent, jsonEncode(42));
       expect(await repository.load(), AppSettings.defaults);
     });
+
+    test('date de la dernière vérification des mises à jour (US17)', () async {
+      expect(await repository.lastUpdateCheck(), isNull);
+      await repository.saveLastUpdateCheck(DateTime(2026, 12, 7, 10));
+      final saved = await repository.lastUpdateCheck();
+      expect(saved, DateTime(2026, 12, 7, 10).toUtc());
+      expect(saved!.isUtc, isTrue);
+
+      // Persiste dans une autre instance, et save() n'y touche pas.
+      final reopened = DriftSettingsRepository(db);
+      await reopened.save(AppSettings.defaults);
+      await reopened.save(const AppSettings(bufferSeconds: 10));
+      expect(await reopened.lastUpdateCheck(), saved);
+      expect(await reopened.load(), const AppSettings(bufferSeconds: 10));
+
+      await store(SettingKeys.updateCheckedAt, '"pas une date"');
+      expect(await repository.lastUpdateCheck(), isNull);
+      await store(SettingKeys.updateCheckedAt, '{oups');
+      expect(await repository.lastUpdateCheck(), isNull);
+    });
   });
 
   group('Contrôleur des réglages', () {

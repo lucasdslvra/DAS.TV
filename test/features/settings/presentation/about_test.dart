@@ -32,6 +32,8 @@ void main() {
       final note = find.text('dastv $appVersion · ne fournit aucun contenu.');
       await tester.scrollUntilVisible(note, 200);
       expect(note, findsOneWidget);
+      await tester.ensureVisible(find.text('Licences open source'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Licences open source'));
       await tester.pumpAndSettle();
       expect(find.byType(LicensePage), findsOneWidget);

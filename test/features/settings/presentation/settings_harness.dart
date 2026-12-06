@@ -4,6 +4,7 @@ import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/settings/presentation/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_harness.dart';
@@ -23,6 +24,9 @@ final class SettingsAppHarness {
   final screen = ScreenTestBed();
   final settings = SettingsTestBed();
 
+  /// Routeur de l'app, après [pump].
+  late GoRouter router;
+
   Future<void> pump(
     WidgetTester tester, {
     Size size = settingsDesktop,
@@ -34,7 +38,7 @@ final class SettingsAppHarness {
     setSurface(tester, size);
     tester.platformDispatcher.localesTestValue = systemLocales;
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final router = buildRouter();
+    final router = this.router = buildRouter();
     addTearDown(router.dispose);
     Widget app = withProviders(
       DastvApp(router: router),

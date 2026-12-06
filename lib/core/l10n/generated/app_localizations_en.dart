@@ -1196,4 +1196,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySectionSettingsGroup => 'Settings group';
+
+  @override
+  String get settingsCheckUpdate => 'Check for updates';
+
+  @override
+  String get settingsCheckingUpdate => 'Checking…';
+
+  @override
+  String get updateAvailableTitle => 'New version available';
+
+  @override
+  String updateAvailableText(String latest, String current) {
+    return 'dastv $latest is available. You are using $current.';
+  }
+
+  @override
+  String get updateOpenRelease => 'View the new version';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'dastv is up to date (version $version).';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'Couldn\'t check for updates. Check your connection.';
+
+  @override
+  String get updateOpenFailed => 'Couldn\'t open the browser.';
+
+  @override
+  String get devUpdateTrial => 'Update trial (prereleases)';
 }
