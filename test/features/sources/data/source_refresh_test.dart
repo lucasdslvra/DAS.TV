@@ -132,6 +132,30 @@ void main() {
       ]);
     });
 
+    test('les chaînes récentes survivent au rafraîchissement (US12)', () async {
+      await history.recordView(
+        ChannelKey(sourceId, 'http://stream.example.test/2.ts'),
+        at: _refreshedAt,
+      );
+      Future<List<String>> recent() async => [
+        for (final channel in await history.watchRecent().first) channel.name,
+      ];
+      expect(await recent(), ['Atlas Info', 'Canal Nord']);
+      await importer.refreshSource(
+        sourceId: sourceId,
+        bytes: utf8.encode(_apres),
+        untitledName: 'Chaîne {n}',
+      );
+      // Atlas Info a disparu : son entrée reste, la chaîne n'est plus listée.
+      expect(await recent(), ['Canal Nord HD']);
+      await importer.refreshSource(
+        sourceId: sourceId,
+        bytes: utf8.encode(_avant),
+        untitledName: 'Chaîne {n}',
+      );
+      expect(await recent(), ['Atlas Info', 'Canal Nord']);
+    });
+
     test('met à jour maj_le, garde l\'URL du guide enregistrée', () async {
       await importer.refreshSource(
         sourceId: sourceId,

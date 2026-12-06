@@ -133,12 +133,77 @@ void main() {
     }
   });
 
-  group('Texte agrandi à 200 % (US14)', () {
+  group('Rangée « Récemment regardées » (US12)', () {
+    for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
+      testWidgets('sous les favoris, la plus récente d\'abord '
+          '(${formFactor.name})', (tester) async {
+        h.history
+          ..lastWatched = testPlaylist[2]
+          ..recent = [testPlaylist[2], testPlaylist[4], testPlaylist[1]];
+        await addFavorites([0]);
+        await h.pump(tester, testPlaylist, formFactor: formFactor);
+        expect(railTileNames(tester, 'Récemment regardées'), [
+          'Horizon Sport',
+          'Méridien',
+          'Atlas Info',
+        ]);
+        final rails = tester
+            .widgetList<VRail>(find.byType(VRail))
+            .map((rail) => rail.title);
+        expect(rails, ['Chaînes favorites', 'Récemment regardées']);
+        expect(
+          tester.getTopLeft(find.text('Récemment regardées')).dy,
+          greaterThan(tester.getTopLeft(find.text('Chaînes favorites')).dy),
+        );
+      });
+    }
+
+    testWidgets('pas de lien « Tout voir »', (tester) async {
+      h.history
+        ..lastWatched = testPlaylist[1]
+        ..recent = [testPlaylist[1]];
+      await h.pump(tester, testPlaylist);
+      expect(find.text('Récemment regardées'), findsOneWidget);
+      expect(find.text('Tout voir'), findsNothing);
+    });
+
+    testWidgets('une tuile lance sa chaîne et zappe dans toutes les chaînes, '
+        'comme Direct', (tester) async {
+      h.history
+        ..lastWatched = testPlaylist[3]
+        ..recent = [testPlaylist[3], testPlaylist[0], testPlaylist[5]];
+      await h.pump(tester, testPlaylist);
+      await tester.tap(find.text('Canal Nord HD').last);
+      await tester.pump();
+      await tester.pump();
+      expect(h.playerRoutes, hasLength(1));
+      final queue = h.player(tester).queue!;
+      expect(queue.current.name, 'Canal Nord HD');
+      expect(queue.channels.map((c) => c.name), [
+        for (final channel in testPlaylist) channel.name,
+      ]);
+    });
+
+    for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
+      testWidgets('sans historique : rangée masquée (${formFactor.name})', (
+        tester,
+      ) async {
+        await addFavorites([0]);
+        await h.pump(tester, testPlaylist, formFactor: formFactor);
+        expect(find.text('Récemment regardées'), findsNothing);
+        expect(find.byType(VRail), findsOneWidget);
+      });
+    }
+  });
+
+  group('Texte agrandi à 200 % (US14, US12)', () {
     for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
       for (final brightness in Brightness.values) {
         testWidgets('sans débordement (${formFactor.name}, '
             '${brightness.name})', (tester) async {
-          h.history.lastWatched = testPlaylist[3];
+          h.history
+            ..lastWatched = testPlaylist[3]
+            ..recent = [testPlaylist[3], testPlaylist[4], testPlaylist[5]];
           await addFavorites([0, 1, 2]);
           await h.pump(
             tester,

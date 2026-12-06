@@ -23,12 +23,18 @@ final class FakeHistory implements HistoryRepository {
   final List<ChannelKey> views = [];
   Channel? lastWatched;
 
+  /// Chaînes récentes, la plus récente d'abord.
+  List<Channel> recent = const [];
+
   @override
   Future<void> recordView(ChannelKey key, {required DateTime at}) async =>
       views.add(key);
 
   @override
   Stream<Channel?> watchLastWatched() => Stream.value(lastWatched);
+
+  @override
+  Stream<List<Channel>> watchRecent() => Stream.value(recent);
 }
 
 /// Favoris en mémoire, dans l'ordre d'ajout.
