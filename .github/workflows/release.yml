@@ -95,6 +95,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Dépendances Gradle gardées d'un run à l'autre : moins d'appels à
+          # Maven Central, qui répond parfois 429 aux runners GitHub.
+          cache: gradle
 
       - uses: subosito/flutter-action@v2
         with:
