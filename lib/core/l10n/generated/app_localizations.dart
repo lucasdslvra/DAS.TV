@@ -1292,12 +1292,6 @@ abstract class AppLocalizations {
   /// **'Généralistes'**
   String get gallerySampleGroup;
 
-  /// Bouton icône de la navigation qui ouvre l'écran Sources (en attendant Réglages, US15).
-  ///
-  /// In fr, this message translates to:
-  /// **'Sources'**
-  String get navSources;
-
   /// Titre de l'écran Sources (US11).
   ///
   /// In fr, this message translates to:
@@ -1537,6 +1531,354 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dialogue et feuille'**
   String get gallerySectionDialog;
+
+  /// Titre de l'écran Réglages (US15).
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get settingsTitle;
+
+  /// Réglages : titre de groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu'**
+  String get settingsGroupContent;
+
+  /// Réglages : titre de groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture'**
+  String get settingsGroupPlayback;
+
+  /// Réglages : titre de groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage'**
+  String get settingsGroupDisplay;
+
+  /// Réglages : titre de groupe (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'Stockage'**
+  String get settingsGroupStorage;
+
+  /// Réglages : titre de groupe (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get settingsGroupPrivacy;
+
+  /// Réglages : titre de groupe (mobile).
+  ///
+  /// In fr, this message translates to:
+  /// **'Stockage et confidentialité'**
+  String get settingsGroupStoragePrivacy;
+
+  /// Réglages : titre de groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get settingsGroupAbout;
+
+  /// Réglages : sous-titre de la ligne Sources (Xtream arrive avec US05).
+  ///
+  /// In fr, this message translates to:
+  /// **'Playlists M3U'**
+  String get settingsSourcesSubtitle;
+
+  /// Réglages : nombre de sources actives.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune active} =1{1 active} other{{count} actives}}'**
+  String settingsSourcesActive(int count);
+
+  /// Réglage de la mémoire tampon de lecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mémoire tampon'**
+  String get settingsBuffer;
+
+  /// Durée de la mémoire tampon, en secondes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{seconds} s'**
+  String settingsBufferValue(int seconds);
+
+  /// Explication du choix de la mémoire tampon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de mémoire tampon : moins de coupures, mais une reprise plus lente après une coupure. S\'applique à la lecture suivante.'**
+  String get settingsBufferText;
+
+  /// Réglage du User-Agent par défaut (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'User-Agent par défaut'**
+  String get settingsUserAgent;
+
+  /// Sous-titre du User-Agent par défaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisé si la source n\'en définit pas'**
+  String get settingsUserAgentSubtitle;
+
+  /// Réglage du Referer par défaut (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'Referer par défaut'**
+  String get settingsReferer;
+
+  /// Referer par défaut vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun'**
+  String get settingsRefererNone;
+
+  /// Réglage des en-têtes par défaut (mobile) et titre du dialogue.
+  ///
+  /// In fr, this message translates to:
+  /// **'En-têtes HTTP par défaut'**
+  String get settingsHeaders;
+
+  /// Texte du dialogue des en-têtes par défaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyés pour toute source et chaîne qui n\'en définit pas.'**
+  String get settingsHeadersText;
+
+  /// Libellé du champ User-Agent.
+  ///
+  /// In fr, this message translates to:
+  /// **'User-Agent'**
+  String get settingsUserAgentField;
+
+  /// Aide du champ User-Agent : valeur par défaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide : {value}'**
+  String settingsUserAgentHint(String value);
+
+  /// Libellé du champ Referer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Referer'**
+  String get settingsRefererField;
+
+  /// Texte d'exemple du champ Referer vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun'**
+  String get settingsRefererPlaceholder;
+
+  /// Aide du champ Referer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vide : aucun Referer'**
+  String get settingsRefererHint;
+
+  /// Réglage de la langue audio préférée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue audio préférée'**
+  String get settingsAudioLanguage;
+
+  /// Langue audio par défaut : celle de l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue de l\'app'**
+  String get settingsAudioLanguageApp;
+
+  /// Explication du choix de la langue audio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piste choisie au démarrage de la lecture, si le flux la propose.'**
+  String get settingsAudioLanguageText;
+
+  /// Réglage du thème.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème'**
+  String get settingsTheme;
+
+  /// Thème sombre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get settingsThemeDark;
+
+  /// Thème clair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get settingsThemeLight;
+
+  /// Thème du système.
+  ///
+  /// In fr, this message translates to:
+  /// **'Système'**
+  String get settingsThemeSystem;
+
+  /// Réglage de la langue de l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get settingsLanguage;
+
+  /// Langue du système.
+  ///
+  /// In fr, this message translates to:
+  /// **'Système'**
+  String get settingsLanguageSystem;
+
+  /// Taille du cache des logos et affiches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cache des images'**
+  String get settingsImageCache;
+
+  /// Action qui vide le cache des images.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vider le cache'**
+  String get settingsClearCache;
+
+  /// Toast après « Vider le cache ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{size} libérés'**
+  String settingsCacheCleared(String size);
+
+  /// Toast d'échec de « Vider le cache ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de vider le cache. Réessayez.'**
+  String get settingsCacheClearFailed;
+
+  /// Taille en mégaoctets.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} Mo'**
+  String settingsSizeMb(String value);
+
+  /// Taille en kilooctets.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} Ko'**
+  String settingsSizeKb(String value);
+
+  /// Réglage des rapports de plantage locaux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapports de plantage'**
+  String get settingsCrashReports;
+
+  /// Sous-titre des rapports de plantage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivés par défaut. Gardés sur cet appareil, rien n\'est envoyé.'**
+  String get settingsCrashReportsSubtitle;
+
+  /// Accès aux rapports de plantage enregistrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les rapports'**
+  String get settingsCrashReportsView;
+
+  /// Nombre de rapports de plantage enregistrés.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun} =1{1 rapport} other{{count} rapports}}'**
+  String settingsCrashReportsCount(int count);
+
+  /// Version de l'app.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// Ouvre l'écran des licences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Licences open source'**
+  String get settingsLicenses;
+
+  /// Mention sous « À propos ».
+  ///
+  /// In fr, this message translates to:
+  /// **'dastv ne fournit aucun contenu.'**
+  String get settingsNoContent;
+
+  /// Mention sous « À propos » sur mobile, avec la version.
+  ///
+  /// In fr, this message translates to:
+  /// **'dastv {version} · ne fournit aucun contenu.'**
+  String settingsNoContentWithVersion(String version);
+
+  /// Titre de l'écran des rapports de plantage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapports de plantage'**
+  String get crashReportsTitle;
+
+  /// État vide des rapports de plantage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun rapport'**
+  String get crashReportsEmptyTitle;
+
+  /// Texte de l'état vide des rapports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si l\'app plante, le rapport apparaîtra ici. Il reste sur cet appareil.'**
+  String get crashReportsEmptyText;
+
+  /// Note sous la liste des rapports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les 5 derniers rapports restent sur cet appareil, adresses et identifiants masqués. Rien n\'est envoyé sans vous.'**
+  String get crashReportsNote;
+
+  /// Titre du dialogue d'un rapport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport de plantage'**
+  String get crashReportTitle;
+
+  /// Ouvre un ticket GitHub pré-rempli dans le navigateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler sur GitHub'**
+  String get crashReportGitHub;
+
+  /// Copie le rapport dans le presse-papiers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get crashReportCopy;
+
+  /// Toast après la copie d'un rapport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport copié'**
+  String get crashReportCopied;
+
+  /// Ferme le dialogue d'un rapport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get crashReportClose;
+
+  /// Toast si le navigateur ne s'ouvre pas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le navigateur. Copiez le rapport à la place.'**
+  String get crashReportOpenFailed;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe de réglages'**
+  String get gallerySectionSettingsGroup;
 }
 
 class _AppLocalizationsDelegate

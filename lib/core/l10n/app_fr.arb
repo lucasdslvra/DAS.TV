@@ -951,10 +951,6 @@
   "@gallerySampleGroup": {
     "description": "Galerie : groupe de chaînes fictif (sur-titre du hero, légende de la carte vedette)."
   },
-  "navSources": "Sources",
-  "@navSources": {
-    "description": "Bouton icône de la navigation qui ouvre l'écran Sources (en attendant Réglages, US15)."
-  },
   "sourcesTitle": "Sources",
   "@sourcesTitle": {
     "description": "Titre de l'écran Sources (US11)."
@@ -1188,6 +1184,281 @@
   },
   "gallerySectionDialog": "Dialogue et feuille",
   "@gallerySectionDialog": {
+    "description": "Galerie : titre de section."
+  },
+  "settingsTitle": "Réglages",
+  "@settingsTitle": {
+    "description": "Titre de l'écran Réglages (US15)."
+  },
+  "settingsGroupContent": "Contenu",
+  "@settingsGroupContent": {
+    "description": "Réglages : titre de groupe."
+  },
+  "settingsGroupPlayback": "Lecture",
+  "@settingsGroupPlayback": {
+    "description": "Réglages : titre de groupe."
+  },
+  "settingsGroupDisplay": "Affichage",
+  "@settingsGroupDisplay": {
+    "description": "Réglages : titre de groupe."
+  },
+  "settingsGroupStorage": "Stockage",
+  "@settingsGroupStorage": {
+    "description": "Réglages : titre de groupe (PC)."
+  },
+  "settingsGroupPrivacy": "Confidentialité",
+  "@settingsGroupPrivacy": {
+    "description": "Réglages : titre de groupe (PC)."
+  },
+  "settingsGroupStoragePrivacy": "Stockage et confidentialité",
+  "@settingsGroupStoragePrivacy": {
+    "description": "Réglages : titre de groupe (mobile)."
+  },
+  "settingsGroupAbout": "À propos",
+  "@settingsGroupAbout": {
+    "description": "Réglages : titre de groupe."
+  },
+  "settingsSourcesSubtitle": "Playlists M3U",
+  "@settingsSourcesSubtitle": {
+    "description": "Réglages : sous-titre de la ligne Sources (Xtream arrive avec US05)."
+  },
+  "settingsSourcesActive": "{count, plural, =0{aucune active} =1{1 active} other{{count} actives}}",
+  "@settingsSourcesActive": {
+    "description": "Réglages : nombre de sources actives.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsBuffer": "Mémoire tampon",
+  "@settingsBuffer": {
+    "description": "Réglage de la mémoire tampon de lecture."
+  },
+  "settingsBufferValue": "{seconds} s",
+  "@settingsBufferValue": {
+    "description": "Durée de la mémoire tampon, en secondes.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsBufferText": "Plus de mémoire tampon : moins de coupures, mais une reprise plus lente après une coupure. S'applique à la lecture suivante.",
+  "@settingsBufferText": {
+    "description": "Explication du choix de la mémoire tampon."
+  },
+  "settingsUserAgent": "User-Agent par défaut",
+  "@settingsUserAgent": {
+    "description": "Réglage du User-Agent par défaut (PC)."
+  },
+  "settingsUserAgentSubtitle": "Utilisé si la source n'en définit pas",
+  "@settingsUserAgentSubtitle": {
+    "description": "Sous-titre du User-Agent par défaut."
+  },
+  "settingsReferer": "Referer par défaut",
+  "@settingsReferer": {
+    "description": "Réglage du Referer par défaut (PC)."
+  },
+  "settingsRefererNone": "Aucun",
+  "@settingsRefererNone": {
+    "description": "Referer par défaut vide."
+  },
+  "settingsHeaders": "En-têtes HTTP par défaut",
+  "@settingsHeaders": {
+    "description": "Réglage des en-têtes par défaut (mobile) et titre du dialogue."
+  },
+  "settingsHeadersText": "Envoyés pour toute source et chaîne qui n'en définit pas.",
+  "@settingsHeadersText": {
+    "description": "Texte du dialogue des en-têtes par défaut."
+  },
+  "settingsUserAgentField": "User-Agent",
+  "@settingsUserAgentField": {
+    "description": "Libellé du champ User-Agent."
+  },
+  "settingsUserAgentHint": "Vide : {value}",
+  "@settingsUserAgentHint": {
+    "description": "Aide du champ User-Agent : valeur par défaut.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRefererField": "Referer",
+  "@settingsRefererField": {
+    "description": "Libellé du champ Referer."
+  },
+  "settingsRefererPlaceholder": "Aucun",
+  "@settingsRefererPlaceholder": {
+    "description": "Texte d'exemple du champ Referer vide."
+  },
+  "settingsRefererHint": "Vide : aucun Referer",
+  "@settingsRefererHint": {
+    "description": "Aide du champ Referer."
+  },
+  "settingsAudioLanguage": "Langue audio préférée",
+  "@settingsAudioLanguage": {
+    "description": "Réglage de la langue audio préférée."
+  },
+  "settingsAudioLanguageApp": "Langue de l'app",
+  "@settingsAudioLanguageApp": {
+    "description": "Langue audio par défaut : celle de l'app."
+  },
+  "settingsAudioLanguageText": "Piste choisie au démarrage de la lecture, si le flux la propose.",
+  "@settingsAudioLanguageText": {
+    "description": "Explication du choix de la langue audio."
+  },
+  "settingsTheme": "Thème",
+  "@settingsTheme": {
+    "description": "Réglage du thème."
+  },
+  "settingsThemeDark": "Sombre",
+  "@settingsThemeDark": {
+    "description": "Thème sombre."
+  },
+  "settingsThemeLight": "Clair",
+  "@settingsThemeLight": {
+    "description": "Thème clair."
+  },
+  "settingsThemeSystem": "Système",
+  "@settingsThemeSystem": {
+    "description": "Thème du système."
+  },
+  "settingsLanguage": "Langue",
+  "@settingsLanguage": {
+    "description": "Réglage de la langue de l'app."
+  },
+  "settingsLanguageSystem": "Système",
+  "@settingsLanguageSystem": {
+    "description": "Langue du système."
+  },
+  "settingsImageCache": "Cache des images",
+  "@settingsImageCache": {
+    "description": "Taille du cache des logos et affiches."
+  },
+  "settingsClearCache": "Vider le cache",
+  "@settingsClearCache": {
+    "description": "Action qui vide le cache des images."
+  },
+  "settingsCacheCleared": "{size} libérés",
+  "@settingsCacheCleared": {
+    "description": "Toast après « Vider le cache ».",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCacheClearFailed": "Impossible de vider le cache. Réessayez.",
+  "@settingsCacheClearFailed": {
+    "description": "Toast d'échec de « Vider le cache »."
+  },
+  "settingsSizeMb": "{value} Mo",
+  "@settingsSizeMb": {
+    "description": "Taille en mégaoctets.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSizeKb": "{value} Ko",
+  "@settingsSizeKb": {
+    "description": "Taille en kilooctets.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCrashReports": "Rapports de plantage",
+  "@settingsCrashReports": {
+    "description": "Réglage des rapports de plantage locaux."
+  },
+  "settingsCrashReportsSubtitle": "Désactivés par défaut. Gardés sur cet appareil, rien n'est envoyé.",
+  "@settingsCrashReportsSubtitle": {
+    "description": "Sous-titre des rapports de plantage."
+  },
+  "settingsCrashReportsView": "Voir les rapports",
+  "@settingsCrashReportsView": {
+    "description": "Accès aux rapports de plantage enregistrés."
+  },
+  "settingsCrashReportsCount": "{count, plural, =0{aucun} =1{1 rapport} other{{count} rapports}}",
+  "@settingsCrashReportsCount": {
+    "description": "Nombre de rapports de plantage enregistrés.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsVersion": "Version",
+  "@settingsVersion": {
+    "description": "Version de l'app."
+  },
+  "settingsLicenses": "Licences open source",
+  "@settingsLicenses": {
+    "description": "Ouvre l'écran des licences."
+  },
+  "settingsNoContent": "dastv ne fournit aucun contenu.",
+  "@settingsNoContent": {
+    "description": "Mention sous « À propos »."
+  },
+  "settingsNoContentWithVersion": "dastv {version} · ne fournit aucun contenu.",
+  "@settingsNoContentWithVersion": {
+    "description": "Mention sous « À propos » sur mobile, avec la version.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "crashReportsTitle": "Rapports de plantage",
+  "@crashReportsTitle": {
+    "description": "Titre de l'écran des rapports de plantage."
+  },
+  "crashReportsEmptyTitle": "Aucun rapport",
+  "@crashReportsEmptyTitle": {
+    "description": "État vide des rapports de plantage."
+  },
+  "crashReportsEmptyText": "Si l'app plante, le rapport apparaîtra ici. Il reste sur cet appareil.",
+  "@crashReportsEmptyText": {
+    "description": "Texte de l'état vide des rapports."
+  },
+  "crashReportsNote": "Les 5 derniers rapports restent sur cet appareil, adresses et identifiants masqués. Rien n'est envoyé sans vous.",
+  "@crashReportsNote": {
+    "description": "Note sous la liste des rapports."
+  },
+  "crashReportTitle": "Rapport de plantage",
+  "@crashReportTitle": {
+    "description": "Titre du dialogue d'un rapport."
+  },
+  "crashReportGitHub": "Signaler sur GitHub",
+  "@crashReportGitHub": {
+    "description": "Ouvre un ticket GitHub pré-rempli dans le navigateur."
+  },
+  "crashReportCopy": "Copier",
+  "@crashReportCopy": {
+    "description": "Copie le rapport dans le presse-papiers."
+  },
+  "crashReportCopied": "Rapport copié",
+  "@crashReportCopied": {
+    "description": "Toast après la copie d'un rapport."
+  },
+  "crashReportClose": "Fermer",
+  "@crashReportClose": {
+    "description": "Ferme le dialogue d'un rapport."
+  },
+  "crashReportOpenFailed": "Impossible d'ouvrir le navigateur. Copiez le rapport à la place.",
+  "@crashReportOpenFailed": {
+    "description": "Toast si le navigateur ne s'ouvre pas."
+  },
+  "gallerySectionSettingsGroup": "Groupe de réglages",
+  "@gallerySectionSettingsGroup": {
     "description": "Galerie : titre de section."
   }
 }

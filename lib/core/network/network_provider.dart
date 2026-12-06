@@ -8,7 +8,8 @@ import 'logo_cache.dart';
 import 'network_client.dart';
 
 /// En-têtes par défaut, quand ni la chaîne ni la source n'en imposent.
-/// Les réglages (US15) remplaceront ce provider par leurs valeurs.
+/// Dans l'app, les réglages (US15) le remplacent par leurs valeurs
+/// (`defaultHeadersFromSettings`).
 final defaultHeadersProvider = Provider<SourceHeaders>(
   (ref) => const SourceHeaders(userAgent: defaultUserAgent),
 );
@@ -22,13 +23,16 @@ final networkClientProvider = Provider<NetworkClient>((ref) {
   return client;
 });
 
-/// Cache disque des logos de chaîne, dans `<cache de l'app>/logos`.
+/// Dossier du cache des logos : `<cache de l'app>/logos`.
+Future<Directory> logoCacheDirectory() async {
+  final cache = await getApplicationCacheDirectory();
+  return Directory('${cache.path}${Platform.pathSeparator}logos');
+}
+
+/// Cache disque des logos de chaîne, dans [logoCacheDirectory].
 final logoCacheProvider = Provider<LogoCache>(
   (ref) => LogoCache(
     client: ref.watch(networkClientProvider),
-    directory: () async {
-      final cache = await getApplicationCacheDirectory();
-      return Directory('${cache.path}${Platform.pathSeparator}logos');
-    },
+    directory: logoCacheDirectory,
   ),
 );

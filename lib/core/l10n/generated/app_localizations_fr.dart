@@ -784,9 +784,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gallerySampleGroup => 'Généralistes';
 
   @override
-  String get navSources => 'Sources';
-
-  @override
   String get sourcesTitle => 'Sources';
 
   @override
@@ -977,4 +974,229 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionDialog => 'Dialogue et feuille';
+
+  @override
+  String get settingsTitle => 'Réglages';
+
+  @override
+  String get settingsGroupContent => 'Contenu';
+
+  @override
+  String get settingsGroupPlayback => 'Lecture';
+
+  @override
+  String get settingsGroupDisplay => 'Affichage';
+
+  @override
+  String get settingsGroupStorage => 'Stockage';
+
+  @override
+  String get settingsGroupPrivacy => 'Confidentialité';
+
+  @override
+  String get settingsGroupStoragePrivacy => 'Stockage et confidentialité';
+
+  @override
+  String get settingsGroupAbout => 'À propos';
+
+  @override
+  String get settingsSourcesSubtitle => 'Playlists M3U';
+
+  @override
+  String settingsSourcesActive(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString actives',
+      one: '1 active',
+      zero: 'aucune active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsBuffer => 'Mémoire tampon';
+
+  @override
+  String settingsBufferValue(int seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
+  }
+
+  @override
+  String get settingsBufferText =>
+      'Plus de mémoire tampon : moins de coupures, mais une reprise plus lente après une coupure. S\'applique à la lecture suivante.';
+
+  @override
+  String get settingsUserAgent => 'User-Agent par défaut';
+
+  @override
+  String get settingsUserAgentSubtitle =>
+      'Utilisé si la source n\'en définit pas';
+
+  @override
+  String get settingsReferer => 'Referer par défaut';
+
+  @override
+  String get settingsRefererNone => 'Aucun';
+
+  @override
+  String get settingsHeaders => 'En-têtes HTTP par défaut';
+
+  @override
+  String get settingsHeadersText =>
+      'Envoyés pour toute source et chaîne qui n\'en définit pas.';
+
+  @override
+  String get settingsUserAgentField => 'User-Agent';
+
+  @override
+  String settingsUserAgentHint(String value) {
+    return 'Vide : $value';
+  }
+
+  @override
+  String get settingsRefererField => 'Referer';
+
+  @override
+  String get settingsRefererPlaceholder => 'Aucun';
+
+  @override
+  String get settingsRefererHint => 'Vide : aucun Referer';
+
+  @override
+  String get settingsAudioLanguage => 'Langue audio préférée';
+
+  @override
+  String get settingsAudioLanguageApp => 'Langue de l\'app';
+
+  @override
+  String get settingsAudioLanguageText =>
+      'Piste choisie au démarrage de la lecture, si le flux la propose.';
+
+  @override
+  String get settingsTheme => 'Thème';
+
+  @override
+  String get settingsThemeDark => 'Sombre';
+
+  @override
+  String get settingsThemeLight => 'Clair';
+
+  @override
+  String get settingsThemeSystem => 'Système';
+
+  @override
+  String get settingsLanguage => 'Langue';
+
+  @override
+  String get settingsLanguageSystem => 'Système';
+
+  @override
+  String get settingsImageCache => 'Cache des images';
+
+  @override
+  String get settingsClearCache => 'Vider le cache';
+
+  @override
+  String settingsCacheCleared(String size) {
+    return '$size libérés';
+  }
+
+  @override
+  String get settingsCacheClearFailed =>
+      'Impossible de vider le cache. Réessayez.';
+
+  @override
+  String settingsSizeMb(String value) {
+    return '$value Mo';
+  }
+
+  @override
+  String settingsSizeKb(String value) {
+    return '$value Ko';
+  }
+
+  @override
+  String get settingsCrashReports => 'Rapports de plantage';
+
+  @override
+  String get settingsCrashReportsSubtitle =>
+      'Désactivés par défaut. Gardés sur cet appareil, rien n\'est envoyé.';
+
+  @override
+  String get settingsCrashReportsView => 'Voir les rapports';
+
+  @override
+  String settingsCrashReportsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString rapports',
+      one: '1 rapport',
+      zero: 'aucun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Licences open source';
+
+  @override
+  String get settingsNoContent => 'dastv ne fournit aucun contenu.';
+
+  @override
+  String settingsNoContentWithVersion(String version) {
+    return 'dastv $version · ne fournit aucun contenu.';
+  }
+
+  @override
+  String get crashReportsTitle => 'Rapports de plantage';
+
+  @override
+  String get crashReportsEmptyTitle => 'Aucun rapport';
+
+  @override
+  String get crashReportsEmptyText =>
+      'Si l\'app plante, le rapport apparaîtra ici. Il reste sur cet appareil.';
+
+  @override
+  String get crashReportsNote =>
+      'Les 5 derniers rapports restent sur cet appareil, adresses et identifiants masqués. Rien n\'est envoyé sans vous.';
+
+  @override
+  String get crashReportTitle => 'Rapport de plantage';
+
+  @override
+  String get crashReportGitHub => 'Signaler sur GitHub';
+
+  @override
+  String get crashReportCopy => 'Copier';
+
+  @override
+  String get crashReportCopied => 'Rapport copié';
+
+  @override
+  String get crashReportClose => 'Fermer';
+
+  @override
+  String get crashReportOpenFailed =>
+      'Impossible d\'ouvrir le navigateur. Copiez le rapport à la place.';
+
+  @override
+  String get gallerySectionSettingsGroup => 'Groupe de réglages';
 }

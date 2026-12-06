@@ -10,6 +10,7 @@ import 'package:dastv/features/home/presentation/home_screen.dart';
 import 'package:dastv/features/onboarding/presentation/welcome_screen.dart';
 import 'package:dastv/features/player/presentation/live_player_screen.dart';
 import 'package:dastv/features/search/presentation/search_screen.dart';
+import 'package:dastv/features/settings/presentation/settings_screen.dart';
 import 'package:dastv/features/sources/presentation/edit_source_screen.dart';
 import 'package:dastv/features/sources/presentation/sources_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/design/verre_harness.dart';
 import '../features/channels/presentation/channels_harness.dart';
 import '../features/player/presentation/live_player_fakes.dart';
+import '../features/settings/presentation/settings_fakes.dart';
 import '../features/sources/presentation/sources_fakes.dart';
 import 'app_harness.dart';
 
@@ -25,8 +27,12 @@ void main() {
   setUpAll(loadInter);
 
   late ScreenTestBed bed;
+  late SettingsTestBed settings;
 
-  setUp(() => bed = ScreenTestBed());
+  setUp(() {
+    bed = ScreenTestBed();
+    settings = SettingsTestBed();
+  });
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -42,6 +48,7 @@ void main() {
         sources: FakeSourceRepository(sources),
         overrides: [
           ...bed.overrides,
+          ...settings.overrides,
           channelRepositoryProvider.overrideWithValue(
             FakeChannels(testPlaylist, bed.favorites),
           ),
@@ -73,10 +80,9 @@ void main() {
         expect(find.text(hidden), findsNothing);
       }
       expect(find.byType(VTabBar), findsNothing);
-      // Réglages attend son écran (US15) : son icône ouvre Sources (US11).
       expect(find.bySemanticsLabel('Rechercher'), findsOneWidget);
-      expect(find.bySemanticsLabel('Réglages'), findsNothing);
-      expect(find.bySemanticsLabel('Sources'), findsOneWidget);
+      expect(find.bySemanticsLabel('Réglages'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sources'), findsNothing);
     });
 
     testWidgets('PC : la pilule passe de l\'Accueil à Direct et retour', (
@@ -116,7 +122,7 @@ void main() {
         expect(find.text(hidden), findsNothing);
       }
       expect(find.bySemanticsLabel('Rechercher'), findsOneWidget);
-      expect(find.bySemanticsLabel('Réglages'), findsNothing);
+      expect(find.bySemanticsLabel('Réglages'), findsOneWidget);
       // Libellés stylés : pas le texte souligné de secours de Flutter.
       for (final label in tester.widgetList<RichText>(
         find.descendant(
@@ -260,25 +266,44 @@ void main() {
     });
   });
 
-  group('Ouverture de l\'écran Sources (US11)', () {
-    testWidgets('PC : le bouton Sources ouvre l\'écran Sources, en blanc '
-        'inversé ; la pilule ramène à l\'Accueil', (tester) async {
-      await pumpApp(tester, size: desktop);
-      await tester.tap(find.bySemanticsLabel('Sources'));
+  group('Réglages et Sources (US15, US11)', () {
+    VIconButton settingsButton(WidgetTester tester) => tester.widget(
+      find.ancestor(
+        of: find.bySemanticsLabel('Réglages'),
+        matching: find.byType(VIconButton),
+      ),
+    );
+
+    Future<void> openSources(WidgetTester tester) async {
+      await tester.tap(find.bySemanticsLabel('Réglages'));
       await tester.pumpAndSettle();
-      expect(find.byType(SourcesScreen), findsOneWidget);
-      expect(find.text('Maison'), findsOneWidget);
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('PC : Réglages, puis Sources ; « Retour » revient aux '
+        'Réglages, la pilule à l\'Accueil', (tester) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.bySemanticsLabel('Réglages'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
       expect(
         tester.widget<VNavPill>(find.byType(VNavPill)).selectedIndex,
         isNull,
       );
-      final button = tester.widget<VIconButton>(
-        find.ancestor(
-          of: find.bySemanticsLabel('Sources'),
-          matching: find.byType(VIconButton),
-        ),
-      );
-      expect(button.variant, VIconButtonVariant.primary);
+      expect(settingsButton(tester).variant, VIconButtonVariant.primary);
+      expect(find.text('1 active'), findsOneWidget);
+
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SourcesScreen), findsOneWidget);
+      expect(find.text('Maison'), findsOneWidget);
+      // Bouton Réglages toujours en blanc inversé (PC-03).
+      expect(settingsButton(tester).variant, VIconButtonVariant.primary);
+
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
 
       await tester.tap(
         find.descendant(
@@ -290,15 +315,16 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('mobile : depuis l\'Accueil et Direct ; Retour revient', (
-      tester,
-    ) async {
+    testWidgets('mobile : depuis l\'Accueil et Direct ; deux boutons ronds '
+        '« Retour » reviennent', (tester) async {
       await pumpApp(tester, size: phone);
-      await tester.tap(find.bySemanticsLabel('Sources'));
-      await tester.pumpAndSettle();
+      await openSources(tester);
       expect(find.byType(SourcesScreen), findsOneWidget);
       expect(find.byType(VTabBar), findsNothing);
-      await tester.tap(find.text('Retour'));
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Retour'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
 
@@ -309,22 +335,21 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.tap(find.bySemanticsLabel('Réglages'));
       await tester.pumpAndSettle();
-      expect(find.byType(SourcesScreen), findsOneWidget);
+      expect(find.byType(SettingsScreen), findsOneWidget);
     });
 
     testWidgets('« Modifier » ouvre le formulaire, Retour revient aux '
         'sources', (tester) async {
       await pumpApp(tester, size: desktop);
-      await tester.tap(find.bySemanticsLabel('Sources'));
-      await tester.pumpAndSettle();
+      await openSources(tester);
       await tester.tap(find.bySemanticsLabel('Options de Maison'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Modifier'));
       await tester.pumpAndSettle();
       expect(find.byType(EditSourceScreen), findsOneWidget);
-      await tester.tap(find.text('Retour'));
+      await tester.tap(find.bySemanticsLabel('Retour'));
       await tester.pumpAndSettle();
       expect(find.byType(SourcesScreen), findsOneWidget);
     });
@@ -333,8 +358,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, size: desktop);
-      await tester.tap(find.bySemanticsLabel('Sources'));
-      await tester.pumpAndSettle();
+      await openSources(tester);
       await tester.tap(find.bySemanticsLabel('Options de Maison'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Supprimer'));
@@ -346,11 +370,20 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('sans source : pas de bouton Sources sur l\'écran '
-        'Bienvenue', (tester) async {
+    testWidgets('sans source : Réglages depuis l\'écran Bienvenue (PC-01), '
+        'sans le groupe Contenu', (tester) async {
       await pumpApp(tester, size: desktop, sources: const []);
       expect(find.byType(WelcomeScreen), findsOneWidget);
-      expect(find.bySemanticsLabel('Sources'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Réglages'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.text('CONTENU'), findsNothing);
+      expect(find.text('Sources'), findsNothing);
+    });
+
+    test('routes des Réglages', () {
+      expect(AppRoutes.settings, '/settings');
+      expect(AppRoutes.crashReports, '/settings/crash-reports');
     });
   });
 }

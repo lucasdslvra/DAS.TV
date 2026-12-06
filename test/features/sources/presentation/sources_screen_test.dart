@@ -371,6 +371,15 @@ void main() {
       expect(h.addRequests, 1);
     });
 
+    testWidgets('bouton rond « Retour » vers les Réglages (US15)', (
+      tester,
+    ) async {
+      await h.pump(tester);
+      expect(find.text('Réglages'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      expect(h.closeRequests, 1);
+    });
+
     for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
       testWidgets('texte à 200 % sans débordement (${formFactor.name})', (
         tester,
@@ -470,9 +479,10 @@ void main() {
       );
     });
 
-    testWidgets('« Retour » et « + »', (tester) async {
+    testWidgets('bouton rond « Retour » (US15) et « + »', (tester) async {
       await h.pump(tester, formFactor: FormFactor.mobile);
-      await tester.tap(find.text('Retour'));
+      expect(find.text('Réglages'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Retour'));
       await tester.tap(find.bySemanticsLabel('Ajouter une source'));
       expect(h.closeRequests, 1);
       expect(h.addRequests, 1);

@@ -14,6 +14,8 @@ import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/presentation/live_player_screen.dart';
 import '../features/player/presentation/player_prototype_screen.dart';
 import '../features/search/presentation/search_screen.dart';
+import '../features/settings/presentation/crash_reports_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../features/sources/data/import_prototype_runner.dart';
 import '../features/sources/presentation/add_source_controller.dart';
 import '../features/sources/presentation/add_source_screen.dart';
@@ -46,8 +48,7 @@ abstract final class AppRoutes {
   /// Sources.
   static const String addSource = '/sources/add';
 
-  /// Écran Sources (US11), ouvert par le bouton Sources de la navigation
-  /// (sous Réglages quand US15 l'aura créé).
+  /// Écran Sources (US11), ouvert depuis Réglages › Contenu.
   static const String sources = '/sources';
 
   /// « Modifier » une source (US11).
@@ -66,6 +67,13 @@ abstract final class AppRoutes {
   /// navigation ; hors du cadre de la navigation (pas de barre d'onglets
   /// sur mobile, MO-13).
   static const String search = '/search';
+
+  /// Réglages (US15), ouverts par le bouton Réglages de la navigation ;
+  /// hors du cadre de la navigation, comme Recherche et Sources.
+  static const String settings = '/settings';
+
+  /// Rapports de plantage enregistrés (US15), sous Réglages.
+  static const String crashReports = '/settings/crash-reports';
 
   /// Accès à la galerie et aux prototypes, développement uniquement.
   static const String devTools = '/dev';
@@ -91,8 +99,9 @@ const bool devRoutesEnabled =
 /// `null` tant que la base n'a pas répondu.
 ///
 /// - En attente : aucune redirection (`/` reste vide).
-/// - Aucune source : l'écran Bienvenue, sauf pour l'ajout d'une source et
-///   les outils de développement. Supprimer la dernière source y ramène.
+/// - Aucune source : l'écran Bienvenue, sauf pour l'ajout d'une source, les
+///   Réglages (ouverts depuis l'écran Bienvenue, PC-01) et les outils de
+///   développement. Supprimer la dernière source y ramène.
 /// - Au moins une source : `/` et l'écran Bienvenue ouvrent l'Accueil.
 String? redirectForSources(String path, {required bool? hasSources}) {
   if (hasSources == null) return null;
@@ -105,6 +114,8 @@ String? redirectForSources(String path, {required bool? hasSources}) {
       path == AppRoutes.welcome ||
       path.startsWith('${AppRoutes.welcome}/') ||
       path == AppRoutes.addSource ||
+      path == AppRoutes.settings ||
+      path.startsWith('${AppRoutes.settings}/') ||
       path == AppRoutes.devTools ||
       path.startsWith('${AppRoutes.devTools}/');
   return open ? null : AppRoutes.welcome;
@@ -142,12 +153,12 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         builder: (context, state) => WelcomeScreen(
           onAddUrl: () => context.go(AppRoutes.welcomeAddSource),
           onAddFile: () => context.go(AppRoutes.welcomeAddFile),
-          // Sans source, rien à chercher : pas de bouton Rechercher (PC-01).
+          // Sans source, rien à chercher : pas de bouton Rechercher, mais
+          // les Réglages (PC-01).
           actions: mainActions(
             context,
             mobile: FormFactor.of(context) == FormFactor.mobile,
             search: false,
-            sources: false,
           ),
         ),
         routes: [
@@ -175,13 +186,35 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => SettingsScreen(
+          topBar: const MainTopBar.settings(),
+          onOpenSources: () => context.push(AppRoutes.sources),
+          onOpenCrashReports: () => context.push(AppRoutes.crashReports),
+          onClose: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.boot),
+        ),
+        routes: [
+          GoRoute(
+            path: 'crash-reports',
+            builder: (context, state) => CrashReportsScreen(
+              topBar: const MainTopBar.settings(),
+              onClose: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.settings),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
         path: AppRoutes.sources,
         builder: (context, state) => SourcesScreen(
-          topBar: const MainTopBar.sources(),
+          topBar: const MainTopBar.settings(),
           onAddSource: () => context.push(AppRoutes.addSource),
           onEditSource: (id) => context.push(AppRoutes.editSource(id)),
+          // Fil d'Ariane PC et retour mobile : « Réglages » (PC-03, MO-03).
           onClose: () =>
-              context.canPop() ? context.pop() : context.go(AppRoutes.home),
+              context.canPop() ? context.pop() : context.go(AppRoutes.settings),
         ),
         routes: [
           GoRoute(

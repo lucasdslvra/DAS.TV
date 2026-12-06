@@ -97,11 +97,13 @@ final class MediaKitEngine implements PlayerEngine {
     PlayableMedia media, {
     required bool play,
     Duration? start,
-  }) {
+  }) async {
     final headers = <String, String>{
       'User-Agent': ?media.userAgent,
       'Referer': ?media.referer,
     };
+    final buffer = media.buffer;
+    if (buffer != null) await _applyBuffer(buffer);
     return _player.open(
       mk.Media(
         media.url.toString(),
@@ -110,6 +112,19 @@ final class MediaKitEngine implements PlayerEngine {
       ),
       play: play,
     );
+  }
+
+  /// Mémoire tampon de mpv (ADR 0021) : lecture anticipée de [buffer], et
+  /// reprise après une coupure dès que [buffer] est en mémoire. Le premier
+  /// démarrage n'attend pas (`cache-pause-initial` reste à `no`).
+  Future<void> _applyBuffer(Duration buffer) async {
+    final platform = _player.platform;
+    if (platform is! mk.NativePlayer) return;
+    final seconds = buffer.inMilliseconds / 1000;
+    final value = seconds.toStringAsFixed(seconds % 1 == 0 ? 0 : 1);
+    await platform.setProperty('cache', 'yes');
+    await platform.setProperty('demuxer-readahead-secs', value);
+    await platform.setProperty('cache-pause-wait', value);
   }
 
   @override

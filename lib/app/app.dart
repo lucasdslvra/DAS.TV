@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/design/layout/form_factor.dart';
 import '../core/design/theme/verre_theme_data.dart';
 import '../core/l10n/generated/app_localizations.dart';
+import '../features/settings/domain/app_settings.dart';
+import '../features/settings/presentation/settings_providers.dart';
 import '../features/sources/presentation/sources_providers.dart';
 import '../features/sources/presentation/startup_refresh.dart';
 import 'router.dart';
@@ -33,24 +36,36 @@ Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
   return fallbackLocale;
 }
 
+/// Mode de thème d'un réglage « Thème » (US15).
+ThemeMode themeModeFor(ThemePreference theme) => switch (theme) {
+  ThemePreference.dark => ThemeMode.dark,
+  ThemePreference.light => ThemeMode.light,
+  ThemePreference.system => ThemeMode.system,
+};
+
+/// Langue d'un réglage « Langue » ; `null` : celle du système (US15).
+Locale? localeFor(LanguagePreference language) => switch (language) {
+  LanguagePreference.system => null,
+  LanguagePreference.fr => const Locale('fr'),
+  LanguagePreference.en => const Locale('en'),
+};
+
 /// Application.
 ///
 /// Le routeur suit la présence de sources (US13) : sans source, l'écran
 /// Bienvenue ; dès la première, l'Accueil ; après la suppression de la
 /// dernière, de nouveau l'écran Bienvenue.
+///
+/// Thème et langue suivent les réglages (US15) et changent sans
+/// redémarrage. Sur TV, seul le thème sombre existe.
 class DastvApp extends ConsumerStatefulWidget {
-  const DastvApp({
-    super.key,
-    this.locale,
-    this.themeMode = ThemeMode.dark,
-    this.router,
-  });
+  const DastvApp({super.key, this.locale, this.themeMode, this.router});
 
-  /// Langue imposée ; `null` suit le système (réglage « Système », US15).
+  /// Langue imposée (tests) ; `null` : celle des réglages.
   final Locale? locale;
 
-  /// Sombre par défaut ; le réglage du thème arrive avec US15.
-  final ThemeMode themeMode;
+  /// Thème imposé (tests) ; `null` : celui des réglages.
+  final ThemeMode? themeMode;
 
   /// Routeur imposé (tests) ; sinon [buildRouter].
   final GoRouter? router;
@@ -75,19 +90,29 @@ class _DastvAppState extends ConsumerState<DastvApp> {
     // Garde la présence de sources à jour et relance la redirection quand
     // elle change.
     ref.listen(hasSourcesProvider, (previous, next) => _router.refresh());
+    final settings = ref.watch(settingsControllerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: widget.locale,
+      locale: widget.locale ?? localeFor(settings.language),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveAppLocale,
       theme: buildVerreTheme(Brightness.light),
       darkTheme: buildVerreTheme(Brightness.dark),
-      themeMode: widget.themeMode,
+      themeMode: widget.themeMode ?? themeModeFor(settings.theme),
       routerConfig: _router,
-      // Sources de plus de 24 h rafraîchies en arrière-plan (RG4).
-      builder: (context, child) =>
-          StartupSourceRefresh(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        // Sources de plus de 24 h rafraîchies en arrière-plan (RG4).
+        Widget app = StartupSourceRefresh(
+          child: child ?? const SizedBox.shrink(),
+        );
+        // Sombre seul sur TV, quel que soit le réglage (charte).
+        if (FormFactor.of(context) == FormFactor.tv &&
+            Theme.of(context).brightness != Brightness.dark) {
+          app = Theme(data: buildVerreTheme(Brightness.dark), child: app);
+        }
+        return app;
+      },
     );
   }
 }

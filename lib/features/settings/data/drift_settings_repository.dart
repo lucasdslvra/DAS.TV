@@ -1,35 +1,114 @@
 import 'dart:convert';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/utils/app_version.dart';
 import '../domain/settings_repository.dart';
 
 /// Clés de la table `settings` (US15).
 abstract final class SettingKeys {
+  static const String userAgent = 'user_agent';
+  static const String referer = 'referer';
+  static const String bufferSeconds = 'buffer_s';
+  static const String theme = 'theme';
+  static const String locale = 'locale';
   static const String audioLanguage = 'audio_language';
+  static const String crashReports = 'crash_reports';
 }
 
 /// Réglages dans drift : une valeur JSON par clé (ADR 0003).
+///
+/// Une valeur égale au défaut n'est pas écrite (la ligne est supprimée) :
+/// un User-Agent laissé par défaut suit ainsi la version de l'app.
 final class DriftSettingsRepository implements SettingsRepository {
-  DriftSettingsRepository(this._db);
+  DriftSettingsRepository(this._db, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
+  final DateTime Function() _clock;
 
   @override
-  Future<String?> audioLanguage() async {
-    final value = await _read(SettingKeys.audioLanguage);
-    return value is String && value.trim().isNotEmpty ? value : null;
+  Future<AppSettings> load() async {
+    final rows = await _db.select(_db.settings).get();
+    final values = <String, Object?>{
+      for (final row in rows) row.cle: _decode(row.valeur),
+    };
+    const defaults = AppSettings.defaults;
+    final buffer = values[SettingKeys.bufferSeconds];
+    return AppSettings(
+      userAgent: _text(values[SettingKeys.userAgent]),
+      referer: _text(values[SettingKeys.referer]),
+      bufferSeconds: buffer is int && AppSettings.bufferChoices.contains(buffer)
+          ? buffer
+          : defaults.bufferSeconds,
+      theme:
+          _enum(ThemePreference.values, values[SettingKeys.theme]) ??
+          defaults.theme,
+      language:
+          _enum(LanguagePreference.values, values[SettingKeys.locale]) ??
+          defaults.language,
+      audioLanguage: _text(values[SettingKeys.audioLanguage]),
+      crashReports: values[SettingKeys.crashReports] == true,
+    );
   }
 
-  /// Valeur décodée de [key] ; `null` si absente ou illisible.
-  Future<Object?> _read(String key) async {
-    final row = await (_db.select(
-      _db.settings,
-    )..where((s) => s.cle.equals(key))).getSingleOrNull();
-    if (row == null) return null;
+  @override
+  Future<void> save(AppSettings settings) {
+    const defaults = AppSettings.defaults;
+    final userAgent = normalizedSetting(settings.userAgent);
+    final values = <String, Object?>{
+      SettingKeys.userAgent: userAgent == defaultUserAgent ? null : userAgent,
+      SettingKeys.referer: normalizedSetting(settings.referer),
+      SettingKeys.bufferSeconds:
+          settings.bufferSeconds == defaults.bufferSeconds
+          ? null
+          : settings.bufferSeconds,
+      SettingKeys.theme: settings.theme == defaults.theme
+          ? null
+          : settings.theme.name,
+      SettingKeys.locale: settings.language == defaults.language
+          ? null
+          : settings.language.name,
+      SettingKeys.audioLanguage: normalizedSetting(settings.audioLanguage),
+      SettingKeys.crashReports: settings.crashReports ? true : null,
+    };
+    final now = _clock().toUtc();
+    return _db.transaction(() async {
+      for (final MapEntry(:key, :value) in values.entries) {
+        if (value == null) {
+          await (_db.delete(
+            _db.settings,
+          )..where((s) => s.cle.equals(key))).go();
+        } else {
+          await _db
+              .into(_db.settings)
+              .insertOnConflictUpdate(
+                SettingsCompanion.insert(
+                  cle: key,
+                  valeur: jsonEncode(value),
+                  majLe: now,
+                ),
+              );
+        }
+      }
+    });
+  }
+
+  /// Valeur JSON décodée ; `null` si elle est illisible.
+  static Object? _decode(String raw) {
     try {
-      return jsonDecode(row.valeur);
+      return jsonDecode(raw);
     } on FormatException {
       return null;
     }
+  }
+
+  static String? _text(Object? value) =>
+      value is String ? normalizedSetting(value) : null;
+
+  static T? _enum<T extends Enum>(List<T> values, Object? name) {
+    for (final value in values) {
+      if (value.name == name) return value;
+    }
+    return null;
   }
 }

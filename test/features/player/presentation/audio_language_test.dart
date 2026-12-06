@@ -5,6 +5,7 @@ import 'package:dastv/features/player/domain/audio_language.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
 import 'package:dastv/features/player/presentation/live_player_controller.dart';
 import 'package:dastv/features/settings/data/drift_settings_repository.dart';
+import 'package:dastv/features/settings/presentation/settings_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,6 +71,32 @@ void main() {
       expect(bed.engine.audioSelections, ['2']);
     });
 
+    test(
+      'réglage changé dans Réglages (US15) : vaut au démarrage suivant',
+      () async {
+        final container = bed.container();
+        await container
+            .read(settingsControllerProvider.notifier)
+            .setAudioLanguage('en');
+        await container
+            .read(livePlayerProvider.notifier)
+            .start(testGroup, 0, appLanguage: 'fr');
+        await flush();
+        bed.engine.emitTracks(
+          const MediaTracks(audio: [_fre, _eng], selectedAudioId: '1'),
+        );
+        await flush();
+        expect(bed.engine.audioSelections, ['2']);
+        expect(bed.settings.saved.last.audioLanguage, 'en');
+      },
+    );
+
+    test('piste sans code de langue : aucune sélection forcée', () async {
+      bed.settings.audio = 'fr';
+      await startWith(const MediaTracks(audio: [_none], selectedAudioId: '3'));
+      expect(bed.engine.audioSelections, isEmpty);
+    });
+
     test('sans réglage : la langue de l\'app', () async {
       await startWith(
         const MediaTracks(audio: [_eng, _fre], selectedAudioId: '2'),
@@ -127,21 +154,21 @@ void main() {
         );
 
     test('absent : langue de l\'app', () async {
-      expect(await settings.audioLanguage(), isNull);
+      expect((await settings.load()).audioLanguage, isNull);
     });
 
     test('code enregistré en JSON', () async {
       await store(jsonEncode('en'));
-      expect(await settings.audioLanguage(), 'en');
+      expect((await settings.load()).audioLanguage, 'en');
     });
 
     test('valeur illisible ou vide : langue de l\'app', () async {
       await store('pas du json');
-      expect(await settings.audioLanguage(), isNull);
+      expect((await settings.load()).audioLanguage, isNull);
       await store(jsonEncode(''));
-      expect(await settings.audioLanguage(), isNull);
+      expect((await settings.load()).audioLanguage, isNull);
       await store(jsonEncode(42));
-      expect(await settings.audioLanguage(), isNull);
+      expect((await settings.load()).audioLanguage, isNull);
     });
   });
 }

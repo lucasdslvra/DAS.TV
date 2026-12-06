@@ -87,6 +87,9 @@ class LogoCache {
     if (await file.exists()) await file.delete();
   }
 
+  /// Oublie les logos en échec, pour les redemander (cache vidé, US15).
+  void forgetFailures() => _failed.clear();
+
   /// Fichier du cache pour [url].
   @visibleForTesting
   Future<File> fileFor(String url) async {

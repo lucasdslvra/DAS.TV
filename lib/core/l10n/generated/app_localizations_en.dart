@@ -780,9 +780,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gallerySampleGroup => 'General';
 
   @override
-  String get navSources => 'Sources';
-
-  @override
   String get sourcesTitle => 'Sources';
 
   @override
@@ -972,4 +969,228 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySectionDialog => 'Dialog and sheet';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsGroupContent => 'Content';
+
+  @override
+  String get settingsGroupPlayback => 'Playback';
+
+  @override
+  String get settingsGroupDisplay => 'Display';
+
+  @override
+  String get settingsGroupStorage => 'Storage';
+
+  @override
+  String get settingsGroupPrivacy => 'Privacy';
+
+  @override
+  String get settingsGroupStoragePrivacy => 'Storage and privacy';
+
+  @override
+  String get settingsGroupAbout => 'About';
+
+  @override
+  String get settingsSourcesSubtitle => 'M3U playlists';
+
+  @override
+  String settingsSourcesActive(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString active',
+      one: '1 active',
+      zero: 'none active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsBuffer => 'Buffer';
+
+  @override
+  String settingsBufferValue(int seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
+  }
+
+  @override
+  String get settingsBufferText =>
+      'A larger buffer means fewer interruptions but a slower recovery after one. Applies from the next playback.';
+
+  @override
+  String get settingsUserAgent => 'Default User-Agent';
+
+  @override
+  String get settingsUserAgentSubtitle => 'Used when the source sets none';
+
+  @override
+  String get settingsReferer => 'Default Referer';
+
+  @override
+  String get settingsRefererNone => 'None';
+
+  @override
+  String get settingsHeaders => 'Default HTTP headers';
+
+  @override
+  String get settingsHeadersText =>
+      'Sent for any source or channel that sets none.';
+
+  @override
+  String get settingsUserAgentField => 'User-Agent';
+
+  @override
+  String settingsUserAgentHint(String value) {
+    return 'Empty: $value';
+  }
+
+  @override
+  String get settingsRefererField => 'Referer';
+
+  @override
+  String get settingsRefererPlaceholder => 'None';
+
+  @override
+  String get settingsRefererHint => 'Empty: no Referer';
+
+  @override
+  String get settingsAudioLanguage => 'Preferred audio language';
+
+  @override
+  String get settingsAudioLanguageApp => 'App language';
+
+  @override
+  String get settingsAudioLanguageText =>
+      'Track picked when playback starts, if the stream offers it.';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System';
+
+  @override
+  String get settingsImageCache => 'Image cache';
+
+  @override
+  String get settingsClearCache => 'Clear cache';
+
+  @override
+  String settingsCacheCleared(String size) {
+    return '$size freed';
+  }
+
+  @override
+  String get settingsCacheClearFailed =>
+      'Couldn\'t clear the cache. Try again.';
+
+  @override
+  String settingsSizeMb(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String settingsSizeKb(String value) {
+    return '$value KB';
+  }
+
+  @override
+  String get settingsCrashReports => 'Crash reports';
+
+  @override
+  String get settingsCrashReportsSubtitle =>
+      'Off by default. Kept on this device, nothing is sent.';
+
+  @override
+  String get settingsCrashReportsView => 'View reports';
+
+  @override
+  String settingsCrashReportsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reports',
+      one: '1 report',
+      zero: 'none',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Open source licences';
+
+  @override
+  String get settingsNoContent => 'dastv provides no content.';
+
+  @override
+  String settingsNoContentWithVersion(String version) {
+    return 'dastv $version · provides no content.';
+  }
+
+  @override
+  String get crashReportsTitle => 'Crash reports';
+
+  @override
+  String get crashReportsEmptyTitle => 'No reports';
+
+  @override
+  String get crashReportsEmptyText =>
+      'If the app crashes, the report will appear here. It stays on this device.';
+
+  @override
+  String get crashReportsNote =>
+      'The last 5 reports stay on this device, with addresses and credentials hidden. Nothing is sent without you.';
+
+  @override
+  String get crashReportTitle => 'Crash report';
+
+  @override
+  String get crashReportGitHub => 'Report on GitHub';
+
+  @override
+  String get crashReportCopy => 'Copy';
+
+  @override
+  String get crashReportCopied => 'Report copied';
+
+  @override
+  String get crashReportClose => 'Close';
+
+  @override
+  String get crashReportOpenFailed =>
+      'Couldn\'t open the browser. Copy the report instead.';
+
+  @override
+  String get gallerySectionSettingsGroup => 'Settings group';
 }
