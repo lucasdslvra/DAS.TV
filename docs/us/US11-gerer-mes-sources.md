@@ -1,6 +1,6 @@
 # US11 — Gérer mes sources
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
 
 > **US ajoutée (validée le 30/11/2026).** La spec n'a pas d'US pour cette fonctionnalité, mais la met au MVP. Récit et critères rédigés à partir des passages ci-dessous.
 
@@ -16,14 +16,14 @@ En tant qu'utilisateur, je veux gérer plusieurs sources et activer ou désactiv
 
 ## Critères d'acceptation
 
-- [ ] L'écran Sources liste chaque source avec son type, son nombre de chaînes, sa dernière mise à jour et son état (à jour, mise à jour en cours, erreur, désactivée).
-- [ ] Désactiver une source masque ses chaînes dans la liste, la recherche, les favoris, l'accueil et le zapping sans supprimer ses données ; la réactiver les rétablit.
-- [ ] « Rafraîchir maintenant » relance l'import ; favoris et historique sont conservés.
-- [ ] Au lancement, une source active mise à jour il y a plus de 24 h se rafraîchit en arrière-plan, sans bloquer l'interface.
-- [ ] Une source en erreur affiche ce qui s'est passé et un bouton « Réessayer ».
-- [ ] Supprimer une source demande confirmation, puis efface ses chaînes, ses favoris, son historique et ses identifiants du coffre.
-- [ ] « Modifier » permet de changer le nom (refusé s'il est déjà pris), l'URL, l'URL EPG et les en-têtes User-Agent / Referer.
-- [ ] Hors ligne, les chaînes déjà importées restent consultables.
+- [x] L'écran Sources liste chaque source avec son type, son nombre de chaînes, sa dernière mise à jour et son état (à jour, mise à jour en cours, erreur, désactivée).
+- [x] Désactiver une source masque ses chaînes dans la liste, la recherche, les favoris, l'accueil et le zapping sans supprimer ses données ; la réactiver les rétablit.
+- [x] « Rafraîchir maintenant » relance l'import ; favoris et historique sont conservés.
+- [x] Au lancement, une source active mise à jour il y a plus de 24 h se rafraîchit en arrière-plan, sans bloquer l'interface.
+- [x] Une source en erreur affiche ce qui s'est passé et un bouton « Réessayer ».
+- [x] Supprimer une source demande confirmation, puis efface ses chaînes, ses favoris, son historique et ses identifiants du coffre.
+- [x] « Modifier » permet de changer le nom (refusé s'il est déjà pris), l'URL, l'URL EPG et les en-têtes User-Agent / Referer.
+- [x] Hors ligne, les chaînes déjà importées restent consultables.
 
 ## Règles de gestion
 
@@ -67,3 +67,6 @@ En tant qu'utilisateur, je veux gérer plusieurs sources et activer ou désactiv
 | Suppression avec confirmation, données et coffre effacés | base en mémoire + coffre simulé + widget | `test/features/sources/data/source_delete_test.dart` |
 | Modification, nom unique | unitaire + widget | `test/features/sources/presentation/edit_source_test.dart` |
 | Hors ligne | unitaire (dio en erreur réseau) | `test/features/sources/data/source_refresh_test.dart` |
+| Accès depuis la navigation, suppression de la dernière source | widget | `test/app/navigation_shell_test.dart` |
+| Rafraîchissement au lancement sans bloquer l'Accueil | widget | `test/app/boot_routes_test.dart` |
+| VToggle, VDialog, VSourceCard.row, VOptionsPanel.menu | widget | `test/core/design/widgets/` |
