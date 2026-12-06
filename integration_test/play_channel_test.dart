@@ -79,7 +79,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Écran provisoire → écran Direct.
+    // Accueil encore vide (US14) → écran Direct.
     await tester.tap(find.text('Voir les chaînes'));
     await tester.pumpAndSettle();
     expect(find.text('Canal Nord'), findsOneWidget);

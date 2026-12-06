@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dastv/app/app.dart';
-import 'package:dastv/app/boot_screen.dart';
+import 'package:dastv/app/dev_tools_screen.dart';
 import 'package:dastv/app/router.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/presentation/import_prototype_screen.dart';
@@ -39,7 +39,9 @@ void main() {
       );
     });
 
-    testWidgets('s\'ouvre depuis l\'écran provisoire en debug', (tester) async {
+    testWidgets('s\'ouvre depuis les outils de développement en debug', (
+      tester,
+    ) async {
       setSurface(tester, const Size(1280, 800));
       final router = buildRouter();
       addTearDown(router.dispose);
@@ -47,7 +49,10 @@ void main() {
         withProviders(DastvApp(locale: const Locale('fr'), router: router)),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(BootScreen), findsOneWidget);
+      // Sans source : écran Bienvenue, puis les outils de développement.
+      await tester.tap(find.bySemanticsLabel('Outils de développement'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DevToolsScreen), findsOneWidget);
       await tester.tap(find.text('Prototype d\'import'));
       await tester.pumpAndSettle();
       expect(find.byType(ImportPrototypeScreen), findsOneWidget);

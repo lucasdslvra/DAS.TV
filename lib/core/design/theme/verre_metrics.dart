@@ -139,6 +139,9 @@ abstract final class VerreMetrics {
   static const double emptyActionsGap = 10;
   static const double emptyActionsTop = 8;
 
+  /// Écran Bienvenue PC (PC-01) : état vide plus large.
+  static const double emptyMaxWidthWide = 560;
+
   // ---- Progression (.v-progress, --md, --lg)
   static const double progressHeight = 3;
   static const double progressHeightMd = 4;
@@ -433,6 +436,20 @@ abstract final class VerreMetrics {
 
   /// Marge autour du logo dans la surface 16:9.
   static const double channelTileArtInset = 0.18;
+
+  // ---- Carte source (.v-source__icon) et carte de choix (PC-01)
+  static const double sourceIconSize = 48;
+
+  /// 14 px entre l'icône, le titre et la description (PC-01).
+  static const double sourceChoiceGap = 14;
+
+  /// Largeur minimale d'une carte de choix (`minmax(260px, 1fr)`).
+  static const double sourceChoiceMinWidth = 260;
+
+  // ---- Écran Bienvenue (PC-01, MO-01)
+  /// Colonne centrale PC : 860 px au plus, 40 px entre les blocs.
+  static const double welcomeMaxWidth = 860;
+  static const double welcomeGap = 40;
 
   // ---- TV (« Adapter aux écrans », fiche Focus TV)
   /// Agrandissement au focus sur TV (`focus-scale` vaut 1.05 ailleurs).

@@ -35,10 +35,16 @@ class AddSourceScreen extends ConsumerStatefulWidget {
     super.key,
     required this.onImported,
     required this.onClose,
+    this.initialMode = AddSourceMode.url,
   });
 
-  /// Import terminé : ouvrir la liste des chaînes.
+  /// Import terminé : ouvrir l'Accueil (premier import, US13) ou la liste
+  /// des chaînes.
   final VoidCallback onImported;
+
+  /// Onglet ouvert d'abord : URL, ou fichier (« Fichier local » de l'écran
+  /// Bienvenue, US13).
+  final AddSourceMode initialMode;
 
   /// Annuler ou revenir en arrière.
   final VoidCallback onClose;
@@ -54,7 +60,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   final _userAgent = TextEditingController();
   final _referer = TextEditingController();
 
-  AddSourceMode _mode = AddSourceMode.url;
+  late AddSourceMode _mode = widget.initialMode;
   PickedPlaylistFile? _file;
   bool _advanced = false;
 

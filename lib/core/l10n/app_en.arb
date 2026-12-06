@@ -1,7 +1,15 @@
 {
   "@@locale": "en",
   "appTitle": "dastv",
-  "bootPlaceholder": "The app is under construction.",
+  "welcomeTitle": "Welcome to dastv",
+  "welcomeText": "Add the playlist from your provider to find your channels.",
+  "welcomeNoContent": "dastv does not provide any content.",
+  "welcomeChoiceM3u": "M3U playlist",
+  "welcomeChoiceM3uText": "Paste the URL of your .m3u or .m3u8 playlist.",
+  "welcomeChoiceFile": "Local file",
+  "welcomeChoiceFileText": "Import a .m3u file saved on this computer.",
+  "welcomePasteUrl": "Paste an M3U URL",
+  "welcomeImportFile": "Import a .m3u file",
   "navMain": "Main navigation",
   "navHome": "Home",
   "navLive": "Live",
@@ -75,7 +83,6 @@
   "actionAddSource": "Add a source",
   "actionBack": "Back",
   "actionCancel": "Cancel",
-  "bootShowChannels": "Browse channels",
   "addSourceTitle": "Add a source",
   "addSourceMobileTitle": "New source",
   "addSourceSubmit": "Add",
@@ -187,6 +194,7 @@
   "devTools": "Developer tools",
   "gallerySectionHero": "Hero",
   "gallerySectionFeatureCard": "Feature card",
+  "gallerySectionSourceCard": "Source choice cards",
   "gallerySectionRail": "Rail and channel tiles",
   "gallerySampleGroup": "General"
 }

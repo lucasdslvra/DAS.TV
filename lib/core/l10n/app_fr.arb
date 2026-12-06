@@ -4,9 +4,41 @@
   "@appTitle": {
     "description": "Nom de l'application, affiché dans la barre de titre et le sélecteur de tâches."
   },
-  "bootPlaceholder": "L'application est en cours de construction.",
-  "@bootPlaceholder": {
-    "description": "Texte provisoire de l'écran de démarrage, remplacé par l'accueil (US14)."
+  "welcomeTitle": "Bienvenue sur dastv",
+  "@welcomeTitle": {
+    "description": "Écran Bienvenue (premier lancement, US13) : titre."
+  },
+  "welcomeText": "Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes.",
+  "@welcomeText": {
+    "description": "Écran Bienvenue : le principe de l'application en une phrase."
+  },
+  "welcomeNoContent": "dastv ne fournit aucun contenu.",
+  "@welcomeNoContent": {
+    "description": "Écran Bienvenue : rappel obligatoire que l'application ne fournit aucun contenu (spec, positionnement « lecteur vide »)."
+  },
+  "welcomeChoiceM3u": "Playlist M3U",
+  "@welcomeChoiceM3u": {
+    "description": "Écran Bienvenue PC : carte de choix, ajout d'une playlist par URL."
+  },
+  "welcomeChoiceM3uText": "Collez l'URL de votre playlist .m3u ou .m3u8.",
+  "@welcomeChoiceM3uText": {
+    "description": "Écran Bienvenue PC : description de la carte « Playlist M3U »."
+  },
+  "welcomeChoiceFile": "Fichier local",
+  "@welcomeChoiceFile": {
+    "description": "Écran Bienvenue PC : carte de choix, import d'un fichier."
+  },
+  "welcomeChoiceFileText": "Importez un fichier .m3u enregistré sur cet ordinateur.",
+  "@welcomeChoiceFileText": {
+    "description": "Écran Bienvenue PC : description de la carte « Fichier local »."
+  },
+  "welcomePasteUrl": "Coller une URL M3U",
+  "@welcomePasteUrl": {
+    "description": "Écran Bienvenue mobile : bouton principal, ajout d'une playlist par URL."
+  },
+  "welcomeImportFile": "Importer un fichier .m3u",
+  "@welcomeImportFile": {
+    "description": "Écran Bienvenue mobile : lien, import d'un fichier."
   },
   "navMain": "Navigation principale",
   "@navMain": {
@@ -357,10 +389,6 @@
   "actionCancel": "Annuler",
   "@actionCancel": {
     "description": "Bouton d'annulation."
-  },
-  "bootShowChannels": "Voir les chaînes",
-  "@bootShowChannels": {
-    "description": "Écran provisoire : ouvre la liste des chaînes (jusqu'à US13 et US14)."
   },
   "addSourceTitle": "Ajouter une source",
   "@addSourceTitle": {
@@ -901,6 +929,10 @@
   },
   "gallerySectionFeatureCard": "Carte vedette",
   "@gallerySectionFeatureCard": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionSourceCard": "Cartes de choix d'une source",
+  "@gallerySectionSourceCard": {
     "description": "Galerie : titre de section."
   },
   "gallerySectionRail": "Rangée et tuiles de chaîne",

@@ -14,10 +14,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.text("L'application est en cours de construction."),
-        findsOneWidget,
-      );
+      expect(find.text('Bienvenue sur dastv'), findsOneWidget);
     });
 
     testWidgets('affiche le texte anglais quand la langue est en', (
@@ -28,7 +25,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('The app is under construction.'), findsOneWidget);
+      expect(find.text('Welcome to dastv'), findsOneWidget);
     });
 
     testWidgets('suit la langue du système quand elle est prise en charge', (
@@ -40,7 +37,7 @@ void main() {
       await tester.pumpWidget(withProviders(const DastvApp()));
       await tester.pumpAndSettle();
 
-      expect(find.text('The app is under construction.'), findsOneWidget);
+      expect(find.text('Welcome to dastv'), findsOneWidget);
     });
 
     testWidgets('revient au français pour une langue système non prise en '
@@ -51,10 +48,7 @@ void main() {
       await tester.pumpWidget(withProviders(const DastvApp()));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text("L'application est en cours de construction."),
-        findsOneWidget,
-      );
+      expect(find.text('Bienvenue sur dastv'), findsOneWidget);
     });
 
     testWidgets('fournit les traductions Material de la langue active', (

@@ -23,8 +23,22 @@ final class FakeSourceRepository implements SourceRepository {
     }
   }
 
+  final _changes = StreamController<bool>.broadcast();
+
+  /// Remplace les sources et prévient `watchHasSources` (import, suppression
+  /// de la dernière source).
+  void replaceAll(Iterable<String> next) {
+    names
+      ..clear()
+      ..addAll(next.map((name) => name.toLowerCase()));
+    _changes.add(names.isNotEmpty);
+  }
+
   @override
-  Stream<bool> watchHasSources() => Stream.value(names.isNotEmpty);
+  Stream<bool> watchHasSources() async* {
+    yield names.isNotEmpty;
+    yield* _changes.stream;
+  }
 }
 
 final class FakeDownload implements PlaylistDownload {

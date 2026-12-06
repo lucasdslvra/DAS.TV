@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design/theme/verre_theme_data.dart';
 import '../core/l10n/generated/app_localizations.dart';
+import '../features/sources/presentation/sources_providers.dart';
 import 'router.dart';
 
 /// Langue utilisée quand celle du système n'est ni le français ni l'anglais.
@@ -30,7 +32,12 @@ Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
   return fallbackLocale;
 }
 
-class DastvApp extends StatefulWidget {
+/// Application.
+///
+/// Le routeur suit la présence de sources (US13) : sans source, l'écran
+/// Bienvenue ; dès la première, l'Accueil ; après la suppression de la
+/// dernière, de nouveau l'écran Bienvenue.
+class DastvApp extends ConsumerStatefulWidget {
   const DastvApp({
     super.key,
     this.locale,
@@ -48,22 +55,25 @@ class DastvApp extends StatefulWidget {
   final GoRouter? router;
 
   @override
-  State<DastvApp> createState() => _DastvAppState();
+  ConsumerState<DastvApp> createState() => _DastvAppState();
 }
 
-class _DastvAppState extends State<DastvApp> {
-  late final GoRouter _ownRouter = buildRouter();
+class _DastvAppState extends ConsumerState<DastvApp> {
+  GoRouter? _ownRouter;
 
-  GoRouter get _router => widget.router ?? _ownRouter;
+  GoRouter get _router => widget.router ?? (_ownRouter ??= buildRouter());
 
   @override
   void dispose() {
-    _ownRouter.dispose();
+    _ownRouter?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Garde la présence de sources à jour et relance la redirection quand
+    // elle change.
+    ref.listen(hasSourcesProvider, (previous, next) => _router.refresh());
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       locale: widget.locale,

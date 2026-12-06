@@ -143,6 +143,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: const GalleryFeatureCardSamples(),
               ),
               _Section(
+                title: l10n.gallerySectionSourceCard,
+                child: const GallerySourceCardSamples(),
+              ),
+              _Section(
                 title: l10n.gallerySectionBadge,
                 child: const GalleryBadgeSamples(),
               ),

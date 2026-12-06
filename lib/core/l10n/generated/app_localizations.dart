@@ -104,11 +104,59 @@ abstract class AppLocalizations {
   /// **'dastv'**
   String get appTitle;
 
-  /// Texte provisoire de l'écran de démarrage, remplacé par l'accueil (US14).
+  /// Écran Bienvenue (premier lancement, US13) : titre.
   ///
   /// In fr, this message translates to:
-  /// **'L\'application est en cours de construction.'**
-  String get bootPlaceholder;
+  /// **'Bienvenue sur dastv'**
+  String get welcomeTitle;
+
+  /// Écran Bienvenue : le principe de l'application en une phrase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes.'**
+  String get welcomeText;
+
+  /// Écran Bienvenue : rappel obligatoire que l'application ne fournit aucun contenu (spec, positionnement « lecteur vide »).
+  ///
+  /// In fr, this message translates to:
+  /// **'dastv ne fournit aucun contenu.'**
+  String get welcomeNoContent;
+
+  /// Écran Bienvenue PC : carte de choix, ajout d'une playlist par URL.
+  ///
+  /// In fr, this message translates to:
+  /// **'Playlist M3U'**
+  String get welcomeChoiceM3u;
+
+  /// Écran Bienvenue PC : description de la carte « Playlist M3U ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez l\'URL de votre playlist .m3u ou .m3u8.'**
+  String get welcomeChoiceM3uText;
+
+  /// Écran Bienvenue PC : carte de choix, import d'un fichier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier local'**
+  String get welcomeChoiceFile;
+
+  /// Écran Bienvenue PC : description de la carte « Fichier local ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Importez un fichier .m3u enregistré sur cet ordinateur.'**
+  String get welcomeChoiceFileText;
+
+  /// Écran Bienvenue mobile : bouton principal, ajout d'une playlist par URL.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coller une URL M3U'**
+  String get welcomePasteUrl;
+
+  /// Écran Bienvenue mobile : lien, import d'un fichier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer un fichier .m3u'**
+  String get welcomeImportFile;
 
   /// Nom de la zone de navigation (pilule PC, barre d'onglets mobile) pour les lecteurs d'écran.
   ///
@@ -547,12 +595,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annuler'**
   String get actionCancel;
-
-  /// Écran provisoire : ouvre la liste des chaînes (jusqu'à US13 et US14).
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir les chaînes'**
-  String get bootShowChannels;
 
   /// Titre de l'écran d'ajout de source (PC).
   ///
@@ -1219,6 +1261,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Carte vedette'**
   String get gallerySectionFeatureCard;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cartes de choix d\'une source'**
+  String get gallerySectionSourceCard;
 
   /// Galerie : titre de section.
   ///

@@ -18,6 +18,7 @@ class VEmptyState extends StatelessWidget {
     this.text,
     this.actions = const [],
     this.note,
+    this.prominent = false,
   });
 
   final VIcons icon;
@@ -31,6 +32,10 @@ class VEmptyState extends StatelessWidget {
   /// aucun contenu. ».
   final String? note;
 
+  /// Écran Bienvenue (PC-01, MO-01) : titre en `title-1`, et colonne de
+  /// 560 px au plus.
+  final bool prominent;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
@@ -43,8 +48,10 @@ class VEmptyState extends StatelessWidget {
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(vertical: verre.space.s6),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: VerreMetrics.emptyMaxWidth,
+          constraints: BoxConstraints(
+            maxWidth: prominent
+                ? VerreMetrics.emptyMaxWidthWide
+                : VerreMetrics.emptyMaxWidth,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -71,7 +78,8 @@ class VEmptyState extends StatelessWidget {
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: verre.text.title2.copyWith(color: colors.textPrimary),
+                  style: (prominent ? verre.text.title1 : verre.text.title2)
+                      .copyWith(color: colors.textPrimary),
                 ),
               ),
               if (text != null) ...[

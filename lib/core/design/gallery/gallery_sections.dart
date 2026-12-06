@@ -26,6 +26,7 @@ import '../widgets/v_player_controls.dart';
 import '../widgets/v_progress.dart';
 import '../widgets/v_rail.dart';
 import '../widgets/v_search_field.dart';
+import '../widgets/v_source_card.dart';
 import '../widgets/v_toast.dart';
 
 /// Noms fictifs de la charte : aucun nom de chaîne réel.
@@ -638,6 +639,36 @@ class GalleryFeatureCardSamples extends StatelessWidget {
           onPressed: () {},
         ),
       ),
+    );
+  }
+}
+
+/// Cartes de choix de l'écran Bienvenue PC (fiche Carte source, US13).
+class GallerySourceCardSamples extends StatelessWidget {
+  const GallerySourceCardSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    return Wrap(
+      spacing: space.s4,
+      runSpacing: space.s4,
+      children: [
+        for (final (icon, title, text) in [
+          (VIcons.link, l10n.welcomeChoiceM3u, l10n.welcomeChoiceM3uText),
+          (VIcons.file, l10n.welcomeChoiceFile, l10n.welcomeChoiceFileText),
+        ])
+          SizedBox(
+            width: VerreMetrics.sourceChoiceMinWidth,
+            child: VSourceCard.choice(
+              icon: icon,
+              title: title,
+              description: text,
+              onPressed: () {},
+            ),
+          ),
+      ],
     );
   }
 }
