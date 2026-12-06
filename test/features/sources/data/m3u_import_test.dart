@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dastv/core/database/app_database.dart';
 import 'package:dastv/core/network/network_client.dart';
+import 'package:dastv/core/security/secure_vault.dart';
 import 'package:dastv/core/utils/app_log.dart';
 import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
 import 'package:dastv/features/sources/data/drift_source_repository.dart';
@@ -238,7 +239,7 @@ void main() {
     test('suffixe « (2) », « (3) » si le nom est pris, sans casse', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repository = DriftSourceRepository(db);
+      final repository = DriftSourceRepository(db, SecureVault());
       expect(await repository.availableName('Maison'), 'Maison');
 
       for (final name in ['maison', 'Maison (2)']) {

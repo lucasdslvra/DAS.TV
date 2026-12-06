@@ -123,6 +123,9 @@ enum PlaylistImportFailure {
   /// Nom de source déjà pris (RG1).
   nameTaken,
 
+  /// Source supprimée pendant son rafraîchissement (US11).
+  sourceMissing,
+
   /// Échec de l'écriture en base ou autre erreur inattendue.
   storage,
 }
@@ -146,7 +149,8 @@ final class PlaylistImportException implements Exception {
   ].join();
 }
 
-/// Importe une playlist M3U dans une nouvelle source.
+/// Importe une playlist M3U dans une nouvelle source, ou rafraîchit une
+/// source existante.
 abstract interface class PlaylistImporter {
   /// Crée la source [draft] et y insère les chaînes live de [bytes], tout ou
   /// rien. [untitledName] nomme une entrée sans titre ni `tvg-name` ni
@@ -157,6 +161,22 @@ abstract interface class PlaylistImporter {
     required M3uSourceDraft draft,
     required Uint8List bytes,
     required String untitledName,
+    ImportProgressListener? onProgress,
+  });
+
+  /// Remplace les chaînes de la source [sourceId] par celles de [bytes],
+  /// tout ou rien (US11, RG4) : favoris et historique, sur la clé stable
+  /// source + URL, sont conservés. Met à jour `maj_le`, et l'URL de la
+  /// source si [url] est donnée (fichier local choisi de nouveau). L'URL du
+  /// guide saisie est gardée ; à défaut, celle de l'en-tête `#EXTM3U`.
+  ///
+  /// Lève [PlaylistImportException] ; en cas d'échec, les chaînes déjà
+  /// importées restent.
+  Future<ImportReport> refreshSource({
+    required int sourceId,
+    required Uint8List bytes,
+    required String untitledName,
+    String? url,
     ImportProgressListener? onProgress,
   });
 }

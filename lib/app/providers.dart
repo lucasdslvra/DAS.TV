@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../core/database/database_provider.dart';
 import '../core/network/network_provider.dart';
+import '../core/security/vault_provider.dart';
 import '../features/channels/data/drift_channel_repository.dart';
 import '../features/channels/data/drift_favorites_repository.dart';
 import '../features/channels/data/drift_history_repository.dart';
@@ -23,7 +24,10 @@ import '../features/sources/presentation/sources_providers.dart';
 /// dépend que du domaine (`presentation → domain ← data`).
 final List<Override> appProviderOverrides = [
   sourceRepositoryProvider.overrideWith(
-    (ref) => DriftSourceRepository(ref.watch(appDatabaseProvider)),
+    (ref) => DriftSourceRepository(
+      ref.watch(appDatabaseProvider),
+      ref.watch(secureVaultProvider),
+    ),
   ),
   playlistImporterProvider.overrideWith(
     (ref) => DriftPlaylistImporter(ref.watch(appDatabaseProvider)),

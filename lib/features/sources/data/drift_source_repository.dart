@@ -1,14 +1,18 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/security/secure_vault.dart';
+import '../../../core/utils/app_log.dart';
+import '../domain/source.dart';
 import '../domain/source_repository.dart';
 import 'drift_playlist_importer.dart' show isSourceNameTaken;
 
-/// Sources dans drift (RG1).
+/// Sources dans drift (RG1), identifiants Xtream dans le coffre (RG6).
 final class DriftSourceRepository implements SourceRepository {
-  DriftSourceRepository(this._db);
+  DriftSourceRepository(this._db, this._vault);
 
   final AppDatabase _db;
+  final SecureVault _vault;
 
   @override
   Future<bool> isNameTaken(String name) => isSourceNameTaken(_db, name);
@@ -29,4 +33,91 @@ final class DriftSourceRepository implements SourceRepository {
   @override
   Stream<int> watchActiveCount() =>
       _db.sources.count(where: (s) => s.active.equals(true)).watchSingle();
+
+  Selectable<Source> _sources({int? id}) => _db
+      .customSelect(
+        'SELECT s.*, '
+        '(SELECT COUNT(*) FROM channels c WHERE c.source_id = s.id) '
+        'AS nb_chaines '
+        'FROM sources s '
+        '${id == null ? '' : 'WHERE s.id = ?1 '}'
+        'ORDER BY s.id',
+        variables: [if (id != null) Variable.withInt(id)],
+        readsFrom: {_db.sources, _db.channels},
+      )
+      .asyncMap((row) async {
+        final source = await _db.sources.mapFromRow(row);
+        return _toSource(source, row.read<int>('nb_chaines'));
+      });
+
+  @override
+  Stream<List<Source>> watchSources() => _sources().watch();
+
+  @override
+  Future<Source?> find(int id) => _sources(id: id).getSingleOrNull();
+
+  @override
+  Future<void> setActive(int id, {required bool active}) =>
+      (_db.update(_db.sources)..where((s) => s.id.equals(id))).write(
+        SourcesCompanion(active: Value(active)),
+      );
+
+  @override
+  Future<void> update(int id, SourceEdit edit) => _db.transaction(() async {
+    final taken = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM sources '
+          'WHERE nom = ?1 COLLATE NOCASE AND id <> ?2',
+          variables: [Variable.withString(edit.name), Variable.withInt(id)],
+          readsFrom: {_db.sources},
+        )
+        .getSingle();
+    if (taken.read<int>('n') > 0) throw const SourceNameTakenException();
+    await (_db.update(_db.sources)..where((s) => s.id.equals(id))).write(
+      SourcesCompanion(
+        nom: Value(edit.name),
+        url: Value(edit.url),
+        epgUrl: Value(edit.epgUrl),
+        userAgent: Value(edit.userAgent),
+        referer: Value(edit.referer),
+      ),
+    );
+  });
+
+  @override
+  Future<void> delete(int id) async {
+    final source = await (_db.select(
+      _db.sources,
+    )..where((s) => s.id.equals(id))).getSingleOrNull();
+    if (source == null) return;
+    // Chaînes, favoris et historique partent en cascade.
+    await (_db.delete(_db.sources)..where((s) => s.id.equals(id))).go();
+    if (source.type != SourceKind.xtream) return;
+    try {
+      await _vault.delete(id);
+    } on VaultException catch (error) {
+      // La source est supprimée : des identifiants restés dans le coffre ne
+      // sont plus lus par personne. L'exception ne porte aucun secret.
+      AppLog.warning(
+        'Suppression de la source : coffre inaccessible',
+        error: error,
+      );
+    }
+  }
 }
+
+Source _toSource(SourceRow row, int channelCount) => Source(
+  id: row.id,
+  name: row.nom,
+  type: switch (row.type) {
+    SourceKind.m3u => SourceType.m3u,
+    SourceKind.xtream => SourceType.xtream,
+  },
+  url: row.url,
+  epgUrl: row.epgUrl,
+  userAgent: row.userAgent,
+  referer: row.referer,
+  updatedAt: row.majLe,
+  active: row.active,
+  channelCount: channelCount,
+);

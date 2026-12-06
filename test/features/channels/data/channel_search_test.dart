@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dastv/core/database/app_database.dart';
+import 'package:dastv/core/security/secure_vault.dart';
 import 'package:dastv/features/channels/data/drift_channel_repository.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
@@ -171,7 +172,7 @@ http://stream.example.test/bureau/2.ts
     });
 
     test('nombre de sources actives', () async {
-      final sources = DriftSourceRepository(db);
+      final sources = DriftSourceRepository(db, SecureVault());
       expect(await sources.watchActiveCount().first, 0);
       await import('Maison', _playlist);
       final second = await import('Bureau', bureau);

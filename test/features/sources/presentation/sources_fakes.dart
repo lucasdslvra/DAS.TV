@@ -1,19 +1,31 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/domain/playlist_loader.dart';
+import 'package:dastv/features/sources/domain/source.dart';
 import 'package:dastv/features/sources/domain/source_repository.dart';
 
+/// Sources en mémoire. Construite avec des noms : sources M3U actives,
+/// sans chaîne ; avec [FakeSourceRepository.withSources] : sources données.
 final class FakeSourceRepository implements SourceRepository {
   FakeSourceRepository([Iterable<String> names = const []])
-    : names = {for (final name in names) name.toLowerCase()};
+    : sources = [
+        for (final (index, name) in names.indexed) fakeSource(index + 1, name),
+      ];
 
-  final Set<String> names;
+  FakeSourceRepository.withSources(Iterable<Source> sources)
+    : sources = [...sources];
+
+  final List<Source> sources;
+
+  /// Appels reçus, dans l'ordre : `active 1 false`, `update 2`, `delete 3`.
+  final List<String> calls = [];
 
   @override
   Future<bool> isNameTaken(String name) async =>
-      names.contains(name.toLowerCase());
+      sources.any((s) => s.name.toLowerCase() == name.toLowerCase());
 
   @override
   Future<String> availableName(String base) async {
@@ -23,30 +35,130 @@ final class FakeSourceRepository implements SourceRepository {
     }
   }
 
-  final _changes = StreamController<bool>.broadcast();
+  final _changes = StreamController<void>.broadcast();
 
-  /// Remplace les sources et prévient `watchHasSources` (import, suppression
-  /// de la dernière source).
+  void _changed() => _changes.add(null);
+
+  /// Remplace les sources et prévient les flux (import, suppression de la
+  /// dernière source).
   void replaceAll(Iterable<String> next) {
-    names
+    sources
       ..clear()
-      ..addAll(next.map((name) => name.toLowerCase()));
-    _changes.add(names.isNotEmpty);
+      ..addAll([for (final (i, name) in next.indexed) fakeSource(i + 1, name)]);
+    _changed();
+  }
+
+  /// Remplace une source (rafraîchissement simulé) et prévient les flux.
+  void put(Source source) {
+    final index = sources.indexWhere((s) => s.id == source.id);
+    if (index < 0) {
+      sources.add(source);
+    } else {
+      sources[index] = source;
+    }
+    _changed();
+  }
+
+  Stream<T> _watch<T>(T Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
   }
 
   @override
-  Stream<bool> watchHasSources() async* {
-    yield names.isNotEmpty;
-    yield* _changes.stream;
+  Stream<bool> watchHasSources() => _watch(() => sources.isNotEmpty);
+
+  @override
+  Stream<int> watchActiveCount() =>
+      _watch(() => sources.where((s) => s.active).length);
+
+  @override
+  Stream<List<Source>> watchSources() => _watch(() => [...sources]);
+
+  @override
+  Future<Source?> find(int id) async =>
+      sources.where((s) => s.id == id).firstOrNull;
+
+  @override
+  Future<void> setActive(int id, {required bool active}) async {
+    calls.add('active $id $active');
+    final source = await find(id);
+    if (source != null) put(copySource(source, active: active));
   }
 
-  /// Toutes les sources de la doublure sont actives.
   @override
-  Stream<int> watchActiveCount() async* {
-    yield names.length;
-    yield* _changes.stream.map((_) => names.length);
+  Future<void> update(int id, SourceEdit edit) async {
+    calls.add('update $id');
+    if (sources.any(
+      (s) => s.id != id && s.name.toLowerCase() == edit.name.toLowerCase(),
+    )) {
+      throw const SourceNameTakenException();
+    }
+    final source = await find(id);
+    if (source == null) return;
+    put(
+      Source(
+        id: id,
+        name: edit.name,
+        type: source.type,
+        url: edit.url,
+        epgUrl: edit.epgUrl,
+        userAgent: edit.userAgent,
+        referer: edit.referer,
+        updatedAt: source.updatedAt,
+        active: source.active,
+        channelCount: source.channelCount,
+      ),
+    );
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    calls.add('delete $id');
+    sources.removeWhere((s) => s.id == id);
+    _changed();
   }
 }
+
+/// Source M3U de test, active, en ligne, mise à jour à l'instant (pas de
+/// rafraîchissement au lancement) sauf [updatedAt] ou [neverUpdated].
+Source fakeSource(
+  int id,
+  String name, {
+  String? url,
+  bool active = true,
+  int channelCount = 0,
+  DateTime? updatedAt,
+  bool neverUpdated = false,
+  SourceType type = SourceType.m3u,
+}) => Source(
+  id: id,
+  name: name,
+  type: type,
+  url: url ?? 'http://playlist.example.test/$id.m3u',
+  active: active,
+  channelCount: channelCount,
+  updatedAt: neverUpdated ? null : (updatedAt ?? DateTime.now().toUtc()),
+);
+
+/// Copie de [source] avec quelques champs changés.
+Source copySource(
+  Source source, {
+  bool? active,
+  int? channelCount,
+  DateTime? updatedAt,
+  String? url,
+}) => Source(
+  id: source.id,
+  name: source.name,
+  type: source.type,
+  url: url ?? source.url,
+  epgUrl: source.epgUrl,
+  userAgent: source.userAgent,
+  referer: source.referer,
+  updatedAt: updatedAt ?? source.updatedAt,
+  active: active ?? source.active,
+  channelCount: channelCount ?? source.channelCount,
+);
 
 final class FakeDownload implements PlaylistDownload {
   final Completer<Uint8List> completer = Completer();
@@ -102,14 +214,34 @@ final class FakeImporter implements PlaylistImporter {
     this.onProgress = onProgress;
     return (pending = Completer()).future;
   }
+
+  /// Rafraîchissements demandés : (id de la source, URL nouvelle).
+  final List<(int, String?)> refreshes = [];
+
+  @override
+  Future<ImportReport> refreshSource({
+    required int sourceId,
+    required Uint8List bytes,
+    required String untitledName,
+    String? url,
+    ImportProgressListener? onProgress,
+  }) {
+    refreshes.add((sourceId, url));
+    this.untitledName = untitledName;
+    this.onProgress = onProgress;
+    return (pending = Completer()).future;
+  }
 }
 
-PickedPlaylistFile pickedFile(String name, {bool unreadable = false}) =>
-    PickedPlaylistFile(
-      name: name,
-      readBytes: () async => unreadable
-          ? throw const PlaylistImportException(
-              PlaylistImportFailure.unreadableFile,
-            )
-          : Uint8List.fromList('#EXTM3U\n'.codeUnits),
-    );
+PickedPlaylistFile pickedFile(
+  String name, {
+  bool unreadable = false,
+  String content = '#EXTM3U\n',
+}) => PickedPlaylistFile(
+  name: name,
+  readBytes: () async => unreadable
+      ? throw const PlaylistImportException(
+          PlaylistImportFailure.unreadableFile,
+        )
+      : Uint8List.fromList(utf8.encode(content)),
+);

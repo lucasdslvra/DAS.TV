@@ -64,14 +64,40 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     required Uint8List bytes,
     required String untitledName,
     ImportProgressListener? onProgress,
-  }) async {
-    final job = ImportJob(
+  }) => _run(
+    ImportJob(
       draft: draft,
       untitledName: untitledName,
       vodGroupPrefixes: vodGroupPrefixes,
       importedAt: _clock().toUtc(),
-    );
+    ),
+    bytes,
+    onProgress,
+  );
 
+  @override
+  Future<ImportReport> refreshSource({
+    required int sourceId,
+    required Uint8List bytes,
+    required String untitledName,
+    String? url,
+    ImportProgressListener? onProgress,
+  }) => _run(
+    ImportJob(
+      refresh: RefreshTarget(sourceId, url: url),
+      untitledName: untitledName,
+      vodGroupPrefixes: vodGroupPrefixes,
+      importedAt: _clock().toUtc(),
+    ),
+    bytes,
+    onProgress,
+  );
+
+  Future<ImportReport> _run(
+    ImportJob job,
+    Uint8List bytes,
+    ImportProgressListener? onProgress,
+  ) async {
     final ImportOutcome outcome;
     if (!exceedsLines(bytes, isolateLineThreshold)) {
       outcome = await runImportJob(_db, job, bytes, onProgress);
@@ -172,16 +198,30 @@ FutureOr<ImportOutcome> Function(AppDatabase db) _isolateTask(
   }
 };
 
-/// Paramètres d'un import, transmissibles à un isolate.
+/// Source existante à rafraîchir (US11).
+final class RefreshTarget {
+  const RefreshTarget(this.sourceId, {this.url});
+
+  final int sourceId;
+
+  /// Nouvelle URL de la source (fichier local choisi de nouveau) ; `null`
+  /// garde l'actuelle.
+  final String? url;
+}
+
+/// Paramètres d'un import, transmissibles à un isolate : nouvelle source
+/// ([draft]) ou rafraîchissement ([refresh]).
 final class ImportJob {
   const ImportJob({
-    required this.draft,
+    this.draft,
+    this.refresh,
     required this.untitledName,
     required this.vodGroupPrefixes,
     required this.importedAt,
-  });
+  }) : assert((draft == null) != (refresh == null));
 
-  final M3uSourceDraft draft;
+  final M3uSourceDraft? draft;
+  final RefreshTarget? refresh;
   final String untitledName;
   final List<String> vodGroupPrefixes;
 
@@ -212,7 +252,8 @@ final class ImportFailed extends ImportOutcome {
   final String? detail;
 }
 
-/// Décode, parse et insère [bytes] dans une nouvelle source de [db].
+/// Décode, parse et insère [bytes] dans une nouvelle source de [db], ou à la
+/// place des chaînes de la source à rafraîchir.
 ///
 /// Tourne dans l'isolate de l'import (ou sur place pour une petite
 /// playlist). Ne lève pas : toute erreur devient un [ImportFailed].
@@ -253,26 +294,23 @@ Future<ImportOutcome> runImportJob(
   clock
     ..reset()
     ..start();
-  final draft = job.draft;
-  final epgUrl = draft.epgUrl ?? prepared.epgUrl;
   try {
-    final sourceId = await db.transaction(() async {
-      if (await isSourceNameTaken(db, draft.name)) {
-        throw const PlaylistImportException(PlaylistImportFailure.nameTaken);
-      }
-      final sourceId = await db
-          .into(db.sources)
-          .insert(
-            SourcesCompanion.insert(
-              nom: draft.name,
-              type: SourceKind.m3u,
-              url: draft.url,
-              epgUrl: Value(epgUrl),
-              userAgent: Value(draft.userAgent),
-              referer: Value(draft.referer),
-              majLe: Value(job.importedAt),
-            ),
-          );
+    final (sourceId, epgUrl) = await db.transaction(() async {
+      final (sourceId, epgUrl) = switch (job) {
+        ImportJob(:final draft?) => await _createSource(
+          db,
+          job,
+          draft,
+          prepared,
+        ),
+        ImportJob(:final refresh?) => await _resetSource(
+          db,
+          job,
+          refresh,
+          prepared,
+        ),
+        _ => throw StateError('ImportJob sans cible'),
+      };
       for (var start = 0; start < total; start += insertBatchSize) {
         final end = start + insertBatchSize < total
             ? start + insertBatchSize
@@ -284,7 +322,7 @@ Future<ImportOutcome> runImportJob(
         await db.batch((b) => b.insertAll(db.channels, batch));
         onProgress?.call(ImportInserted(end, total));
       }
-      return sourceId;
+      return (sourceId, epgUrl);
     });
     return ImportSucceeded(
       ImportReport(
@@ -308,6 +346,62 @@ Future<ImportOutcome> runImportJob(
       detail: maskSecrets('$error\n$stackTrace'),
     );
   }
+}
+
+/// Crée la source de [draft] ; renvoie son id et l'URL du guide retenue.
+Future<(int, String?)> _createSource(
+  AppDatabase db,
+  ImportJob job,
+  M3uSourceDraft draft,
+  PreparedPlaylist prepared,
+) async {
+  if (await isSourceNameTaken(db, draft.name)) {
+    throw const PlaylistImportException(PlaylistImportFailure.nameTaken);
+  }
+  final epgUrl = draft.epgUrl ?? prepared.epgUrl;
+  final sourceId = await db
+      .into(db.sources)
+      .insert(
+        SourcesCompanion.insert(
+          nom: draft.name,
+          type: SourceKind.m3u,
+          url: draft.url,
+          epgUrl: Value(epgUrl),
+          userAgent: Value(draft.userAgent),
+          referer: Value(draft.referer),
+          majLe: Value(job.importedAt),
+        ),
+      );
+  return (sourceId, epgUrl);
+}
+
+/// Vide les chaînes de la source à rafraîchir et met à jour `maj_le` (et
+/// l'URL d'un fichier local choisi de nouveau). Favoris et historique ne
+/// sont pas touchés : ils tiennent par la clé stable source + URL (RG4).
+/// Renvoie l'id et l'URL du guide retenue.
+Future<(int, String?)> _resetSource(
+  AppDatabase db,
+  ImportJob job,
+  RefreshTarget refresh,
+  PreparedPlaylist prepared,
+) async {
+  final id = refresh.sourceId;
+  final source = await (db.select(
+    db.sources,
+  )..where((s) => s.id.equals(id))).getSingleOrNull();
+  if (source == null) {
+    throw const PlaylistImportException(PlaylistImportFailure.sourceMissing);
+  }
+  final epgUrl = source.epgUrl ?? prepared.epgUrl;
+  await (db.delete(db.channels)..where((c) => c.sourceId.equals(id))).go();
+  await (db.update(db.sources)..where((s) => s.id.equals(id))).write(
+    SourcesCompanion(
+      majLe: Value(job.importedAt),
+      epgUrl: Value(epgUrl),
+      url: refresh.url == null ? const Value.absent() : Value(refresh.url!),
+    ),
+  );
+  return (id, epgUrl);
 }
 
 /// Vrai si une source porte déjà [name], sans tenir compte de la casse
