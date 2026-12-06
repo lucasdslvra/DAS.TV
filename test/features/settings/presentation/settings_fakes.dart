@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:dastv/features/settings/data/github_release_source.dart';
 import 'package:dastv/features/settings/domain/crash_report.dart';
 import 'package:dastv/features/settings/domain/image_cache_store.dart';
+import 'package:dastv/features/settings/domain/update_checker.dart';
 import 'package:dastv/features/settings/presentation/settings_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
@@ -55,16 +59,43 @@ final class FakeUrlOpener {
   }
 }
 
+/// Release fictive [tag] (`v1.1.0`), page construite comme dans l'app.
+AppRelease testRelease(String tag) => AppRelease(
+  tag: tag,
+  version: AppVersion.parse(tag),
+  pageUrl: GitHubReleaseSource.releasePageUrl(tag),
+);
+
+/// Dernière release : [release] (la version de l'app par défaut : à jour),
+/// ou [error] levée. Avec [gate], la réponse attend que le test la
+/// complète.
+final class FakeReleaseSource implements ReleaseSource {
+  AppRelease release = testRelease('v1.0.0');
+  Object? error;
+  Completer<void>? gate;
+  int calls = 0;
+
+  @override
+  Future<AppRelease> latest() async {
+    calls++;
+    await gate?.future;
+    if (error case final error?) throw error;
+    return release;
+  }
+}
+
 /// Doublures des dépendances de l'écran Réglages.
 final class SettingsTestBed {
   final cache = FakeImageCache(312 * 1024 * 1024);
   final crashReports = FakeCrashReports();
   final urls = FakeUrlOpener();
+  final releases = FakeReleaseSource();
 
   List<Override> get overrides => [
     imageCacheStoreProvider.overrideWithValue(cache),
     crashReportRepositoryProvider.overrideWithValue(crashReports),
     urlOpenerProvider.overrideWithValue(urls.call),
+    releaseSourceProvider.overrideWithValue(releases),
   ];
 }
 

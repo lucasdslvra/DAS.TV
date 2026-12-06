@@ -63,7 +63,6 @@ void main() {
         'Préfixes films et séries',
         'Épisode suivant automatique',
         'Limite du cache',
-        'Rechercher une mise à jour',
       ]) {
         expect(find.text(hidden), findsNothing, reason: hidden);
       }

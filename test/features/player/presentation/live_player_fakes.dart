@@ -78,6 +78,15 @@ final class FakeSettings implements SettingsRepository {
     saved.add(settings);
     value = settings;
   }
+
+  /// Dernière vérification des mises à jour (US17).
+  DateTime? lastCheck;
+
+  @override
+  Future<DateTime?> lastUpdateCheck() async => lastCheck;
+
+  @override
+  Future<void> saveLastUpdateCheck(DateTime at) async => lastCheck = at;
 }
 
 /// Plein écran du système : `true` à l'entrée, `false` à la sortie.
