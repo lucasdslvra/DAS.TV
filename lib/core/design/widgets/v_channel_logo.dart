@@ -132,6 +132,97 @@ class VChannelLogo extends StatelessWidget {
   }
 }
 
+/// Logo d'une chaîne dans une grande surface (tuile, hero et carte vedette
+/// sans image ; fiches Tuile de chaîne, Hero, Carte vedette) : le logo entier, centré avec une marge de [inset], jamais
+/// recadré ; à défaut, le nom de la chaîne écrit en gros, comme les logos
+/// texte des maquettes.
+///
+/// Le nom reste affiché pendant le chargement et si le logo est
+/// indisponible. Purement décoratif : le nom est annoncé par le composant
+/// qui l'entoure.
+class VChannelLogoArt extends StatelessWidget {
+  const VChannelLogoArt({
+    super.key,
+    required this.name,
+    required this.fontSize,
+    this.image,
+    this.color,
+    this.inset = VerreMetrics.channelTileArtInset,
+  });
+
+  final String name;
+  final ImageProvider? image;
+
+  /// Taille du nom écrit, réduite si le nom est trop long.
+  final double fontSize;
+
+  /// Couleur du nom ; `text-primary` par défaut.
+  final Color? color;
+
+  /// Marge autour du logo, en part de chaque côté.
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final height = constraints.maxHeight;
+          final padding = EdgeInsets.symmetric(
+            horizontal: width.isFinite ? width * inset : 0,
+            vertical: height.isFinite ? height * inset : 0,
+          );
+          final label = Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
+                maxLines: 1,
+                // Le nom suit la taille de la surface, pas le réglage du
+                // texte agrandi : il est réduit pour tenir.
+                textScaler: TextScaler.noScaling,
+                style: verre.text.title1.copyWith(
+                  fontSize: fontSize,
+                  fontWeight: VerreMetrics.channelTileArtWeight,
+                  letterSpacing:
+                      fontSize * VerreMetrics.channelTileArtLetterSpacingEm,
+                  color: color ?? verre.colors.textPrimary,
+                ),
+              ),
+            ),
+          );
+          final image = this.image;
+          if (image == null || !width.isFinite || !height.isFinite) {
+            return Padding(padding: padding, child: label);
+          }
+          final ratio = MediaQuery.devicePixelRatioOf(context);
+          return Padding(
+            padding: padding,
+            child: Image(
+              image: ResizeImage(
+                image,
+                width: (padding.deflateSize(constraints.biggest).width * ratio)
+                    .round()
+                    .clamp(1, 4096),
+                policy: ResizeImagePolicy.fit,
+                allowUpscaling: false,
+              ),
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+              excludeFromSemantics: true,
+              frameBuilder: (context, child, frame, synchronous) =>
+                  frame == null && !synchronous ? label : child,
+              errorBuilder: (context, error, stackTrace) => label,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 final RegExp _words = RegExp(r'[\p{L}\p{N}][\p{L}\p{N}+]*', unicode: true);
 final RegExp _upperOrDigits = RegExp(r'^[\p{Lu}\p{N}+]+$', unicode: true);
 

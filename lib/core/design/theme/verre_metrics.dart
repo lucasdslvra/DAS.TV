@@ -321,6 +321,119 @@ abstract final class VerreMetrics {
   /// Durée du fondu d'apparition et de disparition des commandes.
   static const Duration playerControlsFade = Duration(milliseconds: 200);
 
+  // ---- Hero (.v-hero)
+  /// `.v-hero__content` : 96 px au-dessus du bas, 580 px de large au plus.
+  static const double heroContentBottom = 96;
+  static const double heroContentMaxWidth = 580;
+  static const double heroContentGap = 18;
+
+  /// Place gardée en haut pour la barre posée sur le hero (28 px de marge,
+  /// pilule de 52 px, marge sous la pilule).
+  static const double heroTopReserve = 120;
+
+  /// `.v-hero__fade` : fondu vers `bg` sur les 260 px du bas.
+  static const double heroFadeHeight = 260;
+  static const double heroEyebrowGap = 10;
+  static const double heroEyebrowFontSize = 13;
+  static const FontWeight heroEyebrowWeight = FontWeight.w600;
+
+  /// 0.04em.
+  static const double heroEyebrowLetterSpacingEm = 0.04;
+  static const double heroDescFontSize = 18;
+  static const double heroDescLineHeight = 1.5;
+
+  /// `.v-hero__actions` : 12 px entre les boutons, 6 px de plus au-dessus.
+  static const double heroActionsGap = 12;
+  static const double heroActionsTop = 6;
+
+  /// Textes secondaires sur l'image : `rgba(255,255,255,0.8)`.
+  static const double heroOnMediaSecondaryOpacity = 0.8;
+
+  /// Voile latéral `.v-hero__scrim`, de `rgba(10,10,12,0.9)` à transparent.
+  static const LinearGradient heroScrim = LinearGradient(
+    colors: [Color(0xE60A0A0C), Color(0x8C0A0A0C), Color(0x000A0A0C)],
+    stops: [0, 0.42, 0.72],
+  );
+
+  /// Largeur minimale de la zone du logo, à droite du texte, quand le hero
+  /// n'a pas d'image (décision US14) ; en dessous, pas de logo.
+  static const double heroLogoMinWidth = 240;
+
+  /// Taille du logo dans cette zone.
+  static const Size heroLogoSize = Size(320, 180);
+
+  /// Le hero remonte sous la première rangée (`margin-top: -48px`, PC-04).
+  static const double heroRailOverlap = 48;
+
+  // ---- Carte vedette (.v-feature)
+  static const double featureHeight = 176;
+  static const double featureBadgeInset = 12;
+  static const double featureBodyInset = 14;
+  static const double featureBodyGap = 6;
+
+  /// Titre : 21 px en 800, -0.02em (MO-04).
+  static const double featureTitleFontSize = 21;
+  static const FontWeight featureTitleWeight = FontWeight.w800;
+  static const double featureTitleLetterSpacingEm = -0.02;
+
+  /// `rgba(0,0,0,0.78)` en bas, transparent à 62 %.
+  static const LinearGradient featureScrim = LinearGradient(
+    begin: Alignment.bottomCenter,
+    end: Alignment.topCenter,
+    colors: [Color(0xC7000000), Color(0x00000000)],
+    stops: [0, 0.62],
+  );
+
+  /// Logo d'une carte sans image (décision US14), en haut à droite.
+  static const Size featureLogoSize = Size(128, 72);
+
+  /// Légende à 80 % d'opacité (MO-04).
+  static const double featureCaptionOpacity = 0.8;
+
+  // ---- Rangée (.v-section, .v-rail)
+  static const double sectionGap = 6;
+  static const double sectionHeadGap = 16;
+
+  /// Titre de rangée sur mobile : `title-3` ramené à 20 px (MO-04).
+  static const double sectionTitleFontSizeMobile = 20;
+
+  /// `.v-section__more` : 15 px en 500, `text-secondary`.
+  static const double sectionMoreFontSize = 15;
+  static const EdgeInsets railPadding = EdgeInsets.only(top: 14, bottom: 10);
+  static const EdgeInsets railPaddingMobile = EdgeInsets.only(
+    top: 10,
+    bottom: 6,
+  );
+
+  /// `.v-rail--tight` : 18 px entre les tuiles et les affiches.
+  static const double railGapTight = 18;
+
+  /// Part de la largeur visible parcourue par une flèche.
+  static const double railArrowStep = 0.8;
+
+  /// Écart entre les rangées de l'accueil PC (PC-04).
+  static const double homeSectionsGap = 36;
+
+  // ---- Tuile de chaîne (.v-channel-tile)
+  static const double channelTileWidth = 210;
+
+  /// Largeur sur mobile (MO-04).
+  static const double channelTileWidthMobile = 150;
+  static const double channelTileGap = 10;
+  static const double channelTileTitleFontSize = 14;
+  static const double channelTileTitleLineHeight = 18 / 14;
+  static const FontWeight channelTileTitleWeight = FontWeight.w600;
+
+  /// Nom écrit dans la tuile quand la chaîne n'a pas de logo : 28 px en
+  /// 800, -0.03em (21 px sur mobile, MO-04).
+  static const double channelTileArtFontSize = 28;
+  static const double channelTileArtFontSizeMobile = 21;
+  static const FontWeight channelTileArtWeight = FontWeight.w800;
+  static const double channelTileArtLetterSpacingEm = -0.03;
+
+  /// Marge autour du logo dans la surface 16:9.
+  static const double channelTileArtInset = 0.18;
+
   // ---- TV (« Adapter aux écrans », fiche Focus TV)
   /// Agrandissement au focus sur TV (`focus-scale` vaut 1.05 ailleurs).
   static const double tvFocusScale = 1.08;

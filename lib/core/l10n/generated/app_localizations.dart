@@ -1147,6 +1147,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette application ne fournit aucun contenu.'**
   String get gallerySampleNoContent;
+
+  /// Accueil : titre de la rangée des chaînes favorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaînes favorites'**
+  String get homeFavorites;
+
+  /// Accueil : lien d'une rangée vers la liste complète (Direct, onglet Favoris).
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get homeSeeAll;
+
+  /// Accueil : bouton du hero qui lance la chaîne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder'**
+  String get homeWatch;
+
+  /// Accueil : nom de la carte vedette mobile pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder {name}'**
+  String homeWatchChannel(String name);
+
+  /// Accueil sans chaîne récente ni favori : titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre accueil est encore vide'**
+  String get homeEmptyTitle;
+
+  /// Accueil sans chaîne récente ni favori : texte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regardez une chaîne ou ajoutez-la à vos favoris : elle apparaîtra ici.'**
+  String get homeEmptyText;
+
+  /// Accueil vide : ouvre l'écran Direct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les chaînes'**
+  String get homeShowChannels;
+
+  /// Flèche gauche d'une rangée (PC), pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les précédents'**
+  String get railPrevious;
+
+  /// Flèche droite d'une rangée (PC), pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les suivants'**
+  String get railNext;
+
+  /// Bouton des builds de développement : ouvre la galerie et les prototypes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Outils de développement'**
+  String get devTools;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hero'**
+  String get gallerySectionHero;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte vedette'**
+  String get gallerySectionFeatureCard;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rangée et tuiles de chaîne'**
+  String get gallerySectionRail;
+
+  /// Galerie : groupe de chaînes fictif (sur-titre du hero, légende de la carte vedette).
+  ///
+  /// In fr, this message translates to:
+  /// **'Généralistes'**
+  String get gallerySampleGroup;
 }
 
 class _AppLocalizationsDelegate

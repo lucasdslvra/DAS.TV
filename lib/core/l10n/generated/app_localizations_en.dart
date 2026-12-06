@@ -700,4 +700,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySampleNoContent => 'This app does not provide any content.';
+
+  @override
+  String get homeFavorites => 'Favorite channels';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homeWatch => 'Watch';
+
+  @override
+  String homeWatchChannel(String name) {
+    return 'Watch $name';
+  }
+
+  @override
+  String get homeEmptyTitle => 'Your home is empty for now';
+
+  @override
+  String get homeEmptyText =>
+      'Watch a channel or add it to your favorites: it will show up here.';
+
+  @override
+  String get homeShowChannels => 'Browse channels';
+
+  @override
+  String get railPrevious => 'Show previous';
+
+  @override
+  String get railNext => 'Show next';
+
+  @override
+  String get devTools => 'Developer tools';
+
+  @override
+  String get gallerySectionHero => 'Hero';
+
+  @override
+  String get gallerySectionFeatureCard => 'Feature card';
+
+  @override
+  String get gallerySectionRail => 'Rail and channel tiles';
+
+  @override
+  String get gallerySampleGroup => 'General';
 }
