@@ -9,6 +9,7 @@ import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_button.dart';
 import '../../../core/design/widgets/v_field.dart';
 import '../../../core/design/widgets/v_icon.dart';
+import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_toast.dart';
@@ -214,11 +215,10 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           VTopBar(
-            brand: VButton(
-              label: l10n.actionBack,
+            brand: VIconButton(
               icon: VIcons.left,
-              variant: VButtonVariant.plain,
-              size: VButtonSize.small,
+              semanticLabel: l10n.actionBack,
+              variant: VIconButtonVariant.solid,
               onPressed: widget.onDone,
             ),
             navigation: Semantics(

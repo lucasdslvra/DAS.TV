@@ -10,6 +10,7 @@ import '../../../core/design/widgets/v_chips.dart';
 import '../../../core/design/widgets/v_field.dart';
 import '../../../core/design/widgets/v_focusable.dart';
 import '../../../core/design/widgets/v_icon.dart';
+import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_progress.dart';
@@ -230,11 +231,10 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           VTopBar(
-            brand: VButton(
-              label: l10n.actionBack,
+            brand: VIconButton(
               icon: VIcons.left,
-              variant: VButtonVariant.plain,
-              size: VButtonSize.small,
+              semanticLabel: l10n.actionBack,
+              variant: VIconButtonVariant.solid,
               onPressed: state.busy ? null : widget.onClose,
             ),
             navigation: Semantics(
