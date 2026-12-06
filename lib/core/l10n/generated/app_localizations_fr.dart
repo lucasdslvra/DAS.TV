@@ -704,4 +704,49 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get gallerySampleNoContent =>
       'Cette application ne fournit aucun contenu.';
+
+  @override
+  String get homeFavorites => 'Chaînes favorites';
+
+  @override
+  String get homeSeeAll => 'Tout voir';
+
+  @override
+  String get homeWatch => 'Regarder';
+
+  @override
+  String homeWatchChannel(String name) {
+    return 'Regarder $name';
+  }
+
+  @override
+  String get homeEmptyTitle => 'Votre accueil est encore vide';
+
+  @override
+  String get homeEmptyText =>
+      'Regardez une chaîne ou ajoutez-la à vos favoris : elle apparaîtra ici.';
+
+  @override
+  String get homeShowChannels => 'Voir les chaînes';
+
+  @override
+  String get railPrevious => 'Voir les précédents';
+
+  @override
+  String get railNext => 'Voir les suivants';
+
+  @override
+  String get devTools => 'Outils de développement';
+
+  @override
+  String get gallerySectionHero => 'Hero';
+
+  @override
+  String get gallerySectionFeatureCard => 'Carte vedette';
+
+  @override
+  String get gallerySectionRail => 'Rangée et tuiles de chaîne';
+
+  @override
+  String get gallerySampleGroup => 'Généralistes';
 }

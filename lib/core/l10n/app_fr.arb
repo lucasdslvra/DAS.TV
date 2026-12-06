@@ -848,5 +848,67 @@
   "gallerySampleNoContent": "Cette application ne fournit aucun contenu.",
   "@gallerySampleNoContent": {
     "description": "Galerie : note d'un état vide (premier lancement, US13)."
+  },
+  "homeFavorites": "Chaînes favorites",
+  "@homeFavorites": {
+    "description": "Accueil : titre de la rangée des chaînes favorites."
+  },
+  "homeSeeAll": "Tout voir",
+  "@homeSeeAll": {
+    "description": "Accueil : lien d'une rangée vers la liste complète (Direct, onglet Favoris)."
+  },
+  "homeWatch": "Regarder",
+  "@homeWatch": {
+    "description": "Accueil : bouton du hero qui lance la chaîne."
+  },
+  "homeWatchChannel": "Regarder {name}",
+  "@homeWatchChannel": {
+    "description": "Accueil : nom de la carte vedette mobile pour les lecteurs d'écran.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Canal Nord"
+      }
+    }
+  },
+  "homeEmptyTitle": "Votre accueil est encore vide",
+  "@homeEmptyTitle": {
+    "description": "Accueil sans chaîne récente ni favori : titre."
+  },
+  "homeEmptyText": "Regardez une chaîne ou ajoutez-la à vos favoris : elle apparaîtra ici.",
+  "@homeEmptyText": {
+    "description": "Accueil sans chaîne récente ni favori : texte."
+  },
+  "homeShowChannels": "Voir les chaînes",
+  "@homeShowChannels": {
+    "description": "Accueil vide : ouvre l'écran Direct."
+  },
+  "railPrevious": "Voir les précédents",
+  "@railPrevious": {
+    "description": "Flèche gauche d'une rangée (PC), pour les lecteurs d'écran."
+  },
+  "railNext": "Voir les suivants",
+  "@railNext": {
+    "description": "Flèche droite d'une rangée (PC), pour les lecteurs d'écran."
+  },
+  "devTools": "Outils de développement",
+  "@devTools": {
+    "description": "Bouton des builds de développement : ouvre la galerie et les prototypes."
+  },
+  "gallerySectionHero": "Hero",
+  "@gallerySectionHero": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionFeatureCard": "Carte vedette",
+  "@gallerySectionFeatureCard": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySectionRail": "Rangée et tuiles de chaîne",
+  "@gallerySectionRail": {
+    "description": "Galerie : titre de section."
+  },
+  "gallerySampleGroup": "Généralistes",
+  "@gallerySampleGroup": {
+    "description": "Galerie : groupe de chaînes fictif (sur-titre du hero, légende de la carte vedette)."
   }
 }

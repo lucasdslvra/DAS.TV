@@ -5,20 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
+import '../theme/verre_metrics.dart';
 import '../theme/verre_theme_data.dart';
 import '../widgets/v_badge.dart';
 import '../widgets/v_button.dart';
 import '../widgets/v_channel_logo.dart';
 import '../widgets/v_channel_row.dart';
+import '../widgets/v_channel_tile.dart';
 import '../widgets/v_chips.dart';
 import '../widgets/v_empty_state.dart';
+import '../widgets/v_feature_card.dart';
 import '../widgets/v_field.dart';
+import '../widgets/v_focusable.dart';
+import '../widgets/v_hero.dart';
 import '../widgets/v_icon.dart';
 import '../widgets/v_icon_button.dart';
 import '../widgets/v_mobile_header.dart';
 import '../widgets/v_options_panel.dart';
 import '../widgets/v_player_controls.dart';
 import '../widgets/v_progress.dart';
+import '../widgets/v_rail.dart';
 import '../widgets/v_search_field.dart';
 import '../widgets/v_toast.dart';
 
@@ -572,6 +578,94 @@ class GalleryPlayerControlsSamples extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Hero de l'accueil PC sans image (avant l'EPG, US04) : fond `surface-1`,
+/// couleurs du thème, logo à droite (fiche Hero, US14).
+class GalleryHeroSamples extends StatelessWidget {
+  const GalleryHeroSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return VerreLayout(
+      formFactor: FormFactor.desktop,
+      child: VHero(
+        title: _sampleChannels[0],
+        badge: VBadge(label: l10n.playerLiveBadge, tone: VBadgeTone.live),
+        eyebrow: l10n.gallerySampleGroup,
+        placeholder: VChannelLogoArt(
+          name: _sampleChannels[0],
+          fontSize: VerreMetrics.channelTileArtFontSize,
+          inset: 0,
+        ),
+        actions: [
+          VButton(label: l10n.homeWatch, icon: VIcons.play, onPressed: () {}),
+          VIconButton(
+            icon: VIcons.heart,
+            semanticLabel: l10n.actionAddFavorite,
+            size: VIconButtonSize.large,
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Carte vedette mobile sans image (fiche Carte vedette, US14).
+class GalleryFeatureCardSamples extends StatelessWidget {
+  const GalleryFeatureCardSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: math.min(constraints.maxWidth, _phoneWidth - 2 * space.s5),
+        child: VFeatureCard(
+          title: _sampleChannels[2],
+          caption: l10n.gallerySampleGroup,
+          badge: VBadge(label: l10n.playerLiveBadge, tone: VBadgeTone.live),
+          placeholder: VChannelLogoArt(
+            name: _sampleChannels[2],
+            fontSize: VerreMetrics.channelTileArtFontSizeMobile,
+            inset: 0,
+          ),
+          onPressed: () {},
+        ),
+      ),
+    );
+  }
+}
+
+/// Rangée de tuiles de chaîne, dont une focalisée (fiches Rangée et Tuile
+/// de chaîne, US14).
+class GalleryRailSamples extends StatelessWidget {
+  const GalleryRailSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final names = [..._sampleChannels, ..._sampleChannels];
+    return VRail(
+      title: l10n.homeFavorites,
+      moreLabel: l10n.homeSeeAll,
+      onMore: () {},
+      previousLabel: l10n.railPrevious,
+      nextLabel: l10n.railNext,
+      gap: FormFactor.of(context) == FormFactor.mobile
+          ? null
+          : VerreMetrics.railGapTight,
+      itemCount: names.length,
+      prototypeItem: const VChannelTile(name: 'A', onPressed: null),
+      itemBuilder: (context, index) {
+        final tile = VChannelTile(name: names[index], onPressed: () {});
+        return index == 1 ? VFocusPreview(child: tile) : tile;
+      },
     );
   }
 }
