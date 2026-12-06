@@ -19,11 +19,15 @@ import 'settings_fakes.dart';
 import 'settings_harness.dart';
 
 const _title = 'Nouvelle version disponible';
-const _text = 'dastv 1.1.0 est disponible. Vous utilisez la $appVersion.';
+
+/// Version publiée fictive, toujours plus récente que l'app, quelle que soit
+/// la version de `pubspec.yaml`.
+const _newer = '99.0.0';
+const _text = 'dastv $_newer est disponible. Vous utilisez la $appVersion.';
 const _open = 'Voir la nouvelle version';
 const _later = 'Plus tard';
 const _row = 'Rechercher une mise à jour';
-final _page = Uri.parse('$githubRepositoryUrl/releases/tag/v1.1.0');
+final _page = Uri.parse('$githubRepositoryUrl/releases/tag/v$_newer');
 
 void main() {
   setUpAll(loadInter);
@@ -42,7 +46,7 @@ void main() {
     testWidgets('version plus récente : dialogue, puis page de la release', (
       tester,
     ) async {
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       await h.pump(tester, openSettings: false);
       expect(h.settings.releases.calls, 1);
       expect(find.text(_title), findsOneWidget);
@@ -56,7 +60,7 @@ void main() {
     });
 
     testWidgets('« Plus tard » ferme sans rien ouvrir', (tester) async {
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       await h.pump(tester, openSettings: false);
       await tester.tap(find.text(_later));
       await tester.pumpAndSettle();
@@ -65,7 +69,7 @@ void main() {
     });
 
     testWidgets('mobile : feuille, même proposition', (tester) async {
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       await h.pump(tester, size: settingsPhone, openSettings: false);
       final dialog = tester.widget<VDialog>(find.byType(VDialog));
       expect(dialog.sheet, isTrue);
@@ -97,7 +101,7 @@ void main() {
 
     testWidgets('l\'interface n\'attend pas la réponse', (tester) async {
       h.settings.releases
-        ..release = testRelease('v1.1.0')
+        ..release = testRelease('v$_newer')
         ..gate = Completer<void>();
       await h.pump(tester);
       expect(find.text(_row), findsOneWidget);
@@ -108,7 +112,7 @@ void main() {
     });
 
     testWidgets('au plus une fois par jour', (tester) async {
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       h.screen.settings.lastCheck = DateTime.now().toUtc().subtract(
         const Duration(hours: 2),
       );
@@ -131,7 +135,7 @@ void main() {
       tester,
     ) async {
       h.settings.releases
-        ..release = testRelease('v1.1.0')
+        ..release = testRelease('v$_newer')
         ..gate = Completer<void>();
       await h.pump(tester, openSettings: false);
       final container = ProviderScope.containerOf(
@@ -158,7 +162,7 @@ void main() {
     });
 
     testWidgets('navigateur indisponible : toast d\'erreur', (tester) async {
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       h.settings.urls.succeeds = false;
       await h.pump(tester, openSettings: false);
       await tester.tap(find.text(_open));
@@ -200,7 +204,7 @@ void main() {
     testWidgets('même vérification : sans attendre 24 h, version plus '
         'récente proposée et page ouverte', (tester) async {
       await h.pump(tester);
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       await tapRow(tester);
       expect(find.text(_text), findsOneWidget);
       await tester.tap(find.text(_open));
@@ -242,7 +246,7 @@ void main() {
 
     testWidgets('mobile : ligne dans À propos', (tester) async {
       await h.pump(tester, size: settingsPhone);
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       await tester.scrollUntilVisible(find.text(_row), 200);
       await tapRow(tester);
       expect(find.text(_title), findsOneWidget);
@@ -250,11 +254,11 @@ void main() {
 
     testWidgets('en anglais', (tester) async {
       await h.pump(tester, systemLocales: const [Locale('en', 'US')]);
-      h.settings.releases.release = testRelease('v1.1.0');
+      h.settings.releases.release = testRelease('v$_newer');
       await tapRow(tester, label: 'Check for updates');
       expect(find.text('New version available'), findsOneWidget);
       expect(
-        find.text('dastv 1.1.0 is available. You are using $appVersion.'),
+        find.text('dastv $_newer is available. You are using $appVersion.'),
         findsOneWidget,
       );
     });
@@ -267,7 +271,7 @@ void main() {
         tester,
       ) async {
         await h.pump(tester, size: size, formFactor: formFactor, textScale: 2);
-        h.settings.releases.release = testRelease('v1.1.0');
+        h.settings.releases.release = testRelease('v$_newer');
         if (formFactor == FormFactor.mobile) {
           await tester.scrollUntilVisible(find.text(_row), 200);
         }

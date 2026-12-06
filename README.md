@@ -1,21 +1,23 @@
 # dastv
 
-Lecteur IPTV gratuit et open source pour Android, iOS, Windows et Linux. Vous y ajoutez votre propre playlist M3U et vous regardez vos chaînes. Une version Android TV / Fire TV est prévue.
+Lecteur IPTV gratuit et open source pour Android, iOS, Windows et Linux. Vous y ajoutez votre propre playlist M3U ou votre compte Xtream Codes et vous regardez vos chaînes. Une version Android TV / Fire TV est prévue.
 
 > **Cette application ne fournit aucun contenu.** Elle ne contient, ne vend et ne suggère aucune playlist, chaîne ou URL de fournisseur. Vous n'y lisez que les sources que vous ajoutez vous-même, et vous êtes responsable de leur légalité.
 
 ## État du projet
 
-La v1.0 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android, iOS, Windows et Linux.
+La v1.1 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android, iOS, Windows et Linux.
 
-Ce que fait la v1.0 :
+Ce que fait la v1.1 :
 
 - **Ajouter une playlist M3U** par URL ou depuis un fichier, avec un rapport d'import. Une playlist de 10 000 entrées s'importe en quelques secondes sans figer l'interface.
+- **Se connecter à un compte Xtream Codes** (serveur, identifiant, mot de passe), avec la date d'expiration et le nombre de connexions du compte.
 - **Gérer plusieurs sources** : les activer ou les désactiver, les modifier, les rafraîchir (automatiquement au lancement après 24 h) ou les supprimer.
 - **Parcourir les chaînes** par groupe, avec les logos.
 - **Rechercher une chaîne** dans toutes les sources, sans tenir compte des accents ni des majuscules.
 - **Ajouter des chaînes aux favoris** et les retrouver dans un onglet dédié.
 - **Regarder une chaîne** en plein écran, avec reconnexion automatique, zapping, choix des pistes audio et des sous-titres.
+- **Guide des programmes** : programme en cours et à suivre sur les chaînes, l'accueil et le lecteur, grille du guide, programmes dans la recherche. Le guide vient de la source (Xtream, `url-tvg` de la playlist), d'une adresse ou d'un fichier XMLTV de l'appareil. Un guide par défaut, public, peut aussi être activé : il complète les chaînes sans guide et se met à jour une fois par jour.
 - **Accueil** : dernière chaîne regardée, favoris et chaînes récemment regardées.
 - **Réglages** : thème, langue, mémoire tampon, langue audio préférée, User-Agent et Referer par défaut, cache des images, rapports de plantage gardés sur l'appareil.
 - **Mises à jour** : l'app signale une nouvelle version publiée sur GitHub.
@@ -26,7 +28,7 @@ Feuille de route :
 | Version | Contenu |
 | --- | --- |
 | v1.0 (MVP), publiée | Plusieurs sources (activation, rafraîchissement, suppression), écran de bienvenue, recherche globale, réglages, publication sur GitHub Releases |
-| v1.1 | Guide des programmes (EPG), connexion Xtream Codes |
+| v1.1, publiée | Guide des programmes (EPG), connexion Xtream Codes |
 | v1.2 | Films et séries, reprise de la lecture |
 | v2 | Android TV / Fire TV : navigation à la télécommande, ajout d'une source depuis le téléphone par QR code, démarrage sur la dernière chaîne |
 
@@ -36,8 +38,9 @@ L'avancement détaillé est suivi dans [docs/PROGRESS.md](docs/PROGRESS.md).
 
 - Aucun compte, aucun serveur dastv, aucune télémétrie.
 - L'application ne contacte que votre fournisseur et GitHub (Releases et Pages). Pour signaler une nouvelle version, elle interroge GitHub au plus une fois par jour, sans aucune donnée vous concernant.
+- Seule exception, le guide par défaut : il n'est téléchargé que si vous l'activez, depuis l'adresse affichée dans Réglages (epgshare01 par défaut, modifiable). Chaque mise à jour, une fois par jour au plus, transmet l'adresse IP de l'appareil à ce site. Sur téléphone, il attend le Wi-Fi, sauf si vous autorisez les données mobiles.
 - Vos données restent sur votre appareil, dans une base SQLite locale.
-- Les identifiants Xtream (v1.1) iront dans le coffre sécurisé du système (Keystore, Keychain, Credential Manager, libsecret), jamais dans la base ni dans les journaux.
+- Les identifiants Xtream sont rangés dans le coffre sécurisé du système (Keystore, Keychain, Credential Manager, libsecret), jamais dans la base ni dans les journaux.
 - Les URL de flux contiennent souvent vos identifiants : dastv ne les écrit jamais en entier dans ses journaux ni dans ses messages d'erreur.
 
 ## Installation
