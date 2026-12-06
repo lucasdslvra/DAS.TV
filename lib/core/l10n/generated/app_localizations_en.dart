@@ -771,11 +771,205 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gallerySectionFeatureCard => 'Feature card';
 
   @override
-  String get gallerySectionSourceCard => 'Source choice cards';
+  String get gallerySectionSourceCard => 'Source cards';
 
   @override
   String get gallerySectionRail => 'Rail and channel tiles';
 
   @override
   String get gallerySampleGroup => 'General';
+
+  @override
+  String get navSources => 'Sources';
+
+  @override
+  String get sourcesTitle => 'Sources';
+
+  @override
+  String get sourcesNote =>
+      'Sources refresh at launch when their last update is more than 24 hours old. Your favourites and history are kept.';
+
+  @override
+  String get sourcesSwipeHint =>
+      'Swipe a source to the left to refresh, edit or delete it.';
+
+  @override
+  String get sourceTypeM3u => 'M3U';
+
+  @override
+  String get sourceTypeXtream => 'Xtream';
+
+  @override
+  String sourceChannelCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString channels',
+      one: '1 channel',
+      zero: 'no channels',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceUpdatedJustNow => 'Updated just now';
+
+  @override
+  String sourceUpdatedMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Updated $countString min ago';
+  }
+
+  @override
+  String sourceUpdatedHours(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Updated $countString h ago';
+  }
+
+  @override
+  String sourceUpdatedDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated $countString days ago',
+      one: 'Updated 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceNeverUpdated => 'Never updated';
+
+  @override
+  String get sourceStatusUpToDate => 'Up to date';
+
+  @override
+  String get sourceStatusDisabled => 'Disabled';
+
+  @override
+  String get sourceStatusUpdating => 'Updating…';
+
+  @override
+  String sourceActiveLabel(String name) {
+    return 'Source $name enabled';
+  }
+
+  @override
+  String sourceRefreshLabel(String name) {
+    return 'Refresh $name';
+  }
+
+  @override
+  String sourceOptionsLabel(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get sourceActionRefresh => 'Refresh';
+
+  @override
+  String get sourceActionEdit => 'Edit';
+
+  @override
+  String get sourceActionDelete => 'Delete';
+
+  @override
+  String get sourceErrorUnreachable => 'Server unreachable';
+
+  @override
+  String sourceErrorAccessDenied(int code) {
+    return 'Access denied ($code)';
+  }
+
+  @override
+  String sourceErrorNotFound(int code) {
+    return 'Playlist not found ($code)';
+  }
+
+  @override
+  String sourceErrorServer(int code) {
+    return 'Server error ($code)';
+  }
+
+  @override
+  String get sourceErrorBadCertificate => 'Certificate rejected';
+
+  @override
+  String get sourceErrorUnreadableFile => 'Unreadable file';
+
+  @override
+  String get sourceErrorNotM3u => 'Not an M3U playlist';
+
+  @override
+  String get sourceErrorEmpty => 'No channels';
+
+  @override
+  String get sourceErrorOnlyVod => 'Movies and series only';
+
+  @override
+  String get sourceErrorStorage => 'Update failed';
+
+  @override
+  String sourceDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String sourceDeleteText(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Its $countString channels, favourites and history will be removed from this device.',
+      one: 'Its channel, favourites and history will be removed from this device.',
+      zero: 'Its favourites and history will be removed from this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceDeleteConfirm => 'Delete source';
+
+  @override
+  String sourceDeleted(String name) {
+    return '“$name” deleted';
+  }
+
+  @override
+  String get editSourceTitle => 'Edit source';
+
+  @override
+  String get editSourceSave => 'Save';
+
+  @override
+  String get editSourceFileHint => 'Refresh the source to pick another file.';
+
+  @override
+  String editSourceSaved(String name) {
+    return '“$name” saved';
+  }
+
+  @override
+  String get gallerySectionToggle => 'Toggle';
+
+  @override
+  String get gallerySectionDialog => 'Dialog and sheet';
 }

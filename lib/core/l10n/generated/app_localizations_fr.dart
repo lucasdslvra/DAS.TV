@@ -775,11 +775,206 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gallerySectionFeatureCard => 'Carte vedette';
 
   @override
-  String get gallerySectionSourceCard => 'Cartes de choix d\'une source';
+  String get gallerySectionSourceCard => 'Cartes source';
 
   @override
   String get gallerySectionRail => 'Rangée et tuiles de chaîne';
 
   @override
   String get gallerySampleGroup => 'Généralistes';
+
+  @override
+  String get navSources => 'Sources';
+
+  @override
+  String get sourcesTitle => 'Sources';
+
+  @override
+  String get sourcesNote =>
+      'Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre historique sont conservés.';
+
+  @override
+  String get sourcesSwipeHint =>
+      'Balayez une source vers la gauche pour la rafraîchir, la modifier ou la supprimer.';
+
+  @override
+  String get sourceTypeM3u => 'M3U';
+
+  @override
+  String get sourceTypeXtream => 'Xtream';
+
+  @override
+  String sourceChannelCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString chaînes',
+      one: '1 chaîne',
+      zero: 'aucune chaîne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceUpdatedJustNow => 'Mise à jour à l\'instant';
+
+  @override
+  String sourceUpdatedMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Mise à jour il y a $countString min';
+  }
+
+  @override
+  String sourceUpdatedHours(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Mise à jour il y a $countString h';
+  }
+
+  @override
+  String sourceUpdatedDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mise à jour il y a $countString jours',
+      one: 'Mise à jour il y a 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceNeverUpdated => 'Jamais mise à jour';
+
+  @override
+  String get sourceStatusUpToDate => 'À jour';
+
+  @override
+  String get sourceStatusDisabled => 'Désactivée';
+
+  @override
+  String get sourceStatusUpdating => 'Mise à jour…';
+
+  @override
+  String sourceActiveLabel(String name) {
+    return 'Source $name active';
+  }
+
+  @override
+  String sourceRefreshLabel(String name) {
+    return 'Rafraîchir $name';
+  }
+
+  @override
+  String sourceOptionsLabel(String name) {
+    return 'Options de $name';
+  }
+
+  @override
+  String get sourceActionRefresh => 'Rafraîchir';
+
+  @override
+  String get sourceActionEdit => 'Modifier';
+
+  @override
+  String get sourceActionDelete => 'Supprimer';
+
+  @override
+  String get sourceErrorUnreachable => 'Impossible de joindre le serveur';
+
+  @override
+  String sourceErrorAccessDenied(int code) {
+    return 'Accès refusé ($code)';
+  }
+
+  @override
+  String sourceErrorNotFound(int code) {
+    return 'Playlist introuvable ($code)';
+  }
+
+  @override
+  String sourceErrorServer(int code) {
+    return 'Erreur du serveur ($code)';
+  }
+
+  @override
+  String get sourceErrorBadCertificate => 'Certificat refusé';
+
+  @override
+  String get sourceErrorUnreadableFile => 'Fichier illisible';
+
+  @override
+  String get sourceErrorNotM3u => 'Pas une playlist M3U';
+
+  @override
+  String get sourceErrorEmpty => 'Aucune chaîne';
+
+  @override
+  String get sourceErrorOnlyVod => 'Films et séries seulement';
+
+  @override
+  String get sourceErrorStorage => 'Échec de la mise à jour';
+
+  @override
+  String sourceDeleteTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String sourceDeleteText(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ses $countString chaînes, ses favoris et son historique seront effacés de cet appareil.',
+      one: 'Sa chaîne, ses favoris et son historique seront effacés de cet appareil.',
+      zero: 'Ses favoris et son historique seront effacés de cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceDeleteConfirm => 'Supprimer la source';
+
+  @override
+  String sourceDeleted(String name) {
+    return '« $name » supprimée';
+  }
+
+  @override
+  String get editSourceTitle => 'Modifier la source';
+
+  @override
+  String get editSourceSave => 'Enregistrer';
+
+  @override
+  String get editSourceFileHint =>
+      'Rafraîchissez la source pour choisir un autre fichier.';
+
+  @override
+  String editSourceSaved(String name) {
+    return '« $name » enregistrée';
+  }
+
+  @override
+  String get gallerySectionToggle => 'Interrupteur';
+
+  @override
+  String get gallerySectionDialog => 'Dialogue et feuille';
 }

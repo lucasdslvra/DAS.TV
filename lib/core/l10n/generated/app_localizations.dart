@@ -962,7 +962,7 @@ abstract class AppLocalizations {
   /// **'Journal du soir'**
   String get gallerySampleProgram;
 
-  /// Galerie : nom fictif d'une source, affiché à droite d'un résultat de recherche.
+  /// Galerie : nom de source fictif.
   ///
   /// In fr, this message translates to:
   /// **'Maison'**
@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// Galerie : titre de section.
   ///
   /// In fr, this message translates to:
-  /// **'Cartes de choix d\'une source'**
+  /// **'Cartes source'**
   String get gallerySectionSourceCard;
 
   /// Galerie : titre de section.
@@ -1291,6 +1291,252 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Généralistes'**
   String get gallerySampleGroup;
+
+  /// Bouton icône de la navigation qui ouvre l'écran Sources (en attendant Réglages, US15).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources'**
+  String get navSources;
+
+  /// Titre de l'écran Sources (US11).
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources'**
+  String get sourcesTitle;
+
+  /// Note sous la liste des sources (PC-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre historique sont conservés.'**
+  String get sourcesNote;
+
+  /// Note sous la liste des sources sur mobile (MO-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Balayez une source vers la gauche pour la rafraîchir, la modifier ou la supprimer.'**
+  String get sourcesSwipeHint;
+
+  /// Type de source M3U.
+  ///
+  /// In fr, this message translates to:
+  /// **'M3U'**
+  String get sourceTypeM3u;
+
+  /// Type de source Xtream Codes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Xtream'**
+  String get sourceTypeXtream;
+
+  /// Nombre de chaînes d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune chaîne} =1{1 chaîne} other{{count} chaînes}}'**
+  String sourceChannelCount(int count);
+
+  /// Dernière mise à jour il y a moins d'une minute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour à l\'instant'**
+  String get sourceUpdatedJustNow;
+
+  /// Dernière mise à jour, en minutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour il y a {count} min'**
+  String sourceUpdatedMinutes(int count);
+
+  /// Dernière mise à jour, en heures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour il y a {count} h'**
+  String sourceUpdatedHours(int count);
+
+  /// Dernière mise à jour, en jours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Mise à jour il y a 1 jour} other{Mise à jour il y a {count} jours}}'**
+  String sourceUpdatedDays(int count);
+
+  /// Source sans mise à jour réussie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais mise à jour'**
+  String get sourceNeverUpdated;
+
+  /// Badge d'état : source à jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'À jour'**
+  String get sourceStatusUpToDate;
+
+  /// État d'une source désactivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivée'**
+  String get sourceStatusDisabled;
+
+  /// Libellé de la barre de progression d'une source en cours de mise à jour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour…'**
+  String get sourceStatusUpdating;
+
+  /// Libellé de l'interrupteur d'activation d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source {name} active'**
+  String sourceActiveLabel(String name);
+
+  /// Bouton icône Rafraîchir d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafraîchir {name}'**
+  String sourceRefreshLabel(String name);
+
+  /// Bouton « Plus » d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options de {name}'**
+  String sourceOptionsLabel(String name);
+
+  /// Action : rafraîchir une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafraîchir'**
+  String get sourceActionRefresh;
+
+  /// Action : modifier une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get sourceActionEdit;
+
+  /// Action : supprimer une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get sourceActionDelete;
+
+  /// Badge d'erreur : serveur injoignable ou hors ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de joindre le serveur'**
+  String get sourceErrorUnreachable;
+
+  /// Badge d'erreur : HTTP 401 ou 403.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès refusé ({code})'**
+  String sourceErrorAccessDenied(int code);
+
+  /// Badge d'erreur : HTTP 404 ou 410.
+  ///
+  /// In fr, this message translates to:
+  /// **'Playlist introuvable ({code})'**
+  String sourceErrorNotFound(int code);
+
+  /// Badge d'erreur : autre réponse HTTP.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur du serveur ({code})'**
+  String sourceErrorServer(int code);
+
+  /// Badge d'erreur : certificat TLS refusé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certificat refusé'**
+  String get sourceErrorBadCertificate;
+
+  /// Badge d'erreur : fichier local illisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier illisible'**
+  String get sourceErrorUnreadableFile;
+
+  /// Badge d'erreur : contenu non M3U.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas une playlist M3U'**
+  String get sourceErrorNotM3u;
+
+  /// Badge d'erreur : playlist sans chaîne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune chaîne'**
+  String get sourceErrorEmpty;
+
+  /// Badge d'erreur : playlist sans chaîne live.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films et séries seulement'**
+  String get sourceErrorOnlyVod;
+
+  /// Badge d'erreur : erreur inattendue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de la mise à jour'**
+  String get sourceErrorStorage;
+
+  /// Titre de la confirmation de suppression d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer « {name} » ?'**
+  String sourceDeleteTitle(String name);
+
+  /// Texte de la confirmation de suppression d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Ses favoris et son historique seront effacés de cet appareil.} =1{Sa chaîne, ses favoris et son historique seront effacés de cet appareil.} other{Ses {count} chaînes, ses favoris et son historique seront effacés de cet appareil.}}'**
+  String sourceDeleteText(int count);
+
+  /// Bouton de confirmation de suppression d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la source'**
+  String get sourceDeleteConfirm;
+
+  /// Toast après la suppression d'une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {name} » supprimée'**
+  String sourceDeleted(String name);
+
+  /// Titre du formulaire Modifier une source.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la source'**
+  String get editSourceTitle;
+
+  /// Bouton Enregistrer du formulaire Modifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get editSourceSave;
+
+  /// Aide sous le nom du fichier d'une source locale, dans Modifier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafraîchissez la source pour choisir un autre fichier.'**
+  String get editSourceFileHint;
+
+  /// Toast après l'enregistrement d'une source modifiée.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {name} » enregistrée'**
+  String editSourceSaved(String name);
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interrupteur'**
+  String get gallerySectionToggle;
+
+  /// Galerie : titre de section.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dialogue et feuille'**
+  String get gallerySectionDialog;
 }
 
 class _AppLocalizationsDelegate

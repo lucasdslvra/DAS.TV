@@ -12,6 +12,10 @@ import 'v_icon.dart';
 /// Posé sur l'image : texte `on-media`. Chaque option est un bouton radio
 /// pour les lecteurs d'écran (`menuitemradio`) ; l'option choisie porte une
 /// coche `accent`.
+///
+/// [VOptionsPanel.menu] : même panneau en menu d'actions, hors du lecteur
+/// (bouton « Plus » d'une source, US11) : texte aux couleurs du thème, sans
+/// coche, [destructive] en `danger`.
 class VOptionsPanel extends StatelessWidget {
   const VOptionsPanel({
     super.key,
@@ -21,7 +25,19 @@ class VOptionsPanel extends StatelessWidget {
     required this.onSelected,
     this.width = VerreMetrics.playerPanelWidth,
     this.emptyLabel,
-  });
+  }) : menu = false,
+       destructive = const {};
+
+  const VOptionsPanel.menu({
+    super.key,
+    required this.title,
+    required this.options,
+    required this.onSelected,
+    this.destructive = const {},
+    this.width = VerreMetrics.playerPanelWidth,
+  }) : selectedIndex = null,
+       emptyLabel = null,
+       menu = true;
 
   final String title;
   final List<String> options;
@@ -36,13 +52,20 @@ class VOptionsPanel extends StatelessWidget {
   /// Texte affiché quand [options] est vide.
   final String? emptyLabel;
 
+  /// Menu d'actions plutôt que choix exclusif.
+  final bool menu;
+
+  /// Index des actions destructrices (menu), en `danger`.
+  final Set<int> destructive;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final foreground = menu ? colors.textPrimary : colors.onMedia;
     final textStyle = verre.text.callout.copyWith(
       fontSize: VerreMetrics.optionFontSize,
-      color: colors.onMedia,
+      color: foreground,
     );
 
     final panel = VGlass(
@@ -62,7 +85,7 @@ class VOptionsPanel extends StatelessWidget {
                 style: verre.text.callout.copyWith(
                   fontSize: VerreMetrics.panelTitleFontSize,
                   fontWeight: VerreMetrics.panelTitleWeight,
-                  color: colors.onMedia,
+                  color: foreground,
                 ),
               ),
             ),
@@ -85,7 +108,11 @@ class VOptionsPanel extends StatelessWidget {
               _Option(
                 label: label,
                 selected: index == selectedIndex,
-                style: textStyle,
+                style: destructive.contains(index)
+                    ? textStyle.copyWith(color: colors.danger)
+                    : textStyle,
+                highlight: foreground,
+                menu: menu,
                 onPressed: () => onSelected(index),
               ),
             ],
@@ -106,12 +133,20 @@ class _Option extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.style,
+    required this.highlight,
+    required this.menu,
     required this.onPressed,
   });
 
   final String label;
   final bool selected;
   final TextStyle style;
+
+  /// Teinte du fond survolé ou choisi.
+  final Color highlight;
+
+  /// Action de menu : bouton simple pour les lecteurs d'écran.
+  final bool menu;
   final VoidCallback onPressed;
 
   @override
@@ -134,13 +169,13 @@ class _Option extends StatelessWidget {
             ? VerreMetrics.optionHoverOpacity
             : 0.0;
         return Semantics(
-          inMutuallyExclusiveGroup: true,
-          checked: selected,
+          inMutuallyExclusiveGroup: menu ? null : true,
+          checked: menu ? null : selected,
           label: label,
           excludeSemantics: true,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.onMedia.withValues(alpha: opacity),
+              color: highlight.withValues(alpha: opacity),
               borderRadius: radius,
             ),
             position: DecorationPosition.background,
