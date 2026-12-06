@@ -336,7 +336,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
         keyboardType: TextInputType.url,
         autocorrect: false,
       ),
-      _AdvancedSection(
+      SourceAdvancedSection(
         expanded: _advanced,
         onToggle: () => setState(() => _advanced = !_advanced),
         children: [
@@ -462,9 +462,11 @@ class _FilePicker extends StatelessWidget {
   }
 }
 
-/// « Options avancées : User-Agent et Referer », dépliable.
-class _AdvancedSection extends StatelessWidget {
-  const _AdvancedSection({
+/// « Options avancées : User-Agent et Referer », dépliable (ajout US01 et
+/// modification US11).
+class SourceAdvancedSection extends StatelessWidget {
+  const SourceAdvancedSection({
+    super.key,
     required this.expanded,
     required this.onToggle,
     required this.children,
@@ -688,6 +690,7 @@ String importErrorMessage(
     PlaylistImportFailure.empty => l10n.errorEmpty,
     PlaylistImportFailure.onlyVod => l10n.errorOnlyVod,
     PlaylistImportFailure.nameTaken => l10n.errorNameTaken,
-    PlaylistImportFailure.storage => l10n.errorStorage,
+    PlaylistImportFailure.storage ||
+    PlaylistImportFailure.sourceMissing => l10n.errorStorage,
   };
 }

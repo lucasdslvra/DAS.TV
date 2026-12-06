@@ -1,6 +1,7 @@
 import 'package:dastv/app/app.dart';
 import 'package:dastv/app/router.dart';
 import 'package:dastv/core/design/widgets/v_chips.dart';
+import 'package:dastv/core/design/widgets/v_icon_button.dart';
 import 'package:dastv/core/design/widgets/v_nav_pill.dart';
 import 'package:dastv/core/design/widgets/v_tab_bar.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
@@ -9,6 +10,8 @@ import 'package:dastv/features/home/presentation/home_screen.dart';
 import 'package:dastv/features/onboarding/presentation/welcome_screen.dart';
 import 'package:dastv/features/player/presentation/live_player_screen.dart';
 import 'package:dastv/features/search/presentation/search_screen.dart';
+import 'package:dastv/features/sources/presentation/edit_source_screen.dart';
+import 'package:dastv/features/sources/presentation/sources_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,9 +73,10 @@ void main() {
         expect(find.text(hidden), findsNothing);
       }
       expect(find.byType(VTabBar), findsNothing);
-      // Réglages attend son écran (US15) ; Rechercher existe (US16).
+      // Réglages attend son écran (US15) : son icône ouvre Sources (US11).
       expect(find.bySemanticsLabel('Rechercher'), findsOneWidget);
       expect(find.bySemanticsLabel('Réglages'), findsNothing);
+      expect(find.bySemanticsLabel('Sources'), findsOneWidget);
     });
 
     testWidgets('PC : la pilule passe de l\'Accueil à Direct et retour', (
@@ -253,6 +257,100 @@ void main() {
 
     test('route de la Recherche', () {
       expect(AppRoutes.search, '/search');
+    });
+  });
+
+  group('Ouverture de l\'écran Sources (US11)', () {
+    testWidgets('PC : le bouton Sources ouvre l\'écran Sources, en blanc '
+        'inversé ; la pilule ramène à l\'Accueil', (tester) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SourcesScreen), findsOneWidget);
+      expect(find.text('Maison'), findsOneWidget);
+      expect(
+        tester.widget<VNavPill>(find.byType(VNavPill)).selectedIndex,
+        isNull,
+      );
+      final button = tester.widget<VIconButton>(
+        find.ancestor(
+          of: find.bySemanticsLabel('Sources'),
+          matching: find.byType(VIconButton),
+        ),
+      );
+      expect(button.variant, VIconButtonVariant.primary);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VNavPill),
+          matching: find.text('Accueil'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('mobile : depuis l\'Accueil et Direct ; Retour revient', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: phone);
+      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SourcesScreen), findsOneWidget);
+      expect(find.byType(VTabBar), findsNothing);
+      await tester.tap(find.text('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VTabBar),
+          matching: find.text('Direct'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SourcesScreen), findsOneWidget);
+    });
+
+    testWidgets('« Modifier » ouvre le formulaire, Retour revient aux '
+        'sources', (tester) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Options de Maison'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modifier'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditSourceScreen), findsOneWidget);
+      await tester.tap(find.text('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SourcesScreen), findsOneWidget);
+    });
+
+    testWidgets('supprimer la dernière source ramène à l\'écran Bienvenue', (
+      tester,
+    ) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.bySemanticsLabel('Sources'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Options de Maison'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer la source'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('sans source : pas de bouton Sources sur l\'écran '
+        'Bienvenue', (tester) async {
+      await pumpApp(tester, size: desktop, sources: const []);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.bySemanticsLabel('Sources'), findsNothing);
     });
   });
 }
