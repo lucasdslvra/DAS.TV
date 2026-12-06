@@ -99,7 +99,7 @@ Porte : US4 et US5 validées, guide affiché en moins de 1 s.
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
 | [US04](us/US04-voir-le-programme.md) | Voir le programme | À faire | | Dépend du repo `epg-pipeline` |
-| [US05](us/US05-se-connecter-en-xtream.md) | Se connecter en Xtream | À faire | | |
+| [US05](us/US05-se-connecter-en-xtream.md) | Se connecter en Xtream | En revue | `feat/us05-se-connecter-en-xtream` | ADR 0024 ; onglet Xtream de l'ajout (PC-02, MO-02), carte Bienvenue et bouton MO-01, ligne Xtream de Sources (connexions, expiration, statut du compte), identifiants dans « Modifier » ; URL `/live/{id}.ts` reconstruite à la lecture (`StreamLocator`) ; schéma v4 : compte sur `sources`, tables `epg_channels` et `programmes` ; guide `xmltv.php` en flux, gzip, isolate, lots de 500, fenêtre J-1 à J+3 ; aucun composant nouveau |
 
 ## Jalon 3 — v1.2 : films et séries
 
@@ -198,7 +198,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Lignes des Réglages d'autres US | PC-14 et MO-14 : Guide, Préfixes films et séries, Épisode suivant, Limite du cache, Rechercher une mise à jour | Masquées jusqu'à leur US (US04, US06, US07) ; « Rechercher une mise à jour » affichée depuis US17, aussi sur mobile (avant Licences) | US15, US17 |
 | Cache des images (PC-14) | « 312 Mo sur 500 Mo » et jauge | Taille seule, sans jauge, tant que la limite n'existe pas (US06) | US15, ADR 0021 |
 | Réglages sur mobile | MO-14 sans langue audio ni licences | « Langue audio préférée » (Lecture) et groupe « À propos » avec « Licences open source », exigés par les critères ; mention « dastv 1.0.0 · ne fournit aucun contenu. » sous ce groupe | US15 |
-| Sous-titre de Sources (PC-14) | « Playlists M3U et comptes Xtream » | « Playlists M3U » jusqu'à US05 | US15 |
+| Sous-titre de Sources (PC-14) | « Playlists M3U et comptes Xtream » | Comme la maquette depuis US05 (« Playlists M3U » avant) | US15, US05 |
 | Choix d'un réglage | Lignes à chevron, détail non dessiné | Dialogue (feuille sur mobile) : liste à coche, « Annuler » ; en-têtes dans deux champs, « Enregistrer » | US15 |
 | User-Agent et Referer (PC-14) | Deux lignes | Les deux ouvrent le même dialogue (focus sur le champ de la ligne) ; champ vidé = défaut | US15, ADR 0021 |
 | Rapports de plantage | Interrupteur seul (PC-14, MO-14) ; ADR 0005 : « Voir », « Copier », « Signaler sur GitHub » | Une fois activé, ligne « Voir les rapports » vers un écran sans maquette (liste, puis dialogue Signaler sur GitHub / Copier / Fermer) ; désactiver efface les rapports ; sous-titre « Désactivés par défaut. Gardés sur cet appareil, rien n'est envoyé. » | US15, ADR 0005, ADR 0021 |
@@ -214,6 +214,13 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Installeur Windows | Inno Setup ou MSIX | Inno Setup, par utilisateur sans droits administrateur (« pour tous » au choix) ; runtime Visual C++ copié à côté de l'exe | T05, ADR 0022 |
 | Icône de l'application | Absente de la spec et de la charte | Logo `VBrand` (pastille `inverse-bg`, icône lecture `inverse-text`) sur le fond `bg` sombre, sur les 4 plateformes ; générée par `tool/gen_icons.dart` depuis `tokens.json` (décision du 06/12/2026, intégrée à T05) | T05, ADR 0022 |
 | AppImage (remplace en partie la ligne « Paquets Linux ») | AppImage + tar.gz | La v1.0 sort avec le tar.gz seul sous Linux (Ubuntu 24.04+, Debian 13+, Fedora) ; AppImage mise de côté (décision du 06/12/2026), job dans `appimage.yml` lancé à la main. Ubuntu 22.04 n'a pas de paquet dastv d'ici là | T05, ADR 0022 |
+| Chaîne XMLTV (option A, 06/12/2026) | US04 puis US05 (« même chaîne de parsing que US04 ») | US05 pose la chaîne commune (tables, parseur en isolate, gzip, lots de 500, UTC, purge RG5) pour Xtream seulement ; US04 ajoute le rapprochement RG3, l'EPG public et l'affichage | US05, ADR 0024 |
+| Modèle EPG | `epg_channels` sans source | `source_id` nullable (NULL = EPG public), index unique `(ifnull(source_id, 0), tvg_id)` ; un guide par source | US05, ADR 0024 |
+| Extension des flux Xtream | `.ts` ou `.m3u8` | `ts`, `m3u8` seulement si le compte n'autorise pas `ts` ; fixée à l'import | US05, ADR 0024 |
+| Fiche d'une source Xtream (PC-03) | « Expire le 2 déc. », « 2 connexions max », films et séries | Méta « 2 connexions max » ; expiration à moins de 7 jours : badge `warning` « Expire le … », au-delà : méta « Expire le … », passée : badge `danger` « Expiré le … », sans date : rien ; un seul badge (erreur, puis compte, puis « À jour ») ; compteurs films et séries en v1.2 | US05 |
+| URL du guide Xtream | `xmltv.php` | Le champ Guide sert s'il est rempli, sinon `xmltv.php`, jamais stockée ; un échec du guide ne bloque pas l'ajout (toast « guide indisponible ») | US05, ADR 0024 |
+| Identifiants Xtream | Modifier non décrit | Dans « Modifier » : identifiant prérempli, mot de passe vide = inchangé ; sans identifiants dans le coffre : badge « Identifiants manquants », ressaisie obligatoire, échec sans « Réessayer » au lecteur | US05, ADR 0024 |
+| Texte de l'écran Bienvenue | — | « Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes et le guide des programmes. » | US05 |
 
 ## À traiter
 
@@ -243,8 +250,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - RG16 (jalon 4) : démarrage en 10 s sans boucle de reconnexion, à régler dans `EnginePlayerService` (ADR 0008).
 - Messages d'erreur du lecteur au design Verre et choix des pistes dans l'interface : US02 (T03 ne pose que `PlayerFailureKind` et les pistes dans `PlayerService`).
 - iOS : exclure `dastv.sqlite` des sauvegardes iCloud (`NSURLIsExcludedFromBackupKey`, code natif) ; aujourd'hui la base, avec les URL M3U, suit la sauvegarde de l'appareil (ADR 0009).
-- US05 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement (fait pour US01 : `PlaylistImportFailure`, ADR 0011).
-- US05 : sources Xtream sans identifiants après restauration iOS ou changement d'appareil (trousseau `this_device`) : redemander les identifiants.
+- US06 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement (fait pour US01 et US05 : `PlaylistImportFailure`, ADR 0011).
 - US15 : brancher `defaultHeadersProvider` (`core/network/network_provider.dart`) sur les réglages `user_agent` et `referer` ; brancher les rapports de plantage (ADR 0005) sur `AppLog`.
 - US01 : mesurer à la main l'import de 10 000 entrées avec la vraie barre de progression sur Galaxy S8+ (`flutter run --profile -d <appareil>`, « Ajouter une source » avec un fichier de 10 000 entrées, DevTools) et compléter le tableau T07 ; objectif 60 i/s.
 - US15 : « Vider le cache » doit vider aussi `<cache de l'app>/logos` (ADR 0011).
@@ -264,10 +270,12 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US04 et US14 : image du programme dans le hero et la carte vedette (texte `on-media`, voiles), programme en cours, temps restant, bouton Guide du hero ; progression et heure de fin dans `VChannelTile`.
 - Hero sans image ni logo : le haut du hero reste vide sur `surface-1`. À revoir avec l'image d'US04, ou avec un visuel de remplacement si la charte en prévoit un.
 - Accueil TV (jalon 4) : hero sur tout l'écran, une seule rangée qui dépasse en bas, pilule visible seulement en haut de l'accueil, rangées calées sur l'élément focalisé.
-- US05 : carte « Compte Xtream Codes » de l'écran Bienvenue PC et bouton « Compte Xtream Codes » de MO-01, masqués au MVP (US13).
 - US15 : bouton Réglages dans la barre de l'écran Bienvenue PC (PC-01), via `mainActions`.
 - US09 : écran Bienvenue TV (TV-01, jumelage) ; route à ajouter aux routes ouvertes sans source (`redirectForSources`, ADR 0018).
 - US15 : intercaler l'écran Réglages entre le bouton icône (aujourd'hui « Sources ») et l'écran Sources : libellé « Réglages », fil d'Ariane de PC-03, retour « Réglages » de MO-03 (ADR 0020).
-- US05 : ligne d'une source Xtream (films, séries, « 2 connexions max », date d'expiration en `warning` à moins de 7 jours) ; rafraîchissement Xtream dans la file de `SourceRefreshController` ; modification des identifiants dans « Modifier ».
 - US04 : méta « Guide : … » et progression « Mise à jour du guide… » de PC-03.
+- US04 : `get_short_epg` (programme en cours d'une chaîne Xtream sans attendre le guide complet), non utilisé par US05 (ADR 0024).
+- US04 : brancher `DriftEpgImporter` sur l'EPG public (`source_id` NULL) et sur l'`url-tvg` des M3U ; purge RG5 au lancement (aujourd'hui après chaque import de guide).
+- v1.2 : compteurs films et séries de la ligne d'une source Xtream (PC-03).
+- Essai à la main de US05 contre un vrai compte Xtream (catalogue de plusieurs milliers de chaînes, guide de plusieurs dizaines de Mo) sur Galaxy S8+ : durée et mémoire de l'import du guide.
 - Écran Sources TV (TV-03, jalon 4) : liste et panneau de détail (« Rafraîchir maintenant », « Source active », « Supprimer la source »), tailles `.v-tv` de la ligne et de l'interrupteur.
