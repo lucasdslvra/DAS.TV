@@ -61,7 +61,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | --- | --- | --- | --- | --- |
 | [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | En revue | `feat/us01-ajouter-playlist-m3u` (non poussée) | Films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; reste la mesure 60 i/s sur Galaxy S8+ (tableau T07) |
 | [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | À faire | | US ajoutée |
-| [US14](us/US14-accueil.md) | Accueil et navigation principale | En revue | `feat/us14-accueil` (non poussée) | ADR 0017 ; VHero, VRail, VChannelTile, VFeatureCard ; l'app s'ouvre sur l'Accueil dès qu'une source existe ; Rechercher et Réglages masqués jusqu'à US16 et US15 |
+| [US14](us/US14-accueil.md) | Accueil et navigation principale | Terminé | `feat/us14-accueil` | Clôturé le 06/12/2026 ; ADR 0017 ; VHero, VRail, VChannelTile, VFeatureCard ; l'app s'ouvre sur l'Accueil dès qu'une source existe ; Rechercher et Réglages masqués jusqu'à US16 et US15 |
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
 | [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | Terminé | `feat/us03-retrouver-mes-chaines` | Clôturé le 06/12/2026 ; ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
 | [US16](us/US16-recherche-globale.md) | Recherche globale | À faire | | US ajoutée ; chaînes seulement au MVP |
@@ -168,8 +168,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Pipeline EPG (repo `epg-pipeline`, GitHub Actions + Pages) : P1 v1.1, aucune US ni tâche ; prérequis de US04.
 - Catch-up / replay : P1 v1.2, aucune US.
 - Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
-- Guide d'installation iOS dans le README et source AltStore : jalon 3.
-- Mention « Cette application ne fournit aucun contenu. » dans le README du repo.
+- Guide d'installation iOS dans le README et source AltStore : jalon 3. README : remplacer « Format prévu » et « aucun binaire » quand T05 publiera la v1.0.
 - Picture-in-picture et synchronisation multi-appareils : P2, plus tard.
 - Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
@@ -189,7 +188,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Numéros de chaîne (PC-05, PC-11) : lire `tvg-chno` à l'import (colonne et migration) ; aucune US ne le prévoit.
 - Icône « son coupé » : absente de la fiche Icônes ; à ajouter si la variante pleine du bouton Volume ne suffit pas (US02).
 - US02 : mesurer à la main sur Galaxy S8+ le démarrage d'une chaîne et la mémoire pendant un flux 1080p, compléter le tableau US02.
-- Release Linux (AppImage) : embarquer une libmpv et un FFmpeg avec HEVC. Sinon le HEVC dépend des codecs de la distribution : `ffmpeg-free` de Fedora ne l'a pas (ADR 0014). README : indiquer `sudo dnf swap ffmpeg-free ffmpeg --allowerasing` pour une installation hors AppImage.
+- Release Linux (AppImage) : embarquer une libmpv et un FFmpeg avec HEVC. Sinon le HEVC dépend des codecs de la distribution : `ffmpeg-free` de Fedora ne l'a pas (ADR 0014). La commande `dnf swap` est dans le README (compilation depuis les sources).
 - media_kit_video corrigé (`third_party/`, ADR 0015) : retirer la copie quand une version publiée contient les PR amont #1466 (affichage EGL) et #1497 (dessin logiciel, proposée par dastv).
 - Lecteur TV (jalon 4) : OK = bandeau d'infos, ← = liste des chaînes en surimpression (TV-11), tailles `.v-tv` du transport et du panneau d'options.
 - Route `/dev/import` (T07) : peut être retirée quand la mesure US01 sur appareil sera faite.

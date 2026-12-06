@@ -1,6 +1,6 @@
 # US14 — Accueil et navigation principale
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé
 
 > **US ajoutée (validée le 30/11/2026, ajoutée au MVP).** Les maquettes ont un écran Accueil peuplé et une navigation à 5 entrées ; la spec ne liste au MVP que l'« Accueil vide (onboarding) ». Écart validé : l'Accueil fait partie du MVP.
 
