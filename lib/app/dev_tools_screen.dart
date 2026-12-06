@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/design/theme/verre_context.dart';
 import '../core/design/theme/verre_metrics.dart';
 import '../core/design/widgets/v_button.dart';
+import '../core/design/widgets/v_icon.dart';
+import '../core/design/widgets/v_icon_button.dart';
 import '../core/design/widgets/v_mobile_header.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import 'router.dart';
@@ -29,9 +31,11 @@ class DevToolsScreen extends StatelessWidget {
           children: [
             VMobileHeader.navbar(
               title: l10n.devTools,
-              leading: VButton(
-                label: l10n.actionBack,
-                variant: VButtonVariant.link,
+              leading: VIconButton(
+                icon: VIcons.left,
+                semanticLabel: l10n.actionBack,
+                variant: VIconButtonVariant.solid,
+                size: VIconButtonSize.small,
                 onPressed: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.boot),

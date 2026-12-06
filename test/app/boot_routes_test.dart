@@ -75,7 +75,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(DevToolsScreen), findsOneWidget);
         expect(find.text('Galerie de composants'), findsOneWidget);
-        await tester.tap(find.text('Retour'));
+        await tester.tap(find.bySemanticsLabel('Retour'));
         await tester.pumpAndSettle();
         expect(find.byType(DevToolsScreen), findsNothing);
       });

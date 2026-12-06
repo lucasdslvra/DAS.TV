@@ -424,7 +424,7 @@ void main() {
       expect(find.text('Ajouter une source'), findsOneWidget);
       expect(find.text('Votre source'), findsOneWidget);
       expect(find.text('Playlist M3U'), findsOneWidget);
-      await tester.tap(find.text('Retour'));
+      await tester.tap(find.bySemanticsLabel('Retour'));
       expect(closed, 1);
     });
 
