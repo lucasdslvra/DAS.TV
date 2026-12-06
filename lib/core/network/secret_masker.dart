@@ -7,9 +7,17 @@
 /// `schéma://hôte:port/…`.
 library;
 
-final _url = RegExp(r'''[a-zA-Z][a-zA-Z0-9+.-]*://[^\s'"<>`]+''');
+/// URL, schéma compris. Le lookbehind interdit de commencer au milieu d'un
+/// schéma : sans lui, une longue suite de lettres sans `://` serait relue
+/// depuis chaque position (temps quadratique, plusieurs secondes pour une
+/// erreur de 50 000 caractères). Les correspondances ne changent pas : la
+/// plus à gauche commençait déjà au début de la suite.
+final _url = RegExp(
+  r'''(?<![a-zA-Z0-9+.-])[a-zA-Z][a-zA-Z0-9+.-]*://[^\s'"<>`]+''',
+);
 
-final _trailingPunctuation = RegExp(r'[.,;:!?)\]}]+$');
+/// Ponctuation en fin d'URL, lue d'un bloc (même raison que [_url]).
+final _trailingPunctuation = RegExp(r'(?<![.,;:!?)\]}])[.,;:!?)\]}]+$');
 
 /// Paramètres sensibles écrits hors d'une URL (`username=…&password=…`).
 final _secretParameter = RegExp(
