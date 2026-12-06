@@ -1,6 +1,6 @@
 # US16 — Recherche globale
 
-**Jalon** : J1 · **Version** : MVP (enrichie en v1.1 et v1.2) · **Priorité** : P0 · **Statut** : À faire
+**Jalon** : J1 · **Version** : MVP (enrichie en v1.1 et v1.2) · **Priorité** : P0 · **Statut** : En revue
 
 > **US ajoutée (validée le 30/11/2026, ajoutée au MVP).** Les maquettes ont un écran Recherche dédié (onglets Tout, Chaînes, Programmes, Films, Séries) que la spec ne mentionne pas. Au MVP, l'écran ne cherche que les chaînes ; les autres onglets apparaissent avec leur version.
 
@@ -15,12 +15,12 @@ En tant qu'utilisateur, je veux chercher au même endroit une chaîne, un progra
 
 ## Critères d'acceptation
 
-- [ ] L'écran Recherche s'ouvre depuis la navigation (bouton Rechercher).
-- [ ] La recherche porte sur les chaînes de toutes les sources actives ; quand la même chaîne vient de deux sources, chaque résultat indique sa source.
-- [ ] Mêmes règles que US03 : dès le 2e caractère, insensible à la casse et aux accents.
-- [ ] Un résultat lance la chaîne ; le zapping parcourt alors la liste des résultats (US02).
-- [ ] Aucun résultat : état vide explicite.
-- [ ] Au MVP, seuls les onglets disponibles s'affichent : sans Programmes ni Films et séries, l'écran n'a pas d'onglets.
+- [x] L'écran Recherche s'ouvre depuis la navigation (bouton Rechercher).
+- [x] La recherche porte sur les chaînes de toutes les sources actives ; quand la même chaîne vient de deux sources, chaque résultat indique sa source.
+- [x] Mêmes règles que US03 : dès le 2e caractère, insensible à la casse et aux accents.
+- [x] Un résultat lance la chaîne ; le zapping parcourt alors la liste des résultats (US02).
+- [x] Aucun résultat : état vide explicite.
+- [x] Au MVP, seuls les onglets disponibles s'affichent : sans Programmes ni Films et séries, l'écran n'a pas d'onglets.
 - [ ] *(v1.1, avec US04)* Les programmes en cours et à venir apparaissent dans l'onglet Programmes.
 - [ ] *(v1.2, avec US06 et US07)* Les films et séries apparaissent dans l'onglet Films et séries.
 

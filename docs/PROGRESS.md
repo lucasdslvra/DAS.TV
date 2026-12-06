@@ -64,7 +64,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US14](us/US14-accueil.md) | Accueil et navigation principale | Terminé | `feat/us14-accueil` | Clôturé le 06/12/2026 ; ADR 0017 ; VHero, VRail, VChannelTile, VFeatureCard ; l'app s'ouvre sur l'Accueil dès qu'une source existe ; Rechercher et Réglages masqués jusqu'à US16 et US15 |
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
 | [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | Terminé | `feat/us03-retrouver-mes-chaines` | Clôturé le 06/12/2026 ; ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
-| [US16](us/US16-recherche-globale.md) | Recherche globale | À faire | | US ajoutée ; chaînes seulement au MVP |
+| [US16](us/US16-recherche-globale.md) | Recherche globale | En revue | `feat/us16-recherche-globale` (non poussée) | ADR 0019 ; chaînes seulement au MVP, sans onglets ; schéma v3 (table FTS5 retirée) ; source affichée dès deux sources actives ; partie trouvée mise en évidence (Recherche et Direct) |
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | À faire | | US ajoutée |
 | [US15](us/US15-reglages.md) | Régler l'application | À faire | | US ajoutée |
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | À valider | | Emplacement de l'affichage à décider |
@@ -165,6 +165,11 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Barre de l'écran Bienvenue PC | Logo et bouton Réglages | Logo seul jusqu'à US15 | US13 |
 | « Fichier local » | Lien vers le formulaire d'ajout | Formulaire ouvert sur l'onglet Fichier ; après le premier import, l'Accueil (depuis Direct, toujours Direct) | US13, ADR 0018 |
 | Démarrage (remplace la ligne précédente) | — | Redirection go_router : écran Bienvenue sans source, Accueil dès la première, retour à l'écran Bienvenue quand la dernière est supprimée | US13, ADR 0018 |
+| Recherche de chaînes (US16) | « FTS5 sur `channels.nom` » | `LIKE` sur `nom_normalise`, comme Direct ; table `channels_fts` et ses triggers retirés (migration 2 → 3) | US16, ADR 0019 |
+| Source d'un résultat | PC-13 et MO-13 : toujours à droite du nom | Affichée dès que deux sources au moins sont actives | US16, ADR 0019 |
+| Bouton Rechercher (remplace en partie la ligne « Boutons Rechercher et Réglages ») | Barre du haut et en-têtes mobiles | Barre PC et en-tête mobile de l'Accueil ; ni dans l'en-tête mobile de Direct (son propre champ, MO-05) ni sur l'écran Bienvenue | US16, ADR 0019 |
+| Recherche avant le 2e caractère | — | Rien sous le champ ; texte indicatif « Rechercher une chaîne » | US16 |
+| Mise en évidence du terme cherché | Maquettes Recherche seulement | Aussi dans la recherche de Direct | US16 |
 
 ## À traiter
 
@@ -186,7 +191,6 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US05 et suivantes : ne jamais afficher `error.toString()` à l'utilisateur (une `SqliteException` recopie les URL de la requête) ; message traduit selon le type d'erreur, détail dans `AppLog` seulement (fait pour US01 : `PlaylistImportFailure`, ADR 0011).
 - US05 : sources Xtream sans identifiants après restauration iOS ou changement d'appareil (trousseau `this_device`) : redemander les identifiants.
 - US15 : brancher `defaultHeadersProvider` (`core/network/network_provider.dart`) sur les réglages `user_agent` et `referer` ; brancher les rapports de plantage (ADR 0005) sur `AppLog`.
-- Triggers FTS5 pendant l'import : gardés (T07, environ 0,2 s d'insertion pour 10 000 chaînes sur PC) ; à revoir seulement si la mesure sur l'appareil de référence dépasse le budget (désactiver puis `rebuild`).
 - US01 : mesurer à la main l'import de 10 000 entrées avec la vraie barre de progression sur Galaxy S8+ (`flutter run --profile -d <appareil>`, « Ajouter une source » avec un fichier de 10 000 entrées, DevTools) et compléter le tableau T07 ; objectif 60 i/s.
 - US15 : « Vider le cache » doit vider aussi `<cache de l'app>/logos` (ADR 0011).
 - US04 : programme en cours dans l'écran Direct, l'aperçu PC et le lecteur (titre, horaires, barre de temps de PC-11, « Ensuite »), bouton Guide du lecteur.
@@ -197,10 +201,11 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - media_kit_video corrigé (`third_party/`, ADR 0015) : retirer la copie quand une version publiée contient les PR amont #1466 (affichage EGL) et #1497 (dessin logiciel, proposée par dastv).
 - Lecteur TV (jalon 4) : OK = bandeau d'infos, ← = liste des chaînes en surimpression (TV-11), tailles `.v-tv` du transport et du panneau d'options.
 - Route `/dev/import` (T07) : peut être retirée quand la mesure US01 sur appareil sera faite.
-- US16 : décider l'usage de la table FTS5 `channels_fts` (classement par pertinence, programmes) ou la retirer avec ses triggers, ce qui allège l'import (ADR 0016).
 - US03 : mesurer sur Galaxy S8+ une recherche sur 10 000 chaînes (objectif : moins de 50 ms, ADR 0016).
-- Mise en avant du terme cherché dans les lignes de résultat : ni la fiche Ligne de chaîne ni la fiche Recherche ne la prévoient.
-- US15 et US16 : ajouter Réglages et Rechercher à `mainActions` (`lib/app/main_shell.dart`) quand leur écran existe ; boutons icône de la barre PC et des en-têtes mobiles.
+- US15 : ajouter Réglages à `mainActions` (`lib/app/main_shell.dart`) ; boutons icône de la barre PC et des en-têtes mobiles (Rechercher y est depuis US16).
+- US04 et US16 : section Programmes de la Recherche (en cours et à venir, badge DIRECT, horaires), puis chips Tout, Chaînes, Programmes ; programme en cours et progression sous les chaînes trouvées.
+- v1.2 et US16 : section Films et séries de la Recherche (affiches), chips Films et Séries.
+- Recherche TV (TV-13, jalon 4) : clavier `VTvKeyboard`, résultats en cartes `VMediaCard` et `VPoster`.
 - US04 et US14 : image du programme dans le hero et la carte vedette (texte `on-media`, voiles), programme en cours, temps restant, bouton Guide du hero ; progression et heure de fin dans `VChannelTile`.
 - Hero sans image ni logo : le haut du hero reste vide sur `surface-1`. À revoir avec l'image d'US04, ou avec un visuel de remplacement si la charte en prévoit un.
 - Accueil TV (jalon 4) : hero sur tout l'écran, une seule rangée qui dépasse en bas, pilule visible seulement en haut de l'accueil, rangées calées sur l'élément focalisé.
