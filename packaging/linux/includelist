@@ -1,0 +1,7 @@
+# Bibliothèques dont GTK 3 dépend sous Ubuntu, mais embarquées quand même
+# dans l'AppImage : une bibliothèque embarquée en a besoin, et leur soname
+# change selon la distribution (T05, ADR 0022).
+#
+# libjpeg-turbo : libjpeg.so.8 sous Ubuntu, Arch et openSUSE, mais
+# libjpeg.so.62 sous Fedora et Debian. libmpv en dépend directement.
+libjpeg.so.8
