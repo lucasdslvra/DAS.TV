@@ -84,4 +84,83 @@ void main() {
       expect(await rows(), isEmpty);
     });
   });
+
+  group('Dernière chaîne regardée (US14)', () {
+    Future<void> addChannel(int source, int n, String name) => db
+        .into(db.channels)
+        .insert(
+          ChannelsCompanion.insert(
+            sourceId: source,
+            streamUrl: 'http://stream.example.test/live/$n.ts',
+            nom: name,
+            nomNormalise: name.toLowerCase(),
+            position: n,
+          ),
+        );
+
+    Future<String?> lastName() async =>
+        (await history.watchLastWatched().first)?.name;
+
+    setUp(() async {
+      await addChannel(sourceId, 1, 'Canal Nord');
+      await addChannel(sourceId, 2, 'Atlas Info');
+    });
+
+    test('aucune lecture : rien', () async {
+      expect(await lastName(), isNull);
+    });
+
+    test('la plus récente, avec son nom et sa clé stable', () async {
+      await history.recordView(key(1), at: at(0));
+      await history.recordView(key(2), at: at(1));
+      final channel = await history.watchLastWatched().first;
+      expect(channel?.name, 'Atlas Info');
+      expect(channel?.key, key(2));
+      await history.recordView(key(1), at: at(2));
+      expect(await lastName(), 'Canal Nord');
+    });
+
+    test(
+      'une chaîne disparue est ignorée, la précédente la remplace',
+      () async {
+        await history.recordView(key(1), at: at(0));
+        await history.recordView(key(3), at: at(1));
+        expect(await lastName(), 'Canal Nord');
+      },
+    );
+
+    test('les chaînes des sources désactivées n\'apparaissent pas', () async {
+      final other = await db
+          .into(db.sources)
+          .insert(
+            SourcesCompanion.insert(
+              nom: 'Bureau',
+              type: SourceKind.m3u,
+              url: 'http://playlist.example.test/bureau.m3u',
+            ),
+          );
+      await addChannel(other, 9, 'Horizon Sport');
+      await history.recordView(key(1), at: at(0));
+      await history.recordView(
+        ChannelKey(other, 'http://stream.example.test/live/9.ts'),
+        at: at(1),
+      );
+      expect(await lastName(), 'Horizon Sport');
+      await (db.update(db.sources)..where((s) => s.id.equals(other))).write(
+        const SourcesCompanion(active: Value(false)),
+      );
+      expect(await lastName(), 'Canal Nord');
+    });
+
+    test('suit les nouvelles lectures', () async {
+      final names = history.watchLastWatched().map((c) => c?.name);
+      final expectation = expectLater(
+        names,
+        emitsInOrder([null, 'Atlas Info']),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await history.recordView(key(2), at: at(0));
+      await expectation;
+    });
+  });
 }

@@ -12,4 +12,9 @@ const int maxHistoryEntries = 50;
 abstract interface class HistoryRepository {
   /// Note que [key] a été regardée à [at] (UTC).
   Future<void> recordView(ChannelKey key, {required DateTime at});
+
+  /// Dernière chaîne regardée parmi les sources actives (hero de l'Accueil,
+  /// US14) ; `null` si aucune. Une entrée dont la chaîne a disparu ou dont
+  /// la source est désactivée est ignorée : la précédente prend sa place.
+  Stream<Channel?> watchLastWatched();
 }
