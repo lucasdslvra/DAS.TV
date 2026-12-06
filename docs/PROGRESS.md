@@ -67,19 +67,19 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US16](us/US16-recherche-globale.md) | Recherche globale | Terminé | `feat/us16-recherche-globale` | Clôturé le 06/12/2026 ; ADR 0019 ; chaînes seulement au MVP, sans onglets ; schéma v3 (table FTS5 retirée) ; source affichée dès deux sources actives ; partie trouvée mise en évidence (Recherche et Direct) |
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | Terminé | `feat/us11-gerer-mes-sources` | Clôturé le 06/12/2026 ; ADR 0020 ; écran Sources (PC-03, MO-03), Modifier, VToggle, VDialog, `VSourceCard.row`, `VOptionsPanel.menu` ; rafraîchissement au lancement (RG4) dans une file unique ; accès par le bouton icône Réglages, libellé « Sources », jusqu'à US15 |
 | [US15](us/US15-reglages.md) | Régler l'application | Terminé | `feat/us15-reglages` | Clôturé le 06/12/2026 ; ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
-| [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | En revue | `feat/us12-chaines-recentes` (non poussée) | Rangée « Récemment regardées » sur l'Accueil, sous Favoris ; `HistoryRepository.watchRecent()` ; aucun composant nouveau, pas de migration ; pas de chip « Récents » dans Direct |
-| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À faire | | Validée le 06/12/2026 pour la v1.0 : au démarrage au plus une fois par jour et depuis Réglages, page de la release sur toutes les plateformes ; après T05, avant le tag `v1.0.0` |
-| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | En revue | `feat/t05-release-github`, `fix/t05-release`, `fix/t05-sans-appimage` | ADR 0022 ; icône de l'app (logo `VBrand`, `tool/gen_icons.dart`) ; relevé de licence automatisé ; tar.gz Linux sur Ubuntu 24.04 ; AppImage mise de côté (`appimage.yml`, lancé à la main) ; `v1.0.0-rc2` : Android, Windows, tar.gz et iOS réussis ; à publier avec `v1.0.0-rc3` |
+| [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | Terminé | `feat/us12-chaines-recentes` | Clôturé le 06/12/2026 ; rangée « Récemment regardées » sur l'Accueil, sous Favoris ; `HistoryRepository.watchRecent()` ; aucun composant nouveau, pas de migration ; pas de chip « Récents » dans Direct |
+| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | En revue | `feat/us17-mise-a-jour-application` (non poussée) | ADR 0023 ; requête anonyme à `api.github.com/…/releases/latest` (sans les en-têtes des réglages), au démarrage au plus une fois par jour et depuis Réglages › Rechercher une mise à jour ; `VDialog` vers la page de la release, jamais sur le lecteur plein écran ; date `update_checked_at` dans `settings`, sans migration ; essai contre une prerelease depuis `/dev` ; aucun composant nouveau |
+| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | Terminé | `feat/t05-release-github`, `fix/t05-release`, `fix/t05-sans-appimage` | Clôturé le 06/12/2026 ; ADR 0022 ; prerelease `v1.0.0-rc3` publiée et recettée ; icône de l'app (logo `VBrand`, `tool/gen_icons.dart`) ; relevé de licence automatisé ; tar.gz Linux sur Ubuntu 24.04 ; AppImage mise de côté (`appimage.yml`, lancé à la main) |
 
 ### Ordre jusqu'à la v1.0
 
 Décidé le 06/12/2026.
 
 1. ~~Relire et clôturer US01, US16 et US15~~ : clôturées le 06/12/2026 (commits déjà sur `main`, format, analyse et tests verts) ; la mesure Galaxy S8+ d'US01 passe en dette.
-2. US12 : en revue.
-3. T05 : en revue, à essayer avec le tag de prérelease `v1.0.0-rc1`.
-4. US17, essayée contre cette prérelease.
-5. Tag `v1.0.0`.
+2. ~~US12~~ : clôturée le 06/12/2026 (commits déjà sur `main`, format, analyse et tests verts).
+3. ~~T05~~ : clôturée le 06/12/2026, prerelease `v1.0.0-rc3` publiée (AppImage mise de côté).
+4. US17 : en revue ; essai à la main contre `v1.0.0-rc3` par `/dev` › « Essai de mise à jour (prereleases) » (détail dans le fichier de l'US).
+5. Tag `v1.0.0`, après être passé à `version: 1.0.0+2` dans `pubspec.yaml` (le rc3 est en build 1 : Android refuserait la mise à jour avec le même numéro).
 
 ### Lecture d'une chaîne (US02)
 
@@ -195,7 +195,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Retour après un ajout | Direct après l'import (US01) | Retour à l'écran d'où l'ajout a été ouvert (Direct ou Sources) | US11 |
 | Retour des Réglages sur mobile | MO-14 : « Accueil » | Bouton rond « Retour » : les Réglages s'ouvrent aussi depuis Direct et l'écran Bienvenue | US15 |
 | Boutons retour | Liens texte : fil d'Ariane « Réglages » (PC-03), « Réglages » (MO-03), « Accueil » (MO-14), « Retour » (PC-02, Modifier) | Partout un bouton icône rond plein, chevron gauche, libellé d'accessibilité « Retour », plus pratique (décision du 06/12/2026) : Réglages, Sources, rapports de plantage, Ajouter et Modifier une source sur PC, outils de développement. Les formulaires mobiles gardent « Annuler », qui annule la saisie | US15, ADR 0021 |
-| Lignes des Réglages d'autres US | PC-14 et MO-14 : Guide, Préfixes films et séries, Épisode suivant, Limite du cache, Rechercher une mise à jour | Masquées jusqu'à leur US (US04, US06, US07, US17) | US15 |
+| Lignes des Réglages d'autres US | PC-14 et MO-14 : Guide, Préfixes films et séries, Épisode suivant, Limite du cache, Rechercher une mise à jour | Masquées jusqu'à leur US (US04, US06, US07) ; « Rechercher une mise à jour » affichée depuis US17, aussi sur mobile (avant Licences) | US15, US17 |
 | Cache des images (PC-14) | « 312 Mo sur 500 Mo » et jauge | Taille seule, sans jauge, tant que la limite n'existe pas (US06) | US15, ADR 0021 |
 | Réglages sur mobile | MO-14 sans langue audio ni licences | « Langue audio préférée » (Lecture) et groupe « À propos » avec « Licences open source », exigés par les critères ; mention « dastv 1.0.0 · ne fournit aucun contenu. » sous ce groupe | US15 |
 | Sous-titre de Sources (PC-14) | « Playlists M3U et comptes Xtream » | « Playlists M3U » jusqu'à US05 | US15 |
@@ -206,7 +206,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Thème à 200 % (PC) | — | Le contrôle segmenté passe sous le libellé, réduit s'il dépasse la ligne | US15 |
 | Essais sur appareil | Porte du jalon 0 (« les 4 plateformes lisent un flux ») et objectifs mesurés (60 i/s, démarrage, mémoire, recherche) | Comptés en dette technique (décision du 06/12/2026) : la v1.0 sort sans eux ; liste dans « À traiter » | T03, T04, US01, US02, US03 |
 | Affichage de l'historique | Historique au MVP, emplacement non précisé | Rangée « Récemment regardées » sur l'Accueil, sous Favoris (décision du 06/12/2026) ; la chaîne du hero y figure aussi ; jusqu'à 50 tuiles, sans « Tout voir » ; une tuile récente zappe dans toutes les chaînes, comme Direct, et non dans l'historique | US12 |
-| Vérification des mises à jour | « Au démarrage », sans version ni US | v1.0 : au démarrage au plus une fois par jour, et « Rechercher une mise à jour » dans Réglages ; page de la release sur toutes les plateformes, iOS compris, jusqu'à la source AltStore (jalon 3) | US17 |
+| Vérification des mises à jour | « Au démarrage », sans version ni US | v1.0 : au démarrage au plus une fois par jour, et « Rechercher une mise à jour » dans Réglages ; page de la release sur toutes les plateformes, iOS compris, jusqu'à la source AltStore (jalon 3). Proposition dans un dialogue (« Voir la nouvelle version », « Plus tard », de nouveau le lendemain), pas sur le lecteur plein écran ; au démarrage, rien ne s'affiche si l'app est à jour ou en cas d'échec ; date enregistrée avant la requête (décisions du 06/12/2026) | US17, ADR 0023 |
 | IPA iOS | Question ouverte : IPA dès la v1.0 ? | Oui : IPA non signée publiée dès la v1.0 (décision du 06/12/2026), installation par AltStore / SideStore ; guide et source AltStore au jalon 3 | T05 |
 | Appels réseau autorisés | CLAUDE.md : « GitHub (Pages, Releases) » | L'API GitHub Releases (`api.github.com`) est couverte, requête anonyme seulement (décision du 06/12/2026) | US17 |
 | Paquets Linux | AppImage + tar.gz sur `ubuntu-latest` | AppImage sur `ubuntu-22.04`, avec la libmpv et le FFmpeg d'Ubuntu (GPL-2.0, HEVC compris) ; texte GPL et archive des paquets sources jointes à chaque release (option A, décision du 06/12/2026). tar.gz sur `ubuntu-24.04`, qui demande la `libmpv.so.2` du système : Ubuntu 22.04 n'a que `libmpv.so.1`, donc on y prend l'AppImage | T05, ADR 0022 |
