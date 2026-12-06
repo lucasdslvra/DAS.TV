@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/widgets/v_channel_tile.dart';
+import 'package:dastv/core/design/widgets/v_rail.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/home/presentation/home_screen.dart';
@@ -81,5 +82,16 @@ final class HomeScreenHarness {
 /// Noms des tuiles de la rangée des favoris.
 List<String> tileNames(WidgetTester tester) => [
   for (final tile in tester.widgetList<VChannelTile>(find.byType(VChannelTile)))
+    if (tile.onPressed != null) tile.name,
+];
+
+/// Noms des tuiles de la rangée intitulée [title].
+List<String> railTileNames(WidgetTester tester, String title) => [
+  for (final tile in tester.widgetList<VChannelTile>(
+    find.descendant(
+      of: find.byWidgetPredicate((w) => w is VRail && w.title == title),
+      matching: find.byType(VChannelTile),
+    ),
+  ))
     if (tile.onPressed != null) tile.name,
 ];
