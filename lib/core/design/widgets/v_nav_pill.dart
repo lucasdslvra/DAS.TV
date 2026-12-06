@@ -111,16 +111,19 @@ class _NavItem extends StatelessWidget {
 
 /// Barre du haut PC et TV : logo, pilule de navigation, actions (fiche
 /// Navigation PC). Passe à la ligne si la fenêtre est étroite.
+///
+/// Sans [navigation] : barre réduite au logo et aux actions (écran
+/// Bienvenue, PC-01).
 class VTopBar extends StatelessWidget {
   const VTopBar({
     super.key,
     required this.brand,
-    required this.navigation,
+    this.navigation,
     this.actions = const [],
   });
 
   final Widget brand;
-  final Widget navigation;
+  final Widget? navigation;
 
   /// Boutons icône Recherche et Réglages.
   final List<Widget> actions;
@@ -144,7 +147,7 @@ class VTopBar extends StatelessWidget {
           runSpacing: VerreMetrics.topBarGap,
           children: [
             brand,
-            navigation,
+            ?navigation,
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

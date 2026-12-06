@@ -13,7 +13,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'dastv';
 
   @override
-  String get bootPlaceholder => 'The app is under construction.';
+  String get welcomeTitle => 'Welcome to dastv';
+
+  @override
+  String get welcomeText =>
+      'Add the playlist from your provider to find your channels.';
+
+  @override
+  String get welcomeNoContent => 'dastv does not provide any content.';
+
+  @override
+  String get welcomeChoiceM3u => 'M3U playlist';
+
+  @override
+  String get welcomeChoiceM3uText =>
+      'Paste the URL of your .m3u or .m3u8 playlist.';
+
+  @override
+  String get welcomeChoiceFile => 'Local file';
+
+  @override
+  String get welcomeChoiceFileText =>
+      'Import a .m3u file saved on this computer.';
+
+  @override
+  String get welcomePasteUrl => 'Paste an M3U URL';
+
+  @override
+  String get welcomeImportFile => 'Import a .m3u file';
 
   @override
   String get navMain => 'Main navigation';
@@ -284,9 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionCancel => 'Cancel';
-
-  @override
-  String get bootShowChannels => 'Browse channels';
 
   @override
   String get addSourceTitle => 'Add a source';
@@ -739,6 +763,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySectionFeatureCard => 'Feature card';
+
+  @override
+  String get gallerySectionSourceCard => 'Source choice cards';
 
   @override
   String get gallerySectionRail => 'Rail and channel tiles';

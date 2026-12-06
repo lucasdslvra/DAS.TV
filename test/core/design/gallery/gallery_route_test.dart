@@ -1,5 +1,5 @@
 import 'package:dastv/app/app.dart';
-import 'package:dastv/app/boot_screen.dart';
+import 'package:dastv/app/dev_tools_screen.dart';
 import 'package:dastv/app/router.dart';
 import 'package:dastv/core/design/gallery/gallery_screen.dart';
 import 'package:dastv/core/design/theme/verre_context.dart';
@@ -48,10 +48,15 @@ void main() {
       );
     });
 
-    testWidgets('s\'ouvre depuis l\'écran provisoire en debug', (tester) async {
+    testWidgets('s\'ouvre depuis les outils de développement en debug', (
+      tester,
+    ) async {
       setSurface(tester, const Size(1280, 800));
       await _pumpApp(tester, dev: true);
-      expect(find.byType(BootScreen), findsOneWidget);
+      // Sans source : écran Bienvenue, puis les outils de développement.
+      await tester.tap(find.bySemanticsLabel('Outils de développement'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DevToolsScreen), findsOneWidget);
       await tester.tap(find.text('Galerie de composants'));
       await tester.pumpAndSettle();
       expect(find.byType(GalleryScreen), findsOneWidget);

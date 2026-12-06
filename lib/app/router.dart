@@ -1,29 +1,45 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/design/gallery/gallery_screen.dart';
+import '../core/design/layout/form_factor.dart';
 import '../features/channels/domain/channel.dart';
 import '../features/channels/presentation/channels_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/presentation/live_player_screen.dart';
 import '../features/player/presentation/player_prototype_screen.dart';
 import '../features/sources/data/import_prototype_runner.dart';
+import '../features/sources/presentation/add_source_controller.dart';
 import '../features/sources/presentation/add_source_screen.dart';
 import '../features/sources/presentation/import_prototype_screen.dart';
-import 'boot_screen.dart';
+import '../features/sources/presentation/sources_providers.dart';
+import 'dev_tools_screen.dart';
 import 'main_shell.dart';
 
 abstract final class AppRoutes {
-  /// Démarrage : l'Accueil s'il existe une source, sinon l'écran provisoire
-  /// (remplacé par l'écran Bienvenue, US13).
+  /// Démarrage : écran vide le temps de lire la base, puis l'Accueil s'il
+  /// existe une source, sinon l'écran Bienvenue ([redirectForSources]).
   static const String boot = '/';
+
+  /// Écran Bienvenue, tant qu'aucune source n'existe (US13).
+  static const String welcome = '/welcome';
+
+  /// Ajout de la première source depuis l'écran Bienvenue : sur l'URL, ou
+  /// sur le fichier avec `?mode=file`. Retour : l'écran Bienvenue.
+  static const String welcomeAddSource = '/welcome/add';
+
+  /// Même formulaire, ouvert sur le fichier local.
+  static const String welcomeAddFile = '/welcome/add?mode=file';
 
   /// Accueil (US14).
   static const String home = '/home';
 
-  /// Ajout d'une source M3U (US01).
+  /// Ajout d'une source M3U (US01), depuis l'écran Direct.
   static const String addSource = '/sources/add';
 
   /// Écran Direct : chaînes groupées (US01), aperçu PC (US02).
@@ -55,15 +71,79 @@ abstract final class AppRoutes {
 const bool devRoutesEnabled =
     kDebugMode || bool.fromEnvironment('DASTV_DEV_ROUTES');
 
+/// Redirection selon la présence de sources (US13), [hasSources] valant
+/// `null` tant que la base n'a pas répondu.
+///
+/// - En attente : aucune redirection (`/` reste vide).
+/// - Aucune source : l'écran Bienvenue, sauf pour l'ajout d'une source et
+///   les outils de développement. Supprimer la dernière source y ramène.
+/// - Au moins une source : `/` et l'écran Bienvenue ouvrent l'Accueil.
+String? redirectForSources(String path, {required bool? hasSources}) {
+  if (hasSources == null) return null;
+  if (hasSources) {
+    return path == AppRoutes.boot || path == AppRoutes.welcome
+        ? AppRoutes.home
+        : null;
+  }
+  final open =
+      path == AppRoutes.welcome ||
+      path.startsWith('${AppRoutes.welcome}/') ||
+      path == AppRoutes.addSource ||
+      path == AppRoutes.devTools ||
+      path.startsWith('${AppRoutes.devTools}/');
+  return open ? null : AppRoutes.welcome;
+}
+
+/// Présence de sources pour [redirectForSources], lue dans le
+/// `ProviderScope` de l'app : `null` tant que la base n'a pas répondu, et une
+/// erreur compte comme « aucune source ». `DastvApp` garde
+/// `hasSourcesProvider` en vie et appelle `GoRouter.refresh` quand il
+/// change.
+bool? readHasSources(BuildContext context) {
+  final sources = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(hasSourcesProvider);
+  if (sources.hasValue) return sources.value;
+  return sources.hasError ? false : null;
+}
+
 /// Routeur de l'application.
 GoRouter buildRouter({bool enableDevRoutes = true}) {
   final devRoutes = devRoutesEnabled && enableDevRoutes;
   return GoRouter(
     initialLocation: AppRoutes.boot,
+    redirect: (context, state) =>
+        redirectForSources(state.uri.path, hasSources: readHasSources(context)),
     routes: [
       GoRoute(
         path: AppRoutes.boot,
-        builder: (context, state) => const BootScreen(openHome: true),
+        // Le temps de lire la base, avant l'Accueil ou l'écran Bienvenue.
+        builder: (context, state) => const Scaffold(),
+      ),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => WelcomeScreen(
+          onAddUrl: () => context.go(AppRoutes.welcomeAddSource),
+          onAddFile: () => context.go(AppRoutes.welcomeAddFile),
+          actions: mainActions(
+            context,
+            mobile: FormFactor.of(context) == FormFactor.mobile,
+          ),
+        ),
+        routes: [
+          GoRoute(
+            path: 'add',
+            builder: (context, state) => AddSourceScreen(
+              initialMode: state.uri.queryParameters['mode'] == 'file'
+                  ? AddSourceMode.file
+                  : AddSourceMode.url,
+              // Première source : l'Accueil (US13).
+              onImported: () => context.go(AppRoutes.home),
+              onClose: () => context.go(AppRoutes.welcome),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.addSource,
@@ -121,7 +201,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
       if (devRoutes) ...[
         GoRoute(
           path: AppRoutes.devTools,
-          builder: (context, state) => const BootScreen(openHome: false),
+          builder: (context, state) => const DevToolsScreen(),
         ),
         GoRoute(
           path: AppRoutes.gallery,

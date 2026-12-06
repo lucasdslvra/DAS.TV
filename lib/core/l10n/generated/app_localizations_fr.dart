@@ -13,7 +13,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'dastv';
 
   @override
-  String get bootPlaceholder => 'L\'application est en cours de construction.';
+  String get welcomeTitle => 'Bienvenue sur dastv';
+
+  @override
+  String get welcomeText =>
+      'Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes.';
+
+  @override
+  String get welcomeNoContent => 'dastv ne fournit aucun contenu.';
+
+  @override
+  String get welcomeChoiceM3u => 'Playlist M3U';
+
+  @override
+  String get welcomeChoiceM3uText =>
+      'Collez l\'URL de votre playlist .m3u ou .m3u8.';
+
+  @override
+  String get welcomeChoiceFile => 'Fichier local';
+
+  @override
+  String get welcomeChoiceFileText =>
+      'Importez un fichier .m3u enregistré sur cet ordinateur.';
+
+  @override
+  String get welcomePasteUrl => 'Coller une URL M3U';
+
+  @override
+  String get welcomeImportFile => 'Importer un fichier .m3u';
 
   @override
   String get navMain => 'Navigation principale';
@@ -286,9 +313,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionCancel => 'Annuler';
-
-  @override
-  String get bootShowChannels => 'Voir les chaînes';
 
   @override
   String get addSourceTitle => 'Ajouter une source';
@@ -743,6 +767,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionFeatureCard => 'Carte vedette';
+
+  @override
+  String get gallerySectionSourceCard => 'Cartes de choix d\'une source';
 
   @override
   String get gallerySectionRail => 'Rangée et tuiles de chaîne';
