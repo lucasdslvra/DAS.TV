@@ -13,6 +13,7 @@ import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/presentation/live_player_screen.dart';
 import '../features/player/presentation/player_prototype_screen.dart';
+import '../features/search/presentation/search_screen.dart';
 import '../features/sources/data/import_prototype_runner.dart';
 import '../features/sources/presentation/add_source_controller.dart';
 import '../features/sources/presentation/add_source_screen.dart';
@@ -50,6 +51,11 @@ abstract final class AppRoutes {
 
   /// Lecteur direct plein écran (US02), ouvert depuis l'écran Direct.
   static const String livePlayer = '/live/play';
+
+  /// Recherche globale (US16), ouverte par le bouton Rechercher de la
+  /// navigation ; hors du cadre de la navigation (pas de barre d'onglets
+  /// sur mobile, MO-13).
+  static const String search = '/search';
 
   /// Accès à la galerie et aux prototypes, développement uniquement.
   static const String devTools = '/dev';
@@ -126,9 +132,11 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         builder: (context, state) => WelcomeScreen(
           onAddUrl: () => context.go(AppRoutes.welcomeAddSource),
           onAddFile: () => context.go(AppRoutes.welcomeAddFile),
+          // Sans source, rien à chercher : pas de bouton Rechercher (PC-01).
           actions: mainActions(
             context,
             mobile: FormFactor.of(context) == FormFactor.mobile,
+            search: false,
           ),
         ),
         routes: [
@@ -183,13 +191,27 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                     ? const FavoriteChannels()
                     : const AllChannels(),
                 topBar: const MainTopBar(current: MainSection.live),
-                headerActions: mainActions(context, mobile: true),
+                // Direct a son propre champ de recherche (MO-05).
+                headerActions: mainActions(
+                  context,
+                  mobile: true,
+                  search: false,
+                ),
                 onAddSource: () => context.push(AppRoutes.addSource),
                 onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
               ),
             ),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => SearchScreen(
+          topBar: const MainTopBar.search(),
+          onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
+          onCancel: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.home),
+        ),
       ),
       GoRoute(
         path: AppRoutes.livePlayer,

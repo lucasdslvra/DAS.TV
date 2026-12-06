@@ -50,6 +50,52 @@ void main() {
       expect(find.byType(VProgress), findsOneWidget);
     });
 
+    testWidgets('résultat de recherche : partie trouvée en accent, source à '
+        'droite (US16)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        verreHarness(
+          const SizedBox(
+            width: 400,
+            child: VChannelRow(
+              name: 'Canal Nord',
+              logo: VChannelLogo(name: 'Canal Nord'),
+              highlight: TextRange(start: 6, end: 10),
+              trailing: 'Maison',
+            ),
+          ),
+        ),
+      );
+      final name = tester.widget<Text>(find.text('Canal Nord'));
+      final spans = (name.textSpan! as TextSpan).children!.cast<TextSpan>();
+      expect([for (final span in spans) span.text], ['Canal ', 'Nord', '']);
+      expect(spans[1].style!.color, colors.colors.accent);
+      expect(spans[0].style, isNull);
+      expect(find.text('Maison'), findsOneWidget);
+      expect(
+        semanticsOf(tester, find.byType(VChannelRow)).label,
+        allOf(contains('Canal Nord'), contains('Maison')),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('plage hors du nom ignorée', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          const SizedBox(
+            width: 400,
+            child: VChannelRow(
+              name: 'Canal',
+              logo: VChannelLogo(name: 'Canal'),
+              highlight: TextRange(start: 2, end: 40),
+            ),
+          ),
+        ),
+      );
+      final name = tester.widget<Text>(find.text('Canal'));
+      expect((name.textSpan! as TextSpan).children, isNull);
+    });
+
     testWidgets('chaîne en lecture : nom en accent', (tester) async {
       await tester.pumpWidget(verreHarness(_row(playing: true)));
       expect(

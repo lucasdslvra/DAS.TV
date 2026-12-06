@@ -355,6 +355,16 @@ class GalleryChannelRowSamples extends StatelessWidget {
               card: true,
               onPressed: () {},
             ),
+            SizedBox(height: space.s4),
+            // Résultat de recherche (US16) : partie trouvée et source.
+            VChannelRow(
+              name: _sampleChannels[2],
+              logo: VChannelLogo(name: _sampleChannels[2]),
+              highlight: const TextRange(start: 0, end: 5),
+              trailing: l10n.gallerySampleSource,
+              showSeparator: false,
+              onPressed: () {},
+            ),
           ],
         ),
       ),

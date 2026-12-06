@@ -39,6 +39,13 @@ final class FakeSourceRepository implements SourceRepository {
     yield names.isNotEmpty;
     yield* _changes.stream;
   }
+
+  /// Toutes les sources de la doublure sont actives.
+  @override
+  Stream<int> watchActiveCount() async* {
+    yield names.length;
+    yield* _changes.stream.map((_) => names.length);
+  }
 }
 
 final class FakeDownload implements PlaylistDownload {

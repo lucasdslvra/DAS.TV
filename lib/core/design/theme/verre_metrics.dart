@@ -190,6 +190,10 @@ abstract final class VerreMetrics {
   static const FontWeight channelRowNameWeight = FontWeight.w600;
   static const FontWeight channelRowMetaWeight = FontWeight.w500;
   static const double channelRowNumberWidth = 28;
+
+  /// Part maximale de la ligne laissée au texte de droite (source d'un
+  /// résultat de recherche, US16) ; au-delà, il est tronqué.
+  static const double channelRowTrailingMaxFraction = 0.4;
   static const FontWeight channelRowNumberWeight = FontWeight.w600;
   static const double separatorWidth = 1;
 

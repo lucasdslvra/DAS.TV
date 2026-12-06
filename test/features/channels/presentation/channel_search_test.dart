@@ -1,4 +1,5 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/widgets/v_channel_row.dart';
 import 'package:dastv/features/channels/presentation/channels_screen.dart';
 import 'package:dastv/features/player/presentation/live_player_controller.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +46,17 @@ void main() {
       expect(rowNames(tester), ['Atlas Info Régions']);
       await typeSearch(tester, 'MÉRI');
       expect(rowNames(tester), ['Méridien']);
+    });
+
+    testWidgets('partie trouvée mise en évidence, rien hors recherche '
+        '(US16)', (tester) async {
+      await h.pump(tester, testPlaylist);
+      VChannelRow row(String name) => tester
+          .widgetList<VChannelRow>(find.byType(VChannelRow))
+          .firstWhere((row) => row.name == name);
+      expect(row('Méridien').highlight, isNull);
+      await typeSearch(tester, 'MERI');
+      expect(row('Méridien').highlight!.textInside('Méridien'), 'Méri');
     });
 
     testWidgets('cherche dans toutes les chaînes, quel que soit le chip', (

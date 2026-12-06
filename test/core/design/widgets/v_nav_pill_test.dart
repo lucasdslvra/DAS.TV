@@ -15,7 +15,7 @@ const _items = ['Accueil', 'Direct', 'Guide', 'Films', 'Séries'];
 void main() {
   const verre = VerreTheme.dark;
 
-  Widget pill({int selected = 0, ValueChanged<int>? onSelected}) => VNavPill(
+  Widget pill({int? selected = 0, ValueChanged<int>? onSelected}) => VNavPill(
     semanticLabel: 'Navigation principale',
     items: _items,
     selectedIndex: selected,
@@ -35,6 +35,19 @@ void main() {
           matching: find.byType(FocusTraversalGroup),
         ),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('aucune entrée courante (écran Recherche, US16)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(verreHarness(pill(selected: null)));
+      expect(
+        backgroundsOf(
+          tester,
+          find.byType(VNavPill),
+        ).where((c) => c == verre.colors.inverseBg),
+        isEmpty,
       );
     });
 

@@ -8,4 +8,8 @@ abstract interface class SourceRepository {
 
   /// Vrai dès qu'au moins une source existe.
   Stream<bool> watchHasSources();
+
+  /// Nombre de sources actives : à partir de deux, la recherche indique la
+  /// source de chaque chaîne (US16).
+  Stream<int> watchActiveCount();
 }

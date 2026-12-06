@@ -21,6 +21,8 @@ class VChannelRow extends StatelessWidget {
     this.number,
     this.subtitle,
     this.endTime,
+    this.trailing,
+    this.highlight,
     this.progress,
     this.playing = false,
     this.card = false,
@@ -50,6 +52,14 @@ class VChannelRow extends StatelessWidget {
   /// Heure de fin du programme, à droite du nom.
   final String? endTime;
 
+  /// Autre information à droite du nom, à la place de [endTime] : source
+  /// de la chaîne dans la recherche (US16).
+  final String? trailing;
+
+  /// Partie du nom trouvée par la recherche, en `accent` (`<mark>` des
+  /// maquettes Recherche) ; ignorée si elle sort du nom.
+  final TextRange? highlight;
+
   /// Avancement du programme en cours, de 0 à 1.
   final double? progress;
 
@@ -73,7 +83,7 @@ class VChannelRow extends StatelessWidget {
         : BorderRadius.zero;
 
     Widget content(VFocusState state) {
-      final body = Column(
+      Widget body(double trailingMaxWidth) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -82,8 +92,8 @@ class VChannelRow extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: Text(
-                  name,
+                child: Text.rich(
+                  _nameSpan(colors.accent),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: verre.text.headline.copyWith(
@@ -100,6 +110,20 @@ class VChannelRow extends StatelessWidget {
                   style: meta.tabular.copyWith(
                     fontWeight: VerreMetrics.channelRowMetaWeight,
                     color: colors.textTertiary,
+                  ),
+                ),
+              ] else if (trailing != null) ...[
+                SizedBox(width: verre.space.s2),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: trailingMaxWidth),
+                  child: Text(
+                    trailing!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: meta.copyWith(
+                      fontWeight: VerreMetrics.channelRowMetaWeight,
+                      color: colors.textTertiary,
+                    ),
                   ),
                 ),
               ],
@@ -159,7 +183,16 @@ class VChannelRow extends StatelessWidget {
               ],
               logo,
               const SizedBox(width: VerreMetrics.channelRowGap),
-              Expanded(child: body),
+              Expanded(
+                child: trailing == null || endTime != null
+                    ? body(double.infinity)
+                    : LayoutBuilder(
+                        builder: (context, constraints) => body(
+                          constraints.maxWidth *
+                              VerreMetrics.channelRowTrailingMaxFraction,
+                        ),
+                      ),
+              ),
             ],
           ),
         ),
@@ -177,6 +210,27 @@ class VChannelRow extends StatelessWidget {
       showShadow: card,
       semanticLabel: name,
       builder: (context, state) => content(state),
+    );
+  }
+
+  /// Nom, avec la partie [highlight] en [accent].
+  TextSpan _nameSpan(Color accent) {
+    final range = highlight;
+    if (range == null ||
+        !range.isValid ||
+        range.isCollapsed ||
+        range.end > name.length) {
+      return TextSpan(text: name);
+    }
+    return TextSpan(
+      children: [
+        TextSpan(text: range.textBefore(name)),
+        TextSpan(
+          text: range.textInside(name),
+          style: TextStyle(color: accent),
+        ),
+        TextSpan(text: range.textAfter(name)),
+      ],
     );
   }
 }

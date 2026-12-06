@@ -49,3 +49,66 @@ String normalizeName(String name) {
   }
   return buffer.toString().replaceAll(_spaces, ' ');
 }
+
+final RegExp _space = RegExp(r'\s');
+
+/// Partie de [name] trouvée par [query], selon les règles de [normalizeName]
+/// (casse, accents, espaces) : indices de début et de fin (exclue) dans
+/// [name] tel qu'affiché, pour la mettre en évidence (US16). `null` si
+/// [query] est vide après normalisation ou n'apparaît pas dans le nom.
+///
+/// La normalisation peut changer la longueur (« ß » → « ss », « e » suivi
+/// d'un accent combinant → « e », espaces regroupés) : chaque caractère
+/// normalisé garde la plage du caractère d'origine qui l'a produit.
+(int, int)? findNormalizedMatch(String name, String query) {
+  final needle = normalizeName(query);
+  if (needle.isEmpty) return null;
+
+  // Unités de code du nom normalisé, chacune avec sa plage dans [name].
+  final units = StringBuffer();
+  final starts = <int>[];
+  final ends = <int>[];
+  void add(String text, int start, int end) {
+    units.write(text);
+    for (var i = 0; i < text.length; i++) {
+      starts.add(start);
+      ends.add(end);
+    }
+  }
+
+  var offset = 0;
+  // Début et fin de l'espace en attente, `null` hors d'un espace.
+  int? spaceStart;
+  var spaceEnd = 0;
+  for (final rune in name.runes) {
+    final original = String.fromCharCode(rune);
+    final start = offset;
+    offset += original.length;
+    if (_space.hasMatch(original)) {
+      spaceStart ??= start;
+      spaceEnd = offset;
+      continue;
+    }
+    if (_isCombiningMark(rune)) {
+      // L'accent suit la lettre qu'il modifie : on ne coupe pas entre eux.
+      for (var i = ends.length - 1; i >= 0 && ends[i] == start; i--) {
+        ends[i] = offset;
+      }
+      continue;
+    }
+    for (final lowerRune in original.toLowerCase().runes) {
+      if (_isCombiningMark(lowerRune)) continue;
+      final char = String.fromCharCode(lowerRune);
+      // Espaces regroupés en un seul, retirés en début de nom.
+      if (spaceStart != null && units.isNotEmpty) {
+        add(' ', spaceStart, spaceEnd);
+      }
+      spaceStart = null;
+      add(_folded[char] ?? char, start, offset);
+    }
+  }
+
+  final index = units.toString().indexOf(needle);
+  if (index < 0) return null;
+  return (starts[index], ends[index + needle.length - 1]);
+}

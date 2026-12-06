@@ -1,0 +1,256 @@
+import 'dart:async';
+
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/widgets/v_channel_row.dart';
+import 'package:dastv/core/design/widgets/v_chips.dart';
+import 'package:dastv/core/design/widgets/v_empty_state.dart';
+import 'package:dastv/core/design/widgets/v_search_field.dart';
+import 'package:dastv/core/design/widgets/v_tab_bar.dart';
+import 'package:dastv/features/channels/domain/channel.dart';
+import 'package:dastv/features/channels/presentation/channels_providers.dart';
+import 'package:dastv/features/player/presentation/live_player_controller.dart';
+import 'package:dastv/features/search/presentation/search_screen.dart';
+import 'package:dastv/features/sources/presentation/sources_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/design/verre_harness.dart';
+import '../../channels/presentation/channels_harness.dart';
+import '../../player/presentation/live_player_fakes.dart';
+import '../../sources/presentation/sources_fakes.dart';
+
+Channel _channel(int source, int position, String name, String sourceName) =>
+    Channel(
+      sourceId: source,
+      streamUrl: 'http://stream.example.test/$source/$position.ts',
+      name: name,
+      position: position,
+      group: 'Info',
+      sourceName: sourceName,
+    );
+
+/// Deux sources fictives : « Canal Nord » est dans les deux (RG2).
+final _maison = [
+  _channel(1, 0, 'Canal Nord HD', 'Maison'),
+  _channel(1, 1, 'Atlas Info', 'Maison'),
+  _channel(1, 2, 'Découverte HD', 'Maison'),
+];
+final _bureau = [
+  _channel(2, 0, 'Canal Nord HD', 'Bureau'),
+  _channel(2, 1, 'Horizon Sport', 'Bureau'),
+  _channel(2, 2, 'Canal Été', 'Bureau'),
+];
+
+/// Écran Recherche monté avec ses doublures.
+final class _Harness {
+  final bed = ScreenTestBed();
+  int cancelRequests = 0;
+
+  /// Ouvertures du lecteur plein écran ; le compléter le ferme.
+  final List<Completer<void>> playerRoutes = [];
+
+  Future<void> pump(
+    WidgetTester tester, {
+    List<Channel>? channels,
+    List<String> sources = const ['Maison', 'Bureau'],
+    FormFactor formFactor = FormFactor.mobile,
+    double textScale = 1,
+  }) async {
+    setSurface(
+      tester,
+      formFactor == FormFactor.mobile
+          ? const Size(390, 844)
+          : const Size(1440, 900),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...bed.overrides,
+          channelRepositoryProvider.overrideWithValue(
+            FakeChannels(channels ?? [..._maison, ..._bureau], bed.favorites),
+          ),
+          sourceRepositoryProvider.overrideWithValue(
+            FakeSourceRepository(sources),
+          ),
+        ],
+        child: verreHarness(
+          SearchScreen(
+            onCancel: () => cancelRequests++,
+            onOpenPlayer: () {
+              final route = Completer<void>();
+              playerRoutes.add(route);
+              return route.future;
+            },
+          ),
+          formFactor: formFactor,
+          textScale: textScale,
+          center: false,
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  ProviderContainer container(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(SearchScreen)));
+
+  LivePlayerState player(WidgetTester tester) =>
+      container(tester).read(livePlayerProvider);
+}
+
+List<VChannelRow> _rows(WidgetTester tester) =>
+    tester.widgetList<VChannelRow>(find.byType(VChannelRow)).toList();
+
+void main() {
+  setUpAll(loadInter);
+
+  late _Harness h;
+  setUp(() => h = _Harness());
+
+  group('Recherche globale (US16)', () {
+    for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
+      testWidgets('toutes les sources actives, chaque résultat indique sa '
+          'source (${formFactor.name})', (tester) async {
+        await h.pump(tester, formFactor: formFactor);
+        await typeSearch(tester, 'canal');
+        expect(
+          [for (final row in _rows(tester)) (row.name, row.trailing)],
+          [
+            ('Canal Nord HD', 'Maison'),
+            ('Canal Nord HD', 'Bureau'),
+            ('Canal Été', 'Bureau'),
+          ],
+        );
+        expect(find.text('Maison'), findsOneWidget);
+        expect(find.text('Bureau'), findsNWidgets(2));
+      });
+    }
+
+    testWidgets('une seule source active : pas de source affichée', (
+      tester,
+    ) async {
+      await h.pump(tester, channels: _maison, sources: const ['Maison']);
+      await typeSearch(tester, 'canal');
+      expect(_rows(tester).map((row) => row.name), ['Canal Nord HD']);
+      expect(_rows(tester).single.trailing, isNull);
+      expect(find.text('Maison'), findsNothing);
+    });
+
+    testWidgets('dès le 2e caractère, casse et accents ignorés', (
+      tester,
+    ) async {
+      await h.pump(tester);
+      await typeSearch(tester, 'c');
+      expect(find.byType(VChannelRow), findsNothing);
+      expect(find.byType(VEmptyState), findsNothing);
+
+      await typeSearch(tester, 'DECOU');
+      expect(_rows(tester).map((row) => row.name), ['Découverte HD']);
+
+      await typeSearch(tester, 'ete');
+      expect(_rows(tester).map((row) => row.name), ['Canal Été']);
+    });
+
+    testWidgets('la partie trouvée est mise en évidence', (tester) async {
+      await h.pump(tester);
+      await typeSearch(tester, 'decou');
+      final row = _rows(tester).single;
+      expect(row.highlight!.textInside(row.name), 'Décou');
+    });
+
+    testWidgets('un résultat lance la chaîne, le zapping parcourt les '
+        'résultats', (tester) async {
+      await h.pump(tester);
+      await typeSearch(tester, 'canal');
+      await tester.tap(find.text('Canal Été'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(h.playerRoutes, hasLength(1));
+      final queue = h.player(tester).queue!;
+      expect(queue.current.name, 'Canal Été');
+      expect(
+        [for (final channel in queue.channels) channel.key],
+        [_maison[0].key, _bureau[0].key, _bureau[2].key],
+      );
+
+      final controller = h.container(tester).read(livePlayerProvider.notifier);
+      await controller.next();
+      expect(h.player(tester).channel?.key, _maison[0].key);
+      await controller.next();
+      expect(h.player(tester).channel?.key, _bureau[0].key);
+
+      // Fermer le lecteur l'arrête ; les résultats restent.
+      h.playerRoutes.single.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(h.player(tester).channel, isNull);
+      expect(_rows(tester), hasLength(3));
+    });
+
+    for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
+      testWidgets('aucun résultat : état vide explicite (${formFactor.name})', (
+        tester,
+      ) async {
+        await h.pump(tester, formFactor: formFactor);
+        await typeSearch(tester, 'zzz');
+        expect(find.byType(VChannelRow), findsNothing);
+        expect(find.byType(VEmptyState), findsOneWidget);
+        expect(find.text('Aucun résultat'), findsOneWidget);
+        expect(
+          find.text('Aucune chaîne ne correspond à « zzz ».'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'MVP : chaînes seulement, sans onglets (${formFactor.name})',
+        (tester) async {
+          await h.pump(tester, formFactor: formFactor);
+          await typeSearch(tester, 'canal');
+          expect(find.byType(VChips), findsNothing);
+          for (final tab in ['Tout', 'Programmes', 'Films', 'Séries']) {
+            expect(find.text(tab), findsNothing);
+          }
+          expect(find.text('Chaînes'), findsOneWidget);
+        },
+      );
+
+      testWidgets('texte à 200 % sans débordement (${formFactor.name})', (
+        tester,
+      ) async {
+        await h.pump(tester, formFactor: formFactor, textScale: 2);
+        await typeSearch(tester, 'canal');
+        expect(find.byType(VChannelRow), findsWidgets);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('PC : grand champ ; mobile : champ compact et Annuler', (
+      tester,
+    ) async {
+      await h.pump(tester, formFactor: FormFactor.desktop);
+      expect(
+        tester.widget<VSearchField>(find.byType(VSearchField)).size,
+        VSearchFieldSize.large,
+      );
+      expect(find.text('Annuler'), findsNothing);
+
+      await h.pump(tester);
+      expect(
+        tester.widget<VSearchField>(find.byType(VSearchField)).size,
+        VSearchFieldSize.compact,
+      );
+      expect(find.byType(VTabBar), findsNothing);
+      await tester.tap(find.text('Annuler'));
+      expect(h.cancelRequests, 1);
+    });
+
+    testWidgets('le champ prend le focus à l\'ouverture', (tester) async {
+      await h.pump(tester);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.focusNode.hasFocus, isTrue);
+    });
+  });
+}

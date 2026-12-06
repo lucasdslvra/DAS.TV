@@ -16,6 +16,9 @@ final class EmptySourceRepository implements SourceRepository {
 
   @override
   Stream<bool> watchHasSources() => Stream.value(false);
+
+  @override
+  Stream<int> watchActiveCount() => Stream.value(0);
 }
 
 /// Enveloppe l'app (ou un écran) dans un `ProviderScope` sans base ni
