@@ -1,6 +1,6 @@
 # US12 — Revoir mes chaînes récentes
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé (06/12/2026)
 
 > **US ajoutée (validée le 06/12/2026, MVP).** La spec met l'historique au MVP, mais US3 ne couvre que la recherche et les favoris. L'enregistrement de l'historique est déjà fait par US02, et l'Accueil (US14) s'en sert pour son hero. Décision du 06/12/2026 : l'historique s'affiche dans une rangée « Récemment regardées » de l'Accueil, sous la rangée Favoris. Pas de chip « Récents » dans Direct pour l'instant.
 
