@@ -7,6 +7,7 @@ import '../../../core/security/secure_vault.dart';
 import '../../../core/utils/app_log.dart';
 import '../../epg/domain/epg_importer.dart';
 import '../domain/playlist_importer.dart';
+import '../domain/source_naming.dart';
 import '../domain/xtream_importer.dart';
 import '../domain/xtream_server.dart';
 import 'drift_playlist_importer.dart';
@@ -224,7 +225,10 @@ final class DriftXtreamImporter implements XtreamImporter {
         final (inserted, total) = switch (progress) {
           ImportParsed(:final total) => (0, total),
           ImportInserted(:final inserted, :final total) => (inserted, total),
+          // Le guide Xtream a sa propre étape ([_withGuide]).
+          ImportGuide() => (null, null),
         };
+        if (inserted == null || total == null) return;
         onProgress?.call(
           XtreamImportProgress(
             XtreamImportStep.inserting,
@@ -239,8 +243,9 @@ final class DriftXtreamImporter implements XtreamImporter {
     );
   }
 
-  /// Importe le guide de la source : URL saisie, sinon `xmltv.php`. Un
-  /// échec est noté dans le rapport, sans faire échouer l'import.
+  /// Importe le guide de la source : URL saisie, sinon `xmltv.php` ; rien
+  /// pour un guide local. Un échec est noté dans le rapport, sans faire
+  /// échouer l'import.
   Future<ImportReport> _withGuide(
     ImportReport report, {
     required Uri server,
@@ -250,6 +255,8 @@ final class DriftXtreamImporter implements XtreamImporter {
     XtreamProgressListener? onProgress,
     ImportCancellation? cancellation,
   }) async {
+    // Guide choisi sur l'appareil (US04) : importé à part, jamais relu ici.
+    if (epgUrl != null && isLocalFileSourceUrl(epgUrl)) return report;
     final typed = epgUrl == null ? null : Uri.tryParse(epgUrl);
     final url = typed != null && typed.hasScheme
         ? typed

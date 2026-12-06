@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
+import '../tokens/verre_tokens.g.dart';
+import 'v_progress.dart';
 
 /// Bandeau de l'accueil, PC et TV (fiche Hero) : image, voiles, puis
 /// sur-titre, titre et actions en bas à gauche. Sur mobile, utiliser
@@ -10,10 +12,10 @@ import '../theme/verre_metrics.dart';
 ///
 /// - Avec [art] : texte `on-media` quel que soit le thème, voile latéral et
 ///   fondu vers `bg`.
-/// - Sans image (avant l'EPG, US04) : fond `surface-1`, couleurs du thème
-///   (le blanc `on-media` serait illisible sur `surface-1` en thème clair,
-///   décision US14) et [placeholder] (le logo de la chaîne) à droite du
-///   texte, si la place le permet.
+/// - Sans image (pas de guide, ou programme sans `<icon>`) : fond
+///   `surface-1`, couleurs du thème (le blanc `on-media` serait illisible
+///   sur `surface-1` en thème clair, décision US14) et [placeholder] (le
+///   logo de la chaîne) à droite du texte, si la place le permet.
 ///
 /// Hauteur 640 px sur PC, tout l'écran sur TV ; le hero s'allonge si le
 /// texte agrandi l'exige. [topBar] se pose en haut, sur l'image.
@@ -24,6 +26,8 @@ class VHero extends StatelessWidget {
     this.badge,
     this.eyebrow,
     this.description,
+    this.progress,
+    this.progressLabel,
     this.actions = const [],
     this.art,
     this.placeholder,
@@ -41,6 +45,11 @@ class VHero extends StatelessWidget {
 
   /// Description, sur deux lignes au plus.
   final String? description;
+
+  /// Avancement du programme (`__progress`, US04) et temps restant à
+  /// droite de la barre (« 34 min restantes »).
+  final double? progress;
+  final String? progressLabel;
 
   /// Boutons (Regarder, Guide, favori).
   final List<Widget> actions;
@@ -125,6 +134,38 @@ class VHero extends StatelessWidget {
               ),
             ),
           ],
+          if (progress != null) ...[
+            const SizedBox(height: VerreMetrics.heroContentGap),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: VerreMetrics.heroProgressWidth,
+                  child: VProgress(
+                    value: progress!,
+                    size: VProgressSize.medium,
+                    tone: onMedia ? VProgressTone.media : VProgressTone.neutral,
+                  ),
+                ),
+                if (progressLabel != null) ...[
+                  const SizedBox(width: VerreMetrics.heroProgressGap),
+                  Flexible(
+                    child: Text(
+                      progressLabel!,
+                      style: verre.text.callout.copyWith(
+                        fontSize: VerreMetrics.heroProgressFontSize,
+                        color: onMedia
+                            ? colors.onMedia.withValues(
+                                alpha: VerreMetrics.heroProgressOpacity,
+                              )
+                            : colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
           if (actions.isNotEmpty) ...[
             const SizedBox(
               height: VerreMetrics.heroContentGap + VerreMetrics.heroActionsTop,
@@ -154,7 +195,14 @@ class VHero extends StatelessWidget {
         return ClipRect(
           child: Stack(
             children: [
-              Positioned.fill(child: art ?? ColoredBox(color: colors.surface1)),
+              // Fond sombre sous l'image : le texte `on-media` reste lisible tant
+              // qu'elle charge ou si elle échoue.
+              Positioned.fill(
+                child: ColoredBox(
+                  color: onMedia ? VerreColors.dark.bg : colors.surface1,
+                  child: art,
+                ),
+              ),
               if (onMedia)
                 const Positioned.fill(
                   child: DecoratedBox(

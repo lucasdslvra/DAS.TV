@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:dastv/core/database/app_database.dart';
 import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/security/secure_vault.dart';
+import 'package:dastv/features/epg/domain/epg_importer.dart';
+import 'package:dastv/features/epg/presentation/epg_providers.dart';
 import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
 import 'package:dastv/features/sources/data/drift_source_repository.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
@@ -209,6 +211,8 @@ void main() {
   group('Formulaire Modifier', () {
     late FakeSourceRepository repository;
     late FakeLoader loader;
+    late FakeEpgImporter epg;
+    PickedGuideFile? pickedGuideFile;
     var done = 0;
 
     Future<void> pump(
@@ -229,6 +233,10 @@ void main() {
             sourceRepositoryProvider.overrideWithValue(repository),
             playlistLoaderProvider.overrideWithValue(loader),
             playlistImporterProvider.overrideWithValue(FakeImporter()),
+            epgImporterProvider.overrideWithValue(epg),
+            guideFilePickerProvider.overrideWithValue(
+              () async => pickedGuideFile,
+            ),
           ],
           child: verreHarness(
             EditSourceScreen(sourceId: sourceId, onDone: () => done++),
@@ -251,6 +259,8 @@ void main() {
     setUp(() {
       done = 0;
       loader = FakeLoader();
+      epg = FakeEpgImporter();
+      pickedGuideFile = null;
       repository = FakeSourceRepository.withSources([
         Source(
           id: 1,
@@ -265,6 +275,11 @@ void main() {
         ),
         fakeSource(2, 'Bureau'),
         fakeSource(3, 'Chalet', url: localFileSourceUrl('chalet.m3u')),
+        fakeSource(
+          4,
+          'Atelier',
+          epgUrl: localFileSourceUrl('guide-atelier.xml'),
+        ),
       ]);
     });
 
@@ -369,6 +384,50 @@ void main() {
       await save(tester);
       expect(repository.sources[2].url, 'file:///chalet.m3u');
       expect(done, 1);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('guide choisi sur l\'appareil (US04) : enregistré par son '
+        'nom, puis importé', (tester) async {
+      await pump(tester);
+      pickedGuideFile = pickedGuide;
+      await tester.ensureVisible(find.text('Choisir un fichier…'));
+      await tester.tap(find.text('Choisir un fichier…'));
+      await tester.pump();
+      expect(find.text('guide-maison.xml'), findsOneWidget);
+      await save(tester);
+
+      expect(repository.sources.first.epgUrl, 'file:///guide-maison.xml');
+      expect(epg.files.single, (1, pickedGuide.path));
+      expect(loader.requests, isEmpty, reason: 'la playlist reste en place');
+      expect(done, 1);
+      epg.pending!.complete(42);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('guide local actuel : son nom affiché ; enregistrer sans '
+        'rien changer ne le relit pas', (tester) async {
+      await pump(tester, sourceId: 4);
+      expect(find.text('guide-atelier.xml'), findsOneWidget);
+      expect(_field('Guide des programmes (facultatif)'), findsNothing);
+      await save(tester);
+      expect(repository.sources[3].epgUrl, 'file:///guide-atelier.xml');
+      expect(epg.files, isEmpty);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('« Retirer » le guide local : champ URL vide, guide '
+        'effacé', (tester) async {
+      await pump(tester, sourceId: 4);
+      await tester.tap(find.text('Retirer'));
+      await tester.pump();
+      expect(_value(tester, 'Guide des programmes (facultatif)'), '');
+      await save(tester);
+      expect(repository.sources[3].epgUrl, isNull);
+      expect(epg.files, isEmpty);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });

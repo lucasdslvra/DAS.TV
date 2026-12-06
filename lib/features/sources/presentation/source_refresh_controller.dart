@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_log.dart';
+import '../../epg/domain/epg_importer.dart';
+import '../../epg/presentation/epg_providers.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/refresh_policy.dart';
@@ -21,9 +23,19 @@ sealed class SourceActivity {
 
 /// En file d'attente ou en cours ; [progress] de 0 à 1.
 final class SourceRefreshing extends SourceActivity {
-  const SourceRefreshing([this.progress = 0]);
+  const SourceRefreshing([this.progress = 0, this.guide = false]);
 
   final double progress;
+
+  /// Étape du guide des programmes (« Mise à jour du guide… », PC-03,
+  /// US04).
+  final bool guide;
+}
+
+/// Guide local illisible (US04) : badge « Guide illisible » jusqu'à la
+/// prochaine mise à jour de la source ; l'ancien guide reste.
+final class SourceGuideFailed extends SourceActivity {
+  const SourceGuideFailed();
 }
 
 /// Dernier rafraîchissement en échec : les chaînes déjà importées restent.
@@ -121,6 +133,73 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
     for (final source in stale) {
       if (_pending.containsKey(source.id)) continue;
       unawaited(_enqueue(source, untitledName, null));
+    }
+  }
+
+  /// Se termine quand les rafraîchissements et imports déjà en file sont
+  /// finis (succès ou échec) : le guide par défaut passe après eux.
+  Future<void> whenIdle() => _queue.catchError((Object _) {});
+
+  /// Importe le guide XMLTV [file] choisi sur l'appareil pour [source]
+  /// (« Modifier », US04), dans la même file que les rafraîchissements :
+  /// après celui que l'enregistrement a pu lancer. La fiche montre « Mise à
+  /// jour du guide… » ; un échec laisse le badge « Guide illisible ».
+  Future<GuideOutcome?> importGuideFile(Source source, PickedGuideFile file) {
+    _forgotten.remove(source.id);
+    // Un rafraîchissement en attente garde son libellé jusqu'à son tour.
+    if (state[source.id] is! SourceRefreshing) {
+      _set(source.id, const SourceRefreshing(0, true));
+    }
+    final outcome = _queue.then((_) => _runGuideFile(source.id, file));
+    _queue = outcome.then((_) {});
+    return outcome;
+  }
+
+  Future<GuideOutcome?> _runGuideFile(
+    int sourceId,
+    PickedGuideFile file,
+  ) async {
+    if (!ref.mounted || _forgotten.contains(sourceId)) return null;
+    _current = sourceId;
+    try {
+      _set(sourceId, const SourceRefreshing(0, true));
+      final programmes = await ref
+          .read(epgImporterProvider)
+          .importFileForSource(
+            sourceId: sourceId,
+            path: file.path,
+            onProgress: (progress) {
+              if (_forgotten.contains(sourceId)) return;
+              final current = state[sourceId];
+              _set(
+                sourceId,
+                SourceRefreshing(
+                  progress ??
+                      (current is SourceRefreshing ? current.progress : 0),
+                  true,
+                ),
+              );
+            },
+          );
+      _set(sourceId, null);
+      return GuideOutcome.imported(programmes);
+    } on EpgImportException catch (error) {
+      AppLog.warning('Guide local illisible', error: error);
+      _set(
+        sourceId,
+        _forgotten.contains(sourceId) ? null : const SourceGuideFailed(),
+      );
+      return const GuideOutcome.failed();
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'Guide local : échec inattendu',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _set(sourceId, const SourceGuideFailed());
+      return const GuideOutcome.failed();
+    } finally {
+      _current = null;
     }
   }
 
@@ -225,7 +304,13 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
           cancellation: cancellation,
           onProgress: (progress) {
             if (_forgotten.contains(source.id)) return;
-            _set(source.id, SourceRefreshing(progress.progress));
+            _set(
+              source.id,
+              SourceRefreshing(
+                progress.progress,
+                progress.step == XtreamImportStep.guide,
+              ),
+            );
           },
         );
   }
@@ -247,9 +332,23 @@ class SourceRefreshController extends Notifier<Map<int, SourceActivity>> {
   }
 
   void _onImportProgress(int sourceId, ImportProgress progress) {
+    if (progress case ImportGuide(progress: final share)) {
+      // Guide de la playlist (US04) : sa propre progression ; taille
+      // inconnue : la barre garde sa valeur.
+      final current = state[sourceId];
+      _set(
+        sourceId,
+        SourceRefreshing(
+          share ?? (current is SourceRefreshing ? current.progress : 1),
+          true,
+        ),
+      );
+      return;
+    }
     final (inserted, total) = switch (progress) {
       ImportParsed(:final total) => (0, total),
       ImportInserted(:final inserted, :final total) => (inserted, total),
+      ImportGuide() => (1, 1),
     };
     if (total == 0) return;
     _set(

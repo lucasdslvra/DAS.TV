@@ -17,18 +17,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/verre_harness.dart';
 import '../../channels/presentation/channels_harness.dart';
+import '../../epg/epg_fakes.dart';
 import '../../player/presentation/live_player_fakes.dart';
 import '../../sources/presentation/sources_fakes.dart';
 
-Channel _channel(int source, int position, String name, String sourceName) =>
-    Channel(
-      sourceId: source,
-      streamUrl: 'http://stream.example.test/$source/$position.ts',
-      name: name,
-      position: position,
-      group: 'Info',
-      sourceName: sourceName,
-    );
+Channel _channel(
+  int source,
+  int position,
+  String name,
+  String sourceName, {
+  int? guideId,
+}) => Channel(
+  sourceId: source,
+  streamUrl: 'http://stream.example.test/$source/$position.ts',
+  name: name,
+  position: position,
+  group: 'Info',
+  sourceName: sourceName,
+  guideId: guideId,
+);
 
 /// Deux sources fictives : « Canal Nord » est dans les deux (RG2).
 final _maison = [
@@ -46,6 +53,7 @@ final _bureau = [
 final class _Harness {
   final bed = ScreenTestBed();
   int cancelRequests = 0;
+  int guideRequests = 0;
 
   /// Ouvertures du lecteur plein écran ; le compléter le ferme.
   final List<Completer<void>> playerRoutes = [];
@@ -77,6 +85,7 @@ final class _Harness {
         child: verreHarness(
           SearchScreen(
             onCancel: () => cancelRequests++,
+            onOpenGuide: () => guideRequests++,
             onOpenPlayer: () {
               final route = Completer<void>();
               playerRoutes.add(route);
@@ -205,7 +214,7 @@ void main() {
       });
 
       testWidgets(
-        'MVP : chaînes seulement, sans onglets (${formFactor.name})',
+        'sans guide : chaînes seulement, sans onglets (${formFactor.name})',
         (tester) async {
           await h.pump(tester, formFactor: formFactor);
           await typeSearch(tester, 'canal');
@@ -251,6 +260,170 @@ void main() {
       await h.pump(tester);
       final field = tester.widget<EditableText>(find.byType(EditableText));
       expect(field.focusNode.hasFocus, isTrue);
+    });
+  });
+
+  group('Programmes (US04)', () {
+    /// Canal Nord (Maison) et Découverte ont un guide.
+    final guided = [
+      _channel(1, 0, 'Canal Nord HD', 'Maison', guideId: 1),
+      _channel(1, 1, 'Atlas Info', 'Maison'),
+      _channel(1, 2, 'Découverte HD', 'Maison', guideId: 3),
+      ..._bureau,
+    ];
+
+    void seedGuide() {
+      h.bed.epg
+        ..channels = guided
+        ..programmes[1] = [
+          testProgramme('Le Journal du Nord', DateTime(2026, 11, 27, 19, 30)),
+          testProgramme(
+            'Sommeil, le grand mystère',
+            DateTime(2026, 11, 28, 14, 5),
+            category: 'Magazine',
+          ),
+        ]
+        ..programmes[3] = [
+          testProgramme(
+            'Les Sommets du monde',
+            DateTime(2026, 11, 27, 19, 30),
+            minutes: 64,
+          ),
+        ];
+    }
+
+    Future<void> pump(
+      WidgetTester tester, {
+      FormFactor formFactor = FormFactor.mobile,
+      double textScale = 1,
+    }) async {
+      seedGuide();
+      await h.pump(
+        tester,
+        channels: guided,
+        formFactor: formFactor,
+        textScale: textScale,
+      );
+      await settleGuide(tester);
+    }
+
+    Future<void> search(WidgetTester tester, String text) async {
+      await typeSearch(tester, text);
+      await settleGuide(tester);
+    }
+
+    VChannelRow row(WidgetTester tester, String name) =>
+        _rows(tester).firstWhere((row) => row.name == name);
+
+    Finder chip(String label) =>
+        find.descendant(of: find.byType(VChips), matching: find.text(label));
+
+    for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
+      testWidgets('chips Tout, Chaînes, Programmes avec un guide '
+          '(${formFactor.name})', (tester) async {
+        await pump(tester, formFactor: formFactor);
+        final chips = tester.widget<VChips>(find.byType(VChips));
+        expect(chips.labels, ['Tout', 'Chaînes', 'Programmes']);
+        expect(chips.selectedIndex, 0);
+        for (final tab in ['Films', 'Séries']) {
+          expect(find.text(tab), findsNothing);
+        }
+      });
+
+      testWidgets('programmes en cours (DIRECT) et à venir, partie trouvée '
+          'en évidence (${formFactor.name})', (tester) async {
+        await pump(tester, formFactor: formFactor);
+        await search(tester, 'som');
+        final desktop = formFactor == FormFactor.desktop;
+
+        expect(_rows(tester).map((row) => row.name), [
+          'Les Sommets du monde',
+          'Sommeil, le grand mystère',
+        ]);
+        final live = row(tester, 'Les Sommets du monde');
+        expect(live.badge, isNotNull);
+        expect(find.text('DIRECT'), findsOneWidget);
+        expect(live.highlight!.textInside(live.name), 'Som');
+        expect(
+          live.subtitle,
+          desktop
+              ? 'Découverte HD · 19:30 – 20:34'
+              : 'Découverte HD · jusqu\'à 20:34',
+        );
+        expect(live.progress, desktop ? closeTo(30 / 64, 0.001) : isNull);
+
+        final upcoming = row(tester, 'Sommeil, le grand mystère');
+        expect(upcoming.badge, isNull);
+        expect(upcoming.trailing, desktop ? 'Demain 14:05' : 'Demain');
+        expect(
+          upcoming.subtitle,
+          desktop ? 'Canal Nord HD · Magazine' : 'Canal Nord HD · 14:05',
+        );
+        expect(upcoming.progress, isNull);
+      });
+
+      testWidgets('texte à 200 % sans débordement, avec programmes '
+          '(${formFactor.name})', (tester) async {
+        await pump(tester, formFactor: formFactor, textScale: 2);
+        await search(tester, 'nord');
+        expect(tester.takeException(), isNull);
+        expect(find.byType(VChannelRow), findsWidgets);
+      });
+    }
+
+    testWidgets('chaînes trouvées avec leur programme en cours', (
+      tester,
+    ) async {
+      await pump(tester, formFactor: FormFactor.desktop);
+      await search(tester, 'canal');
+      final canal = _rows(tester).firstWhere(
+        (row) => row.name == 'Canal Nord HD' && row.trailing == 'Maison',
+      );
+      expect(canal.subtitle, 'Le Journal du Nord');
+      expect(canal.progress, closeTo(0.5, 0.001));
+      final ete = row(tester, 'Canal Été');
+      expect(ete.subtitle, isNull);
+      expect(ete.progress, isNull);
+    });
+
+    testWidgets('chips : Tout, puis Chaînes seules, puis Programmes seuls', (
+      tester,
+    ) async {
+      await pump(tester, formFactor: FormFactor.desktop);
+      await search(tester, 'nord');
+      expect(_rows(tester).map((row) => row.name).toSet(), {
+        'Le Journal du Nord',
+        'Canal Nord HD',
+      });
+
+      await tester.tap(chip('Chaînes'));
+      await settleGuide(tester);
+      expect(_rows(tester).map((row) => row.name), [
+        'Canal Nord HD',
+        'Canal Nord HD',
+      ]);
+
+      await tester.tap(chip('Programmes'));
+      await settleGuide(tester);
+      expect(_rows(tester).map((row) => row.name), ['Le Journal du Nord']);
+    });
+
+    testWidgets('un programme en cours lance sa chaîne ; un programme à '
+        'venir ouvre le guide', (tester) async {
+      await pump(tester);
+      await search(tester, 'som');
+      await tester.tap(
+        find.text('Sommeil, le grand mystère', findRichText: true),
+      );
+      await tester.pump();
+      expect(h.guideRequests, 1);
+      expect(h.playerRoutes, isEmpty);
+
+      await tester.tap(find.text('Les Sommets du monde', findRichText: true));
+      await tester.pump();
+      await tester.pump();
+      expect(h.playerRoutes, hasLength(1));
+      expect(h.player(tester).channel?.name, 'Découverte HD');
     });
   });
 }

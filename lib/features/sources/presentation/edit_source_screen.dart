@@ -15,12 +15,14 @@ import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/app_log.dart';
+import '../../epg/domain/epg_importer.dart';
+import '../../epg/presentation/epg_providers.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/source.dart';
 import '../domain/source_naming.dart';
 import '../domain/xtream_server.dart';
 import 'add_source_screen.dart'
-    show SourceAdvancedSection, XtreamCredentialsFields;
+    show GuideSourceField, SourceAdvancedSection, XtreamCredentialsFields;
 import 'source_refresh_controller.dart';
 import 'sources_providers.dart';
 
@@ -37,6 +39,10 @@ const double _formMaxWidth = 640;
 /// redemandés. Si l'URL, les en-têtes ou les identifiants changent, la
 /// source se rafraîchit dès l'enregistrement, pour ne pas garder les
 /// chaînes de l'ancienne adresse sous l'état « À jour ».
+///
+/// Le guide peut venir d'un fichier XMLTV de l'appareil (US04) : un nouveau
+/// fichier choisi est importé après l'enregistrement, dans la file des
+/// rafraîchissements.
 class EditSourceScreen extends ConsumerStatefulWidget {
   const EditSourceScreen({
     super.key,
@@ -73,6 +79,12 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
 
   /// Identifiant Xtream du coffre ; `null` : identifiants à ressaisir.
   String? _currentUsername;
+
+  /// Nom du guide local (actuel ou choisi) ; `null` : guide par URL.
+  String? _guideFileName;
+
+  /// Fichier choisi dans cet écran, à importer à l'enregistrement.
+  PickedGuideFile? _guideFile;
 
   @override
   void initState() {
@@ -114,13 +126,23 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
     }
     _name.text = source.name;
     if (!source.isLocalFile) _url.text = source.url;
-    _epg.text = source.epgUrl ?? '';
+    _guideFileName = source.localGuideName;
+    _epg.text = _guideFileName == null ? source.epgUrl ?? '' : '';
     _userAgent.text = source.userAgent ?? '';
     _referer.text = source.referer ?? '';
     setState(() {
       _source = source;
       _loaded = true;
       _advanced = source.userAgent != null || source.referer != null;
+    });
+  }
+
+  Future<void> _pickGuideFile() async {
+    final file = await ref.read(guideFilePickerProvider)();
+    if (!mounted || file == null) return;
+    setState(() {
+      _guideFile = file;
+      _guideFileName = file.name;
     });
   }
 
@@ -166,7 +188,10 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
       // Nom effacé : l'actuel est gardé.
       name: typedName.isEmpty ? source.name : typedName,
       url: url,
-      epgUrl: _filled(_epg.text),
+      epgUrl: switch (_guideFileName) {
+        final name? => localFileSourceUrl(name),
+        null => _filled(_epg.text),
+      },
       userAgent: _filled(_userAgent.text),
       referer: _filled(_referer.text),
       username: credentialsChanged ? username : null,
@@ -206,15 +231,26 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
       return;
     }
     if (!mounted) return;
-    if (edit.changesDownload(source, currentUsername: _currentUsername) &&
-        !source.isLocalFile) {
+    final refresh =
+        edit.changesDownload(source, currentUsername: _currentUsername) &&
+        !source.isLocalFile;
+    final guideFile = _guideFile;
+    if (refresh || guideFile != null) {
       final updated = await ref.read(sourceRepositoryProvider).find(source.id);
       if (updated != null && mounted) {
-        unawaited(
-          ref
-              .read(sourceRefreshControllerProvider.notifier)
-              .refresh(updated, untitledName: l10n.channelUntitled('{n}')),
-        );
+        final controller = ref.read(sourceRefreshControllerProvider.notifier);
+        if (refresh) {
+          unawaited(
+            controller.refresh(
+              updated,
+              untitledName: l10n.channelUntitled('{n}'),
+            ),
+          );
+        }
+        // Après le rafraîchissement : la même file les enchaîne.
+        if (guideFile != null) {
+          unawaited(controller.importGuideFile(updated, guideFile));
+        }
       }
     }
     if (!mounted) return;
@@ -395,13 +431,16 @@ class _EditSourceScreenState extends ConsumerState<EditSourceScreen> {
             }
           },
         ),
-      VField(
-        label: l10n.addSourceEpg,
+      GuideSourceField(
         controller: _epg,
+        fileName: _guideFileName,
         placeholder: xtream ? l10n.addSourceXtreamEpgPlaceholder : null,
         hint: xtream ? l10n.addSourceXtreamEpgHint : l10n.addSourceEpgHint,
-        keyboardType: TextInputType.url,
-        autocorrect: false,
+        onPickFile: _pickGuideFile,
+        onRemoveFile: () => setState(() {
+          _guideFile = null;
+          _guideFileName = null;
+        }),
       ),
       SourceAdvancedSection(
         expanded: _advanced,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +18,11 @@ import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_progress.dart';
 import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/utils/app_log.dart';
+import '../../epg/domain/epg_importer.dart';
+import '../../epg/presentation/default_guide_controller.dart';
+import '../../epg/presentation/default_guide_settings.dart';
+import '../../epg/presentation/epg_providers.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/source_naming.dart';
@@ -68,6 +75,9 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
 
   late AddSourceMode _mode = widget.initialMode;
   PickedPlaylistFile? _file;
+
+  /// Guide XMLTV choisi sur l'appareil (US04), à la place de l'URL.
+  PickedGuideFile? _guideFile;
   bool _advanced = false;
 
   /// Erreurs de saisie relevées avant l'import.
@@ -92,6 +102,16 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   void initState() {
     super.initState();
     _url.addListener(_onUrlChanged);
+    unawaited(_guarded(ref.read(defaultGuideControllerProvider.notifier).load));
+  }
+
+  /// Guide par défaut (ADR 0026) : un échec ne gêne jamais l'ajout.
+  static Future<void> _guarded(Future<void> Function() action) async {
+    try {
+      await action();
+    } on Object catch (error) {
+      AppLog.warning('Guide par défaut indisponible', error: error);
+    }
   }
 
   @override
@@ -148,6 +168,12 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     ref.read(addSourceControllerProvider.notifier).clearError();
   }
 
+  Future<void> _pickGuideFile() async {
+    final file = await ref.read(guideFilePickerProvider)();
+    if (!mounted || file == null) return;
+    setState(() => _guideFile = file);
+  }
+
   void _submit(AppLocalizations l10n) {
     final controller = ref.read(addSourceControllerProvider.notifier);
     if (ref.read(addSourceControllerProvider).busy) return;
@@ -194,6 +220,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
         url: _url.text,
         file: _file,
         epgUrl: _epg.text,
+        guideFile: _guideFile,
         userAgent: _userAgent.text,
         referer: _referer.text,
         server: _server.text,
@@ -210,6 +237,18 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     if (previous?.phase == AddSourcePhase.done) return;
     final l10n = AppLocalizations.of(context);
     showVToast(context, message: importSummary(l10n, next.sourceName!, report));
+    final guide = ref.read(defaultGuideControllerProvider.notifier);
+    if (ref.read(defaultGuideControllerProvider).shouldOffer) {
+      // Proposé une seule fois, avant d'ouvrir la liste des chaînes.
+      unawaited(
+        _guarded(() => offerDefaultGuide(context, ref)).then((_) {
+          if (mounted) widget.onImported();
+        }),
+      );
+      return;
+    }
+    // Guide par défaut actif : relu pour les chaînes de la nouvelle source.
+    unawaited(_guarded(guide.channelsChanged));
     widget.onImported();
   }
 
@@ -231,6 +270,7 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     final body = state.busy || state.phase == AddSourcePhase.done
         ? _ImportProgressPanel(
             state: state,
+            localGuide: _guideFile != null,
             onCancel: state.cancellable ? controller.cancel : null,
             showCancel: !mobile,
           )
@@ -438,15 +478,15 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.url],
         ),
-      VField(
-        label: l10n.addSourceEpg,
+      GuideSourceField(
         controller: _epg,
         placeholder: xtream
             ? l10n.addSourceXtreamEpgPlaceholder
             : l10n.addSourceEpgPlaceholder,
         hint: xtream ? l10n.addSourceXtreamEpgHint : l10n.addSourceEpgHint,
-        keyboardType: TextInputType.url,
-        autocorrect: false,
+        fileName: _guideFile?.name,
+        onPickFile: _pickGuideFile,
+        onRemoveFile: () => setState(() => _guideFile = null),
       ),
       SourceAdvancedSection(
         expanded: _advanced,
@@ -574,6 +614,106 @@ class _FilePicker extends StatelessWidget {
   }
 }
 
+/// « Guide des programmes (facultatif) » (ajout et modification) : URL du
+/// guide, ou fichier XMLTV choisi sur l'appareil (US04).
+///
+/// Sans fichier : le champ d'URL, puis « Choisir un fichier… ». Avec un
+/// fichier : son nom, « Changer de fichier » et « Retirer », et le rappel
+/// que ce guide ne se met pas à jour tout seul.
+class GuideSourceField extends StatelessWidget {
+  const GuideSourceField({
+    super.key,
+    required this.controller,
+    required this.fileName,
+    required this.onPickFile,
+    required this.onRemoveFile,
+    this.placeholder,
+    this.hint,
+  });
+
+  final TextEditingController controller;
+
+  /// Fichier choisi ; `null` : guide par URL.
+  final String? fileName;
+  final VoidCallback onPickFile;
+  final VoidCallback onRemoveFile;
+  final String? placeholder;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final l10n = AppLocalizations.of(context);
+    final fileName = this.fileName;
+    if (fileName == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          VField(
+            label: l10n.addSourceEpg,
+            controller: controller,
+            placeholder: placeholder,
+            hint: hint,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+          ),
+          SizedBox(height: verre.space.s2),
+          VButton(
+            label: l10n.addSourceGuideChooseFile,
+            icon: VIcons.file,
+            variant: VButtonVariant.plain,
+            size: VButtonSize.small,
+            onPressed: onPickFile,
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.addSourceEpg,
+          style: verre.text.footnote.copyWith(
+            fontWeight: VerreMetrics.fieldLabelWeight,
+            color: colors.textSecondary,
+          ),
+        ),
+        SizedBox(height: verre.space.s2),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: verre.space.s3,
+          runSpacing: verre.space.s2,
+          children: [
+            VButton(
+              label: l10n.addSourceChangeFile,
+              icon: VIcons.file,
+              variant: VButtonVariant.plain,
+              size: VButtonSize.small,
+              onPressed: onPickFile,
+            ),
+            Text(
+              fileName,
+              style: verre.text.callout.copyWith(color: colors.textPrimary),
+            ),
+            VButton(
+              label: l10n.addSourceGuideRemoveFile,
+              variant: VButtonVariant.link,
+              size: VButtonSize.small,
+              onPressed: onRemoveFile,
+            ),
+          ],
+        ),
+        SizedBox(height: verre.space.s2),
+        Text(
+          l10n.addSourceGuideFileHint,
+          style: verre.text.footnote.copyWith(color: colors.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
 /// « Options avancées : User-Agent et Referer », dépliable (ajout US01 et
 /// modification US11).
 class SourceAdvancedSection extends StatelessWidget {
@@ -685,9 +825,13 @@ class _ImportProgressPanel extends StatelessWidget {
     required this.state,
     required this.onCancel,
     required this.showCancel,
+    this.localGuide = false,
   });
 
   final AddSourceState state;
+
+  /// Guide lu depuis un fichier de l'appareil : « Lecture du guide… ».
+  final bool localGuide;
   final VoidCallback? onCancel;
 
   /// Sur mobile, « Annuler » est dans la barre du haut.
@@ -699,6 +843,7 @@ class _ImportProgressPanel extends StatelessWidget {
     final colors = verre.colors;
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
+    final guideTitle = localGuide ? l10n.importGuideFile : l10n.importGuide;
     final title = switch (state.phase) {
       AddSourcePhase.connecting => l10n.importConnecting,
       AddSourcePhase.downloading => l10n.importDownloading,
@@ -706,9 +851,9 @@ class _ImportProgressPanel extends StatelessWidget {
       AddSourcePhase.reading => l10n.importReading,
       AddSourcePhase.analysing => l10n.importAnalysing,
       AddSourcePhase.inserting => l10n.importSaving,
-      AddSourcePhase.guide => l10n.importGuide,
+      AddSourcePhase.guide => guideTitle,
       AddSourcePhase.done =>
-        state.report?.guide == null ? l10n.importSaving : l10n.importGuide,
+        state.report?.guide == null ? l10n.importSaving : guideTitle,
       AddSourcePhase.idle => '',
     };
     final detail = switch (state.phase) {

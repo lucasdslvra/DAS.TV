@@ -32,6 +32,14 @@ String localFileSourceUrl(String fileName) =>
 /// Vrai si [url] désigne une source issue d'un fichier local.
 bool isLocalFileSourceUrl(String url) => url.startsWith('file:');
 
+/// Nom du fichier local enregistré par [localFileSourceUrl] ; `null` si
+/// [url] ne désigne pas un fichier local.
+String? localFileName(String? url) {
+  if (url == null || !isLocalFileSourceUrl(url)) return null;
+  final segments = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+  return segments.isEmpty || segments.last.isEmpty ? null : segments.last;
+}
+
 /// Vrai si [url] est une adresse de playlist acceptable : `http` ou `https`,
 /// avec un hôte.
 bool isValidPlaylistUrl(String url) {

@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:dastv/core/database/app_database.dart';
 import 'package:dastv/core/network/network_client.dart';
 import 'package:dastv/core/utils/app_log.dart';
+import 'package:dastv/core/utils/epg_key.dart';
 import 'package:dastv/core/utils/name_normalizer.dart';
 import 'package:dastv/features/epg/data/drift_epg_importer.dart';
 import 'package:dastv/features/epg/domain/epg_importer.dart';
@@ -68,7 +70,7 @@ void main() {
     for (final (name, tvgId) in [
       ('Canal Nord', 'canalnord.fr'),
       ('Atlas Info', 'atlas.info'),
-      // Sans tvg-id : rapprochée par son nom normalisé.
+      // Sans tvg-id : rapprochée par la clé RG3 de son nom.
       ('Découverte HD', null),
       ('Chaîne 4', 'non.declaree'),
     ]) {
@@ -80,6 +82,7 @@ void main() {
               streamUrl: '/live/${1001 + position}.ts',
               nom: name,
               nomNormalise: normalizeName(name),
+              cleEpg: Value(epgNameKey(name)),
               position: position++,
               tvgId: Value(tvgId),
             ),
@@ -154,6 +157,23 @@ void main() {
     expect(journal.description, 'Les nouvelles de la région.');
     expect(journal.categorie, 'Information');
     expect(journal.image, 'http://images.example.test/journal.jpg');
+    expect(journal.titreNormalise, 'le journal du nord');
+
+    // Rapprochement RG3 (ADR 0025) : chaque chaîne de la playlist pointe vers
+    // sa chaîne du guide, par tvg-id ou par la clé de son nom.
+    final guideIds = {for (final c in channels) c.tvgId: c.id};
+    final matched = await (db.select(
+      db.channels,
+    )..orderBy([(c) => OrderingTerm(expression: c.position)])).get();
+    expect(
+      [for (final c in matched) c.epgChannelId],
+      [
+        guideIds['canalnord.fr'],
+        guideIds['atlas.info'],
+        guideIds['decouverte.id'],
+        guideIds['non.declaree'],
+      ],
+    );
 
     // Fichier temporaire supprimé.
     expect(temp.listSync(), isEmpty);
@@ -211,6 +231,104 @@ void main() {
       expect(line, isNot(contains('Mdp-Secret_9')));
       expect(line, isNot(contains('lecteur42')));
     }
+  });
+
+  group('fichier de l\'appareil (US04)', () {
+    late Directory files;
+
+    setUp(() => files = Directory.systemTemp.createTempSync('dastv-guide'));
+    tearDown(() => files.deleteSync(recursive: true));
+
+    Future<int> importFile(String path, {List<double?>? progress}) =>
+        importer().importFileForSource(
+          sourceId: sourceId,
+          path: path,
+          onProgress: progress?.add,
+        );
+
+    test('.xml lu sur place, avec sa progression ; le fichier reste '
+        'intact, rien n\'est copié', () async {
+      final file = File('${files.path}/guide.xml')..writeAsBytesSync(guide);
+      final progress = <double?>[];
+      expect(await importFile(file.path, progress: progress), 6);
+      expect(progress, isNotEmpty);
+      expect(progress.last, 1);
+      expect(file.readAsBytesSync(), guide);
+      expect(temp.listSync(), isEmpty);
+      expect(await db.select(db.epgChannels).get(), hasLength(4));
+    });
+
+    test('écouteur de l\'interface non transférable entre isolates : '
+        'la lecture se lance quand même', () async {
+      final file = File('${files.path}/guide.xml')..writeAsBytesSync(guide);
+      final unsendable = ReceivePort();
+      addTearDown(unsendable.close);
+      final progress = <double?>[];
+      final count = await importer().importFileForSource(
+        sourceId: sourceId,
+        path: file.path,
+        onProgress: (value) {
+          unsendable.sendPort;
+          progress.add(value);
+        },
+      );
+      expect(count, 6);
+      expect(progress.last, 1);
+
+      // Guide téléchargé d'une source, même écouteur.
+      expect(
+        await importer().importForSource(
+          sourceId: sourceId,
+          url: server.url('/xmltv.php'),
+          onProgress: (value) {
+            unsendable.sendPort;
+            progress.add(value);
+          },
+        ),
+        6,
+      );
+    });
+
+    test('.xml.gz décompressé', () async {
+      final file = File('${files.path}/guide.xml.gz')
+        ..writeAsBytesSync(gzip.encode(guide));
+      expect(await importFile(file.path), 6);
+    });
+
+    test('fichier disparu : unreadable, le guide précédent reste, sans '
+        'chemin dans le journal', () async {
+      await import('/xmltv.php');
+      logs.clear();
+      await expectLater(
+        importFile('${files.path}/absent-guide.xml'),
+        throwsA(
+          isA<EpgImportException>().having(
+            (e) => e.failure,
+            'failure',
+            EpgImportFailure.unreadable,
+          ),
+        ),
+      );
+      expect(await titles(), hasLength(6));
+      for (final line in logs) {
+        expect(line, isNot(contains('absent-guide')));
+      }
+    });
+
+    test('fichier qui n\'est pas un guide : invalid', () async {
+      final file = File('${files.path}/notes.xml')
+        ..writeAsStringSync('<html><body>Pas un guide');
+      await expectLater(
+        importFile(file.path),
+        throwsA(
+          isA<EpgImportException>().having(
+            (e) => e.failure,
+            'failure',
+            EpgImportFailure.invalid,
+          ),
+        ),
+      );
+    });
   });
 
   test('purge RG5 après l\'import, toutes sources confondues', () async {

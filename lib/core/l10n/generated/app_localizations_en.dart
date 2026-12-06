@@ -1381,4 +1381,240 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playerFailureCredentialsMissing =>
       'This source\'s credentials are no longer on this device. Enter them again in Settings › Sources.';
+
+  @override
+  String programmeMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String programmeHours(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String programmeRemainingMinutes(int count) {
+    return '$count min left';
+  }
+
+  @override
+  String programmeRemainingHours(int hours, String minutes) {
+    return '$hours h $minutes left';
+  }
+
+  @override
+  String programmeNextOn(String channel) {
+    return 'Next on $channel';
+  }
+
+  @override
+  String programmeNext(String time, String title) {
+    return 'Next $time · $title';
+  }
+
+  @override
+  String get guideTitle => 'TV guide';
+
+  @override
+  String get guideNow => 'Now';
+
+  @override
+  String get guideYesterday => 'Yesterday';
+
+  @override
+  String get guideToday => 'Today';
+
+  @override
+  String get guideTomorrow => 'Tomorrow';
+
+  @override
+  String get guideDay => 'Day';
+
+  @override
+  String get guideNoInformation => 'No programme information';
+
+  @override
+  String get guideNoInformationShort => 'No information';
+
+  @override
+  String get guideWatch => 'Watch';
+
+  @override
+  String get guideEmptyTitle => 'No TV guide';
+
+  @override
+  String get guideEmptyText =>
+      'Your sources don\'t provide a guide yet. Add an XMLTV guide address in Settings › Sources.';
+
+  @override
+  String get guideManageSources => 'Manage sources';
+
+  @override
+  String guideCellSemantics(String title, String channel, String range) {
+    return '$title, $channel, $range';
+  }
+
+  @override
+  String get searchProgrammesSection => 'Programmes';
+
+  @override
+  String get searchFilterAll => 'All';
+
+  @override
+  String get searchFilterChannels => 'Channels';
+
+  @override
+  String get searchFilterProgrammes => 'Programmes';
+
+  @override
+  String get sourceGuideProvider => 'Guide: provider';
+
+  @override
+  String get searchLiveBadge => 'Live';
+
+  @override
+  String programmeUntil(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String searchProgrammeSemantics(String title, String channel, String when) {
+    return '$title, $channel, $when';
+  }
+
+  @override
+  String get gallerySectionEpg => 'TV guide';
+
+  @override
+  String get gallerySampleProgramNext => 'The big debate';
+
+  @override
+  String get gallerySampleProgramDoc => 'Peaks of the world';
+
+  @override
+  String get gallerySampleProgramDesc =>
+      'In Nepal, a team of guides prepares the latest climb of the season.';
+
+  @override
+  String get sourceStatusUpdatingGuide => 'Updating guide…';
+
+  @override
+  String get addSourceGuideChooseFile => 'Choose a file…';
+
+  @override
+  String get addSourceGuideRemoveFile => 'Remove';
+
+  @override
+  String get addSourceGuideFileHint =>
+      'This guide does not update by itself: choose the file again to refresh it.';
+
+  @override
+  String get importGuideFile => 'Reading the TV guide…';
+
+  @override
+  String get sourceGuideLocal => 'Guide: local file';
+
+  @override
+  String get sourceGuideUnreadable => 'Guide unreadable';
+
+  @override
+  String get settingsGuide => 'Programme guide';
+
+  @override
+  String get settingsGuideOn => 'Default';
+
+  @override
+  String get settingsGuideOff => 'Sources only';
+
+  @override
+  String get defaultGuideTitle => 'Default guide';
+
+  @override
+  String get defaultGuideText =>
+      'A public guide, updated daily, for channels whose source has no guide. It comes from epgshare01, a third-party service that receives the device\'s IP address at each update.';
+
+  @override
+  String get defaultGuideToggleSubtitle =>
+      'About 200 MB a day, while the app is open';
+
+  @override
+  String get defaultGuideUrl => 'Guide address';
+
+  @override
+  String get defaultGuideUrlHint =>
+      'XMLTV file, .xml or .xml.gz. Leave empty to restore the suggested address.';
+
+  @override
+  String get defaultGuideMobileData => 'Allow mobile data';
+
+  @override
+  String get defaultGuideMobileDataSubtitle =>
+      'Otherwise, the update waits for Wi-Fi';
+
+  @override
+  String get defaultGuideUpdateNow => 'Update now';
+
+  @override
+  String defaultGuideUpdating(String percent) {
+    return 'Updating… $percent';
+  }
+
+  @override
+  String get defaultGuideUpdatingUnknown => 'Updating…';
+
+  @override
+  String get defaultGuideWaitingWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get defaultGuideFailed => 'Last update failed';
+
+  @override
+  String get defaultGuideNever => 'Not updated yet';
+
+  @override
+  String defaultGuideProgrammes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString programmes',
+      one: '1 programme',
+      zero: 'no programmes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get defaultGuideOfferTitle => 'Add the default guide?';
+
+  @override
+  String get defaultGuideOfferText =>
+      'A public guide, updated daily, for channels whose source has no guide: about 200 MB a day, over Wi-Fi. It comes from epgshare01, a third-party service. You can change this in Settings.';
+
+  @override
+  String get defaultGuideOfferAccept => 'Turn on';
+
+  @override
+  String get defaultGuideOfferLater => 'Later';
+
+  @override
+  String get guideEnableDefault => 'Turn on the default guide';
+
+  @override
+  String get sourceGuideDefault => 'Guide: default';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String get defaultGuideFailedDownload => 'Failed: guide unreachable';
+
+  @override
+  String get defaultGuideFailedInvalid => 'Failed: not an XMLTV guide';
+
+  @override
+  String get defaultGuideFailedStorage => 'Failed: could not be saved';
 }

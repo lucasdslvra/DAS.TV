@@ -17,6 +17,9 @@ import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/app_log.dart';
 import '../../../core/utils/app_version.dart';
+import '../../epg/presentation/default_guide_controller.dart';
+import '../../epg/presentation/default_guide_settings.dart';
+import '../../epg/presentation/epg_providers.dart';
 import '../../sources/presentation/sources_providers.dart';
 import '../domain/app_settings.dart';
 import '../domain/update_checker.dart';
@@ -98,6 +101,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   SettingsController get _controller =>
       ref.read(settingsControllerProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaultGuide();
+  }
+
+  Future<void> _loadDefaultGuide() async {
+    try {
+      await ref.read(defaultGuideControllerProvider.notifier).load();
+    } on Object catch (error) {
+      AppLog.warning('Guide par défaut : état illisible', error: error);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +281,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _content(AppLocalizations l10n, {required bool mobile}) {
     final active = ref.watch(activeSourceCountProvider).value;
+    final guide = ref.watch(defaultGuideControllerProvider);
     return VSettingsGroup(
       title: l10n.settingsGroupContent,
       children: [
@@ -273,6 +291,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           icon: VIcons.source,
           value: active == null ? null : l10n.settingsSourcesActive(active),
           onPressed: widget.onOpenSources,
+        ),
+        // Guide par défaut (US04, ADR 0026 ; ligne Guide de PC-14, MO-14).
+        VSettingsRow.link(
+          label: l10n.settingsGuide,
+          subtitle: mobile || !guide.status.enabled
+              ? null
+              : defaultGuideStatusLabel(
+                  l10n,
+                  guide,
+                  ref.watch(clockProvider)(),
+                ),
+          icon: VIcons.guide,
+          value: guide.status.enabled
+              ? l10n.settingsGuideOn
+              : l10n.settingsGuideOff,
+          onPressed: () => showDefaultGuideSettings(context),
         ),
       ],
     );

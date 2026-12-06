@@ -7,6 +7,7 @@ import '../core/design/gallery/gallery_screen.dart';
 import '../core/design/layout/form_factor.dart';
 import '../features/channels/domain/channel.dart';
 import '../features/channels/presentation/channels_screen.dart';
+import '../features/epg/presentation/guide_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/onboarding/presentation/welcome_screen.dart';
 import '../features/player/data/media_kit_player_service.dart';
@@ -65,6 +66,9 @@ abstract final class AppRoutes {
 
   /// Lecteur direct plein écran (US02), ouvert depuis l'écran Direct.
   static const String livePlayer = '/live/play';
+
+  /// Guide des programmes (US04).
+  static const String guide = '/guide';
 
   /// Recherche globale (US16), ouverte par le bouton Rechercher de la
   /// navigation ; hors du cadre de la navigation (pas de barre d'onglets
@@ -252,6 +256,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
                 onShowFavorites: () => context.go(AppRoutes.liveFavorites),
                 onShowChannels: () => context.go(AppRoutes.live),
+                onOpenGuide: () => context.go(AppRoutes.guide),
               ),
             ),
           ),
@@ -278,6 +283,16 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
               ),
             ),
           ),
+          GoRoute(
+            path: AppRoutes.guide,
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: GuideScreen(
+                topBar: const MainTopBar(current: MainSection.guide),
+                onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
+                onManageSources: () => context.push(AppRoutes.sources),
+              ),
+            ),
+          ),
         ],
       ),
       GoRoute(
@@ -287,6 +302,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
           onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
           onCancel: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
+          onOpenGuide: () => context.go(AppRoutes.guide),
         ),
       ),
       GoRoute(
@@ -294,6 +310,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         builder: (context, state) => LivePlayerScreen(
           onClose: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.live),
+          onOpenGuide: () => context.go(AppRoutes.guide),
         ),
       ),
       if (devRoutes) ...[

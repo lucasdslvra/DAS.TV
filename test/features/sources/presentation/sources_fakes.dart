@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dastv/features/epg/domain/epg_importer.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/domain/playlist_loader.dart';
 import 'package:dastv/features/sources/domain/source.dart';
@@ -148,6 +149,9 @@ Source fakeSource(
   XtreamAccountStatus? accountStatus,
   DateTime? expiresAt,
   int? maxConnections,
+  bool hasGuide = false,
+  bool usesDefaultGuide = false,
+  String? epgUrl,
 }) => Source(
   id: id,
   name: name,
@@ -159,6 +163,9 @@ Source fakeSource(
           : 'http://playlist.example.test/$id.m3u'),
   active: active,
   channelCount: channelCount,
+  hasGuide: hasGuide,
+  usesDefaultGuide: usesDefaultGuide,
+  epgUrl: epgUrl,
   updatedAt: neverUpdated ? null : (updatedAt ?? DateTime.now().toUtc()),
   accountStatus: accountStatus,
   expiresAt: expiresAt,
@@ -183,6 +190,8 @@ Source copySource(
   updatedAt: updatedAt ?? source.updatedAt,
   active: active ?? source.active,
   channelCount: channelCount ?? source.channelCount,
+  hasGuide: source.hasGuide,
+  usesDefaultGuide: source.usesDefaultGuide,
   accountStatus: source.accountStatus,
   expiresAt: source.expiresAt,
   maxConnections: source.maxConnections,
@@ -322,3 +331,66 @@ final class FakeXtreamImporter implements XtreamImporter {
     return completer.future;
   }
 }
+
+/// Imports de guide local simulés (US04) : chaque appel attend que le test
+/// termine [pending].
+final class FakeEpgImporter implements EpgImporter {
+  /// Imports de fichier demandés : (id de la source, chemin).
+  final List<(int, String)> files = [];
+  EpgProgressListener? onProgress;
+  Completer<int>? pending;
+
+  @override
+  Future<int> importForSource({
+    required int sourceId,
+    required Uri url,
+    String? userAgent,
+    String? referer,
+    Iterable<String> secrets = const [],
+    Future<void>? cancelled,
+    EpgProgressListener? onProgress,
+  }) => throw UnimplementedError('guide par URL : importeur des sources');
+
+  @override
+  Future<int> importFileForSource({
+    required int sourceId,
+    required String path,
+    EpgProgressListener? onProgress,
+  }) {
+    files.add((sourceId, path));
+    this.onProgress = onProgress;
+    return (pending = Completer()).future;
+  }
+
+  /// Imports du guide par défaut demandés : (URL, ETag envoyé).
+  final List<(Uri, String?)> defaults = [];
+  Future<void>? defaultCancelled;
+  Completer<DefaultGuideImport>? pendingDefault;
+  var clears = 0;
+  var temporaryCleanups = 0;
+
+  @override
+  Future<DefaultGuideImport> importDefaultGuide({
+    required Uri url,
+    String? etag,
+    Future<void>? cancelled,
+    EpgProgressListener? onProgress,
+  }) {
+    defaults.add((url, etag));
+    defaultCancelled = cancelled;
+    this.onProgress = onProgress;
+    return (pendingDefault = Completer()).future;
+  }
+
+  @override
+  Future<void> clearDefaultGuide() async => clears++;
+
+  @override
+  Future<void> deleteTemporaryFiles() async => temporaryCleanups++;
+}
+
+/// Guide choisi sur l'appareil, pour les tests d'écran.
+const pickedGuide = PickedGuideFile(
+  name: 'guide-maison.xml',
+  path: '/tmp/dastv-test/guide-maison.xml',
+);

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
 import '../../../core/design/theme/verre_context.dart';
+import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/theme/verre_theme_data.dart';
 import '../../../core/design/widgets/v_badge.dart';
 import '../../../core/design/widgets/v_button.dart';
@@ -18,6 +19,10 @@ import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/design/widgets/v_search_field.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/name_normalizer.dart';
+import '../../epg/presentation/channel_schedule_builder.dart';
+import '../../epg/presentation/epg_providers.dart';
+import '../../epg/presentation/programme_labels.dart';
+import '../../epg/presentation/up_next_list.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../../player/presentation/playback_status_view.dart';
 import '../../player/presentation/player_providers.dart';
@@ -43,8 +48,9 @@ const Duration _searchDebounce = Duration(milliseconds: 150);
 /// PC-05 et MO-05).
 ///
 /// Chips « Favoris », « Toutes », puis un chip par groupe, dans l'ordre
-/// d'apparition dans la playlist, « Sans groupe » en dernier. Le programme
-/// en cours arrive avec US04.
+/// d'apparition dans la playlist, « Sans groupe » en dernier. Programme en
+/// cours, heure de fin et progression sous chaque chaîne qui a un guide
+/// (US04).
 ///
 /// Recherche (US03) : dès le 2e caractère, sur toutes les chaînes des
 /// sources actives quel que soit le chip choisi ; choisir un chip efface la
@@ -408,30 +414,48 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
 
     final query = filter is SearchChannels ? filter.query : null;
 
-    VChannelRow row(int index) {
+    Widget row(int index) {
       final channel = channels[index];
       // Partie trouvée par la recherche, en `accent` (comme US16).
       final match = query == null
           ? null
           : findNormalizedMatch(channel.name, query);
-      return VChannelRow(
-        name: channel.name,
-        highlight: match == null
-            ? null
-            : TextRange(start: match.$1, end: match.$2),
-        card: card,
-        showSeparator: index < channels.length - 1,
-        playing: channel.key == playingKey,
-        logo: VChannelLogo(name: channel.name, image: logoImage(channel.logo)),
-        onPressed: () => onPressed(channels, index),
-        onDoublePressed: fullscreen == null
-            ? null
-            : () => fullscreen(channels, index),
-        onSubmitted: fullscreen == null
-            ? null
-            : () => fullscreen(channels, index),
+      // Programme en cours, heure de fin et progression (US04) ; rien sans
+      // guide.
+      return ChannelScheduleBuilder(
+        guideId: channel.guideId,
+        builder: (context, schedule, now) {
+          final current = schedule.current;
+          return VChannelRow(
+            name: channel.name,
+            highlight: match == null
+                ? null
+                : TextRange(start: match.$1, end: match.$2),
+            card: card,
+            showSeparator: index < channels.length - 1,
+            playing: channel.key == playingKey,
+            logo: VChannelLogo(
+              name: channel.name,
+              image: logoImage(channel.logo),
+            ),
+            subtitle: current?.title,
+            endTime: current == null ? null : programmeTime(l10n, current.end),
+            progress: current?.progressAt(now),
+            onPressed: () => onPressed(channels, index),
+            onDoublePressed: fullscreen == null
+                ? null
+                : () => fullscreen(channels, index),
+            onSubmitted: fullscreen == null
+                ? null
+                : () => fullscreen(channels, index),
+          );
+        },
       );
     }
+
+    // Avec un guide, chaque ligne réserve la place du programme et de la
+    // barre : hauteur fixe, que la chaîne ait un programme ou non.
+    final withGuide = ref.watch(hasGuideProvider).value ?? false;
 
     final listView = FocusTraversalGroup(
       child: ListView.builder(
@@ -446,6 +470,9 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
           name: channels.first.name,
           card: card,
           logo: VChannelLogo(name: channels.first.name),
+          subtitle: withGuide ? channels.first.name : null,
+          endTime: withGuide ? '00:00' : null,
+          progress: withGuide ? 0 : null,
         ),
         itemBuilder: (context, index) => row(index),
       ),
@@ -461,7 +488,8 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
 }
 
 /// Aperçu de la chaîne en lecture, à droite de la liste sur PC (PC-05) :
-/// vidéo 16:9 avec badge EN DIRECT, nom et bouton « Plein écran ».
+/// vidéo 16:9 avec badge EN DIRECT, programme en cours (ou nom de la chaîne
+/// sans guide), bouton « Plein écran », puis « Ensuite sur … » (US04).
 class _LivePreview extends ConsumerWidget {
   const _LivePreview({required this.onFullscreen});
 
@@ -560,55 +588,93 @@ class _LivePreview extends ConsumerWidget {
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: verre.space.s8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(aspectRatio: 16 / 9, child: media),
-          SizedBox(height: verre.space.s6),
-          Wrap(
-            spacing: verre.space.s5,
-            runSpacing: verre.space.s4,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.start,
+      child: ChannelScheduleBuilder(
+        guideId: channel.guideId,
+        builder: (context, schedule, now) {
+          final current = schedule.current;
+          // Sans guide : groupe et nom de la chaîne (avant US04). Avec : la
+          // chaîne et les horaires, puis le titre et la description (PC-05).
+          final kicker = current == null
+              ? channel.group ?? l10n.channelsUngrouped
+              : '${channel.name} · ${programmeRange(l10n, current)}';
+          final description = current?.description;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+              AspectRatio(aspectRatio: 16 / 9, child: media),
+              SizedBox(height: verre.space.s6),
+              Wrap(
+                spacing: verre.space.s5,
+                runSpacing: verre.space.s4,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.start,
                 children: [
-                  Text(
-                    channel.group ?? l10n.channelsUngrouped,
-                    style: verre.text.callout.copyWith(
-                      color: verre.colors.textSecondary,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: VerreMetrics.livePreviewTextMaxWidth,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          kicker,
+                          style: verre.text.callout.copyWith(
+                            color: verre.colors.textSecondary,
+                          ),
+                        ),
+                        SizedBox(height: verre.space.s2),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            current?.title ?? channel.name,
+                            style: verre.text.title1,
+                          ),
+                        ),
+                        if (description != null) ...[
+                          SizedBox(height: verre.space.s2),
+                          Text(
+                            description,
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: verre.text.body.copyWith(
+                              color: verre.colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  SizedBox(height: verre.space.s2),
-                  Semantics(
-                    header: true,
-                    child: Text(channel.name, style: verre.text.title1),
+                  FocusTraversalGroup(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        VButton(
+                          label: l10n.actionFullscreen,
+                          icon: VIcons.expand,
+                          onPressed: onFullscreen,
+                        ),
+                        SizedBox(width: verre.space.s3),
+                        FavoriteButton(
+                          channelKey: channel.key,
+                          variant: VIconButtonVariant.solid,
+                          size: VIconButtonSize.large,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-              FocusTraversalGroup(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    VButton(
-                      label: l10n.actionFullscreen,
-                      icon: VIcons.expand,
-                      onPressed: onFullscreen,
-                    ),
-                    SizedBox(width: verre.space.s3),
-                    FavoriteButton(
-                      channelKey: channel.key,
-                      variant: VIconButtonVariant.solid,
-                      size: VIconButtonSize.large,
-                    ),
-                  ],
+              if (schedule.upcoming.isNotEmpty) ...[
+                SizedBox(height: verre.space.s6),
+                UpNextList(
+                  channelName: channel.name,
+                  programmes: schedule.upcoming.take(2).toList(),
                 ),
-              ),
+              ],
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

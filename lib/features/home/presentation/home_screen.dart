@@ -21,6 +21,10 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../channels/domain/channel.dart';
 import '../../channels/presentation/channels_providers.dart';
 import '../../channels/presentation/favorite_button.dart';
+import '../../epg/domain/programme.dart';
+import '../../epg/presentation/channel_schedule_builder.dart';
+import '../../epg/presentation/epg_providers.dart';
+import '../../epg/presentation/programme_labels.dart';
 import '../../player/presentation/live_player_controller.dart';
 import 'home_providers.dart';
 
@@ -28,7 +32,10 @@ import 'home_providers.dart';
 ///
 /// - Hero « En direct » (carte vedette sur mobile) : la dernière chaîne
 ///   regardée, à défaut le premier favori ; masqué sans l'un ni l'autre.
-///   Sans EPG (avant US04), il montre le nom et le logo de la chaîne.
+///   Avec un guide (US04) : programme en cours, horaires, description,
+///   avancement, temps restant et image du programme ; sans guide, le nom
+///   et le logo de la chaîne.
+/// - Tuiles : programme en cours, avancement et heure de fin (US04).
 /// - Rangée « Chaînes favorites », masquée si vide ; « Tout voir » ouvre
 ///   Direct sur l'onglet Favoris.
 /// - Rangée « Récemment regardées » (US12), de la plus récente à la plus
@@ -46,6 +53,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onOpenPlayer,
     required this.onShowFavorites,
     required this.onShowChannels,
+    required this.onOpenGuide,
     this.topBar,
     this.headerActions = const [],
   });
@@ -58,6 +66,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   /// Direct, toutes les chaînes.
   final VoidCallback onShowChannels;
+
+  /// Guide des programmes (bouton du hero PC).
+  final VoidCallback onOpenGuide;
 
   /// Barre de navigation PC, posée sur le hero.
   final Widget? topBar;
@@ -105,6 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     final recentValue = ref.watch(recentChannelsProvider);
     final logoImage = ref.watch(channelLogoImageProvider);
+    final withGuide = ref.watch(hasGuideProvider).value ?? false;
     // Un historique illisible compte comme vide, comme pour le hero.
     final loading =
         !heroValue.hasValue ||
@@ -113,6 +125,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final hero = heroValue.value;
     final favorites = favoritesValue.value ?? const <Channel>[];
     final recent = recentValue.value ?? const <Channel>[];
+    final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
+    final current = ref.watch(channelScheduleProvider(hero?.guideId)).current;
 
     final empty =
         !loading && hero == null && favorites.isEmpty && recent.isEmpty
@@ -145,13 +159,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       nextLabel: l10n.railNext,
       gap: mobile ? null : VerreMetrics.railGapTight,
       itemCount: channels.length,
-      prototypeItem: const VChannelTile(name: 'A', onPressed: null),
+      // Avec un guide, la rangée prend la hauteur d'une tuile avec programme.
+      prototypeItem: withGuide
+          ? const VChannelTile(
+              name: 'A',
+              title: 'A',
+              progress: 0,
+              endTime: '00:00',
+              onPressed: null,
+            )
+          : const VChannelTile(name: 'A', onPressed: null),
       itemBuilder: (context, index) {
         final channel = channels[index];
-        return VChannelTile(
-          name: channel.name,
-          logo: logoImage(channel.logo),
-          onPressed: () => onTap(index),
+        return ChannelScheduleBuilder(
+          guideId: channel.guideId,
+          builder: (context, schedule, now) {
+            final programme = schedule.current;
+            return VChannelTile(
+              name: channel.name,
+              title: programme?.title,
+              progress: programme?.progressAt(now),
+              endTime: programme == null
+                  ? null
+                  : programmeTime(l10n, programme.end),
+              logo: logoImage(channel.logo),
+              onPressed: () => onTap(index),
+            );
+          },
         );
       },
     );
@@ -190,6 +224,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final badge = VBadge(label: l10n.playerLiveBadge, tone: VBadgeTone.live);
 
+    /// Image du programme en cours, chargée à l'affichage (cache disque).
+    Widget? art(Programme? programme) {
+      final image = logoImage(programme?.image);
+      if (image == null) return null;
+      return Image(
+        image: image,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+      );
+    }
+
     if (mobile) {
       return _MobileHome(
         header: VMobileHeader(
@@ -199,8 +245,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         feature: hero == null
             ? null
             : VFeatureCard(
-                title: hero.name,
-                caption: hero.group,
+                title: current?.title ?? hero.name,
+                caption: current == null
+                    ? hero.group
+                    : '${hero.name} · '
+                          '${programmeRemaining(l10n, current.remainingAt(now))}',
+                progress: current?.progressAt(now),
+                art: art(current),
                 badge: badge,
                 placeholder: logo(
                   hero,
@@ -219,9 +270,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       hero: hero == null
           ? null
           : VHero(
-              title: hero.name,
+              title: current?.title ?? hero.name,
               badge: badge,
-              eyebrow: hero.group,
+              eyebrow: current == null
+                  ? hero.group
+                  : '${hero.name} · ${programmeRange(l10n, current)}',
+              description: current?.description,
+              progress: current?.progressAt(now),
+              progressLabel: current == null
+                  ? null
+                  : programmeRemaining(l10n, current.remainingAt(now)),
+              art: art(current),
               placeholder: logo(hero, VerreMetrics.channelTileArtFontSize),
               topBar: widget.topBar,
               actions: [
@@ -229,6 +288,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   label: l10n.homeWatch,
                   icon: VIcons.play,
                   onPressed: playHero,
+                ),
+                VButton(
+                  label: l10n.navGuide,
+                  variant: VButtonVariant.glass,
+                  onPressed: widget.onOpenGuide,
                 ),
                 FavoriteButton(
                   channelKey: hero.key,

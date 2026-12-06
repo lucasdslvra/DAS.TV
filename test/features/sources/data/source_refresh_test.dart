@@ -6,6 +6,8 @@ import 'package:dastv/features/channels/data/drift_channel_repository.dart';
 import 'package:dastv/features/channels/data/drift_favorites_repository.dart';
 import 'package:dastv/features/channels/data/drift_history_repository.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
+import 'package:dastv/features/epg/domain/epg_importer.dart';
+import 'package:dastv/features/epg/presentation/epg_providers.dart';
 import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
 import 'package:dastv/features/sources/data/drift_source_repository.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
@@ -260,11 +262,13 @@ void main() {
 
   group('Rafraîchir depuis l\'écran (contrôleur)', () {
     late FakeLoader loader;
+    late FakeEpgImporter epg;
     late ProviderContainer container;
     PickedPlaylistFile? picked;
 
     setUp(() {
       loader = FakeLoader();
+      epg = FakeEpgImporter();
       picked = null;
       container = ProviderContainer(
         overrides: [
@@ -274,6 +278,7 @@ void main() {
           playlistImporterProvider.overrideWithValue(importer),
           playlistLoaderProvider.overrideWithValue(loader),
           playlistFilePickerProvider.overrideWithValue(() async => picked),
+          epgImporterProvider.overrideWithValue(epg),
         ],
       );
       addTearDown(container.dispose);
@@ -390,6 +395,80 @@ void main() {
       loader.last!.completer.complete(utf8.encode(_apres));
       expect(await first, isA<RefreshSucceeded>());
       expect(loader.requests, hasLength(1));
+    });
+
+    Future<GuideOutcome?> importGuideFile() async {
+      final source = await container
+          .read(sourceRepositoryProvider)
+          .find(sourceId);
+      return controller().importGuideFile(source!, pickedGuide);
+    }
+
+    test('guide local (US04) : lu avec sa progression, puis la fiche '
+        'revient au repos', () async {
+      final outcome = importGuideFile();
+      await pumpEventQueue();
+      expect(
+        activity()[sourceId],
+        isA<SourceRefreshing>().having((r) => r.guide, 'guide', isTrue),
+      );
+      expect(epg.files.single, (sourceId, pickedGuide.path));
+      epg.onProgress!(0.4);
+      expect(
+        activity()[sourceId],
+        isA<SourceRefreshing>()
+            .having((r) => r.progress, 'progress', 0.4)
+            .having((r) => r.guide, 'guide', isTrue),
+      );
+      epg.pending!.complete(120);
+      expect((await outcome)?.programmeCount, 120);
+      expect(activity(), isEmpty);
+    });
+
+    test('guide local illisible : badge « Guide illisible », effacé par le '
+        'rafraîchissement suivant', () async {
+      final outcome = importGuideFile();
+      await pumpEventQueue();
+      epg.pending!.completeError(
+        const EpgImportException(EpgImportFailure.unreadable),
+      );
+      expect((await outcome)?.failed, isTrue);
+      expect(activity()[sourceId], isA<SourceGuideFailed>());
+
+      final refreshed = refresh();
+      await pumpEventQueue();
+      loader.last!.completer.complete(utf8.encode(_apres));
+      expect(await refreshed, isA<RefreshSucceeded>());
+      expect(activity(), isEmpty);
+    });
+
+    test('guide local après un rafraîchissement : attend son tour', () async {
+      final refreshed = refresh();
+      final guide = importGuideFile();
+      await pumpEventQueue();
+      expect(epg.files, isEmpty, reason: 'la playlist passe d\'abord');
+      expect(
+        activity()[sourceId],
+        isA<SourceRefreshing>().having((r) => r.guide, 'guide', isFalse),
+      );
+      loader.last!.completer.complete(utf8.encode(_apres));
+      expect(await refreshed, isA<RefreshSucceeded>());
+      await pumpEventQueue();
+      expect(epg.files.single, (sourceId, pickedGuide.path));
+      epg.pending!.complete(3);
+      expect((await guide)?.programmeCount, 3);
+      expect(activity(), isEmpty);
+    });
+
+    test('source supprimée avant son tour : guide local abandonné', () async {
+      final refreshed = refresh();
+      final guide = importGuideFile();
+      await pumpEventQueue();
+      controller().forget(sourceId);
+      expect(await refreshed, isA<RefreshSkipped>());
+      expect(await guide, isNull);
+      expect(epg.files, isEmpty);
+      expect(activity(), isEmpty);
     });
   });
 }

@@ -20,6 +20,15 @@ final class ImportInserted extends ImportProgress {
   final int total;
 }
 
+/// Guide de la playlist en cours d'import (`url-tvg` ou URL saisie, US04) :
+/// [progress] de 0 à 1, `null` si la taille n'est pas annoncée. Jamais émis
+/// depuis l'isolate d'import.
+final class ImportGuide extends ImportProgress {
+  const ImportGuide(this.progress);
+
+  final double? progress;
+}
+
 typedef ImportProgressListener = void Function(ImportProgress progress);
 
 /// Source M3U à créer (RG1). Les champs facultatifs vides valent `null`.
@@ -84,7 +93,7 @@ final class ImportReport {
 
   Duration get totalDuration => parseDuration + insertDuration;
 
-  /// Guide importé avec la source (Xtream, US05) ; `null` : pas de guide
+  /// Guide importé avec la source (Xtream US05, M3U US04) ; `null` : pas de guide
   /// demandé.
   final GuideOutcome? guide;
 
@@ -209,6 +218,10 @@ abstract interface class PlaylistImporter {
   /// rien. [untitledName] nomme une entrée sans titre ni `tvg-name` ni
   /// `tvg-id` : `{n}` y est remplacé par sa position (« Chaîne {n} »).
   ///
+  /// Le guide de la source (URL saisie, sinon `url-tvg`) est importé
+  /// ensuite (US04) ; son échec est noté dans [ImportReport.guide] sans
+  /// faire échouer l'ajout.
+  ///
   /// Lève [PlaylistImportException].
   Future<ImportReport> importNewSource({
     required M3uSourceDraft draft,
@@ -221,7 +234,8 @@ abstract interface class PlaylistImporter {
   /// tout ou rien (US11, RG4) : favoris et historique, sur la clé stable
   /// source + URL, sont conservés. Met à jour `maj_le`, et l'URL de la
   /// source si [url] est donnée (fichier local choisi de nouveau). L'URL du
-  /// guide saisie est gardée ; à défaut, celle de l'en-tête `#EXTM3U`.
+  /// guide saisie est gardée ; à défaut, celle de l'en-tête `#EXTM3U`. Le
+  /// guide est ensuite réimporté, comme pour [importNewSource].
   ///
   /// Lève [PlaylistImportException] ; en cas d'échec, les chaînes déjà
   /// importées restent.

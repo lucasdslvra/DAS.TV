@@ -2,12 +2,16 @@ import 'package:dastv/core/design/widgets/v_field.dart';
 import 'package:dastv/core/design/widgets/v_settings_group.dart';
 import 'package:dastv/core/l10n/generated/app_localizations.dart';
 import 'package:dastv/core/utils/app_version.dart';
+import 'package:dastv/features/epg/domain/default_guide.dart';
+import 'package:dastv/features/epg/domain/epg_importer.dart'
+    show EpgImportFailure;
 import 'package:dastv/features/settings/domain/app_settings.dart';
 import 'package:dastv/features/settings/presentation/settings_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/verre_harness.dart';
+import '../../epg/epg_fakes.dart';
 import 'settings_harness.dart';
 
 void main() {
@@ -58,8 +62,8 @@ void main() {
 
     testWidgets('réglages d\'autres US absents', (tester) async {
       await h.pump(tester);
+      // « Guide des programmes » : guide par défaut depuis US04.
       for (final hidden in [
-        'Guide des programmes',
         'Préfixes films et séries',
         'Épisode suivant automatique',
         'Limite du cache',
@@ -185,6 +189,115 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -4000));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Guide des programmes : guide par défaut (US04, ADR 0026)', () {
+    Future<void> openGuide(WidgetTester tester) async {
+      await tester.tap(find.text('Guide des programmes'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('éteint par défaut ; l\'allumer lance la mise à jour, son '
+        'état s\'affiche', (tester) async {
+      await h.pump(tester);
+      expect(find.text('Sources seules'), findsOneWidget);
+      await openGuide(tester);
+      expect(find.textContaining('un service tiers'), findsOneWidget);
+      expect(find.text('Guide par défaut'), findsOneWidget);
+      expect(find.text('Mettre à jour maintenant'), findsNothing);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        defaultGuideUrl,
+      );
+
+      await tester.tap(find.text('Guide par défaut'));
+      await tester.pumpAndSettle();
+      final store = h.screen.defaultGuide;
+      expect(store.status.enabled, isTrue);
+      expect(h.screen.epgImporter.defaults, hasLength(1));
+      // Dans le dialogue et sous la ligne, derrière.
+      expect(find.textContaining('Mise à jour… 0'), findsNWidgets(2));
+      // PC : pas de réglage des données mobiles.
+      expect(find.text('Autoriser les données mobiles'), findsNothing);
+
+      h.screen.epgImporter.pendingDefault!.complete(
+        const DefaultGuideImported(programmes: 12, etag: '"v1"'),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text("Mise à jour à l'instant · 12 programmes"),
+        findsNWidgets(2),
+      );
+
+      await tester.tap(find.text('Fermer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Par défaut'), findsOneWidget);
+      expect(
+        find.text("Mise à jour à l'instant · 12 programmes"),
+        findsOneWidget,
+        reason: 'état sous la ligne, sur PC',
+      );
+    });
+
+    testWidgets('adresse modifiée : gardée à la fermeture', (tester) async {
+      await h.pump(tester);
+      await openGuide(tester);
+      await tester.enterText(
+        find.byType(TextField),
+        'https://guide.example.test/autre.xml.gz',
+      );
+      await tester.tap(find.text('Fermer'));
+      await tester.pumpAndSettle();
+      expect(
+        h.screen.defaultGuide.status.url,
+        'https://guide.example.test/autre.xml.gz',
+      );
+    });
+
+    testWidgets('échec : sa raison sous la ligne (PC)', (tester) async {
+      // Mis à jour à l'instant : pas de nouvelle tentative au démarrage.
+      h.screen.defaultGuide.status = DefaultGuideStatus(
+        enabled: true,
+        offered: true,
+        updatedAt: testNow.toUtc(),
+        failure: EpgImportFailure.storage,
+      );
+      await h.pump(tester);
+      expect(find.text('Échec : enregistrement impossible'), findsOneWidget);
+    });
+
+    testWidgets('l\'éteindre efface le guide par défaut', (tester) async {
+      h.screen.defaultGuide.status = DefaultGuideStatus(
+        enabled: true,
+        offered: true,
+        updatedAt: testNow.toUtc(),
+        programmeCount: 12,
+      );
+      await h.pump(tester);
+      await openGuide(tester);
+      await tester.tap(find.text('Guide par défaut'));
+      await tester.pumpAndSettle();
+      expect(h.screen.defaultGuide.status.enabled, isFalse);
+      expect(h.screen.epgImporter.clears, 1);
+    });
+
+    testWidgets('mobile : données mobiles ; texte à 200 % sans '
+        'débordement', (tester) async {
+      h.screen.defaultGuide.status = const DefaultGuideStatus(
+        enabled: true,
+        offered: true,
+      );
+      await h.pump(tester, size: settingsPhone, textScale: 2);
+      await tester.scrollUntilVisible(find.text('Guide des programmes'), 200);
+      await openGuide(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Autoriser les données mobiles'), findsOneWidget);
+      await tester.ensureVisible(find.text('Autoriser les données mobiles'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Autoriser les données mobiles'));
+      await tester.pumpAndSettle();
+      expect(h.screen.defaultGuide.status.mobileData, isTrue);
     });
   });
 

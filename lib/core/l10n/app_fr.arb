@@ -1587,11 +1587,11 @@
   },
   "importGuide": "Téléchargement du guide des programmes…",
   "@importGuide": {
-    "description": "Ajout Xtream : import du guide xmltv.php."
+    "description": "Ajout ou rafraîchissement d'une source (Xtream xmltv.php, M3U url-tvg ou champ Guide) : import du guide."
   },
   "importDoneGuide": "guide : {count, plural, =0{aucun programme} =1{1 programme} other{{count} programmes}}",
   "@importDoneGuide": {
-    "description": "Toast de fin d'import Xtream : programmes du guide gardés.",
+    "description": "Toast de fin d'import d'une source : programmes du guide gardés.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -1600,7 +1600,7 @@
   },
   "importDoneGuideFailed": "guide indisponible",
   "@importDoneGuideFailed": {
-    "description": "Toast de fin d'import Xtream : le guide n'a pas pu être importé."
+    "description": "Toast de fin d'import d'une source : le guide n'a pas pu être importé."
   },
   "errorServerInvalid": "Saisissez l'adresse du serveur, par exemple http://fournisseur.exemple:8080.",
   "@errorServerInvalid": {
@@ -1696,5 +1696,347 @@
   "playerFailureCredentialsMissing": "Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau dans Réglages › Sources.",
   "@playerFailureCredentialsMissing": {
     "description": "Lecteur : source Xtream sans identifiants dans le coffre."
+  },
+  "programmeMinutes": "{count} min",
+  "@programmeMinutes": {
+    "description": "Durée d'un programme de moins d'une heure.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programmeHours": "{hours} h {minutes}",
+  "@programmeHours": {
+    "description": "Durée d'un programme d'une heure ou plus ; minutes sur deux chiffres.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "programmeRemainingMinutes": "{count, plural, =1{1 min restante} other{{count} min restantes}}",
+  "@programmeRemainingMinutes": {
+    "description": "Temps restant du programme en cours (hero de l'accueil).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programmeRemainingHours": "{hours} h {minutes} restantes",
+  "@programmeRemainingHours": {
+    "description": "Temps restant du programme en cours, une heure ou plus ; minutes sur deux chiffres.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "programmeNextOn": "Ensuite sur {channel}",
+  "@programmeNextOn": {
+    "description": "Aperçu PC de Direct : titre de la liste des programmes suivants.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "programmeNext": "Ensuite {time} · {title}",
+  "@programmeNext": {
+    "description": "Lecteur direct : programme suivant sous la barre de temps.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "guideTitle": "Guide des programmes",
+  "@guideTitle": {
+    "description": "Titre de l'écran Guide (PC)."
+  },
+  "guideNow": "Maintenant",
+  "@guideNow": {
+    "description": "Guide : revenir à l'heure courante."
+  },
+  "guideYesterday": "Hier",
+  "@guideYesterday": {
+    "description": "Guide : jour précédent."
+  },
+  "guideToday": "Aujourd'hui",
+  "@guideToday": {
+    "description": "Guide : jour courant."
+  },
+  "guideTomorrow": "Demain",
+  "@guideTomorrow": {
+    "description": "Guide et recherche : jour suivant."
+  },
+  "guideDay": "Jour",
+  "@guideDay": {
+    "description": "Guide : nom du groupe de choix du jour, pour les lecteurs d'écran."
+  },
+  "guideNoInformation": "Aucune information de programme",
+  "@guideNoInformation": {
+    "description": "Guide : ligne d'une chaîne sans programme."
+  },
+  "guideNoInformationShort": "Aucune information",
+  "@guideNoInformationShort": {
+    "description": "Guide mobile : ligne d'une chaîne sans programme."
+  },
+  "guideWatch": "Regarder",
+  "@guideWatch": {
+    "description": "Guide PC : lancer la chaîne du programme sélectionné."
+  },
+  "guideEmptyTitle": "Aucun guide des programmes",
+  "@guideEmptyTitle": {
+    "description": "Guide : aucune source n'a de guide."
+  },
+  "guideEmptyText": "Vos sources ne fournissent pas encore de guide. Ajoutez l'adresse d'un guide XMLTV dans Réglages › Sources.",
+  "@guideEmptyText": {
+    "description": "Guide : explication quand aucune source n'a de guide."
+  },
+  "guideManageSources": "Gérer les sources",
+  "@guideManageSources": {
+    "description": "Guide vide : ouvrir l'écran Sources."
+  },
+  "guideCellSemantics": "{title}, {channel}, {range}",
+  "@guideCellSemantics": {
+    "description": "Guide : libellé d'un programme pour les lecteurs d'écran.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "searchProgrammesSection": "Programmes",
+  "@searchProgrammesSection": {
+    "description": "Recherche : titre de la section des programmes."
+  },
+  "searchFilterAll": "Tout",
+  "@searchFilterAll": {
+    "description": "Recherche : chip de tous les résultats."
+  },
+  "searchFilterChannels": "Chaînes",
+  "@searchFilterChannels": {
+    "description": "Recherche : chip des chaînes."
+  },
+  "searchFilterProgrammes": "Programmes",
+  "@searchFilterProgrammes": {
+    "description": "Recherche : chip des programmes."
+  },
+  "sourceGuideProvider": "Guide : fournisseur",
+  "@sourceGuideProvider": {
+    "description": "Fiche d'une source : elle a un guide des programmes importé."
+  },
+  "searchLiveBadge": "Direct",
+  "@searchLiveBadge": {
+    "description": "Recherche : badge DIRECT d'un programme en cours (affiché en capitales)."
+  },
+  "programmeUntil": "jusqu'à {time}",
+  "@programmeUntil": {
+    "description": "Recherche mobile : fin du programme en cours (« jusqu'à 21:45 »).",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:45"
+      }
+    }
+  },
+  "searchProgrammeSemantics": "{title}, {channel}, {when}",
+  "@searchProgrammeSemantics": {
+    "description": "Recherche : libellé lu d'un programme trouvé.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Les Sommets du monde"
+      },
+      "channel": {
+        "type": "String",
+        "example": "Découverte HD"
+      },
+      "when": {
+        "type": "String",
+        "example": "Demain 14:05"
+      }
+    }
+  },
+  "gallerySectionEpg": "Guide des programmes",
+  "@gallerySectionEpg": {
+    "description": "Galerie : section de la grille du guide."
+  },
+  "gallerySampleProgramNext": "Le grand débat",
+  "@gallerySampleProgramNext": {
+    "description": "Galerie : deuxième programme fictif d'exemple."
+  },
+  "gallerySampleProgramDoc": "Les Sommets du monde",
+  "@gallerySampleProgramDoc": {
+    "description": "Galerie : programme documentaire fictif d'exemple."
+  },
+  "gallerySampleProgramDesc": "Au Népal, une équipe de guides prépare l'ascension la plus tardive de la saison.",
+  "@gallerySampleProgramDesc": {
+    "description": "Galerie : description fictive d'un programme."
+  },
+  "sourceStatusUpdatingGuide": "Mise à jour du guide…",
+  "@sourceStatusUpdatingGuide": {
+    "description": "Libellé de la barre de progression d'une source pendant l'import de son guide (PC-03)."
+  },
+  "addSourceGuideChooseFile": "Choisir un fichier…",
+  "@addSourceGuideChooseFile": {
+    "description": "Ajout et modification d'une source : choisir un guide XMLTV sur l'appareil (US04)."
+  },
+  "addSourceGuideRemoveFile": "Retirer",
+  "@addSourceGuideRemoveFile": {
+    "description": "Ajout et modification d'une source : ne plus utiliser le guide local choisi."
+  },
+  "addSourceGuideFileHint": "Ce guide ne se met pas à jour tout seul : choisissez de nouveau le fichier pour le rafraîchir.",
+  "@addSourceGuideFileHint": {
+    "description": "Ajout et modification d'une source : rappel sous le guide local."
+  },
+  "importGuideFile": "Lecture du guide des programmes…",
+  "@importGuideFile": {
+    "description": "Ajout d'une source : import du guide local choisi."
+  },
+  "sourceGuideLocal": "Guide : fichier local",
+  "@sourceGuideLocal": {
+    "description": "Fiche d'une source : son guide vient d'un fichier choisi sur l'appareil."
+  },
+  "sourceGuideUnreadable": "Guide illisible",
+  "@sourceGuideUnreadable": {
+    "description": "Fiche d'une source : badge quand le guide local choisi n'a pas pu être lu."
+  },
+  "settingsGuide": "Guide des programmes",
+  "@settingsGuide": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "settingsGuideOn": "Par défaut",
+  "@settingsGuideOn": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "settingsGuideOff": "Sources seules",
+  "@settingsGuideOff": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideTitle": "Guide par défaut",
+  "@defaultGuideTitle": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideText": "Un guide public, mis à jour chaque jour, pour les chaînes dont la source n'a pas de guide. Il vient d'epgshare01, un service tiers qui reçoit l'adresse IP de l'appareil à chaque mise à jour.",
+  "@defaultGuideText": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideToggleSubtitle": "Environ 200 Mo par jour, app ouverte",
+  "@defaultGuideToggleSubtitle": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideUrl": "Adresse du guide",
+  "@defaultGuideUrl": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideUrlHint": "Fichier XMLTV, .xml ou .xml.gz. Laissez vide pour reprendre l'adresse proposée.",
+  "@defaultGuideUrlHint": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideMobileData": "Autoriser les données mobiles",
+  "@defaultGuideMobileData": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideMobileDataSubtitle": "Sinon, la mise à jour attend le Wi-Fi",
+  "@defaultGuideMobileDataSubtitle": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideUpdateNow": "Mettre à jour maintenant",
+  "@defaultGuideUpdateNow": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideUpdating": "Mise à jour… {percent}",
+  "@defaultGuideUpdating": {
+    "description": "Guide par défaut (US04, ADR 0026)",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "42 %"
+      }
+    }
+  },
+  "defaultGuideUpdatingUnknown": "Mise à jour…",
+  "@defaultGuideUpdatingUnknown": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideWaitingWifi": "En attente du Wi-Fi",
+  "@defaultGuideWaitingWifi": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideFailed": "Dernière mise à jour en échec",
+  "@defaultGuideFailed": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideNever": "Pas encore mis à jour",
+  "@defaultGuideNever": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideProgrammes": "{count, plural, =0{aucun programme} =1{1 programme} other{{count} programmes}}",
+  "@defaultGuideProgrammes": {
+    "description": "Guide par défaut (US04, ADR 0026)",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "defaultGuideOfferTitle": "Ajouter le guide par défaut ?",
+  "@defaultGuideOfferTitle": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideOfferText": "Un guide public, mis à jour chaque jour, pour les chaînes dont la source n'a pas de guide : environ 200 Mo par jour, en Wi-Fi. Il vient d'epgshare01, un service tiers. Modifiable dans Réglages.",
+  "@defaultGuideOfferText": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideOfferAccept": "Activer",
+  "@defaultGuideOfferAccept": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "defaultGuideOfferLater": "Plus tard",
+  "@defaultGuideOfferLater": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "guideEnableDefault": "Activer le guide par défaut",
+  "@guideEnableDefault": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "sourceGuideDefault": "Guide : par défaut",
+  "@sourceGuideDefault": {
+    "description": "Guide par défaut (US04, ADR 0026)"
+  },
+  "actionClose": "Fermer",
+  "@actionClose": {
+    "description": "Ferme un dialogue (guide par défaut)"
+  },
+  "defaultGuideFailedDownload": "Échec : guide injoignable",
+  "@defaultGuideFailedDownload": {
+    "description": "Raison de l'échec du guide par défaut (ADR 0026)"
+  },
+  "defaultGuideFailedInvalid": "Échec : ce n'est pas un guide XMLTV",
+  "@defaultGuideFailedInvalid": {
+    "description": "Raison de l'échec du guide par défaut (ADR 0026)"
+  },
+  "defaultGuideFailedStorage": "Échec : enregistrement impossible",
+  "@defaultGuideFailedStorage": {
+    "description": "Raison de l'échec du guide par défaut (ADR 0026)"
   }
 }

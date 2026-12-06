@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_log.dart';
+import '../../epg/domain/epg_importer.dart';
+import '../../epg/presentation/epg_providers.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/source_naming.dart';
@@ -29,7 +31,7 @@ enum AddSourcePhase {
   analysing,
   inserting,
 
-  /// Téléchargement et lecture du guide Xtream.
+  /// Téléchargement et lecture du guide (Xtream, `url-tvg`, fichier local).
   guide,
   done,
 }
@@ -43,6 +45,7 @@ final class AddSourceRequest {
     this.url = '',
     this.file,
     this.epgUrl = '',
+    this.guideFile,
     this.userAgent = '',
     this.referer = '',
     this.server = '',
@@ -58,6 +61,9 @@ final class AddSourceRequest {
   final String url;
   final PickedPlaylistFile? file;
   final String epgUrl;
+
+  /// Guide XMLTV choisi sur l'appareil (US04), à la place de [epgUrl].
+  final PickedGuideFile? guideFile;
   final String userAgent;
   final String referer;
 
@@ -166,14 +172,15 @@ class AddSourceController extends Notifier<AddSourceState> {
               url: fromFile
                   ? localFileSourceUrl(request.file!.name)
                   : request.url.trim(),
-              epgUrl: _filled(request.epgUrl),
+              epgUrl: _guideUrl(request),
               userAgent: _filled(request.userAgent),
               referer: _filled(request.referer),
             ),
             bytes: bytes,
             untitledName: request.untitledName,
             onProgress: (progress) => _onImportProgress(progress, name),
-          );
+          )
+          .then((report) => _withGuideFile(report, request, name));
       if (!ref.mounted) return;
       state = AddSourceState(
         phase: AddSourcePhase.done,
@@ -224,14 +231,15 @@ class AddSourceController extends Notifier<AddSourceState> {
                 username: request.username.trim(),
                 password: request.password,
               ),
-              epgUrl: _filled(request.epgUrl),
+              epgUrl: _guideUrl(request),
               userAgent: _filled(request.userAgent),
               referer: _filled(request.referer),
             ),
             untitledName: request.untitledName,
             cancellation: cancellation,
             onProgress: (progress) => _onXtreamProgress(progress, name),
-          );
+          )
+          .then((report) => _withGuideFile(report, request, name));
       if (!ref.mounted) return;
       state = AddSourceState(
         phase: AddSourcePhase.done,
@@ -276,6 +284,40 @@ class AddSourceController extends Notifier<AddSourceState> {
       total: progress.total,
       sourceName: name,
     );
+  }
+
+  /// Importe le guide local de [request] (US04), une fois la source créée.
+  /// Un échec est noté dans le rapport, sans faire échouer l'ajout.
+  Future<ImportReport> _withGuideFile(
+    ImportReport report,
+    AddSourceRequest request,
+    String name,
+  ) async {
+    final file = request.guideFile;
+    if (file == null || !ref.mounted) return report;
+    void guideProgress(double? progress) {
+      if (!ref.mounted) return;
+      state = AddSourceState(
+        phase: AddSourcePhase.guide,
+        progress: progress ?? state.progress,
+        sourceName: name,
+      );
+    }
+
+    guideProgress(0);
+    try {
+      final programmes = await ref
+          .read(epgImporterProvider)
+          .importFileForSource(
+            sourceId: report.sourceId,
+            path: file.path,
+            onProgress: guideProgress,
+          );
+      return report.withGuide(GuideOutcome.imported(programmes));
+    } on EpgImportException catch (error) {
+      AppLog.warning('Guide local indisponible', error: error);
+      return report.withGuide(const GuideOutcome.failed());
+    }
   }
 
   /// Interrompt le téléchargement en cours.
@@ -337,10 +379,22 @@ class AddSourceController extends Notifier<AddSourceState> {
 
   void _onImportProgress(ImportProgress progress, String name) {
     if (!ref.mounted) return;
-    final (inserted, total) = switch (progress) {
-      ImportParsed(:final total) => (0, total),
-      ImportInserted(:final inserted, :final total) => (inserted, total),
-    };
+    final (int inserted, int total) progressOf;
+    switch (progress) {
+      case ImportParsed(:final total):
+        progressOf = (0, total);
+      case ImportInserted(:final inserted, :final total):
+        progressOf = (inserted, total);
+      case ImportGuide():
+        // Guide de la playlist (US04) : barre pleine, libellé du guide.
+        state = AddSourceState(
+          phase: AddSourcePhase.guide,
+          progress: 1,
+          sourceName: name,
+        );
+        return;
+    }
+    final (inserted, total) = progressOf;
     state = AddSourceState(
       phase: AddSourcePhase.inserting,
       progress: insertStart + (1 - insertStart) * inserted / total,
@@ -349,6 +403,13 @@ class AddSourceController extends Notifier<AddSourceState> {
       sourceName: name,
     );
   }
+}
+
+/// Guide enregistré sur la source : le nom du fichier local choisi, sinon
+/// l'URL saisie.
+String? _guideUrl(AddSourceRequest request) {
+  final file = request.guideFile;
+  return file != null ? localFileSourceUrl(file.name) : _filled(request.epgUrl);
 }
 
 String? _filled(String value) {

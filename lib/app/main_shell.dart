@@ -15,12 +15,13 @@ import 'router.dart';
 
 /// Sections de la navigation principale disponibles (US14).
 ///
-/// Seules les sections qui existent sont listées : Guide arrive avec US04,
-/// Films et Séries (Vidéothèque sur mobile) avec la v1.2. Rechercher (US16)
-/// et Réglages (US15) sont des boutons icône de la barre ([mainActions]).
+/// Seules les sections qui existent sont listées : Films et Séries
+/// (Vidéothèque sur mobile) arrivent avec la v1.2. Rechercher (US16) et
+/// Réglages (US15) sont des boutons icône de la barre ([mainActions]).
 enum MainSection {
   home(AppRoutes.home, VIcons.home),
-  live(AppRoutes.live, VIcons.live);
+  live(AppRoutes.live, VIcons.live),
+  guide(AppRoutes.guide, VIcons.guide);
 
   const MainSection(this.route, this.icon);
 
@@ -30,6 +31,7 @@ enum MainSection {
   String label(AppLocalizations l10n) => switch (this) {
     home => l10n.navHome,
     live => l10n.navLive,
+    guide => l10n.navGuide,
   };
 
   /// Section d'un chemin, `null` hors navigation principale.
@@ -144,7 +146,7 @@ class MainTopBar extends StatelessWidget {
   }
 }
 
-/// Cadre des écrans de la navigation principale (Accueil, Direct).
+/// Cadre des écrans de la navigation principale (Accueil, Direct, Guide).
 ///
 /// - Mobile : barre d'onglets flottante en bas ; la marge du bas transmise
 ///   aux écrans (`MediaQuery.padding`) inclut sa hauteur, pour que les

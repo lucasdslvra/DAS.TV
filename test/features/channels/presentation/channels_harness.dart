@@ -59,13 +59,15 @@ final class FakeChannels implements ChannelRepository {
   Stream<int> watchCount() => Stream.value(channels.length);
 }
 
-Channel testChannel(int position, String name, String? group) => Channel(
-  sourceId: 1,
-  streamUrl: 'http://stream.example.test/$position.ts',
-  name: name,
-  position: position,
-  group: group,
-);
+Channel testChannel(int position, String name, String? group, {int? guideId}) =>
+    Channel(
+      sourceId: 1,
+      streamUrl: 'http://stream.example.test/$position.ts',
+      name: name,
+      position: position,
+      group: group,
+      guideId: guideId,
+    );
 
 /// Playlist fictive des tests d'écran.
 final testPlaylist = [

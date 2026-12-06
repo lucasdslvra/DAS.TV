@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
+import '../tokens/verre_tokens.g.dart';
 import 'v_focusable.dart';
+import 'v_progress.dart';
 
 /// Carte vedette, équivalent mobile du hero (fiche Carte vedette) : carte
 /// arrondie de 176 px avec l'image, le badge, la légende et le titre.
@@ -23,6 +25,7 @@ class VFeatureCard extends StatelessWidget {
     this.caption,
     this.art,
     this.placeholder,
+    this.progress,
     this.semanticLabel,
   });
 
@@ -40,6 +43,9 @@ class VFeatureCard extends StatelessWidget {
 
   /// Affiché en haut à droite quand il n'y a pas d'image.
   final Widget? placeholder;
+
+  /// Avancement du programme en cours, sous le titre (US04).
+  final double? progress;
 
   /// Ce que fait la carte (« Regarder Canal Nord ») ; le titre par défaut.
   final String? semanticLabel;
@@ -83,6 +89,13 @@ class VFeatureCard extends StatelessWidget {
             color: primary,
           ),
         ),
+        if (progress != null) ...[
+          const SizedBox(height: VerreMetrics.featureBodyGap),
+          VProgress(
+            value: progress!,
+            tone: onMedia ? VProgressTone.media : VProgressTone.neutral,
+          ),
+        ],
       ],
     );
 
@@ -94,7 +107,14 @@ class VFeatureCard extends StatelessWidget {
         borderRadius: radius,
         child: Stack(
           children: [
-            Positioned.fill(child: art ?? ColoredBox(color: colors.surface1)),
+            // Fond sombre sous l'image : le texte `on-media` reste lisible tant
+            // qu'elle charge ou si elle échoue.
+            Positioned.fill(
+              child: ColoredBox(
+                color: onMedia ? VerreColors.dark.bg : colors.surface1,
+                child: art,
+              ),
+            ),
             if (onMedia)
               const Positioned.fill(
                 child: DecoratedBox(

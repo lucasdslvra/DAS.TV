@@ -18,6 +18,8 @@ import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../channels/presentation/channels_providers.dart';
 import '../../channels/presentation/favorite_button.dart';
+import '../../epg/presentation/epg_providers.dart';
+import '../../epg/presentation/programme_labels.dart';
 import '../domain/player_service.dart';
 import '../domain/screen_mode.dart';
 import 'live_player_controller.dart';
@@ -39,11 +41,22 @@ import 'track_labels.dart';
 ///
 /// Les commandes disparaissent après 4 s sans interaction pendant la
 /// lecture ; le zapping reste disponible.
+///
+/// Guide (US04) : titre du programme en cours, barre de temps de son début
+/// à sa fin, « Ensuite … » ; sans guide, le nom de la chaîne et le badge
+/// DIRECT seul.
 class LivePlayerScreen extends ConsumerStatefulWidget {
-  const LivePlayerScreen({super.key, required this.onClose});
+  const LivePlayerScreen({
+    super.key,
+    required this.onClose,
+    required this.onOpenGuide,
+  });
 
   /// Ferme la route ; l'écran Direct décide d'arrêter ou non la lecture.
   final VoidCallback onClose;
+
+  /// Bouton Guide (US04) : ferme le lecteur et ouvre l'écran Guide.
+  final VoidCallback onOpenGuide;
 
   @override
   ConsumerState<LivePlayerScreen> createState() => _LivePlayerScreenState();
@@ -195,6 +208,12 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
       return ColoredBox(color: verre.colors.bg);
     }
 
+    final schedule = ref.watch(channelScheduleProvider(channel.guideId));
+    final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
+    final current = schedule.current;
+    final next = schedule.next;
+    final liveBadge = VBadge(label: l10n.playerLive, tone: VBadgeTone.live);
+
     final playback = state.playback;
     final iconSize = desktop ? VIconButtonSize.regular : VIconButtonSize.small;
     final active = playback.isActive;
@@ -259,8 +278,11 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
 
     final controls = VPlayerControls(
       visible: _controlsVisible,
-      title: channel.name,
-      kicker: channel.group ?? l10n.channelsUngrouped,
+      title: current?.title ?? channel.name,
+      // Avec un programme : la chaîne et sa catégorie (PC-11, MO-11).
+      kicker: current == null
+          ? channel.group ?? l10n.channelsUngrouped
+          : [channel.name, if (desktop) ?current.category].join(' · '),
       logo: VChannelLogo(
         name: channel.name,
         image: logoImage(channel.logo),
@@ -297,6 +319,12 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
           size: iconSize,
           onPressed: _togglePanel,
         ),
+        VIconButton(
+          icon: VIcons.guide,
+          semanticLabel: l10n.navGuide,
+          size: iconSize,
+          onPressed: widget.onOpenGuide,
+        ),
         if (desktop)
           VIconButton(
             icon: VIcons.expand,
@@ -324,9 +352,17 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
           _showControls();
         },
       ),
-      status: Row(
-        children: [VBadge(label: l10n.playerLive, tone: VBadgeTone.live)],
-      ),
+      status: current == null
+          ? Row(children: [liveBadge])
+          : VLiveScrubber(
+              start: programmeTime(l10n, current.start),
+              end: programmeTime(l10n, current.end),
+              progress: current.progressAt(now),
+              trailing: liveBadge,
+            ),
+      caption: current == null || next == null
+          ? null
+          : l10n.programmeNext(programmeTime(l10n, next.start), next.title),
       previous: queue.canZap
           ? VZapTarget(
               label: desktop

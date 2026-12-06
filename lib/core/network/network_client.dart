@@ -117,7 +117,15 @@ class NetworkClient {
       headers,
       cancelToken,
     );
-    final body = response.data!;
+    return _bodyStream(url, response.data!, cancelToken, onReceiveProgress);
+  }
+
+  Stream<Uint8List> _bodyStream(
+    Uri url,
+    ResponseBody body,
+    CancelToken? cancelToken,
+    void Function(int received, int? total)? onReceiveProgress,
+  ) {
     final announced = int.tryParse(
       body.headers[Headers.contentLengthHeader]?.firstOrNull ?? '',
     );
@@ -140,6 +148,39 @@ class NetworkClient {
     );
   }
 
+  /// Comme [getStream], mais conditionnel : avec [etag] (`If-None-Match`),
+  /// rend `null` si le serveur répond 304 (contenu inchangé). Le flux rendu
+  /// porte l'`ETag` de la réponse. Seuls les [headers] passés sont envoyés,
+  /// sans le User-Agent ni le Referer des réglages (service tiers, guide par
+  /// défaut, ADR 0026).
+  Future<ConditionalStream?> getStreamIfChanged(
+    Uri url, {
+    String? etag,
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+    void Function(int received, int? total)? onReceiveProgress,
+  }) async {
+    final response = await _get<ResponseBody>(
+      url,
+      ResponseType.stream,
+      headers,
+      cancelToken,
+      useDefaultHeaders: false,
+      requestHeaders: {'If-None-Match': ?etag},
+      validateStatus: (status) =>
+          status != null && (status == 304 || status >= 200 && status < 300),
+    );
+    if (response.statusCode == 304) {
+      await response.data?.stream.drain<void>().catchError((Object _) {});
+      return null;
+    }
+    final body = response.data!;
+    return ConditionalStream(
+      _bodyStream(url, body, cancelToken, onReceiveProgress),
+      etag: body.headers['etag']?.firstOrNull,
+    );
+  }
+
   /// Ferme les connexions ouvertes ; le client n'est plus utilisable.
   void close() => _dio.close(force: true);
 
@@ -150,6 +191,8 @@ class NetworkClient {
     CancelToken? cancelToken, {
     bool useDefaultHeaders = true,
     ProgressCallback? onReceiveProgress,
+    Map<String, String>? requestHeaders,
+    ValidateStatus? validateStatus,
   }) async {
     try {
       return await _dio.getUri<T>(
@@ -158,6 +201,8 @@ class NetworkClient {
         onReceiveProgress: onReceiveProgress,
         options: Options(
           responseType: responseType,
+          headers: requestHeaders,
+          validateStatus: validateStatus,
           extra: {
             SourceHeadersInterceptor.extraKey: ?headers,
             if (!useDefaultHeaders)
@@ -177,4 +222,15 @@ class NetworkClient {
             : NetworkErrorKind.connection,
         origin: maskUrl(url),
       );
+}
+
+/// Corps d'une réponse conditionnelle ([NetworkClient.getStreamIfChanged]).
+final class ConditionalStream {
+  const ConditionalStream(this.stream, {this.etag});
+
+  final Stream<Uint8List> stream;
+
+  /// `ETag` de la réponse, à renvoyer à la requête suivante ; `null` si le
+  /// serveur n'en donne pas.
+  final String? etag;
 }

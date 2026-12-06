@@ -16,6 +16,7 @@ import '../widgets/v_channel_tile.dart';
 import '../widgets/v_chips.dart';
 import '../widgets/v_dialog.dart';
 import '../widgets/v_empty_state.dart';
+import '../widgets/v_epg_grid.dart';
 import '../widgets/v_feature_card.dart';
 import '../widgets/v_field.dart';
 import '../widgets/v_focusable.dart';
@@ -369,6 +370,17 @@ class GalleryChannelRowSamples extends StatelessWidget {
               logo: VChannelLogo(name: _sampleChannels[2]),
               highlight: const TextRange(start: 0, end: 5),
               trailing: l10n.gallerySampleSource,
+              subtitle: l10n.gallerySampleProgram,
+              onPressed: () {},
+            ),
+            // Programme en cours trouvé par la recherche (US04).
+            VChannelRow(
+              name: l10n.gallerySampleProgramDoc,
+              logo: VChannelLogo(name: _sampleChannels[2]),
+              highlight: const TextRange(start: 4, end: 7),
+              badge: VBadge(label: l10n.searchLiveBadge, tone: VBadgeTone.live),
+              subtitle: '${_sampleChannels[2]} · 20:50 – 21:45',
+              progress: 0.38,
               showSeparator: false,
               onPressed: () {},
             ),
@@ -547,8 +559,12 @@ class GalleryPlayerControlsSamples extends StatelessWidget {
                 color: verre.colors.surface2,
                 child: VPlayerControls(
                   visible: true,
-                  title: _sampleChannels[2],
-                  kicker: l10n.gallerySampleProgram,
+                  title: l10n.gallerySampleProgramDoc,
+                  kicker: _sampleChannels[2],
+                  caption: l10n.programmeNext(
+                    '21:45',
+                    l10n.gallerySampleProgramNext,
+                  ),
                   logo: VChannelLogo(
                     name: _sampleChannels[2],
                     size: VChannelLogoSize.small,
@@ -571,10 +587,15 @@ class GalleryPlayerControlsSamples extends StatelessWidget {
                     variant: VIconButtonVariant.primary,
                     onPressed: () {},
                   ),
-                  status: Row(
-                    children: [
-                      VBadge(label: l10n.playerLive, tone: VBadgeTone.live),
-                    ],
+                  // Programme en cours (US04) : barre de temps du direct.
+                  status: VLiveScrubber(
+                    start: '20:50',
+                    end: '21:45',
+                    progress: 0.38,
+                    trailing: VBadge(
+                      label: l10n.playerLive,
+                      tone: VBadgeTone.live,
+                    ),
                   ),
                   previous: VZapTarget(
                     label: l10n.playerPreviousChannel,
@@ -600,8 +621,9 @@ class GalleryPlayerControlsSamples extends StatelessWidget {
   }
 }
 
-/// Hero de l'accueil PC sans image (avant l'EPG, US04) : fond `surface-1`,
-/// couleurs du thème, logo à droite (fiche Hero, US14).
+/// Hero de l'accueil PC sans image : fond `surface-1`, couleurs du thème,
+/// logo à droite (fiche Hero, US14) ; programme en cours, avancement et
+/// temps restant (US04).
 class GalleryHeroSamples extends StatelessWidget {
   const GalleryHeroSamples({super.key});
 
@@ -611,9 +633,12 @@ class GalleryHeroSamples extends StatelessWidget {
     return VerreLayout(
       formFactor: FormFactor.desktop,
       child: VHero(
-        title: _sampleChannels[0],
+        title: l10n.gallerySampleProgramDoc,
         badge: VBadge(label: l10n.playerLiveBadge, tone: VBadgeTone.live),
-        eyebrow: l10n.gallerySampleGroup,
+        eyebrow: '${_sampleChannels[0]} · 20:50 – 21:45',
+        description: l10n.gallerySampleProgramDesc,
+        progress: 0.38,
+        progressLabel: l10n.programmeRemainingMinutes(34),
         placeholder: VChannelLogoArt(
           name: _sampleChannels[0],
           fontSize: VerreMetrics.channelTileArtFontSize,
@@ -621,6 +646,11 @@ class GalleryHeroSamples extends StatelessWidget {
         ),
         actions: [
           VButton(label: l10n.homeWatch, icon: VIcons.play, onPressed: () {}),
+          VButton(
+            label: l10n.navGuide,
+            variant: VButtonVariant.glass,
+            onPressed: () {},
+          ),
           VIconButton(
             icon: VIcons.heart,
             semanticLabel: l10n.actionAddFavorite,
@@ -645,8 +675,10 @@ class GalleryFeatureCardSamples extends StatelessWidget {
       builder: (context, constraints) => SizedBox(
         width: math.min(constraints.maxWidth, _phoneWidth - 2 * space.s5),
         child: VFeatureCard(
-          title: _sampleChannels[2],
-          caption: l10n.gallerySampleGroup,
+          title: l10n.gallerySampleProgramDoc,
+          caption:
+              '${_sampleChannels[2]} · ${l10n.programmeRemainingMinutes(34)}',
+          progress: 0.38,
           badge: VBadge(label: l10n.playerLiveBadge, tone: VBadgeTone.live),
           placeholder: VChannelLogoArt(
             name: _sampleChannels[2],
@@ -943,9 +975,24 @@ class GalleryRailSamples extends StatelessWidget {
           ? null
           : VerreMetrics.railGapTight,
       itemCount: names.length,
-      prototypeItem: const VChannelTile(name: 'A', onPressed: null),
+      prototypeItem: const VChannelTile(
+        name: 'A',
+        title: 'A',
+        progress: 0,
+        endTime: '00:00',
+        onPressed: null,
+      ),
       itemBuilder: (context, index) {
-        final tile = VChannelTile(name: names[index], onPressed: () {});
+        // Une tuile sur deux avec son programme en cours (US04).
+        final tile = index.isEven
+            ? VChannelTile(
+                name: names[index],
+                title: l10n.gallerySampleProgram,
+                progress: 0.7,
+                endTime: '21:10',
+                onPressed: () {},
+              )
+            : VChannelTile(name: names[index], onPressed: () {});
         return index == 1 ? VFocusPreview(child: tile) : tile;
       },
     );
@@ -1056,6 +1103,119 @@ class _GallerySettingsGroupSamplesState
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Grille du guide (US04, PC-06) : programmes passés, en cours, à venir,
+/// sélection, chaîne sans programme ; panneau du programme sélectionné.
+class GalleryEpgSamples extends StatefulWidget {
+  const GalleryEpgSamples({super.key});
+
+  @override
+  State<GalleryEpgSamples> createState() => _GalleryEpgSamplesState();
+}
+
+class _GalleryEpgSamplesState extends State<GalleryEpgSamples> {
+  static final _start = DateTime(2026, 11, 27, 18);
+  static final _end = DateTime(2026, 11, 28);
+  static final _now = DateTime(2026, 11, 27, 20, 20);
+
+  /// Programme sélectionné : (ligne, rang dans la ligne).
+  (int, int) _selected = (0, 2);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final space = context.verre.space;
+    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final titles = [
+      l10n.gallerySampleProgram,
+      l10n.gallerySampleProgramNext,
+      l10n.gallerySampleProgramDoc,
+    ];
+    String time(DateTime t) => DateFormat.Hm(l10n.localeName).format(t);
+
+    /// Programmes d'une ligne : durées en minutes depuis 18:00.
+    List<VEpgCell> cells(int row) {
+      final lengths = [
+        [60, 50, 55, 95, 100],
+        [90, 75, 75, 120],
+        [45, 45, 70, 80, 120],
+      ][row];
+      var start = _start;
+      return [
+        for (final (index, minutes) in lengths.indexed)
+          () {
+            final end = start.add(Duration(minutes: minutes));
+            final cell = VEpgCell(
+              start: start,
+              end: end,
+              title: titles[(row + index) % titles.length],
+              time: '${time(start)} – ${time(end)}',
+              compactTime: time(start),
+              state: !end.isAfter(_now)
+                  ? VEpgCellState.past
+                  : start.isAfter(_now)
+                  ? VEpgCellState.upcoming
+                  : VEpgCellState.now,
+              selected: _selected == (row, index),
+              onPressed: () => setState(() => _selected = (row, index)),
+            );
+            start = end;
+            return cell;
+          }(),
+      ];
+    }
+
+    final (row, index) = _selected;
+    final selected = cells(row)[index];
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: math.min(constraints.maxWidth, 900),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: mobile ? 300 : 360,
+              child: VEpgGrid(
+                start: _start,
+                end: _end,
+                now: _now,
+                initialTime: _now,
+                rowCount: _sampleChannels.length,
+                timeLabel: time,
+                channelBuilder: (context, row) => VEpgChannel(
+                  name: _sampleChannels[row],
+                  logo: VChannelLogo(
+                    name: _sampleChannels[row],
+                    size: VChannelLogoSize.extraSmall,
+                  ),
+                ),
+                rowBuilder: (context, row) => VEpgRow(
+                  cells: row < 3 ? cells(row) : const [],
+                  emptyLabel: l10n.guideNoInformation,
+                ),
+              ),
+            ),
+            if (!mobile) ...[
+              SizedBox(height: space.s4),
+              VEpgDetails(
+                logo: VChannelLogo(name: _sampleChannels[row]),
+                kicker: '${_sampleChannels[row]} · ${selected.time}',
+                title: selected.title,
+                description: l10n.gallerySampleProgramDesc,
+                action: VButton(
+                  label: l10n.guideWatch,
+                  icon: VIcons.play,
+                  size: VButtonSize.small,
+                  onPressed: () {},
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

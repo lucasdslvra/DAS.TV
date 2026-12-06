@@ -224,6 +224,73 @@ abstract final class VerreMetrics {
   static const double badgeLiveDotSize = 6;
   static const double badgeOutlineWidth = 1;
 
+  // ---- Guide (.v-epg, fiche EpgGrid)
+
+  /// Colonne des chaînes : 200 px (PC-06), 60 px sur mobile (MO-06, logos
+  /// seuls) ; 12 px entre le logo et le nom, nom de 15 px.
+  static const double epgChannelWidthDesktop = 200;
+  static const double epgChannelWidthMobile = 60;
+  static const double epgChannelGap = 12;
+  static const double epgChannelPaddingEnd = 12;
+  static const double epgChannelFontSize = 15;
+
+  /// Ligne des heures : 40 px (32 px sur mobile), texte de 13 px (12 px),
+  /// 10 px avant chaque heure.
+  static const double epgTimesHeightDesktop = 40;
+  static const double epgTimesHeightMobile = 32;
+  static const double epgTimesFontSizeDesktop = 13;
+  static const double epgTimesFontSizeMobile = 12;
+  static const double epgTimesPaddingStart = 10;
+
+  /// Lignes de 76 px (64 px sur mobile), 6 px de marge verticale, 4 px
+  /// entre les cellules.
+  static const double epgRowHeightDesktop = 76;
+  static const double epgRowHeightMobile = 64;
+  static const double epgRowPaddingY = 6;
+  static const double epgCellGap = 4;
+
+  /// Cellule : coins de 12 px, marge de 10 × 12 px (8 × 10 px sur mobile),
+  /// titre de 14/18 px, horaires de 12/16 px.
+  static const double epgCellRadius = 12;
+  static const EdgeInsets epgCellPaddingDesktop = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 10,
+  );
+  static const EdgeInsets epgCellPaddingMobile = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 8,
+  );
+  static const double epgCellTitleFontSize = 14;
+  static const double epgCellTitleLineHeight = 18 / 14;
+  static const double epgCellTimeFontSize = 12;
+  static const double epgCellTimeLineHeight = 16 / 12;
+  static const double epgCellTextGap = 2;
+
+  /// Cellule choisie : horaires en `inverse-text` à 70 %.
+  static const double epgSelectedTimeOpacity = 0.7;
+
+  /// Sous cette largeur, la cellule n'affiche que l'heure de début.
+  static const double epgCellCompactWidth = 120;
+
+  /// Fenêtre visible : 3 h (6 demi-heures) sur PC, 1 h 30 sur mobile.
+  static const Duration epgVisibleSpanDesktop = Duration(hours: 3);
+  static const Duration epgVisibleSpanMobile = Duration(minutes: 90);
+
+  /// Part de la fenêtre laissée avant l'heure courante (« Maintenant »).
+  static const double epgNowLead = 0.15;
+
+  /// Panneau du programme choisi (PC-06) : 18 × 22 px de marge, 20 px
+  /// entre le logo, les textes et le bouton.
+  static const EdgeInsets epgDetailsPadding = EdgeInsets.symmetric(
+    horizontal: 22,
+    vertical: 18,
+  );
+  static const double epgDetailsGap = 20;
+
+  /// Ligne « maintenant » de 2 px, pastille de 10 px.
+  static const double epgNowLineWidth = 2;
+  static const double epgNowDot = 10;
+
   // ---- Lecteur (.v-player, .v-transport, .v-zap, .v-scrubber)
 
   /// Voile du lecteur (`.v-player__shade`) : sombre en bas pour le
@@ -282,6 +349,12 @@ abstract final class VerreMetrics {
 
   /// -0.02em.
   static const double transportTitleLetterSpacingEm = -0.02;
+
+  /// `.v-scrubber` : 10 px entre les éléments, piste de 5 px sur
+  /// `rgba(255,255,255,0.22)`, remplissage blanc.
+  static const double scrubberGap = 10;
+  static const double scrubberTrackHeight = 5;
+  static const double scrubberTrackOpacity = 0.22;
 
   /// Textes secondaires sur l'image : `rgba(255,255,255,0.72)` et `0.66`.
   static const double onMediaSecondaryOpacity = 0.72;
@@ -348,6 +421,13 @@ abstract final class VerreMetrics {
   static const double heroEyebrowLetterSpacingEm = 0.04;
   static const double heroDescFontSize = 18;
   static const double heroDescLineHeight = 1.5;
+
+  /// `.v-hero__progress` : barre de 220 px, 14 px avant le temps restant
+  /// (14 px, `on-media` à 75 %).
+  static const double heroProgressWidth = 220;
+  static const double heroProgressGap = 14;
+  static const double heroProgressFontSize = 14;
+  static const double heroProgressOpacity = 0.75;
 
   /// `.v-hero__actions` : 12 px entre les boutons, 6 px de plus au-dessus.
   static const double heroActionsGap = 12;
@@ -432,6 +512,12 @@ abstract final class VerreMetrics {
   /// Largeur sur mobile (MO-04).
   static const double channelTileWidthMobile = 150;
   static const double channelTileGap = 10;
+
+  /// `.v-channel-tile__row` : barre et heure de fin (12 px), 8 px entre
+  /// elles, 6 px sous le titre.
+  static const double channelTileRowGap = 8;
+  static const double channelTileRowTop = 6;
+  static const double channelTileRowFontSize = 12;
   static const double channelTileTitleFontSize = 14;
   static const double channelTileTitleLineHeight = 18 / 14;
   static const FontWeight channelTileTitleWeight = FontWeight.w600;
@@ -522,6 +608,13 @@ abstract final class VerreMetrics {
 
   /// `.v-group__label` : 2 px entre le libellé et le `small` (13 px).
   static const double settingsLabelGap = 2;
+
+  /// « Ensuite sur … » (PC-05) : lignes `.v-group__row`, heure dans une
+  /// colonne de 56 px.
+  static const double upNextTimeWidth = 56;
+
+  /// Aperçu de Direct (PC-05) : textes du programme sur 620 px au plus.
+  static const double livePreviewTextMaxWidth = 620;
 
   /// `.v-group__value` : 15 px.
   static const double settingsValueFontSize = 15;
@@ -624,4 +717,15 @@ abstract final class VerreMetrics {
 
   /// Marge de sécurité haute et basse (les côtés utilisent `space-tv`).
   static const double tvSafeVertical = 54;
+
+  // Recherche (PC-13, MO-13, US04).
+
+  /// Écart entre les colonnes Programmes et Chaînes sur PC.
+  static const double searchColumnGap = 40;
+
+  /// Écart entre les sections empilées sur mobile.
+  static const double searchSectionGapMobile = 18;
+
+  /// Écart entre le champ et les chips sur mobile.
+  static const double searchChipsGapMobile = 14;
 }

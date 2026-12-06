@@ -5,9 +5,13 @@ import 'dart:isolate';
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/migrations.dart';
 import '../../../core/network/secret_masker.dart';
+import '../../../core/network/source_headers.dart';
 import '../../../core/utils/app_log.dart';
+import '../../../core/utils/epg_key.dart';
 import '../../../core/utils/name_normalizer.dart';
+import '../../epg/domain/epg_importer.dart';
 import '../domain/m3u_classifier.dart';
 import '../domain/playlist_entry.dart';
 import '../domain/playlist_importer.dart';
@@ -54,12 +58,16 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     DatabaseCompute? compute,
     this.vodGroupPrefixes = defaultVodGroupPrefixes,
     DateTime Function()? clock,
+    this.epg,
   }) : _compute = compute ?? _computeWithDatabase,
        _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DatabaseCompute _compute;
   final DateTime Function() _clock;
+
+  /// Guide des playlists M3U (US04) ; `null` : pas d'import de guide.
+  final EpgImporter? epg;
 
   /// Préfixes de groupe des films et séries (RG7).
   final List<String> vodGroupPrefixes;
@@ -70,16 +78,23 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     required Uint8List bytes,
     required String untitledName,
     ImportProgressListener? onProgress,
-  }) => run(
-    ImportJob(
-      draft: NewSourceRow.m3u(draft),
-      untitledName: untitledName,
-      vodGroupPrefixes: vodGroupPrefixes,
-      importedAt: _clock().toUtc(),
-    ),
-    bytes,
-    onProgress,
-  );
+  }) async {
+    final report = await run(
+      ImportJob(
+        draft: NewSourceRow.m3u(draft),
+        untitledName: untitledName,
+        vodGroupPrefixes: vodGroupPrefixes,
+        importedAt: _clock().toUtc(),
+      ),
+      bytes,
+      onProgress,
+    );
+    return _withGuide(
+      report,
+      SourceHeaders(userAgent: draft.userAgent, referer: draft.referer),
+      onProgress,
+    );
+  }
 
   @override
   Future<ImportReport> refreshSource({
@@ -88,16 +103,53 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     required String untitledName,
     String? url,
     ImportProgressListener? onProgress,
-  }) => run(
-    ImportJob(
-      refresh: RefreshTarget(sourceId, url: url),
-      untitledName: untitledName,
-      vodGroupPrefixes: vodGroupPrefixes,
-      importedAt: _clock().toUtc(),
-    ),
-    bytes,
-    onProgress,
-  );
+  }) async {
+    final report = await run(
+      ImportJob(
+        refresh: RefreshTarget(sourceId, url: url),
+        untitledName: untitledName,
+        vodGroupPrefixes: vodGroupPrefixes,
+        importedAt: _clock().toUtc(),
+      ),
+      bytes,
+      onProgress,
+    );
+    final source = await (_db.select(
+      _db.sources,
+    )..where((s) => s.id.equals(sourceId))).getSingleOrNull();
+    return _withGuide(
+      report,
+      SourceHeaders(userAgent: source?.userAgent, referer: source?.referer),
+      onProgress,
+    );
+  }
+
+  /// Importe le guide de [report] (URL http ou https retenue pour la
+  /// source) ; un échec est noté dans le rapport, sans faire échouer
+  /// l'import (US04, comme Xtream en US05).
+  Future<ImportReport> _withGuide(
+    ImportReport report,
+    SourceHeaders headers,
+    ImportProgressListener? onProgress,
+  ) async {
+    final epg = this.epg;
+    final url = guideUrl(report.epgUrl);
+    if (epg == null || url == null) return report;
+    onProgress?.call(const ImportGuide(null));
+    try {
+      final programmes = await epg.importForSource(
+        sourceId: report.sourceId,
+        url: url,
+        userAgent: headers.userAgent,
+        referer: headers.referer,
+        onProgress: (progress) => onProgress?.call(ImportGuide(progress)),
+      );
+      return report.withGuide(GuideOutcome.imported(programmes));
+    } on EpgImportException catch (error) {
+      AppLog.warning('Guide de la playlist indisponible', error: error);
+      return report.withGuide(const GuideOutcome.failed());
+    }
+  }
 
   /// Exécute [job] sur [bytes] (playlist M3U, ou liste JSON des chaînes
   /// Xtream), dans un isolate si le contenu est gros. Lève
@@ -402,6 +454,11 @@ Future<ImportOutcome> runImportJob(
         await db.batch((b) => b.insertAll(db.channels, batch));
         onProgress?.call(ImportInserted(end, total));
       }
+      // Guide déjà en base pour cette source : rapprochement RG3 des
+      // nouvelles chaînes (ADR 0025).
+      await db.customStatement(matchChannelsToGuideSql(forSource: true), [
+        sourceId,
+      ]);
       return (sourceId, epgUrl);
     });
     return ImportSucceeded(
@@ -523,6 +580,7 @@ ChannelsCompanion channelRow(int sourceId, int position, PlaylistEntry entry) =>
       streamUrl: entry.url,
       nom: entry.name,
       nomNormalise: normalizeName(entry.name),
+      cleEpg: Value(epgNameKey(entry.name)),
       position: position,
       tvgId: Value(entry.tvgId),
       logo: Value(entry.logo),
@@ -610,10 +668,20 @@ bool exceedsLines(Uint8List bytes, int limit) {
   return false;
 }
 
-/// Avancement sous forme transmissible par un `SendPort`.
+/// URL du guide d'une playlist si elle est en http ou https ; `null`
+/// sinon (absente, relative, autre schéma).
+Uri? guideUrl(String? value) {
+  final uri = value == null ? null : Uri.tryParse(value.trim());
+  if (uri == null || !uri.hasAuthority) return null;
+  return uri.isScheme('http') || uri.isScheme('https') ? uri : null;
+}
+
+/// Avancement sous forme transmissible par un `SendPort`. [ImportGuide] ne
+/// quitte jamais l'isolate principal.
 List<int> encodeProgress(ImportProgress progress) => switch (progress) {
   ImportParsed(:final total) => [0, total],
   ImportInserted(:final inserted, :final total) => [1, inserted, total],
+  ImportGuide() => const [2],
 };
 
 /// Inverse de [encodeProgress] ; `null` pour un message inconnu.

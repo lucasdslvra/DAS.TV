@@ -5,6 +5,8 @@ import 'package:dastv/features/channels/domain/favorites_repository.dart';
 import 'package:dastv/features/channels/domain/history_repository.dart';
 import 'package:dastv/features/channels/domain/stream_locator.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
+import 'package:dastv/features/epg/domain/default_guide.dart';
+import 'package:dastv/features/epg/presentation/epg_providers.dart';
 import 'package:dastv/features/player/data/engine_player_service.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
 import 'package:dastv/features/player/domain/screen_mode.dart';
@@ -16,6 +18,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:material_ui/material_ui.dart';
 
+import '../../epg/epg_fakes.dart';
+import '../../sources/presentation/sources_fakes.dart' show FakeEpgImporter;
 import '../data/player_fakes.dart';
 
 /// Historique en mémoire : chaque lecture notée. [lastWatched] est la
@@ -120,7 +124,16 @@ final class PlayerTestBed {
   final settings = FakeSettings();
   final screenMode = FakeScreenMode();
 
+  /// Guide des programmes, vide par défaut (US04).
+  final epg = FakeEpgRepository();
+
+  /// Heure figée : programmes en cours et progression stables, sans minuterie.
+  DateTime now = testNow;
+
   List<Override> get overrides => [
+    epgRepositoryProvider.overrideWithValue(epg),
+    clockProvider.overrideWithValue(() => now),
+    minuteProvider.overrideWith((ref) => Stream.value(now)),
     playerServiceProvider.overrideWithValue(service),
     playerVideoViewProvider.overrideWithValue(
       (context, service) => const SizedBox.expand(),
@@ -153,6 +166,7 @@ Channel testChannel(
   int sourceId = 1,
   String? userAgent,
   String? referer,
+  int? guideId,
 }) => Channel(
   sourceId: sourceId,
   streamUrl: 'http://stream.example.test/live/$position.ts',
@@ -161,6 +175,7 @@ Channel testChannel(
   group: group,
   userAgent: userAgent,
   referer: referer,
+  guideId: guideId,
 );
 
 /// Liste « Info » de quatre chaînes.
@@ -281,7 +296,24 @@ final class ScreenTestBed {
   final settings = FakeSettings();
   final screenMode = FakeScreenMode();
 
+  /// Guide des programmes, vide par défaut (US04).
+  final epg = FakeEpgRepository();
+
+  /// Guide par défaut, éteint et déjà proposé (ADR 0026).
+  final defaultGuide = FakeDefaultGuideStore(
+    const DefaultGuideStatus(offered: true),
+  );
+  final epgImporter = FakeEpgImporter();
+
+  /// Heure figée : programmes en cours et progression stables, sans minuterie.
+  DateTime now = testNow;
+
   List<Override> get overrides => [
+    epgRepositoryProvider.overrideWithValue(epg),
+    defaultGuideStoreProvider.overrideWithValue(defaultGuide),
+    epgImporterProvider.overrideWithValue(epgImporter),
+    clockProvider.overrideWithValue(() => now),
+    minuteProvider.overrideWith((ref) => Stream.value(now)),
     playerServiceProvider.overrideWithValue(service),
     playerVideoViewProvider.overrideWithValue(
       (context, service) => const SizedBox.expand(),

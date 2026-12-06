@@ -40,6 +40,7 @@ final class Channel {
     this.userAgent,
     this.referer,
     this.sourceName,
+    this.guideId,
   });
 
   final int sourceId;
@@ -68,6 +69,10 @@ final class Channel {
   /// Nom de la source, affiché quand plusieurs sources sont actives
   /// (recherche globale, US16) ; `null` s'il n'est pas connu.
   final String? sourceName;
+
+  /// Chaîne du guide rapprochée (RG3, US04) ; `null` : aucun programme.
+  /// Identifiant interne, recalculé à chaque import : jamais mémorisé.
+  final int? guideId;
 
   @override
   String toString() => 'Channel($sourceId, $name)';

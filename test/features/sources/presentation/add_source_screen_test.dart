@@ -4,6 +4,9 @@ import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_progress.dart';
 import 'package:dastv/core/design/widgets/v_toast.dart';
+import 'package:dastv/features/epg/domain/default_guide.dart';
+import 'package:dastv/features/epg/domain/epg_importer.dart';
+import 'package:dastv/features/epg/presentation/epg_providers.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/domain/playlist_loader.dart';
 import 'package:dastv/features/sources/presentation/add_source_screen.dart';
@@ -14,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/verre_harness.dart';
+import '../../epg/epg_fakes.dart';
 import 'sources_fakes.dart';
 
 const _url = 'http://playlist.example.test/user/pass/liste.m3u';
@@ -27,6 +31,9 @@ void main() {
   late int imported;
   late int closed;
   PickedPlaylistFile? picked;
+  late FakeEpgImporter epg;
+  PickedGuideFile? pickedGuideFile;
+  late FakeDefaultGuideStore guideStore;
 
   setUp(() {
     repository = FakeSourceRepository();
@@ -35,6 +42,10 @@ void main() {
     imported = 0;
     closed = 0;
     picked = null;
+    epg = FakeEpgImporter();
+    pickedGuideFile = null;
+    // Guide par défaut déjà proposé : aucune question après l'ajout.
+    guideStore = FakeDefaultGuideStore(const DefaultGuideStatus(offered: true));
   });
   tearDown(hideVToast);
 
@@ -57,6 +68,11 @@ void main() {
           playlistLoaderProvider.overrideWithValue(loader),
           playlistImporterProvider.overrideWithValue(importer),
           playlistFilePickerProvider.overrideWithValue(() async => picked),
+          epgImporterProvider.overrideWithValue(epg),
+          defaultGuideStoreProvider.overrideWithValue(guideStore),
+          guideFilePickerProvider.overrideWithValue(
+            () async => pickedGuideFile,
+          ),
         ],
         child: verreHarness(
           AddSourceScreen(
@@ -451,6 +467,7 @@ void main() {
         tester,
       ) async {
         await pumpScreen(tester, formFactor: formFactor, textScale: 2);
+        await tester.ensureVisible(find.text('Options avancées'));
         await tester.tap(find.text('Options avancées'));
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -460,5 +477,180 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('Guide depuis un fichier de l\'appareil (US04)', () {
+    Future<void> pickGuide(WidgetTester tester) async {
+      pickedGuideFile = pickedGuide;
+      await tester.ensureVisible(find.text('Choisir un fichier…'));
+      await tester.tap(find.text('Choisir un fichier…'));
+      await tester.pump();
+    }
+
+    testWidgets('choisir un fichier : son nom remplace le champ URL ; '
+        '« Retirer » le rend', (tester) async {
+      await pumpScreen(tester);
+      expect(field('Guide des programmes (facultatif)'), findsOneWidget);
+
+      // Sélecteur fermé : rien ne change.
+      await tester.tap(find.text('Choisir un fichier…'));
+      await tester.pump();
+      expect(find.text('guide-maison.xml'), findsNothing);
+
+      await pickGuide(tester);
+      expect(find.text('guide-maison.xml'), findsOneWidget);
+      expect(find.text('Changer de fichier'), findsOneWidget);
+      expect(
+        find.textContaining('Ce guide ne se met pas à jour tout seul'),
+        findsOneWidget,
+      );
+      expect(field('Guide des programmes (facultatif)'), findsNothing);
+
+      await tester.tap(find.text('Retirer'));
+      await tester.pump();
+      expect(find.text('guide-maison.xml'), findsNothing);
+      expect(field('Guide des programmes (facultatif)'), findsOneWidget);
+    });
+
+    testWidgets('ajout : chaînes, puis lecture du fichier, toast avec le '
+        'guide', (tester) async {
+      await pumpScreen(tester);
+      await pickGuide(tester);
+      await submitUrl(tester, _url);
+      loader.last!.completer.complete(Uint8List(0));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        importer.drafts.single.epgUrl,
+        'file:///guide-maison.xml',
+        reason: 'seul le nom du fichier est gardé',
+      );
+
+      importer.pending!.complete(
+        const ImportReport(sourceId: 7, channelCount: 3),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(epg.files.single, (7, pickedGuide.path));
+      expect(find.text('Lecture du guide des programmes…'), findsOneWidget);
+      expect(imported, 0);
+
+      epg.onProgress!(0.5);
+      await tester.pump();
+      // Barre propre à la lecture du fichier.
+      expect(
+        tester.widget<VProgress>(find.byType(VProgress)).value,
+        closeTo(0.5, 0.001),
+      );
+
+      epg.pending!.complete(120);
+      await tester.pump();
+      await tester.pump();
+      expect(imported, 1);
+      expect(find.textContaining('guide : 120 programmes'), findsOneWidget);
+      await tester.pump(vToastDuration);
+    });
+
+    testWidgets('fichier illisible : source ajoutée, « guide indisponible »', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await pickGuide(tester);
+      await submitUrl(tester, _url);
+      loader.last!.completer.complete(Uint8List(0));
+      await tester.pump();
+      await tester.pump();
+      importer.pending!.complete(
+        const ImportReport(sourceId: 7, channelCount: 3),
+      );
+      await tester.pump();
+      await tester.pump();
+      epg.pending!.completeError(
+        const EpgImportException(EpgImportFailure.unreadable),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(imported, 1);
+      expect(find.textContaining('guide indisponible'), findsOneWidget);
+      await tester.pump(vToastDuration);
+    });
+
+    for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
+      testWidgets('fichier choisi, texte à 200 % sans débordement '
+          '(${formFactor.name})', (tester) async {
+        await pumpScreen(tester, formFactor: formFactor, textScale: 2);
+        await pickGuide(tester);
+        expect(find.text('guide-maison.xml'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('Guide par défaut proposé après l\'ajout (ADR 0026)', () {
+    Future<void> addSource(WidgetTester tester) async {
+      await submitUrl(tester, _url);
+      loader.last!.completer.complete(Uint8List(0));
+      await tester.pump();
+      await tester.pump();
+      importer.pending!.complete(
+        const ImportReport(sourceId: 1, channelCount: 3),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('pas encore proposé : la question vient avant la liste ; '
+        '« Activer » lance la première mise à jour', (tester) async {
+      guideStore = FakeDefaultGuideStore();
+      await pumpScreen(tester);
+      await addSource(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ajouter le guide par défaut ?'), findsOneWidget);
+      expect(find.textContaining('epgshare01'), findsOneWidget);
+      expect(imported, 0);
+
+      await tester.tap(find.text('Activer'));
+      await tester.pumpAndSettle();
+      expect(imported, 1);
+      expect(guideStore.status.enabled, isTrue);
+      expect(guideStore.status.offered, isTrue);
+      expect(epg.defaults, hasLength(1));
+      await tester.pump(vToastDuration);
+    });
+
+    testWidgets('« Plus tard » : rien téléchargé, plus proposé', (
+      tester,
+    ) async {
+      guideStore = FakeDefaultGuideStore();
+      await pumpScreen(tester);
+      await addSource(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plus tard'));
+      await tester.pumpAndSettle();
+      expect(imported, 1);
+      expect(guideStore.status.enabled, isFalse);
+      expect(guideStore.status.offered, isTrue);
+      expect(epg.defaults, isEmpty);
+      await tester.pump(vToastDuration);
+    });
+
+    testWidgets('déjà actif : pas de question, guide relu pour la nouvelle '
+        'source', (tester) async {
+      guideStore = FakeDefaultGuideStore(
+        DefaultGuideStatus(
+          enabled: true,
+          offered: true,
+          etag: '"v1"',
+          updatedAt: DateTime.now().toUtc(),
+        ),
+      );
+      await pumpScreen(tester);
+      await addSource(tester);
+      expect(imported, 1);
+      expect(find.text('Ajouter le guide par défaut ?'), findsNothing);
+      await tester.pump();
+      expect(epg.defaults.single.$2, isNull, reason: 'relu même inchangé');
+      await tester.pump(vToastDuration);
+    });
   });
 }

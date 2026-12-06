@@ -5,12 +5,14 @@ import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_channel_logo.dart';
 import 'v_focusable.dart';
+import 'v_progress.dart';
 
 /// Tuile de chaîne favorite (fiche Tuile de chaîne) : logo dans une surface
 /// 16:9, puis une ligne de titre.
 ///
-/// Sans EPG (avant US04), seule la ligne du nom reste : ni programme, ni
-/// barre de progression, ni heure de fin.
+/// Avec le guide (US04) : titre du programme en cours, puis sa progression
+/// et son heure de fin. Sans guide, seule la ligne du nom reste : ni barre
+/// ni heure de fin, sans erreur.
 ///
 /// Largeur 210 px sur PC et TV, 150 px sur mobile (MO-04). Au focus, la
 /// tuile grandit (`focus-scale`) et la surface se soulève (`shadow-focus`).
@@ -20,6 +22,8 @@ class VChannelTile extends StatelessWidget {
     required this.name,
     required this.onPressed,
     this.title,
+    this.progress,
+    this.endTime,
     this.logo,
   });
 
@@ -29,6 +33,12 @@ class VChannelTile extends StatelessWidget {
 
   /// Ligne sous la surface ; le nom de la chaîne par défaut.
   final String? title;
+
+  /// Avancement du programme en cours, de 0 à 1 ; `null` sans guide.
+  final double? progress;
+
+  /// Heure de fin du programme en cours, à droite de la barre.
+  final String? endTime;
 
   /// Logo (`tvg-logo`), chargé à l'affichage.
   final ImageProvider? logo;
@@ -98,6 +108,26 @@ class VChannelTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (progress != null) ...[
+              const SizedBox(height: VerreMetrics.channelTileRowTop),
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    Expanded(child: VProgress(value: progress!)),
+                    if (endTime != null) ...[
+                      const SizedBox(width: VerreMetrics.channelTileRowGap),
+                      Text(
+                        endTime!,
+                        style: verre.text.caption.tabular.copyWith(
+                          fontSize: VerreMetrics.channelTileRowFontSize,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

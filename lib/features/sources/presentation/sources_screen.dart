@@ -302,18 +302,32 @@ class _SourceRow extends StatelessWidget {
       // Compte Xtream (US05) : connexions max, expiration lointaine.
       if (!(mobile && failure != null))
         ...xtreamAccountMeta(l10n, source, now, locale),
+      // Guide de la source (US04, PC-03) : fichier de l'appareil ou
+      // fournisseur ; le guide public est en attente (T08).
+      if (!mobile && source.localGuideName != null)
+        l10n.sourceGuideLocal
+      else if (!mobile && source.hasGuide)
+        l10n.sourceGuideProvider
+      else if (!mobile && source.usesDefaultGuide)
+        l10n.sourceGuideDefault,
       if (!source.active)
         l10n.sourceStatusDisabled
       else if (!mobile && failure == null && !refreshing)
         sourceUpdatedLabel(l10n, source, now),
     ];
 
-    // Un seul badge : erreur, puis compte Xtream (expiration proche,
-    // expiré, suspendu), puis « À jour » (décision US05).
+    // Un seul badge : erreur, puis guide local illisible (US04), puis
+    // compte Xtream (expiration proche, expiré, suspendu), puis « À jour »
+    // (décision US05).
     final Widget? status;
     if (failure != null) {
       status = VBadge(
         label: sourceErrorLabel(l10n, failure),
+        tone: VBadgeTone.danger,
+      );
+    } else if (activity is SourceGuideFailed) {
+      status = VBadge(
+        label: l10n.sourceGuideUnreadable,
         tone: VBadgeTone.danger,
       );
     } else if (account != null) {
@@ -367,7 +381,9 @@ class _SourceRow extends StatelessWidget {
       onMore: onMore,
       moreLabel: l10n.sourceOptionsLabel(source.name),
       progress: progress,
-      progressLabel: l10n.sourceStatusUpdating,
+      progressLabel: activity is SourceRefreshing && activity.guide
+          ? l10n.sourceStatusUpdatingGuide
+          : l10n.sourceStatusUpdating,
       progressValueLabel: progress == null
           ? null
           : NumberFormat.percentPattern(locale).format(progress),

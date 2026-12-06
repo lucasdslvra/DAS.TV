@@ -1389,4 +1389,247 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get playerFailureCredentialsMissing =>
       'Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau dans Réglages › Sources.';
+
+  @override
+  String programmeMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String programmeHours(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String programmeRemainingMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min restantes',
+      one: '1 min restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programmeRemainingHours(int hours, String minutes) {
+    return '$hours h $minutes restantes';
+  }
+
+  @override
+  String programmeNextOn(String channel) {
+    return 'Ensuite sur $channel';
+  }
+
+  @override
+  String programmeNext(String time, String title) {
+    return 'Ensuite $time · $title';
+  }
+
+  @override
+  String get guideTitle => 'Guide des programmes';
+
+  @override
+  String get guideNow => 'Maintenant';
+
+  @override
+  String get guideYesterday => 'Hier';
+
+  @override
+  String get guideToday => 'Aujourd\'hui';
+
+  @override
+  String get guideTomorrow => 'Demain';
+
+  @override
+  String get guideDay => 'Jour';
+
+  @override
+  String get guideNoInformation => 'Aucune information de programme';
+
+  @override
+  String get guideNoInformationShort => 'Aucune information';
+
+  @override
+  String get guideWatch => 'Regarder';
+
+  @override
+  String get guideEmptyTitle => 'Aucun guide des programmes';
+
+  @override
+  String get guideEmptyText =>
+      'Vos sources ne fournissent pas encore de guide. Ajoutez l\'adresse d\'un guide XMLTV dans Réglages › Sources.';
+
+  @override
+  String get guideManageSources => 'Gérer les sources';
+
+  @override
+  String guideCellSemantics(String title, String channel, String range) {
+    return '$title, $channel, $range';
+  }
+
+  @override
+  String get searchProgrammesSection => 'Programmes';
+
+  @override
+  String get searchFilterAll => 'Tout';
+
+  @override
+  String get searchFilterChannels => 'Chaînes';
+
+  @override
+  String get searchFilterProgrammes => 'Programmes';
+
+  @override
+  String get sourceGuideProvider => 'Guide : fournisseur';
+
+  @override
+  String get searchLiveBadge => 'Direct';
+
+  @override
+  String programmeUntil(String time) {
+    return 'jusqu\'à $time';
+  }
+
+  @override
+  String searchProgrammeSemantics(String title, String channel, String when) {
+    return '$title, $channel, $when';
+  }
+
+  @override
+  String get gallerySectionEpg => 'Guide des programmes';
+
+  @override
+  String get gallerySampleProgramNext => 'Le grand débat';
+
+  @override
+  String get gallerySampleProgramDoc => 'Les Sommets du monde';
+
+  @override
+  String get gallerySampleProgramDesc =>
+      'Au Népal, une équipe de guides prépare l\'ascension la plus tardive de la saison.';
+
+  @override
+  String get sourceStatusUpdatingGuide => 'Mise à jour du guide…';
+
+  @override
+  String get addSourceGuideChooseFile => 'Choisir un fichier…';
+
+  @override
+  String get addSourceGuideRemoveFile => 'Retirer';
+
+  @override
+  String get addSourceGuideFileHint =>
+      'Ce guide ne se met pas à jour tout seul : choisissez de nouveau le fichier pour le rafraîchir.';
+
+  @override
+  String get importGuideFile => 'Lecture du guide des programmes…';
+
+  @override
+  String get sourceGuideLocal => 'Guide : fichier local';
+
+  @override
+  String get sourceGuideUnreadable => 'Guide illisible';
+
+  @override
+  String get settingsGuide => 'Guide des programmes';
+
+  @override
+  String get settingsGuideOn => 'Par défaut';
+
+  @override
+  String get settingsGuideOff => 'Sources seules';
+
+  @override
+  String get defaultGuideTitle => 'Guide par défaut';
+
+  @override
+  String get defaultGuideText =>
+      'Un guide public, mis à jour chaque jour, pour les chaînes dont la source n\'a pas de guide. Il vient d\'epgshare01, un service tiers qui reçoit l\'adresse IP de l\'appareil à chaque mise à jour.';
+
+  @override
+  String get defaultGuideToggleSubtitle =>
+      'Environ 200 Mo par jour, app ouverte';
+
+  @override
+  String get defaultGuideUrl => 'Adresse du guide';
+
+  @override
+  String get defaultGuideUrlHint =>
+      'Fichier XMLTV, .xml ou .xml.gz. Laissez vide pour reprendre l\'adresse proposée.';
+
+  @override
+  String get defaultGuideMobileData => 'Autoriser les données mobiles';
+
+  @override
+  String get defaultGuideMobileDataSubtitle =>
+      'Sinon, la mise à jour attend le Wi-Fi';
+
+  @override
+  String get defaultGuideUpdateNow => 'Mettre à jour maintenant';
+
+  @override
+  String defaultGuideUpdating(String percent) {
+    return 'Mise à jour… $percent';
+  }
+
+  @override
+  String get defaultGuideUpdatingUnknown => 'Mise à jour…';
+
+  @override
+  String get defaultGuideWaitingWifi => 'En attente du Wi-Fi';
+
+  @override
+  String get defaultGuideFailed => 'Dernière mise à jour en échec';
+
+  @override
+  String get defaultGuideNever => 'Pas encore mis à jour';
+
+  @override
+  String defaultGuideProgrammes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString programmes',
+      one: '1 programme',
+      zero: 'aucun programme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get defaultGuideOfferTitle => 'Ajouter le guide par défaut ?';
+
+  @override
+  String get defaultGuideOfferText =>
+      'Un guide public, mis à jour chaque jour, pour les chaînes dont la source n\'a pas de guide : environ 200 Mo par jour, en Wi-Fi. Il vient d\'epgshare01, un service tiers. Modifiable dans Réglages.';
+
+  @override
+  String get defaultGuideOfferAccept => 'Activer';
+
+  @override
+  String get defaultGuideOfferLater => 'Plus tard';
+
+  @override
+  String get guideEnableDefault => 'Activer le guide par défaut';
+
+  @override
+  String get sourceGuideDefault => 'Guide : par défaut';
+
+  @override
+  String get actionClose => 'Fermer';
+
+  @override
+  String get defaultGuideFailedDownload => 'Échec : guide injoignable';
+
+  @override
+  String get defaultGuideFailedInvalid =>
+      'Échec : ce n\'est pas un guide XMLTV';
+
+  @override
+  String get defaultGuideFailedStorage => 'Échec : enregistrement impossible';
 }

@@ -5,6 +5,8 @@ import 'package:dastv/core/design/widgets/v_dialog.dart';
 import 'package:dastv/core/design/widgets/v_progress.dart';
 import 'package:dastv/core/design/widgets/v_source_card.dart';
 import 'package:dastv/core/design/widgets/v_toggle.dart';
+import 'package:dastv/features/epg/domain/epg_importer.dart';
+import 'package:dastv/features/epg/presentation/epg_providers.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/domain/source_naming.dart';
 import 'package:dastv/features/sources/presentation/source_refresh_controller.dart';
@@ -26,6 +28,7 @@ final class _Harness {
   late FakeSourceRepository repository;
   final loader = FakeLoader();
   final importer = FakeImporter();
+  final epg = FakeEpgImporter();
   final edited = <int>[];
   var addRequests = 0;
   var closeRequests = 0;
@@ -48,6 +51,7 @@ final class _Harness {
           playlistLoaderProvider.overrideWithValue(loader),
           playlistImporterProvider.overrideWithValue(importer),
           playlistFilePickerProvider.overrideWithValue(() async => null),
+          epgImporterProvider.overrideWithValue(epg),
         ],
         child: verreHarness(
           SourcesScreen(
@@ -198,6 +202,37 @@ void main() {
         findsOneWidget,
       );
       expect(_inRow('Maison', find.text('À JOUR')), findsOneWidget);
+      await _dismissToast(tester);
+    });
+
+    testWidgets('guide de la playlist : « Mise à jour du guide… » et sa '
+        'progression (US04, PC-03)', (tester) async {
+      await h.pump(tester);
+      await tester.tap(find.bySemanticsLabel('Rafraîchir Maison'));
+      await tester.pump();
+      h.loader.last!.completer.complete(utf8.encode('#EXTM3U\n'));
+      await tester.pump();
+      h.importer.onProgress!(const ImportInserted(10, 10));
+      await tester.pump();
+      expect(_inRow('Maison', find.text('Mise à jour…')), findsOneWidget);
+
+      h.importer.onProgress!(const ImportGuide(0.72));
+      await tester.pump();
+      expect(
+        _inRow('Maison', find.text('Mise à jour du guide…')),
+        findsOneWidget,
+      );
+      expect(_inRow('Maison', find.textContaining('72')), findsOneWidget);
+
+      // Taille du guide inconnue : la barre garde sa valeur.
+      h.importer.onProgress!(const ImportGuide(null));
+      await tester.pump();
+      expect(_inRow('Maison', find.textContaining('72')), findsOneWidget);
+
+      h.importer.pending!.complete(
+        const ImportReport(sourceId: 1, channelCount: 10),
+      );
+      await tester.pump();
       await _dismissToast(tester);
     });
 
@@ -369,6 +404,110 @@ void main() {
       await h.pump(tester);
       await tester.tap(find.text('Ajouter une source'));
       expect(h.addRequests, 1);
+    });
+
+    testWidgets('PC : « Guide : fournisseur » pour une source qui a un '
+        'guide (US04, PC-03)', (tester) async {
+      h.repository.put(
+        fakeSource(
+          1,
+          'Maison',
+          channelCount: 24,
+          hasGuide: true,
+          updatedAt: _now.subtract(const Duration(hours: 3)),
+        ),
+      );
+      await h.pump(tester);
+      expect(
+        _inRow('Maison', find.text('Guide : fournisseur')),
+        findsOneWidget,
+      );
+      expect(find.text('Guide : fournisseur'), findsOneWidget);
+
+      // Mobile : fiche compacte, sans la ligne du guide (MO-03).
+      await h.pump(tester, formFactor: FormFactor.mobile);
+      expect(find.text('Guide : fournisseur'), findsNothing);
+    });
+
+    testWidgets('PC : « Guide : fichier local » pour un guide choisi sur '
+        'l\'appareil (US04)', (tester) async {
+      h.repository.put(
+        fakeSource(
+          1,
+          'Maison',
+          channelCount: 24,
+          hasGuide: true,
+          epgUrl: localFileSourceUrl('guide-maison.xml'),
+          updatedAt: _now.subtract(const Duration(hours: 3)),
+        ),
+      );
+      await h.pump(tester);
+      expect(
+        _inRow('Maison', find.text('Guide : fichier local')),
+        findsOneWidget,
+      );
+      expect(find.text('Guide : fournisseur'), findsNothing);
+      await h.pump(tester, formFactor: FormFactor.mobile);
+      expect(find.text('Guide : fichier local'), findsNothing);
+    });
+
+    testWidgets('PC : « Guide : par défaut » pour une source sans guide '
+        'propre dont des chaînes suivent le guide par défaut (ADR 0026)', (
+      tester,
+    ) async {
+      h.repository.put(
+        fakeSource(
+          1,
+          'Maison',
+          channelCount: 24,
+          usesDefaultGuide: true,
+          updatedAt: _now.subtract(const Duration(hours: 3)),
+        ),
+      );
+      await h.pump(tester);
+      expect(_inRow('Maison', find.text('Guide : par défaut')), findsOneWidget);
+      // Guide propre : il passe d'abord.
+      h.repository.put(
+        fakeSource(
+          1,
+          'Maison',
+          channelCount: 24,
+          hasGuide: true,
+          usesDefaultGuide: true,
+          updatedAt: _now.subtract(const Duration(hours: 3)),
+        ),
+      );
+      await h.pump(tester);
+      expect(find.text('Guide : par défaut'), findsNothing);
+      expect(find.text('Guide : fournisseur'), findsOneWidget);
+    });
+
+    testWidgets('guide local : « Mise à jour du guide… » pendant la lecture, '
+        'badge « Guide illisible » en cas d\'échec (US04)', (tester) async {
+      await h.pump(tester);
+      final source = h.repository.sources.first;
+      final outcome = h
+          .container(tester)
+          .read(sourceRefreshControllerProvider.notifier)
+          .importGuideFile(source, pickedGuide);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        _inRow(source.name, find.text('Mise à jour du guide…')),
+        findsOneWidget,
+      );
+      h.epg.pending!.completeError(
+        const EpgImportException(EpgImportFailure.unreadable),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        h.container(tester).read(sourceRefreshControllerProvider)[source.id],
+        isA<SourceGuideFailed>(),
+      );
+      expect((await outcome)?.failed, isTrue);
+      expect(_inRow(source.name, find.text('GUIDE ILLISIBLE')), findsOneWidget);
+      expect(_inRow(source.name, find.text('À JOUR')), findsNothing);
     });
 
     testWidgets('bouton rond « Retour » vers les Réglages (US15)', (

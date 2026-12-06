@@ -24,6 +24,7 @@ final class HomeScreenHarness {
   final bed = ScreenTestBed();
   int favoritesRequests = 0;
   int channelsRequests = 0;
+  int guideRequests = 0;
 
   /// Ouvertures du lecteur plein écran ; le compléter le ferme.
   final List<Completer<void>> playerRoutes = [];
@@ -61,6 +62,7 @@ final class HomeScreenHarness {
             },
             onShowFavorites: () => favoritesRequests++,
             onShowChannels: () => channelsRequests++,
+            onOpenGuide: () => guideRequests++,
           ),
           formFactor: formFactor,
           textScale: textScale,

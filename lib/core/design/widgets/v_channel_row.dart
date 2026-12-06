@@ -22,11 +22,13 @@ class VChannelRow extends StatelessWidget {
     this.subtitle,
     this.endTime,
     this.trailing,
+    this.badge,
     this.highlight,
     this.progress,
     this.playing = false,
     this.card = false,
     this.showSeparator = true,
+    this.semanticLabel,
   });
 
   final String name;
@@ -56,6 +58,10 @@ class VChannelRow extends StatelessWidget {
   /// de la chaîne dans la recherche (US16).
   final String? trailing;
 
+  /// Badge à droite du nom, à la place de [endTime] et [trailing] : DIRECT
+  /// d'un programme en cours dans la recherche (US04).
+  final Widget? badge;
+
   /// Partie du nom trouvée par la recherche, en `accent` (`<mark>` des
   /// maquettes Recherche) ; ignorée si elle sort du nom.
   final TextRange? highlight;
@@ -72,6 +78,9 @@ class VChannelRow extends StatelessWidget {
 
   /// Filet `separator` sous la ligne ; faux pour la dernière.
   final bool showSeparator;
+
+  /// Libellé lu par les lecteurs d'écran ; [name] par défaut.
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +112,10 @@ class VChannelRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (endTime != null) ...[
+              if (badge != null) ...[
+                SizedBox(width: verre.space.s2),
+                badge!,
+              ] else if (endTime != null) ...[
                 SizedBox(width: verre.space.s2),
                 Text(
                   endTime!,
@@ -184,7 +196,7 @@ class VChannelRow extends StatelessWidget {
               logo,
               const SizedBox(width: VerreMetrics.channelRowGap),
               Expanded(
-                child: trailing == null || endTime != null
+                child: trailing == null || endTime != null || badge != null
                     ? body(double.infinity)
                     : LayoutBuilder(
                         builder: (context, constraints) => body(
@@ -208,7 +220,7 @@ class VChannelRow extends StatelessWidget {
       // (`.v-channel-row--card.is-focused`).
       focusScale: 1,
       showShadow: card,
-      semanticLabel: name,
+      semanticLabel: semanticLabel ?? name,
       builder: (context, state) => content(state),
     );
   }

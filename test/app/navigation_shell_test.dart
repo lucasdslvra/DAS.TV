@@ -69,14 +69,14 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('PC : la pilule n\'affiche qu\'Accueil et Direct', (
+    testWidgets('PC : la pilule affiche Accueil, Direct et Guide (US04)', (
       tester,
     ) async {
       await pumpApp(tester, size: desktop);
       final pill = tester.widget<VNavPill>(find.byType(VNavPill));
-      expect(pill.items, ['Accueil', 'Direct']);
+      expect(pill.items, ['Accueil', 'Direct', 'Guide']);
       expect(pill.selectedIndex, 0);
-      for (final hidden in ['Guide', 'Films', 'Séries', 'Vidéothèque']) {
+      for (final hidden in ['Films', 'Séries', 'Vidéothèque']) {
         expect(find.text(hidden), findsNothing);
       }
       expect(find.byType(VTabBar), findsNothing);
@@ -111,14 +111,18 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('mobile : la barre d\'onglets n\'affiche qu\'Accueil et '
-        'Direct', (tester) async {
+    testWidgets('mobile : la barre d\'onglets affiche Accueil, Direct et '
+        'Guide (US04)', (tester) async {
       await pumpApp(tester, size: phone);
       final bar = tester.widget<VTabBar>(find.byType(VTabBar));
-      expect(bar.items.map((item) => item.label), ['Accueil', 'Direct']);
+      expect(bar.items.map((item) => item.label), [
+        'Accueil',
+        'Direct',
+        'Guide',
+      ]);
       expect(bar.selectedIndex, 0);
       expect(find.byType(VNavPill), findsNothing);
-      for (final hidden in ['Guide', 'Vidéothèque']) {
+      for (final hidden in ['Vidéothèque']) {
         expect(find.text(hidden), findsNothing);
       }
       expect(find.bySemanticsLabel('Rechercher'), findsOneWidget);

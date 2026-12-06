@@ -8,6 +8,7 @@ import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
 import 'package:dastv/features/sources/data/drift_xtream_importer.dart';
 import 'package:dastv/features/sources/data/xtream_api.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
+import 'package:dastv/features/sources/domain/source_naming.dart';
 import 'package:dastv/features/sources/domain/xtream_importer.dart';
 import 'package:dastv/features/sources/domain/xtream_server.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -221,6 +222,24 @@ void main() {
     expect(report.guide?.programmeCount, 6);
     expect(server.calls.last, 'guide-perso.xml');
     expect((await db.select(db.sources).getSingle()).epgUrl, custom);
+  });
+
+  test('guide local (US04) : ni xmltv.php ni le fichier ne sont lus, à '
+      'l\'ajout comme au rafraîchissement', () async {
+    final report = await add(
+      source: draft(epgUrl: localFileSourceUrl('guide-maison.xml')),
+    );
+    expect(report.guide, isNull);
+    final refreshed = await importer().refreshSource(
+      sourceId: report.sourceId,
+      untitledName: 'Chaîne {n}',
+    );
+    expect(refreshed.guide, isNull);
+    expect(server.calls, isNot(contains('xmltv.php')));
+    expect(
+      (await db.select(db.sources).getSingle()).epgUrl,
+      'file:///guide-maison.xml',
+    );
   });
 
   group('Rafraîchissement', () {

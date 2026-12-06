@@ -17,6 +17,8 @@ final class Source {
     required this.url,
     required this.active,
     required this.channelCount,
+    this.hasGuide = false,
+    this.usesDefaultGuide = false,
     this.epgUrl,
     this.userAgent,
     this.referer,
@@ -41,6 +43,15 @@ final class Source {
   /// Chaînes live importées.
   final int channelCount;
 
+  /// Un guide des programmes a été importé pour la source (US04) :
+  /// « Guide : fournisseur » sur sa fiche.
+  final bool hasGuide;
+
+  /// Des chaînes de la source prennent leur programme dans le guide par
+  /// défaut (ADR 0026) : « Guide : par défaut » si elle n'a pas de guide
+  /// propre.
+  final bool usesDefaultGuide;
+
   /// Compte Xtream (US05), relu à chaque rafraîchissement ; `null` pour une
   /// M3U.
   final XtreamAccountStatus? accountStatus;
@@ -56,6 +67,11 @@ final class Source {
   /// Source issue d'un fichier local : pas de rafraîchissement automatique,
   /// « Rafraîchir » redemande le fichier.
   bool get isLocalFile => type == SourceType.m3u && isLocalFileSourceUrl(url);
+
+  /// Nom du fichier XMLTV choisi sur l'appareil comme guide (US04) ;
+  /// `null` si le guide vient d'une URL ou du fournisseur. Ce guide n'est
+  /// pas relu au rafraîchissement : il faut rechoisir le fichier.
+  String? get localGuideName => localFileName(epgUrl);
 }
 
 /// Changements demandés par « Modifier » (US11). Les champs facultatifs

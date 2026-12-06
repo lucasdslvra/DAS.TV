@@ -40,16 +40,29 @@ final class DriftSourceRepository implements SourceRepository {
       .customSelect(
         'SELECT s.*, '
         '(SELECT COUNT(*) FROM channels c WHERE c.source_id = s.id) '
-        'AS nb_chaines '
+        'AS nb_chaines, '
+        // Guide importé (US04) : au moins un programme pour la source.
+        'EXISTS (SELECT 1 FROM programmes p '
+        'JOIN epg_channels e ON e.id = p.epg_channel_id '
+        'WHERE e.source_id = s.id) AS a_guide, '
+        // Guide par défaut (ADR 0026) : une chaîne au moins y est rapprochée.
+        'EXISTS (SELECT 1 FROM channels c '
+        'JOIN epg_channels e ON e.id = c.epg_channel_id '
+        'WHERE c.source_id = s.id AND e.source_id IS NULL) AS guide_defaut '
         'FROM sources s '
         '${id == null ? '' : 'WHERE s.id = ?1 '}'
         'ORDER BY s.id',
         variables: [if (id != null) Variable.withInt(id)],
-        readsFrom: {_db.sources, _db.channels},
+        readsFrom: {_db.sources, _db.channels, _db.epgChannels, _db.programmes},
       )
       .asyncMap((row) async {
         final source = await _db.sources.mapFromRow(row);
-        return _toSource(source, row.read<int>('nb_chaines'));
+        return _toSource(
+          source,
+          row.read<int>('nb_chaines'),
+          hasGuide: row.read<bool>('a_guide'),
+          usesDefaultGuide: row.read<bool>('guide_defaut'),
+        );
       });
 
   @override
@@ -155,7 +168,12 @@ final class DriftSourceRepository implements SourceRepository {
   }
 }
 
-Source _toSource(SourceRow row, int channelCount) => Source(
+Source _toSource(
+  SourceRow row,
+  int channelCount, {
+  required bool hasGuide,
+  bool usesDefaultGuide = false,
+}) => Source(
   id: row.id,
   name: row.nom,
   type: switch (row.type) {
@@ -169,6 +187,8 @@ Source _toSource(SourceRow row, int channelCount) => Source(
   updatedAt: row.majLe,
   active: row.active,
   channelCount: channelCount,
+  hasGuide: hasGuide,
+  usesDefaultGuide: usesDefaultGuide,
   accountStatus: XtreamAccountStatus.fromStored(row.statutCompte),
   expiresAt: row.expireLe,
   maxConnections: row.connexionsMax,

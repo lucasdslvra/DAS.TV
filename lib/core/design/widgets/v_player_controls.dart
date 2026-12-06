@@ -46,6 +46,7 @@ class VPlayerControls extends StatelessWidget {
     this.primaryAction,
     this.transportActions = const [],
     this.status,
+    this.caption,
     this.previous,
     this.next,
     this.panel,
@@ -76,8 +77,12 @@ class VPlayerControls extends StatelessWidget {
   /// Boutons du transport, avant le bouton principal.
   final List<Widget> transportActions;
 
-  /// Ligne sous le titre : barre de temps, badge EN DIRECT.
+  /// Ligne sous le titre : barre de temps ([VLiveScrubber]), badge EN
+  /// DIRECT.
   final Widget? status;
+
+  /// Dernière ligne du transport (`.v-caption`) : « Ensuite 21:45 · … ».
+  final String? caption;
 
   final VZapTarget? previous;
   final VZapTarget? next;
@@ -295,8 +300,94 @@ class VPlayerControls extends StatelessWidget {
                 child: status!,
               ),
             ],
+            if (caption != null) ...[
+              const SizedBox(height: VerreMetrics.transportGap),
+              Text(
+                caption!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: verre.text.caption.copyWith(
+                  color: colors.onMedia.withValues(
+                    alpha: VerreMetrics.onMediaTertiaryOpacity,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Barre de temps du direct (`.v-scrubber`, PC-11 et MO-11) : heure de
+/// début, piste remplie selon l'avancement du programme, heure de fin, puis
+/// [trailing] (badge EN DIRECT). Se pose dans [VPlayerControls.status].
+class VLiveScrubber extends StatelessWidget {
+  const VLiveScrubber({
+    super.key,
+    required this.start,
+    required this.end,
+    required this.progress,
+    this.trailing,
+    this.semanticLabel,
+  });
+
+  final String start;
+  final String end;
+
+  /// De 0 à 1.
+  final double progress;
+  final Widget? trailing;
+
+  /// Lu à la place des heures (« 20:50 à 21:45, 38 % »).
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final radius = BorderRadius.circular(verre.radius.full);
+    final value = progress.clamp(0.0, 1.0);
+    return Semantics(
+      label: semanticLabel,
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            excluding: semanticLabel != null,
+            child: Text(start),
+          ),
+          const SizedBox(width: VerreMetrics.scrubberGap),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: radius,
+              child: SizedBox(
+                height: VerreMetrics.scrubberTrackHeight,
+                child: ColoredBox(
+                  color: colors.onMedia.withValues(
+                    alpha: VerreMetrics.scrubberTrackOpacity,
+                  ),
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: value,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.onMedia,
+                        borderRadius: radius,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: VerreMetrics.scrubberGap),
+          ExcludeSemantics(excluding: semanticLabel != null, child: Text(end)),
+          if (trailing != null) ...[
+            const SizedBox(width: VerreMetrics.scrubberGap),
+            trailing!,
+          ],
+        ],
       ),
     );
   }

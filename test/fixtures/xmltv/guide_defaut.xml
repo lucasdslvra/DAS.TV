@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Guide par défaut fictif (US04, ADR 0026) : plusieurs pays, chaînes homonymes, noms de la charte. -->
+<tv generator-info-name="dastv-tests">
+  <channel id="horizon.sport.be">
+    <display-name>Horizon Sport</display-name>
+  </channel>
+  <channel id="horizon.sport.fr">
+    <display-name>Horizon Sport</display-name>
+  </channel>
+  <channel id="meridien.fr">
+    <display-name>Méridien</display-name>
+  </channel>
+  <channel id="canalnord.fr">
+    <display-name>Canal Nord</display-name>
+  </channel>
+  <channel id="atlas.info">
+    <display-name>Atlas Info</display-name>
+  </channel>
+  <channel id="inutile.de">
+    <display-name>Chaîne Inutile</display-name>
+  </channel>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="horizon.sport.be">
+    <title>Sport belge</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="horizon.sport.fr">
+    <title>Sport français</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="meridien.fr">
+    <title>Méridien Soir</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="canalnord.fr">
+    <title>Nord par défaut</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="atlas.info">
+    <title>Atlas par défaut</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="inutile.de">
+    <title>Programme inutile</title>
+  </programme>
+  <programme start="20261215200000 +0100" stop="20261215210000 +0100" channel="meridien.fr">
+    <title>Trop tard pour la fenêtre RG5</title>
+  </programme>
+</tv>

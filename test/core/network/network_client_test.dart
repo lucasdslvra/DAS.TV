@@ -96,6 +96,60 @@ void main() {
     });
   });
 
+  group('téléchargement conditionnel (guide par défaut, ADR 0026)', () {
+    late LocalServer server;
+
+    setUp(() async {
+      server = await LocalServer.start((request) async {
+        final response = request.response;
+        if (request.headers.value('if-none-match') == '"v1"') {
+          response.statusCode = 304;
+        } else if (request.uri.path == '/absent') {
+          response.statusCode = 404;
+        } else {
+          response.headers.set('etag', '"v1"');
+          response.write('<tv></tv>');
+        }
+        await response.close();
+      });
+    });
+    tearDown(() => server.close());
+
+    test('contenu et ETag ; sans les en-têtes des réglages', () async {
+      final body = await client().getStreamIfChanged(
+        server.url('/guide.xml'),
+        headers: const SourceHeaders(userAgent: 'dastv/1.0'),
+      );
+      expect(body?.etag, '"v1"');
+      expect(
+        utf8.decode(await body!.stream.expand((c) => c).toList()),
+        ['<tv></tv>'].single,
+      );
+      expect(server.requests.single.value('user-agent'), 'dastv/1.0');
+      expect(server.requests.single.value('if-none-match'), isNull);
+    });
+
+    test('ETag connu et contenu inchangé (304) : null', () async {
+      expect(
+        await client().getStreamIfChanged(
+          server.url('/guide.xml'),
+          etag: '"v1"',
+        ),
+        isNull,
+      );
+      expect(server.requests.single.value('if-none-match'), '"v1"');
+      // Sans en-têtes passés : ni le User-Agent des réglages ni Referer.
+      expect(server.requests.single.value('user-agent'), isNot('dastv/test'));
+    });
+
+    test('statut hors 2xx et 304 : échec', () async {
+      await expectLater(
+        client().getStreamIfChanged(server.url('/absent')),
+        throwsA(_failure(NetworkErrorKind.badStatus, statusCode: 404)),
+      );
+    });
+  });
+
   group('échecs, sans URL complète', () {
     test('délai de réception dépassé', () async {
       final server = await LocalServer.start((request) async {

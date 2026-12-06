@@ -2042,19 +2042,19 @@ abstract class AppLocalizations {
   /// **'Téléchargement des chaînes…'**
   String get importDownloadingChannels;
 
-  /// Ajout Xtream : import du guide xmltv.php.
+  /// Ajout ou rafraîchissement d'une source (Xtream xmltv.php, M3U url-tvg ou champ Guide) : import du guide.
   ///
   /// In fr, this message translates to:
   /// **'Téléchargement du guide des programmes…'**
   String get importGuide;
 
-  /// Toast de fin d'import Xtream : programmes du guide gardés.
+  /// Toast de fin d'import d'une source : programmes du guide gardés.
   ///
   /// In fr, this message translates to:
   /// **'guide : {count, plural, =0{aucun programme} =1{1 programme} other{{count} programmes}}'**
   String importDoneGuide(int count);
 
-  /// Toast de fin d'import Xtream : le guide n'a pas pu être importé.
+  /// Toast de fin d'import d'une source : le guide n'a pas pu être importé.
   ///
   /// In fr, this message translates to:
   /// **'guide indisponible'**
@@ -2179,6 +2179,396 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau dans Réglages › Sources.'**
   String get playerFailureCredentialsMissing;
+
+  /// Durée d'un programme de moins d'une heure.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} min'**
+  String programmeMinutes(int count);
+
+  /// Durée d'un programme d'une heure ou plus ; minutes sur deux chiffres.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes}'**
+  String programmeHours(int hours, String minutes);
+
+  /// Temps restant du programme en cours (hero de l'accueil).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 min restante} other{{count} min restantes}}'**
+  String programmeRemainingMinutes(int count);
+
+  /// Temps restant du programme en cours, une heure ou plus ; minutes sur deux chiffres.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes} restantes'**
+  String programmeRemainingHours(int hours, String minutes);
+
+  /// Aperçu PC de Direct : titre de la liste des programmes suivants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite sur {channel}'**
+  String programmeNextOn(String channel);
+
+  /// Lecteur direct : programme suivant sous la barre de temps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ensuite {time} · {title}'**
+  String programmeNext(String time, String title);
+
+  /// Titre de l'écran Guide (PC).
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide des programmes'**
+  String get guideTitle;
+
+  /// Guide : revenir à l'heure courante.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get guideNow;
+
+  /// Guide : jour précédent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hier'**
+  String get guideYesterday;
+
+  /// Guide : jour courant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get guideToday;
+
+  /// Guide et recherche : jour suivant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain'**
+  String get guideTomorrow;
+
+  /// Guide : nom du groupe de choix du jour, pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get guideDay;
+
+  /// Guide : ligne d'une chaîne sans programme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune information de programme'**
+  String get guideNoInformation;
+
+  /// Guide mobile : ligne d'une chaîne sans programme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune information'**
+  String get guideNoInformationShort;
+
+  /// Guide PC : lancer la chaîne du programme sélectionné.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder'**
+  String get guideWatch;
+
+  /// Guide : aucune source n'a de guide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun guide des programmes'**
+  String get guideEmptyTitle;
+
+  /// Guide : explication quand aucune source n'a de guide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos sources ne fournissent pas encore de guide. Ajoutez l\'adresse d\'un guide XMLTV dans Réglages › Sources.'**
+  String get guideEmptyText;
+
+  /// Guide vide : ouvrir l'écran Sources.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les sources'**
+  String get guideManageSources;
+
+  /// Guide : libellé d'un programme pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title}, {channel}, {range}'**
+  String guideCellSemantics(String title, String channel, String range);
+
+  /// Recherche : titre de la section des programmes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmes'**
+  String get searchProgrammesSection;
+
+  /// Recherche : chip de tous les résultats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get searchFilterAll;
+
+  /// Recherche : chip des chaînes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaînes'**
+  String get searchFilterChannels;
+
+  /// Recherche : chip des programmes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmes'**
+  String get searchFilterProgrammes;
+
+  /// Fiche d'une source : elle a un guide des programmes importé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide : fournisseur'**
+  String get sourceGuideProvider;
+
+  /// Recherche : badge DIRECT d'un programme en cours (affiché en capitales).
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct'**
+  String get searchLiveBadge;
+
+  /// Recherche mobile : fin du programme en cours (« jusqu'à 21:45 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'jusqu\'à {time}'**
+  String programmeUntil(String time);
+
+  /// Recherche : libellé lu d'un programme trouvé.
+  ///
+  /// In fr, this message translates to:
+  /// **'{title}, {channel}, {when}'**
+  String searchProgrammeSemantics(String title, String channel, String when);
+
+  /// Galerie : section de la grille du guide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide des programmes'**
+  String get gallerySectionEpg;
+
+  /// Galerie : deuxième programme fictif d'exemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le grand débat'**
+  String get gallerySampleProgramNext;
+
+  /// Galerie : programme documentaire fictif d'exemple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les Sommets du monde'**
+  String get gallerySampleProgramDoc;
+
+  /// Galerie : description fictive d'un programme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au Népal, une équipe de guides prépare l\'ascension la plus tardive de la saison.'**
+  String get gallerySampleProgramDesc;
+
+  /// Libellé de la barre de progression d'une source pendant l'import de son guide (PC-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour du guide…'**
+  String get sourceStatusUpdatingGuide;
+
+  /// Ajout et modification d'une source : choisir un guide XMLTV sur l'appareil (US04).
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un fichier…'**
+  String get addSourceGuideChooseFile;
+
+  /// Ajout et modification d'une source : ne plus utiliser le guide local choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get addSourceGuideRemoveFile;
+
+  /// Ajout et modification d'une source : rappel sous le guide local.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce guide ne se met pas à jour tout seul : choisissez de nouveau le fichier pour le rafraîchir.'**
+  String get addSourceGuideFileHint;
+
+  /// Ajout d'une source : import du guide local choisi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture du guide des programmes…'**
+  String get importGuideFile;
+
+  /// Fiche d'une source : son guide vient d'un fichier choisi sur l'appareil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide : fichier local'**
+  String get sourceGuideLocal;
+
+  /// Fiche d'une source : badge quand le guide local choisi n'a pas pu être lu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide illisible'**
+  String get sourceGuideUnreadable;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide des programmes'**
+  String get settingsGuide;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Par défaut'**
+  String get settingsGuideOn;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Sources seules'**
+  String get settingsGuideOff;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide par défaut'**
+  String get defaultGuideTitle;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un guide public, mis à jour chaque jour, pour les chaînes dont la source n\'a pas de guide. Il vient d\'epgshare01, un service tiers qui reçoit l\'adresse IP de l\'appareil à chaque mise à jour.'**
+  String get defaultGuideText;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Environ 200 Mo par jour, app ouverte'**
+  String get defaultGuideToggleSubtitle;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du guide'**
+  String get defaultGuideUrl;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier XMLTV, .xml ou .xml.gz. Laissez vide pour reprendre l\'adresse proposée.'**
+  String get defaultGuideUrlHint;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser les données mobiles'**
+  String get defaultGuideMobileData;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Sinon, la mise à jour attend le Wi-Fi'**
+  String get defaultGuideMobileDataSubtitle;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre à jour maintenant'**
+  String get defaultGuideUpdateNow;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour… {percent}'**
+  String defaultGuideUpdating(String percent);
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour…'**
+  String get defaultGuideUpdatingUnknown;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du Wi-Fi'**
+  String get defaultGuideWaitingWifi;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière mise à jour en échec'**
+  String get defaultGuideFailed;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore mis à jour'**
+  String get defaultGuideNever;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun programme} =1{1 programme} other{{count} programmes}}'**
+  String defaultGuideProgrammes(int count);
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter le guide par défaut ?'**
+  String get defaultGuideOfferTitle;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Un guide public, mis à jour chaque jour, pour les chaînes dont la source n\'a pas de guide : environ 200 Mo par jour, en Wi-Fi. Il vient d\'epgshare01, un service tiers. Modifiable dans Réglages.'**
+  String get defaultGuideOfferText;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get defaultGuideOfferAccept;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get defaultGuideOfferLater;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer le guide par défaut'**
+  String get guideEnableDefault;
+
+  /// Guide par défaut (US04, ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide : par défaut'**
+  String get sourceGuideDefault;
+
+  /// Ferme un dialogue (guide par défaut)
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get actionClose;
+
+  /// Raison de l'échec du guide par défaut (ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec : guide injoignable'**
+  String get defaultGuideFailedDownload;
+
+  /// Raison de l'échec du guide par défaut (ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec : ce n\'est pas un guide XMLTV'**
+  String get defaultGuideFailedInvalid;
+
+  /// Raison de l'échec du guide par défaut (ADR 0026)
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec : enregistrement impossible'**
+  String get defaultGuideFailedStorage;
 }
 
 class _AppLocalizationsDelegate

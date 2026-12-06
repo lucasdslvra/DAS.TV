@@ -12,7 +12,12 @@ import '../features/channels/data/drift_channel_repository.dart';
 import '../features/channels/data/drift_favorites_repository.dart';
 import '../features/channels/data/drift_history_repository.dart';
 import '../features/channels/presentation/channels_providers.dart';
+import '../features/epg/data/connectivity_network_check.dart';
+import '../features/epg/data/drift_default_guide_store.dart';
 import '../features/epg/data/drift_epg_importer.dart';
+import '../features/epg/data/drift_epg_repository.dart';
+import '../features/epg/data/file_guide_picker.dart';
+import '../features/epg/presentation/epg_providers.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/data/native_screen_mode.dart';
@@ -41,18 +46,29 @@ final List<Override> appProviderOverrides = [
       ref.watch(secureVaultProvider),
     ),
   ),
+  epgImporterProvider.overrideWith(
+    (ref) => DriftEpgImporter(
+      ref.watch(appDatabaseProvider),
+      ref.watch(networkClientProvider),
+    ),
+  ),
+  guideFilePickerProvider.overrideWithValue(pickGuideFile),
+  defaultGuideStoreProvider.overrideWith(
+    (ref) => DriftDefaultGuideStore(ref.watch(appDatabaseProvider)),
+  ),
+  unmeteredNetworkCheckProvider.overrideWithValue(isOnUnmeteredNetwork),
   playlistImporterProvider.overrideWith(
-    (ref) => DriftPlaylistImporter(ref.watch(appDatabaseProvider)),
+    (ref) => DriftPlaylistImporter(
+      ref.watch(appDatabaseProvider),
+      epg: ref.watch(epgImporterProvider),
+    ),
   ),
   xtreamImporterProvider.overrideWith(
     (ref) => DriftXtreamImporter(
       ref.watch(appDatabaseProvider),
       XtreamApi(ref.watch(networkClientProvider)),
       ref.watch(secureVaultProvider),
-      DriftEpgImporter(
-        ref.watch(appDatabaseProvider),
-        ref.watch(networkClientProvider),
-      ),
+      ref.watch(epgImporterProvider),
     ),
   ),
   streamLocatorProvider.overrideWith(
@@ -73,6 +89,9 @@ final List<Override> appProviderOverrides = [
   ),
   historyRepositoryProvider.overrideWith(
     (ref) => DriftHistoryRepository(ref.watch(appDatabaseProvider)),
+  ),
+  epgRepositoryProvider.overrideWith(
+    (ref) => DriftEpgRepository(ref.watch(appDatabaseProvider)),
   ),
   settingsRepositoryProvider.overrideWith(
     (ref) => DriftSettingsRepository(ref.watch(appDatabaseProvider)),

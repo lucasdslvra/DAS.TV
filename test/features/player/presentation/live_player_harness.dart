@@ -24,6 +24,7 @@ Future<ProviderContainer> pumpLivePlayer(
   List<Channel>? channels,
   int index = 0,
   VoidCallback? onClose,
+  VoidCallback? onOpenGuide,
   double textScale = 1,
   Locale locale = const Locale('fr'),
 }) async {
@@ -42,7 +43,10 @@ Future<ProviderContainer> pumpLivePlayer(
     UncontrolledProviderScope(
       container: container,
       child: verreHarness(
-        LivePlayerScreen(onClose: onClose ?? () {}),
+        LivePlayerScreen(
+          onClose: onClose ?? () {},
+          onOpenGuide: onOpenGuide ?? () {},
+        ),
         formFactor: formFactor,
         textScale: textScale,
         locale: locale,

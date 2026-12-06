@@ -236,6 +236,16 @@ void main() {
       expect(isValidPlaylistUrl(''), isFalse);
     });
 
+    test('nom du fichier local, accents et espaces compris (guide local, '
+        'US04)', () {
+      expect(
+        localFileName(localFileSourceUrl('Guide télé été.xml.gz')),
+        'Guide télé été.xml.gz',
+      );
+      expect(localFileName('http://guide.example.test/a.xml'), isNull);
+      expect(localFileName(null), isNull);
+    });
+
     test('suffixe « (2) », « (3) » si le nom est pris, sans casse', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);

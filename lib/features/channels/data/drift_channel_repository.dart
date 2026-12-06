@@ -123,5 +123,6 @@ Channel channelFromRows(ChannelRow row, SourceRow source) {
     userAgent: headers.userAgent,
     referer: headers.referer,
     sourceName: source.nom,
+    guideId: row.epgChannelId,
   );
 }
