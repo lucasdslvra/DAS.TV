@@ -40,12 +40,13 @@ Linux
 
 - tar.gz: nothing is bundled. dastv uses the libmpv of the system, under
   the licence of the distribution package.
-- AppImage: libmpv, FFmpeg and their dependencies are copied from Ubuntu
-  22.04. Ubuntu builds mpv and FFmpeg with their GPL options: in the
-  AppImage, mpv and FFmpeg are under GPL-2.0-or-later (text below). The
-  list of bundled libraries and their Ubuntu packages is in the AppImage
-  (usr/share/doc/dastv/bundled-libraries.txt). The corresponding source
-  packages are published with each release, in
+- AppImage (not published yet): it will copy libmpv, FFmpeg and their
+  dependencies from Ubuntu 22.04. Ubuntu builds mpv and FFmpeg with their
+  GPL options: in the AppImage, mpv and FFmpeg will be under
+  GPL-2.0-or-later (text below). The list of bundled libraries and their
+  Ubuntu packages will be in the AppImage
+  (usr/share/doc/dastv/bundled-libraries.txt), and the corresponding source
+  packages published with the release, in
   dastv-<version>-linux-sources.tar.gz.
 
 

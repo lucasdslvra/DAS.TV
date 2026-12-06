@@ -64,13 +64,7 @@ void main() {
     });
 
     test('construit les 4 plateformes en parallèle puis une release', () {
-      const builds = [
-        'android',
-        'windows',
-        'linux-appimage',
-        'linux-tarball',
-        'ios',
-      ];
+      const builds = ['android', 'windows', 'linux-tarball', 'ios'];
       expect(jobs.keys, containsAll([...builds, 'check', 'publish']));
       for (final build in builds) {
         expect(jobs[build], contains('needs: check'), reason: build);
@@ -78,7 +72,8 @@ void main() {
       expect(jobs['publish'], contains('needs: [check, ${builds.join(', ')}]'));
       expect(jobs['publish'], contains('gh release create'));
       expect(jobs['publish'], contains('--prerelease'));
-      expect(jobs['linux-appimage'], contains('container: ubuntu:22.04'));
+      // AppImage mise de côté : hors de release.yml, dans appimage.yml.
+      expect(jobs.keys, isNot(contains('linux-appimage')));
       expect(jobs['linux-tarball'], contains('runs-on: ubuntu-24.04'));
       expect(jobs['windows'], contains('runs-on: windows-latest'));
       expect(jobs['ios'], contains('runs-on: macos-latest'));
@@ -120,8 +115,7 @@ void main() {
       expect(iss, contains('PrivilegesRequired=lowest'));
     });
 
-    test('Linux : AppImage, tar.gz et sommes SHA-256', () {
-      expect(jobs['linux-appimage'], contains('build_appimage.sh'));
+    test('Linux : tar.gz et sommes SHA-256', () {
       expect(jobs['linux-tarball'], contains('tar -C staging -czf'));
       expect(jobs['publish'], contains('sha256sum -- * >SHA256SUMS.txt'));
     });
@@ -165,10 +159,6 @@ void main() {
     test('les fichiers annoncés dans les notes sont ceux produits', () {
       final notes = File('packaging/release_notes.md').readAsStringSync();
       final iss = File('packaging/windows/dastv.iss').readAsStringSync();
-      final appImage = File('packaging/linux/build_appimage.sh')
-          .readAsStringSync();
-      final sources = File('packaging/linux/collect_sources.sh')
-          .readAsStringSync();
       // Nom annoncé dans les notes → nom produit, et où.
       final files = {
         'android-arm64-v8a.apk': (
@@ -177,13 +167,8 @@ void main() {
         ),
         'windows-x64-setup.exe': (iss, 'dastv-{#AppVersion}-windows-x64-setup'),
         'windows-x64.zip': (_workflow, r'dastv-$env:VERSION-windows-x64'),
-        'linux-x86_64.AppImage': (
-          appImage,
-          r'dastv-$version-linux-x86_64.AppImage',
-        ),
         'linux-x86_64.tar.gz': (_workflow, r'dastv-$VERSION-linux-x86_64'),
         'ios-unsigned.ipa': (_workflow, r'dastv-$VERSION-ios-unsigned.ipa'),
-        'linux-sources.tar.gz': (sources, r'dastv-$version-linux-sources'),
       };
       files.forEach((announced, produced) {
         expect(notes, contains('dastv-@VERSION@-$announced'));
@@ -285,7 +270,14 @@ void main() {
       expect(script, contains('Version 2, June 1991'));
       expect(script, contains('bundled-libraries.txt'));
       expect(script, contains('check_native_licenses.sh" gpl'));
-      expect(_jobsByName['linux-appimage'], contains('collect_sources.sh'));
+      // Workflow à part, lancé à la main, tant que l'AppImage est de côté.
+      final appImage = File('.github/workflows/appimage.yml')
+          .readAsStringSync();
+      expect(appImage, contains('container: ubuntu:22.04'));
+      expect(appImage, contains('build_appimage.sh'));
+      expect(appImage, contains('collect_sources.sh'));
+      expect(appImage, isNot(contains('push:')));
+      expect(appImage, isNot(contains('secrets.')));
     });
 
     Set<String> libraries(String file) =>
