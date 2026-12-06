@@ -1,6 +1,6 @@
 # 0022 — Publication des releases GitHub
 
-**Statut** : accepté (06/12/2026)
+**Statut** : accepté (06/12/2026). AppImage mise de côté le même jour : la v1.0 sort avec le tar.gz seul sous Linux ; le job est dans `.github/workflows/appimage.yml`, lancé à la main, jusqu'à sa remise dans `release.yml`. Le reste de la décision sur l'AppImage tient.
 
 **Contexte** : la spec (§ Qualité, CI/CD et distribution) demande qu'un tag `v*` publie les binaires des 4 plateformes sur GitHub Releases, seul canal de distribution. Trois points restaient à trancher : la signature Android, le contenu des paquets Linux, et ce qu'impose la licence de la libmpv embarquée dans l'AppImage (ADR 0010).
 
