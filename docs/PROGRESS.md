@@ -55,21 +55,31 @@ Pas d'appareil de la classe Galaxy A54 sous la main : mesure sur un Galaxy S8+ (
 
 ## Jalon 1 — MVP (v1.0)
 
-Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé : la porte inclut aussi US11, US13 à US16 et T05.
+Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé : la porte inclut aussi US11 à US17 et T05. Les essais à la main sur appareil sont comptés en dette et ne bloquent pas la v1.0 (décision du 06/12/2026, voir « À traiter »).
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
-| [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | En revue | `feat/us01-ajouter-playlist-m3u` (non poussée) | Films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; reste la mesure 60 i/s sur Galaxy S8+ (tableau T07) |
+| [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | Terminé | `feat/us01-ajouter-playlist-m3u` | Clôturé le 06/12/2026 ; films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; mesure 60 i/s sur Galaxy S8+ en dette (tableau T07) |
 | [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | Terminé | `feat/us13-premier-lancement` | Clôturé le 06/12/2026 ; ADR 0018 ; écran Bienvenue (PC-01, MO-01), `VSourceCard.choice` ; redirection selon les sources ; écran provisoire remplacé par les outils de développement (`/dev`) |
 | [US14](us/US14-accueil.md) | Accueil et navigation principale | Terminé | `feat/us14-accueil` | Clôturé le 06/12/2026 ; ADR 0017 ; VHero, VRail, VChannelTile, VFeatureCard ; l'app s'ouvre sur l'Accueil dès qu'une source existe ; Rechercher et Réglages masqués jusqu'à US16 et US15 |
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
 | [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | Terminé | `feat/us03-retrouver-mes-chaines` | Clôturé le 06/12/2026 ; ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
-| [US16](us/US16-recherche-globale.md) | Recherche globale | En revue | `feat/us16-recherche-globale` (non poussée) | ADR 0019 ; chaînes seulement au MVP, sans onglets ; schéma v3 (table FTS5 retirée) ; source affichée dès deux sources actives ; partie trouvée mise en évidence (Recherche et Direct) |
+| [US16](us/US16-recherche-globale.md) | Recherche globale | Terminé | `feat/us16-recherche-globale` | Clôturé le 06/12/2026 ; ADR 0019 ; chaînes seulement au MVP, sans onglets ; schéma v3 (table FTS5 retirée) ; source affichée dès deux sources actives ; partie trouvée mise en évidence (Recherche et Direct) |
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | Terminé | `feat/us11-gerer-mes-sources` | Clôturé le 06/12/2026 ; ADR 0020 ; écran Sources (PC-03, MO-03), Modifier, VToggle, VDialog, `VSourceCard.row`, `VOptionsPanel.menu` ; rafraîchissement au lancement (RG4) dans une file unique ; accès par le bouton icône Réglages, libellé « Sources », jusqu'à US15 |
-| [US15](us/US15-reglages.md) | Régler l'application | En revue | `feat/us15-reglages` (non poussée) | ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
-| [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | À valider | | Emplacement de l'affichage à décider |
-| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À valider | | Version à décider |
-| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | À faire | | Nécessaire à la porte |
+| [US15](us/US15-reglages.md) | Régler l'application | Terminé | `feat/us15-reglages` | Clôturé le 06/12/2026 ; ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
+| [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | En revue | `feat/us12-chaines-recentes` (non poussée) | Rangée « Récemment regardées » sur l'Accueil, sous Favoris ; `HistoryRepository.watchRecent()` ; aucun composant nouveau, pas de migration ; pas de chip « Récents » dans Direct |
+| [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À faire | | Validée le 06/12/2026 pour la v1.0 : au démarrage au plus une fois par jour et depuis Réglages, page de la release sur toutes les plateformes ; après T05, avant le tag `v1.0.0` |
+| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | À faire | | Nécessaire à la porte ; essai avec un tag de prérelease `v1.0.0-rc1` ; IPA non signée dès la v1.0 (décision du 06/12/2026) |
+
+### Ordre jusqu'à la v1.0
+
+Décidé le 06/12/2026.
+
+1. ~~Relire et clôturer US01, US16 et US15~~ : clôturées le 06/12/2026 (commits déjà sur `main`, format, analyse et tests verts) ; la mesure Galaxy S8+ d'US01 passe en dette.
+2. US12 : en revue.
+3. T05, essayée avec le tag de prérelease `v1.0.0-rc1`.
+4. US17, essayée contre cette prérelease.
+5. Tag `v1.0.0`.
 
 ### Lecture d'une chaîne (US02)
 
@@ -194,11 +204,18 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Rapports de plantage | Interrupteur seul (PC-14, MO-14) ; ADR 0005 : « Voir », « Copier », « Signaler sur GitHub » | Une fois activé, ligne « Voir les rapports » vers un écran sans maquette (liste, puis dialogue Signaler sur GitHub / Copier / Fermer) ; désactiver efface les rapports ; sous-titre « Désactivés par défaut. Gardés sur cet appareil, rien n'est envoyé. » | US15, ADR 0005, ADR 0021 |
 | Langues audio proposées | — | Langue de l'app, puis français, anglais, allemand, espagnol, italien, portugais, néerlandais, arabe, turc, polonais (noms dans leur langue) | US15 |
 | Thème à 200 % (PC) | — | Le contrôle segmenté passe sous le libellé, réduit s'il dépasse la ligne | US15 |
+| Essais sur appareil | Porte du jalon 0 (« les 4 plateformes lisent un flux ») et objectifs mesurés (60 i/s, démarrage, mémoire, recherche) | Comptés en dette technique (décision du 06/12/2026) : la v1.0 sort sans eux ; liste dans « À traiter » | T03, T04, US01, US02, US03 |
+| Affichage de l'historique | Historique au MVP, emplacement non précisé | Rangée « Récemment regardées » sur l'Accueil, sous Favoris (décision du 06/12/2026) ; la chaîne du hero y figure aussi ; jusqu'à 50 tuiles, sans « Tout voir » ; une tuile récente zappe dans toutes les chaînes, comme Direct, et non dans l'historique | US12 |
+| Vérification des mises à jour | « Au démarrage », sans version ni US | v1.0 : au démarrage au plus une fois par jour, et « Rechercher une mise à jour » dans Réglages ; page de la release sur toutes les plateformes, iOS compris, jusqu'à la source AltStore (jalon 3) | US17 |
+| IPA iOS | Question ouverte : IPA dès la v1.0 ? | Oui : IPA non signée publiée dès la v1.0 (décision du 06/12/2026), installation par AltStore / SideStore ; guide et source AltStore au jalon 3 | T05 |
+| Appels réseau autorisés | CLAUDE.md : « GitHub (Pages, Releases) » | L'API GitHub Releases (`api.github.com`) est couverte, requête anonyme seulement (décision du 06/12/2026) | US17 |
 
 ## À traiter
 
 Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que la spec prévoit hors MVP sans US.
 
+- **Dette, essais à la main** (décision du 06/12/2026, ne bloquent pas la v1.0) : lecture sur les 4 plateformes (tableau T03, iOS à relancer avec le correctif `fix/t03-erreurs-mpv`) ; coffre sur les 4 plateformes (tableau T04) ; mesures Galaxy S8+ : import à 60 i/s (US01), démarrage d'une chaîne et mémoire 1080p (US02), recherche sur 10 000 chaînes en moins de 50 ms (US03). Détail des commandes dans les lignes US01, US02 et US03 ci-dessous.
+- Chip « Récents » dans Direct (US12) : plus tard, aucune maquette.
 - Pipeline EPG (repo `epg-pipeline`, GitHub Actions + Pages) : P1 v1.1, aucune US ni tâche ; prérequis de US04.
 - Catch-up / replay : P1 v1.2, aucune US.
 - Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
@@ -207,7 +224,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
 - Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
-- Questions ouvertes de la spec : IPA iOS dès la v1.0 ? sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
+- Questions ouvertes de la spec : sources EPG publiques et droits de redistribution ? `channelFilter` du pipeline ? version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
 - Réglages TV à deux volets (charte, TV-14) : jalon 4 ; US15 reprend la mise en page PC sans le thème.
 - Limite du cache des images et jauge « 312 Mo sur 500 Mo » (PC-14) : avec US06.
 - Test d'intégration de lecture sur émulateur Android en CI : aujourd'hui lancé à la main (T03), à automatiser si le coût du job reste raisonnable.
