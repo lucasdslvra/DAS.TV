@@ -1,4 +1,4 @@
-> **dastv ne fournit aucun contenu.** Ajoutez votre propre playlist M3U. · *dastv provides no content: bring your own M3U playlist.*
+> **dastv ne fournit aucun contenu.** Ajoutez votre propre playlist M3U ou votre compte Xtream. · *dastv provides no content: bring your own M3U playlist or Xtream account.*
 
 | Plateforme | Fichier | Installation |
 | --- | --- | --- |

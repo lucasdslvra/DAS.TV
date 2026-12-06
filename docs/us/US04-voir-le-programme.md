@@ -1,6 +1,6 @@
 # US04 — Voir le programme
 
-**Jalon** : J2 · **Version** : v1.1 · **Priorité** : P1 · **Statut** : En revue
+**Jalon** : J2 · **Version** : v1.1 · **Priorité** : P1 · **Statut** : Terminé
 
 ## Récit
 
