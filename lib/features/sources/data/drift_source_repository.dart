@@ -25,4 +25,8 @@ final class DriftSourceRepository implements SourceRepository {
   @override
   Stream<bool> watchHasSources() =>
       _db.sources.count().watchSingle().map((count) => count > 0);
+
+  @override
+  Stream<int> watchActiveCount() =>
+      _db.sources.count(where: (s) => s.active.equals(true)).watchSingle();
 }

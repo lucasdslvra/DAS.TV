@@ -16,8 +16,8 @@ import 'router.dart';
 /// Sections de la navigation principale disponibles (US14).
 ///
 /// Seules les sections qui existent sont listées : Guide arrive avec US04,
-/// Films et Séries (Vidéothèque sur mobile) avec la v1.2. Rechercher et
-/// Réglages, boutons icône de la barre, arrivent avec US16 et US15.
+/// Films et Séries (Vidéothèque sur mobile) avec la v1.2. Rechercher (US16)
+/// et Réglages (US15) sont des boutons icône de la barre ([mainActions]).
 enum MainSection {
   home(AppRoutes.home, VIcons.home),
   live(AppRoutes.live, VIcons.live);
@@ -43,18 +43,38 @@ enum MainSection {
 
 /// Boutons icône de la navigation (barre PC, en-têtes mobiles).
 ///
-/// Rechercher et Réglages n'ont pas encore d'écran (US16, US15) : ils sont
-/// masqués jusque-là (décision US14). Les builds de développement ajoutent
-/// un accès aux outils (galerie, prototypes).
-List<Widget> mainActions(BuildContext context, {required bool mobile}) {
+/// - Rechercher (US16) ouvre l'écran Recherche ; [searchActive] : on y est
+///   déjà, le bouton passe en blanc inversé (PC-13). [search] faux le
+///   retire, pour l'en-tête mobile de Direct qui a son propre champ (MO-05).
+/// - Réglages n'a pas encore d'écran (US15) : masqué jusque-là (décision
+///   US14).
+/// - Les builds de développement ajoutent un accès aux outils (galerie,
+///   prototypes).
+List<Widget> mainActions(
+  BuildContext context, {
+  required bool mobile,
+  bool search = true,
+  bool searchActive = false,
+}) {
   final l10n = AppLocalizations.of(context);
+  final variant = mobile ? VIconButtonVariant.solid : VIconButtonVariant.glass;
+  final size = mobile ? VIconButtonSize.small : VIconButtonSize.regular;
   return [
+    if (search)
+      VIconButton(
+        icon: VIcons.search,
+        semanticLabel: l10n.actionSearch,
+        variant: searchActive ? VIconButtonVariant.primary : variant,
+        size: size,
+        // Déjà dans la Recherche : le bouton reste plein, sans effet.
+        onPressed: searchActive ? () {} : () => context.push(AppRoutes.search),
+      ),
     if (devRoutesEnabled)
       VIconButton(
         icon: VIcons.more,
         semanticLabel: l10n.devTools,
-        variant: mobile ? VIconButtonVariant.solid : VIconButtonVariant.glass,
-        size: mobile ? VIconButtonSize.small : VIconButtonSize.regular,
+        variant: variant,
+        size: size,
         onPressed: () => context.push(AppRoutes.devTools),
       ),
   ];
@@ -62,11 +82,16 @@ List<Widget> mainActions(BuildContext context, {required bool mobile}) {
 
 /// Barre du haut PC et TV (fiche Navigation PC) : logo, pilule des sections
 /// disponibles, boutons icône. Posée sur le hero de l'Accueil, au-dessus de
-/// la liste dans Direct.
+/// la liste dans Direct, en tête de l'écran Recherche.
 class MainTopBar extends StatelessWidget {
   const MainTopBar({super.key, required this.current});
 
-  final MainSection current;
+  /// Barre de l'écran Recherche : aucune section choisie, bouton Rechercher
+  /// en blanc inversé (PC-13).
+  const MainTopBar.search({super.key}) : current = null;
+
+  /// Section courante ; `null` dans l'écran Recherche.
+  final MainSection? current;
 
   @override
   Widget build(BuildContext context) {
@@ -79,10 +104,14 @@ class MainTopBar extends StatelessWidget {
         navigation: VNavPill(
           semanticLabel: l10n.navMain,
           items: [for (final section in sections) section.label(l10n)],
-          selectedIndex: sections.indexOf(current),
+          selectedIndex: current == null ? null : sections.indexOf(current!),
           onSelected: (index) => context.go(sections[index].route),
         ),
-        actions: mainActions(context, mobile: false),
+        actions: mainActions(
+          context,
+          mobile: false,
+          searchActive: current == null,
+        ),
       ),
     );
   }

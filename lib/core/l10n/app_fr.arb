@@ -696,6 +696,10 @@
   "@gallerySampleProgram": {
     "description": "Galerie : programme fictif d'exemple."
   },
+  "gallerySampleSource": "Maison",
+  "@gallerySampleSource": {
+    "description": "Galerie : nom fictif d'une source, affiché à droite d'un résultat de recherche."
+  },
   "actionPlay": "Lecture",
   "@actionPlay": {
     "description": "Bouton icône lecture du lecteur."
@@ -864,6 +868,10 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "searchChannelsSection": "Chaînes",
+  "@searchChannelsSection": {
+    "description": "Recherche globale : titre de la section des chaînes trouvées."
   },
   "gallerySectionSearch": "Recherche",
   "@gallerySectionSearch": {

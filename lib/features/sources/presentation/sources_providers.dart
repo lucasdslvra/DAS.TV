@@ -34,3 +34,8 @@ final playlistFilePickerProvider = Provider<PlaylistFilePicker>(
 final hasSourcesProvider = StreamProvider.autoDispose<bool>(
   (ref) => ref.watch(sourceRepositoryProvider).watchHasSources(),
 );
+
+/// Nombre de sources actives (US16).
+final activeSourceCountProvider = StreamProvider.autoDispose<int>(
+  (ref) => ref.watch(sourceRepositoryProvider).watchActiveCount(),
+);

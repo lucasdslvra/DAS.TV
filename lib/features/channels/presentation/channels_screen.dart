@@ -17,6 +17,7 @@ import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/design/widgets/v_search_field.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/utils/name_normalizer.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../../player/presentation/playback_status_view.dart';
 import '../../player/presentation/player_providers.dart';
@@ -405,10 +406,19 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
     );
     final fullscreen = widget.onFullscreen;
 
+    final query = filter is SearchChannels ? filter.query : null;
+
     VChannelRow row(int index) {
       final channel = channels[index];
+      // Partie trouvée par la recherche, en `accent` (comme US16).
+      final match = query == null
+          ? null
+          : findNormalizedMatch(channel.name, query);
       return VChannelRow(
         name: channel.name,
+        highlight: match == null
+            ? null
+            : TextRange(start: match.$1, end: match.$2),
         card: card,
         showSeparator: index < channels.length - 1,
         playing: channel.key == playingKey,

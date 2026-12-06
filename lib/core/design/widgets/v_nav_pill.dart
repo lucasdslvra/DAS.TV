@@ -21,7 +21,9 @@ class VNavPill extends StatelessWidget {
 
   /// Libellés, dans l'ordre : Accueil, Direct, Guide, Films, Séries.
   final List<String> items;
-  final int selectedIndex;
+
+  /// Entrée courante ; `null` hors des sections (écran Recherche).
+  final int? selectedIndex;
   final ValueChanged<int> onSelected;
 
   /// Nom de la zone de navigation pour les lecteurs d'écran.

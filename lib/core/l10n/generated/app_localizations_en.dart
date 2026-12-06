@@ -574,6 +574,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gallerySampleProgram => 'Evening news';
 
   @override
+  String get gallerySampleSource => 'Home';
+
+  @override
   String get actionPlay => 'Play';
 
   @override
@@ -715,6 +718,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get searchChannelsSection => 'Channels';
 
   @override
   String get gallerySectionSearch => 'Search';

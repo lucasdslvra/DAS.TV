@@ -4,6 +4,7 @@ import 'package:dastv/core/database/app_database.dart';
 import 'package:dastv/features/channels/data/drift_channel_repository.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
+import 'package:dastv/features/sources/data/drift_source_repository.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -137,6 +138,49 @@ http://stream.example.test/bureau/1.ts
       await (db.delete(
         db.channels,
       )..where((c) => c.nom.equals('Radio Nord'))).go();
+    });
+  });
+
+  group('Recherche globale (US16)', () {
+    const bureau = '''
+#EXTM3U
+#EXTINF:-1 group-title="Info",Canal Nord HD
+http://stream.example.test/live/1.ts
+#EXTINF:-1 group-title="Info",Canal Sud
+http://stream.example.test/bureau/2.ts
+''';
+
+    test('la même chaîne dans deux sources : deux résultats, chacun avec '
+        'sa source (RG2)', () async {
+      await import('Maison', _playlist);
+      await import('Bureau', bureau);
+      final results = await repository
+          .watchChannels(const SearchChannels('CANAL'))
+          .first;
+      expect(
+        [for (final channel in results) (channel.name, channel.sourceName)],
+        [
+          ('Canal Nord HD', 'Maison'),
+          ('Canal Nord HD', 'Bureau'),
+          ('Canal Sud', 'Bureau'),
+        ],
+      );
+      // Même URL de flux, deux clés distinctes.
+      expect(results[0].streamUrl, results[1].streamUrl);
+      expect(results[0].key, isNot(results[1].key));
+    });
+
+    test('nombre de sources actives', () async {
+      final sources = DriftSourceRepository(db);
+      expect(await sources.watchActiveCount().first, 0);
+      await import('Maison', _playlist);
+      final second = await import('Bureau', bureau);
+      expect(await sources.watchActiveCount().first, 2);
+      await (db.update(db.sources)..where((s) => s.id.equals(second))).write(
+        const SourcesCompanion(active: Value(false)),
+      );
+      expect(await sources.watchActiveCount().first, 1);
+      expect(await search('canal'), ['Canal Nord HD']);
     });
   });
 

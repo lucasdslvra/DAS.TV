@@ -6,7 +6,9 @@ import 'package:dastv/core/design/widgets/v_tab_bar.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/channels/presentation/channels_screen.dart';
 import 'package:dastv/features/home/presentation/home_screen.dart';
+import 'package:dastv/features/onboarding/presentation/welcome_screen.dart';
 import 'package:dastv/features/player/presentation/live_player_screen.dart';
+import 'package:dastv/features/search/presentation/search_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,14 +25,18 @@ void main() {
 
   setUp(() => bed = ScreenTestBed());
 
-  Future<void> pumpApp(WidgetTester tester, {required Size size}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    required Size size,
+    List<String> sources = const ['Maison'],
+  }) async {
     setSurface(tester, size);
     final router = buildRouter();
     addTearDown(router.dispose);
     await tester.pumpWidget(
       withProviders(
         DastvApp(locale: const Locale('fr'), router: router),
-        sources: FakeSourceRepository(['Maison']),
+        sources: FakeSourceRepository(sources),
         overrides: [
           ...bed.overrides,
           channelRepositoryProvider.overrideWithValue(
@@ -64,8 +70,8 @@ void main() {
         expect(find.text(hidden), findsNothing);
       }
       expect(find.byType(VTabBar), findsNothing);
-      // Rechercher et Réglages attendent leur écran (US16, US15).
-      expect(find.bySemanticsLabel('Rechercher'), findsNothing);
+      // Réglages attend son écran (US15) ; Rechercher existe (US16).
+      expect(find.bySemanticsLabel('Rechercher'), findsOneWidget);
       expect(find.bySemanticsLabel('Réglages'), findsNothing);
     });
 
@@ -105,7 +111,7 @@ void main() {
       for (final hidden in ['Guide', 'Vidéothèque']) {
         expect(find.text(hidden), findsNothing);
       }
-      expect(find.bySemanticsLabel('Rechercher'), findsNothing);
+      expect(find.bySemanticsLabel('Rechercher'), findsOneWidget);
       expect(find.bySemanticsLabel('Réglages'), findsNothing);
       // Libellés stylés : pas le texte souligné de secours de Flutter.
       for (final label in tester.widgetList<RichText>(
@@ -173,6 +179,80 @@ void main() {
     test('routes de la navigation', () {
       expect(AppRoutes.home, '/home');
       expect(AppRoutes.liveFavorites, '/live?tab=favorites');
+    });
+  });
+
+  group('Ouverture de la Recherche (US16)', () {
+    testWidgets('PC : le bouton Rechercher ouvre l\'écran Recherche, la '
+        'pilule ramène à l\'Accueil', (tester) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.bySemanticsLabel('Rechercher'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+      // Aucune section choisie, Rechercher en blanc inversé (PC-13).
+      expect(
+        tester.widget<VNavPill>(find.byType(VNavPill)).selectedIndex,
+        isNull,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VNavPill),
+          matching: find.text('Accueil'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(SearchScreen), findsNothing);
+    });
+
+    testWidgets('mobile : depuis l\'Accueil, sans barre d\'onglets ; Annuler '
+        'revient à l\'Accueil', (tester) async {
+      await pumpApp(tester, size: phone);
+      await tester.tap(find.bySemanticsLabel('Rechercher'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchScreen), findsOneWidget);
+      expect(find.byType(VTabBar), findsNothing);
+
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(VTabBar), findsOneWidget);
+    });
+
+    testWidgets('mobile : retour (Android) ferme la Recherche', (tester) async {
+      await pumpApp(tester, size: phone);
+      await tester.tap(find.bySemanticsLabel('Rechercher'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('mobile : Direct garde son propre champ, sans bouton '
+        'Rechercher (MO-05)', (tester) async {
+      await pumpApp(tester, size: phone);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VTabBar),
+          matching: find.text('Direct'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ChannelsScreen), findsOneWidget);
+      expect(find.bySemanticsLabel('Rechercher'), findsNothing);
+    });
+
+    testWidgets('sans source : pas de bouton Rechercher sur l\'écran '
+        'Bienvenue', (tester) async {
+      await pumpApp(tester, size: desktop, sources: const []);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.bySemanticsLabel('Rechercher'), findsNothing);
+    });
+
+    test('route de la Recherche', () {
+      expect(AppRoutes.search, '/search');
     });
   });
 }

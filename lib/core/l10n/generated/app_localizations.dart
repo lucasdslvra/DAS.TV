@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'Journal du soir'**
   String get gallerySampleProgram;
 
+  /// Galerie : nom fictif d'une source, affiché à droite d'un résultat de recherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maison'**
+  String get gallerySampleSource;
+
   /// Bouton icône lecture du lecteur.
   ///
   /// In fr, this message translates to:
@@ -1171,6 +1177,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Aucun résultat} =1{1 résultat} other{{count} résultats}}'**
   String channelsSearchResults(int count);
+
+  /// Recherche globale : titre de la section des chaînes trouvées.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaînes'**
+  String get searchChannelsSection;
 
   /// Galerie : titre de section.
   ///

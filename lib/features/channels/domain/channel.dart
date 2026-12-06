@@ -39,6 +39,7 @@ final class Channel {
     this.tvgId,
     this.userAgent,
     this.referer,
+    this.sourceName,
   });
 
   final int sourceId;
@@ -63,6 +64,10 @@ final class Channel {
 
   /// En-tête `Referer` de la chaîne, à défaut celui de sa source.
   final String? referer;
+
+  /// Nom de la source, affiché quand plusieurs sources sont actives
+  /// (recherche globale, US16) ; `null` s'il n'est pas connu.
+  final String? sourceName;
 
   @override
   String toString() => 'Channel($sourceId, $name)';

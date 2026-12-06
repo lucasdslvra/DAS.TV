@@ -122,5 +122,6 @@ Channel channelFromRows(ChannelRow row, SourceRow source) {
     tvgId: row.tvgId,
     userAgent: headers.userAgent,
     referer: headers.referer,
+    sourceName: source.nom,
   );
 }
