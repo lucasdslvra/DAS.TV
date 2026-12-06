@@ -1208,6 +1208,12 @@ abstract class AppLocalizations {
   /// **'Chaînes favorites'**
   String get homeFavorites;
 
+  /// Accueil : titre de la rangée des chaînes regardées récemment (US12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Récemment regardées'**
+  String get homeRecent;
+
   /// Accueil : lien d'une rangée vers la liste complète (Direct, onglet Favoris).
   ///
   /// In fr, this message translates to:

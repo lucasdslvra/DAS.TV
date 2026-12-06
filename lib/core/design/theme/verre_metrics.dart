@@ -418,6 +418,11 @@ abstract final class VerreMetrics {
   /// Part de la largeur visible parcourue par une flèche.
   static const double railArrowStep = 0.8;
 
+  /// Écart entre deux rangées de l'Accueil : 36 px sur PC (PC-04), 14 px
+  /// sur mobile (`margin-top`, MO-04).
+  static const double homeRailGap = 36;
+  static const double homeRailGapMobile = 14;
+
   /// Écart entre les rangées de l'accueil PC (PC-04).
   static const double homeSectionsGap = 36;
 

@@ -8,6 +8,12 @@ final lastWatchedChannelProvider = StreamProvider.autoDispose<Channel?>(
   (ref) => ref.watch(historyRepositoryProvider).watchLastWatched(),
 );
 
+/// Chaînes regardées parmi les sources actives, la plus récente d'abord
+/// (rangée « Récemment regardées », US12).
+final recentChannelsProvider = StreamProvider.autoDispose<List<Channel>>(
+  (ref) => ref.watch(historyRepositoryProvider).watchRecent(),
+);
+
 /// Chaîne du hero de l'Accueil (US14) : la dernière regardée, à défaut le
 /// premier favori (le plus anciennement ajouté), sinon aucune.
 ///

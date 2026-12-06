@@ -735,6 +735,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFavorites => 'Favorite channels';
 
   @override
+  String get homeRecent => 'Recently watched';
+
+  @override
   String get homeSeeAll => 'See all';
 
   @override
