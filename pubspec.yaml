@@ -27,6 +27,7 @@ dependencies:
   media_kit_libs_video: ^1.0.7
   media_kit_video: ^2.0.1
   path_provider: ^2.1.6
+  url_launcher: ^6.3.3
   wakelock_plus: ^1.8.2
 
 dev_dependencies:
@@ -45,6 +46,8 @@ flutter:
   assets:
     - assets/icons/
     - assets/fonts/OFL.txt
+    # Licences des bibliothèques natives (mpv, FFmpeg…), ADR 0010.
+    - assets/licenses/
 
   # Inter, embarquée (pas de google_fonts : aucun appel tiers au lancement).
   fonts:
