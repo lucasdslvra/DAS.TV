@@ -297,5 +297,15 @@
   "crashReportCopied": "Report copied",
   "crashReportClose": "Close",
   "crashReportOpenFailed": "Couldn't open the browser. Copy the report instead.",
-  "gallerySectionSettingsGroup": "Settings group"
+  "gallerySectionSettingsGroup": "Settings group",
+  "settingsCheckUpdate": "Check for updates",
+  "settingsCheckingUpdate": "Checking…",
+  "updateAvailableTitle": "New version available",
+  "updateAvailableText": "dastv {latest} is available. You are using {current}.",
+  "updateOpenRelease": "View the new version",
+  "updateLater": "Later",
+  "updateUpToDate": "dastv is up to date (version {version}).",
+  "updateCheckFailed": "Couldn't check for updates. Check your connection.",
+  "updateOpenFailed": "Couldn't open the browser.",
+  "devUpdateTrial": "Update trial (prereleases)"
 }

@@ -19,7 +19,9 @@ import '../../../core/utils/app_log.dart';
 import '../../../core/utils/app_version.dart';
 import '../../sources/presentation/sources_providers.dart';
 import '../domain/app_settings.dart';
+import '../domain/update_checker.dart';
 import 'settings_providers.dart';
+import 'update_check.dart';
 
 /// Langues audio proposées (code ISO 639-1 et nom dans la langue), après
 /// « Langue de l'app ».
@@ -61,6 +63,7 @@ String formatBytes(int bytes, AppLocalizations l10n) {
 /// TV, où seul le sombre existe), langue. « Vider le cache » efface les
 /// images en cache sans toucher aux sources, favoris et historique.
 /// « Rapports de plantage » garde les 5 derniers rapports sur l'appareil.
+/// « Rechercher une mise à jour » interroge GitHub Releases (US17).
 ///
 /// - PC : deux colonnes de groupes (une sous 2 × 420 px), thème en contrôle
 ///   segmenté, User-Agent et Referer sur deux lignes.
@@ -91,6 +94,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _clearing = false;
+  bool _checkingUpdate = false;
 
   SettingsController get _controller =>
       ref.read(settingsControllerProvider.notifier);
@@ -128,7 +132,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         VSettingsGroup(
           title: l10n.settingsGroupAbout,
           footer: l10n.settingsNoContentWithVersion(appVersion),
-          children: [_licensesRow(l10n)],
+          children: [_checkUpdateRow(l10n), _licensesRow(l10n)],
         ),
       ];
       return Scaffold(
@@ -183,6 +187,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         footer: l10n.settingsNoContent,
         children: [
           VSettingsRow.value(label: l10n.settingsVersion, value: appVersion),
+          _checkUpdateRow(l10n),
           _licensesRow(l10n),
         ],
       ),
@@ -390,6 +395,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onPressed: widget.onOpenCrashReports,
         ),
     ];
+  }
+
+  /// « Rechercher une mise à jour » (US17) : même vérification qu'au
+  /// démarrage, sans la limite d'une par jour, avec un retour dans tous les
+  /// cas.
+  Widget _checkUpdateRow(AppLocalizations l10n) => VSettingsRow.link(
+    label: l10n.settingsCheckUpdate,
+    value: _checkingUpdate ? l10n.settingsCheckingUpdate : null,
+    onPressed: _checkForUpdate,
+  );
+
+  Future<void> _checkForUpdate() async {
+    if (_checkingUpdate) return;
+    setState(() => _checkingUpdate = true);
+    UpdateCheckResult result;
+    try {
+      result = await ref.read(updateCheckerProvider).checkNow();
+    } on Object catch (error) {
+      result = UpdateCheckFailed(error);
+    }
+    logUpdateResult(result);
+    if (!mounted) return;
+    setState(() => _checkingUpdate = false);
+    await presentUpdateResult(
+      context,
+      result,
+      openUrl: ref.read(urlOpenerProvider),
+      manual: true,
+    );
   }
 
   Widget _licensesRow(AppLocalizations l10n) => VSettingsRow.link(

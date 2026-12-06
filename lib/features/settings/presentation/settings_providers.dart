@@ -6,9 +6,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../../../core/network/network_provider.dart';
 import '../../../core/network/source_headers.dart';
 import '../../../core/utils/app_log.dart';
+import '../../../core/utils/app_version.dart';
 import '../domain/crash_report.dart';
 import '../domain/image_cache_store.dart';
 import '../domain/settings_repository.dart';
+import '../domain/update_checker.dart';
 
 Never _notWired(String name) => throw UnimplementedError(
   '$name : fourni par appProviderOverrides (app/providers.dart).',
@@ -36,6 +38,20 @@ typedef UrlOpener = Future<bool> Function(Uri url);
 /// `url_launcher` dans l'app (ADR 0004), doublure en test.
 final urlOpenerProvider = Provider<UrlOpener>(
   (ref) => _notWired('urlOpenerProvider'),
+);
+
+/// Dernière release publiée (API GitHub Releases dans l'app, US17).
+final releaseSourceProvider = Provider<ReleaseSource>(
+  (ref) => _notWired('releaseSourceProvider'),
+);
+
+/// Vérification des mises à jour, contre la version de l'app (US17).
+final updateCheckerProvider = Provider<UpdateChecker>(
+  (ref) => UpdateChecker(
+    source: ref.watch(releaseSourceProvider),
+    store: ref.watch(settingsRepositoryProvider),
+    current: AppVersion.parse(appVersion),
+  ),
 );
 
 /// Réglages de départ du [SettingsController] : les défauts, sauf en test.

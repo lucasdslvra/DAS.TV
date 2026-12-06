@@ -10,4 +10,11 @@ abstract interface class SettingsRepository {
 
   /// Enregistre [settings]. Une valeur égale au défaut n'est pas écrite.
   Future<void> save(AppSettings settings);
+
+  /// Date (UTC) de la dernière vérification des mises à jour (US17) ;
+  /// `null` si elle n'a jamais eu lieu ou est illisible.
+  Future<DateTime?> lastUpdateCheck();
+
+  /// Enregistre la date de la dernière vérification des mises à jour.
+  Future<void> saveLastUpdateCheck(DateTime at);
 }
