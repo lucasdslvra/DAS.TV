@@ -43,10 +43,12 @@ Les binaires seront publiés sur la page [Releases](https://github.com/lucasdslv
 
 | Plateforme | Format prévu |
 | --- | --- |
-| Android 7+ | APK, à installer en autorisant les sources inconnues ; [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions |
-| Windows 10+ | Installeur et ZIP portable |
-| Linux | AppImage et tar.gz |
+| Android 7+ | APK par architecture (`arm64-v8a` pour la plupart des téléphones), à installer en autorisant les sources inconnues ; [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions |
+| Windows 10+ | Installeur (sans droits administrateur) et ZIP portable, non signés : SmartScreen avertit au premier lancement |
+| Linux | AppImage (Ubuntu 22.04+ et toute distribution récente, sans dépendance) et tar.gz (utilise la libmpv 2 du système : Ubuntu 24.04+, Debian 13+, Fedora) |
 | iOS | IPA non signée, à installer avec AltStore, SideStore ou Sideloadly (un guide pas à pas arrivera avec la v1.2) |
+
+Chaque release publie `SHA256SUMS.txt` : `sha256sum -c SHA256SUMS.txt --ignore-missing` vérifie les fichiers téléchargés.
 
 ## Compiler depuis les sources
 
@@ -107,6 +109,8 @@ Les playlists volumineuses sont analysées dans un isolate et enregistrées par 
 
 Le code de dastv est sous [licence MIT](LICENSE).
 
-dastv s'appuie sur libmpv et FFmpeg. Les binaires embarqués sur Android, iOS et Windows sont sous LGPL et restent des bibliothèques séparées, remplaçables. Sous Linux, l'application utilise la libmpv du système, souvent compilée en GPL. Le détail est dans l'[ADR 0010](docs/adr/0010-licence-du-projet.md).
+dastv s'appuie sur libmpv et FFmpeg. Les binaires embarqués sur Android, iOS et Windows sont sous LGPL (mpv : LGPL-2.1, FFmpeg : LGPL-3.0) et restent des bibliothèques séparées, remplaçables. Sous Linux, le tar.gz utilise la libmpv du système. L'AppImage embarque la libmpv et le FFmpeg d'Ubuntu, compilés en GPL : dans l'AppImage, ils sont sous GPL-2.0, et leurs sources sont jointes à chaque release. Le code de dastv reste sous MIT. Le détail est dans l'[ADR 0010](docs/adr/0010-licence-du-projet.md) et l'[ADR 0022](docs/adr/0022-publication-des-releases.md).
+
+Chaque release joint `THIRD_PARTY_NOTICES.txt` : textes des licences tierces et liens vers les sources exactes des binaires libmpv.
 
 La police [Inter](https://rsms.me/inter/) est distribuée sous licence SIL Open Font License ([assets/fonts/OFL.txt](assets/fonts/OFL.txt)).

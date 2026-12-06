@@ -69,7 +69,7 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | [US15](us/US15-reglages.md) | Régler l'application | Terminé | `feat/us15-reglages` | Clôturé le 06/12/2026 ; ADR 0021 ; écran Réglages (PC-14, MO-14) et Rapports de plantage, `VSettingsGroup`, `VSegmented.inGroup`, contenu de `VDialog` ; réglages lus avant la première image ; mémoire tampon mpv ; licences natives dans `LicenseRegistry` ; `url_launcher` ajouté ; Sources sous Réglages |
 | [US12](us/US12-chaines-recentes.md) | Revoir mes chaînes récentes (affichage de l'historique) | En revue | `feat/us12-chaines-recentes` (non poussée) | Rangée « Récemment regardées » sur l'Accueil, sous Favoris ; `HistoryRepository.watchRecent()` ; aucun composant nouveau, pas de migration ; pas de chip « Récents » dans Direct |
 | [US17](us/US17-mise-a-jour-application.md) | Être prévenu d'une nouvelle version | À faire | | Validée le 06/12/2026 pour la v1.0 : au démarrage au plus une fois par jour et depuis Réglages, page de la release sur toutes les plateformes ; après T05, avant le tag `v1.0.0` |
-| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | À faire | | Nécessaire à la porte ; essai avec un tag de prérelease `v1.0.0-rc1` ; IPA non signée dès la v1.0 (décision du 06/12/2026) |
+| [T05](us/T05-release-github.md) | Publier les releases GitHub (`release.yml`, 4 plateformes) | En revue | `feat/t05-release-github` (non poussée) | ADR 0022 ; AppImage sur Ubuntu 22.04 avec la libmpv d'Ubuntu (GPL, sources jointes), tar.gz sur 24.04 (`libmpv.so.2` du système) ; relevé de licence automatisé ; icône de l'app (logo `VBrand`, `tool/gen_icons.dart`) ; reste l'essai avec le tag `v1.0.0-rc1` (voir la fiche) |
 
 ### Ordre jusqu'à la v1.0
 
@@ -77,7 +77,7 @@ Décidé le 06/12/2026.
 
 1. ~~Relire et clôturer US01, US16 et US15~~ : clôturées le 06/12/2026 (commits déjà sur `main`, format, analyse et tests verts) ; la mesure Galaxy S8+ d'US01 passe en dette.
 2. US12 : en revue.
-3. T05, essayée avec le tag de prérelease `v1.0.0-rc1`.
+3. T05 : en revue, à essayer avec le tag de prérelease `v1.0.0-rc1`.
 4. US17, essayée contre cette prérelease.
 5. Tag `v1.0.0`.
 
@@ -209,6 +209,10 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Vérification des mises à jour | « Au démarrage », sans version ni US | v1.0 : au démarrage au plus une fois par jour, et « Rechercher une mise à jour » dans Réglages ; page de la release sur toutes les plateformes, iOS compris, jusqu'à la source AltStore (jalon 3) | US17 |
 | IPA iOS | Question ouverte : IPA dès la v1.0 ? | Oui : IPA non signée publiée dès la v1.0 (décision du 06/12/2026), installation par AltStore / SideStore ; guide et source AltStore au jalon 3 | T05 |
 | Appels réseau autorisés | CLAUDE.md : « GitHub (Pages, Releases) » | L'API GitHub Releases (`api.github.com`) est couverte, requête anonyme seulement (décision du 06/12/2026) | US17 |
+| Paquets Linux | AppImage + tar.gz sur `ubuntu-latest` | AppImage sur `ubuntu-22.04`, avec la libmpv et le FFmpeg d'Ubuntu (GPL-2.0, HEVC compris) ; texte GPL et archive des paquets sources jointes à chaque release (option A, décision du 06/12/2026). tar.gz sur `ubuntu-24.04`, qui demande la `libmpv.so.2` du système : Ubuntu 22.04 n'a que `libmpv.so.1`, donc on y prend l'AppImage | T05, ADR 0022 |
+| Version d'une release | — | Le tag `vX.Y.Z[-suffixe]` doit porter la version de `pubspec.yaml`, sinon le workflow s'arrête ; le numéro de build vient de `pubspec.yaml`, à augmenter avant chaque tag | T05, ADR 0022 |
+| Installeur Windows | Inno Setup ou MSIX | Inno Setup, par utilisateur sans droits administrateur (« pour tous » au choix) ; runtime Visual C++ copié à côté de l'exe | T05, ADR 0022 |
+| Icône de l'application | Absente de la spec et de la charte | Logo `VBrand` (pastille `inverse-bg`, icône lecture `inverse-text`) sur le fond `bg` sombre, sur les 4 plateformes ; générée par `tool/gen_icons.dart` depuis `tokens.json` (décision du 06/12/2026, intégrée à T05) | T05, ADR 0022 |
 
 ## À traiter
 
@@ -220,6 +224,12 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Catch-up / replay : P1 v1.2, aucune US.
 - Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
 - Guide d'installation iOS dans le README et source AltStore : jalon 3. README : remplacer « Format prévu » et « aucun binaire » quand T05 publiera la v1.0.
+- Écran Licences sous Linux (T05) : il indique « libmpv du système », faux dans l'AppImage (libmpv d'Ubuntu, GPL-2.0). Détecter l'AppImage (`APPIMAGE` dans l'environnement) et afficher la GPL-2.0 et le renvoi vers l'archive des sources ; le fichier de mentions joint suffit en attendant (ADR 0022).
+- `ci.yml` et `ios-prototype.yml` : passer aux versions actuelles des actions (`checkout@v7`, `setup-java@v6`, `upload-artifact@v7`), comme `release.yml` (T05).
+- Écran de lancement Android : encore celui de Flutter (fond blanc en thème clair du système, noir en sombre), avant le fond `bg` de l'app. À aligner sur le thème Verre (T05 n'a traité que l'icône).
+- Release : lancer l'AppImage dans la CI (smoke test sous `xvfb-run`) si cela reste fiable sans GPU (T05).
+- AppImage (T05) : essayer sur un Ubuntu 22.04 de bureau neuf (libjack, libva-wayland présentes ?) ; l'essai du 06/12/2026 couvre Fedora 43 (lancement et lecture) et la résolution des bibliothèques sur Debian 13 et Ubuntu 24.04 (ADR 0022).
+- Archive des sources de l'AppImage : environ 500 Mo par release (option A). À réduire si besoin en retirant des dépendances de FFmpeg inutiles à dastv, ce qui demanderait une libmpv compilée par nos soins (option B).
 - Picture-in-picture et synchronisation multi-appareils : P2, plus tard.
 - Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
 - Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
