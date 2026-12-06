@@ -1,6 +1,6 @@
 # US11 — Gérer mes sources
 
-**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : En revue
+**Jalon** : J1 · **Version** : MVP · **Priorité** : P0 · **Statut** : Terminé
 
 > **US ajoutée (validée le 30/11/2026).** La spec n'a pas d'US pour cette fonctionnalité, mais la met au MVP. Récit et critères rédigés à partir des passages ci-dessous.
 
