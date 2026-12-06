@@ -101,6 +101,39 @@ class $SourcesTable extends Sources with TableInfo<$SourcesTable, SourceRow> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _statutCompteMeta = const VerificationMeta(
+    'statutCompte',
+  );
+  @override
+  late final GeneratedColumn<String> statutCompte = GeneratedColumn<String>(
+    'statut_compte',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expireLeMeta = const VerificationMeta(
+    'expireLe',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expireLe = GeneratedColumn<DateTime>(
+    'expire_le',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _connexionsMaxMeta = const VerificationMeta(
+    'connexionsMax',
+  );
+  @override
+  late final GeneratedColumn<int> connexionsMax = GeneratedColumn<int>(
+    'connexions_max',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -112,6 +145,9 @@ class $SourcesTable extends Sources with TableInfo<$SourcesTable, SourceRow> {
     referer,
     majLe,
     active,
+    statutCompte,
+    expireLe,
+    connexionsMax,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -174,6 +210,30 @@ class $SourcesTable extends Sources with TableInfo<$SourcesTable, SourceRow> {
         active.isAcceptableOrUnknown(data['active']!, _activeMeta),
       );
     }
+    if (data.containsKey('statut_compte')) {
+      context.handle(
+        _statutCompteMeta,
+        statutCompte.isAcceptableOrUnknown(
+          data['statut_compte']!,
+          _statutCompteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expire_le')) {
+      context.handle(
+        _expireLeMeta,
+        expireLe.isAcceptableOrUnknown(data['expire_le']!, _expireLeMeta),
+      );
+    }
+    if (data.containsKey('connexions_max')) {
+      context.handle(
+        _connexionsMaxMeta,
+        connexionsMax.isAcceptableOrUnknown(
+          data['connexions_max']!,
+          _connexionsMaxMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -221,6 +281,18 @@ class $SourcesTable extends Sources with TableInfo<$SourcesTable, SourceRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
       )!,
+      statutCompte: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut_compte'],
+      ),
+      expireLe: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expire_le'],
+      ),
+      connexionsMax: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}connexions_max'],
+      ),
     );
   }
 
@@ -245,6 +317,14 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
   /// Dernier rafraîchissement réussi (RG4), en UTC.
   final DateTime? majLe;
   final bool active;
+
+  /// Compte Xtream (US05), relu à chaque rafraîchissement : statut
+  /// (`active`, `expired`, `banned`, `disabled`, `other`), date
+  /// d'expiration en UTC et nombre de connexions simultanées. `null` pour
+  /// une M3U, ou si le serveur ne les donne pas.
+  final String? statutCompte;
+  final DateTime? expireLe;
+  final int? connexionsMax;
   const SourceRow({
     required this.id,
     required this.nom,
@@ -255,6 +335,9 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
     this.referer,
     this.majLe,
     required this.active,
+    this.statutCompte,
+    this.expireLe,
+    this.connexionsMax,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -278,6 +361,15 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
       map['maj_le'] = Variable<DateTime>(majLe);
     }
     map['active'] = Variable<bool>(active);
+    if (!nullToAbsent || statutCompte != null) {
+      map['statut_compte'] = Variable<String>(statutCompte);
+    }
+    if (!nullToAbsent || expireLe != null) {
+      map['expire_le'] = Variable<DateTime>(expireLe);
+    }
+    if (!nullToAbsent || connexionsMax != null) {
+      map['connexions_max'] = Variable<int>(connexionsMax);
+    }
     return map;
   }
 
@@ -300,6 +392,15 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
           ? const Value.absent()
           : Value(majLe),
       active: Value(active),
+      statutCompte: statutCompte == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statutCompte),
+      expireLe: expireLe == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expireLe),
+      connexionsMax: connexionsMax == null && nullToAbsent
+          ? const Value.absent()
+          : Value(connexionsMax),
     );
   }
 
@@ -320,6 +421,9 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
       referer: serializer.fromJson<String?>(json['referer']),
       majLe: serializer.fromJson<DateTime?>(json['majLe']),
       active: serializer.fromJson<bool>(json['active']),
+      statutCompte: serializer.fromJson<String?>(json['statutCompte']),
+      expireLe: serializer.fromJson<DateTime?>(json['expireLe']),
+      connexionsMax: serializer.fromJson<int?>(json['connexionsMax']),
     );
   }
   @override
@@ -337,6 +441,9 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
       'referer': serializer.toJson<String?>(referer),
       'majLe': serializer.toJson<DateTime?>(majLe),
       'active': serializer.toJson<bool>(active),
+      'statutCompte': serializer.toJson<String?>(statutCompte),
+      'expireLe': serializer.toJson<DateTime?>(expireLe),
+      'connexionsMax': serializer.toJson<int?>(connexionsMax),
     };
   }
 
@@ -350,6 +457,9 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
     Value<String?> referer = const Value.absent(),
     Value<DateTime?> majLe = const Value.absent(),
     bool? active,
+    Value<String?> statutCompte = const Value.absent(),
+    Value<DateTime?> expireLe = const Value.absent(),
+    Value<int?> connexionsMax = const Value.absent(),
   }) => SourceRow(
     id: id ?? this.id,
     nom: nom ?? this.nom,
@@ -360,6 +470,11 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
     referer: referer.present ? referer.value : this.referer,
     majLe: majLe.present ? majLe.value : this.majLe,
     active: active ?? this.active,
+    statutCompte: statutCompte.present ? statutCompte.value : this.statutCompte,
+    expireLe: expireLe.present ? expireLe.value : this.expireLe,
+    connexionsMax: connexionsMax.present
+        ? connexionsMax.value
+        : this.connexionsMax,
   );
   SourceRow copyWithCompanion(SourcesCompanion data) {
     return SourceRow(
@@ -372,6 +487,13 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
       referer: data.referer.present ? data.referer.value : this.referer,
       majLe: data.majLe.present ? data.majLe.value : this.majLe,
       active: data.active.present ? data.active.value : this.active,
+      statutCompte: data.statutCompte.present
+          ? data.statutCompte.value
+          : this.statutCompte,
+      expireLe: data.expireLe.present ? data.expireLe.value : this.expireLe,
+      connexionsMax: data.connexionsMax.present
+          ? data.connexionsMax.value
+          : this.connexionsMax,
     );
   }
 
@@ -386,7 +508,10 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
           ..write('userAgent: $userAgent, ')
           ..write('referer: $referer, ')
           ..write('majLe: $majLe, ')
-          ..write('active: $active')
+          ..write('active: $active, ')
+          ..write('statutCompte: $statutCompte, ')
+          ..write('expireLe: $expireLe, ')
+          ..write('connexionsMax: $connexionsMax')
           ..write(')'))
         .toString();
   }
@@ -402,6 +527,9 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
     referer,
     majLe,
     active,
+    statutCompte,
+    expireLe,
+    connexionsMax,
   );
   @override
   bool operator ==(Object other) =>
@@ -415,7 +543,10 @@ class SourceRow extends DataClass implements Insertable<SourceRow> {
           other.userAgent == this.userAgent &&
           other.referer == this.referer &&
           other.majLe == this.majLe &&
-          other.active == this.active);
+          other.active == this.active &&
+          other.statutCompte == this.statutCompte &&
+          other.expireLe == this.expireLe &&
+          other.connexionsMax == this.connexionsMax);
 }
 
 class SourcesCompanion extends UpdateCompanion<SourceRow> {
@@ -428,6 +559,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
   final Value<String?> referer;
   final Value<DateTime?> majLe;
   final Value<bool> active;
+  final Value<String?> statutCompte;
+  final Value<DateTime?> expireLe;
+  final Value<int?> connexionsMax;
   const SourcesCompanion({
     this.id = const Value.absent(),
     this.nom = const Value.absent(),
@@ -438,6 +572,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
     this.referer = const Value.absent(),
     this.majLe = const Value.absent(),
     this.active = const Value.absent(),
+    this.statutCompte = const Value.absent(),
+    this.expireLe = const Value.absent(),
+    this.connexionsMax = const Value.absent(),
   });
   SourcesCompanion.insert({
     this.id = const Value.absent(),
@@ -449,6 +586,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
     this.referer = const Value.absent(),
     this.majLe = const Value.absent(),
     this.active = const Value.absent(),
+    this.statutCompte = const Value.absent(),
+    this.expireLe = const Value.absent(),
+    this.connexionsMax = const Value.absent(),
   }) : nom = Value(nom),
        type = Value(type),
        url = Value(url);
@@ -462,6 +602,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
     Expression<String>? referer,
     Expression<DateTime>? majLe,
     Expression<bool>? active,
+    Expression<String>? statutCompte,
+    Expression<DateTime>? expireLe,
+    Expression<int>? connexionsMax,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -473,6 +616,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
       if (referer != null) 'referer': referer,
       if (majLe != null) 'maj_le': majLe,
       if (active != null) 'active': active,
+      if (statutCompte != null) 'statut_compte': statutCompte,
+      if (expireLe != null) 'expire_le': expireLe,
+      if (connexionsMax != null) 'connexions_max': connexionsMax,
     });
   }
 
@@ -486,6 +632,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
     Value<String?>? referer,
     Value<DateTime?>? majLe,
     Value<bool>? active,
+    Value<String?>? statutCompte,
+    Value<DateTime?>? expireLe,
+    Value<int?>? connexionsMax,
   }) {
     return SourcesCompanion(
       id: id ?? this.id,
@@ -497,6 +646,9 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
       referer: referer ?? this.referer,
       majLe: majLe ?? this.majLe,
       active: active ?? this.active,
+      statutCompte: statutCompte ?? this.statutCompte,
+      expireLe: expireLe ?? this.expireLe,
+      connexionsMax: connexionsMax ?? this.connexionsMax,
     );
   }
 
@@ -532,6 +684,15 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
+    if (statutCompte.present) {
+      map['statut_compte'] = Variable<String>(statutCompte.value);
+    }
+    if (expireLe.present) {
+      map['expire_le'] = Variable<DateTime>(expireLe.value);
+    }
+    if (connexionsMax.present) {
+      map['connexions_max'] = Variable<int>(connexionsMax.value);
+    }
     return map;
   }
 
@@ -546,7 +707,10 @@ class SourcesCompanion extends UpdateCompanion<SourceRow> {
           ..write('userAgent: $userAgent, ')
           ..write('referer: $referer, ')
           ..write('majLe: $majLe, ')
-          ..write('active: $active')
+          ..write('active: $active, ')
+          ..write('statutCompte: $statutCompte, ')
+          ..write('expireLe: $expireLe, ')
+          ..write('connexionsMax: $connexionsMax')
           ..write(')'))
         .toString();
   }
@@ -2057,6 +2221,862 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $EpgChannelsTable extends EpgChannels
+    with TableInfo<$EpgChannelsTable, EpgChannelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EpgChannelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceId = GeneratedColumn<int>(
+    'source_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sources (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _tvgIdMeta = const VerificationMeta('tvgId');
+  @override
+  late final GeneratedColumn<String> tvgId = GeneratedColumn<String>(
+    'tvg_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nomMeta = const VerificationMeta('nom');
+  @override
+  late final GeneratedColumn<String> nom = GeneratedColumn<String>(
+    'nom',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logoMeta = const VerificationMeta('logo');
+  @override
+  late final GeneratedColumn<String> logo = GeneratedColumn<String>(
+    'logo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, sourceId, tvgId, nom, logo];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'epg_channels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EpgChannelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    }
+    if (data.containsKey('tvg_id')) {
+      context.handle(
+        _tvgIdMeta,
+        tvgId.isAcceptableOrUnknown(data['tvg_id']!, _tvgIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tvgIdMeta);
+    }
+    if (data.containsKey('nom')) {
+      context.handle(
+        _nomMeta,
+        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
+      );
+    }
+    if (data.containsKey('logo')) {
+      context.handle(
+        _logoMeta,
+        logo.isAcceptableOrUnknown(data['logo']!, _logoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EpgChannelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EpgChannelRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_id'],
+      ),
+      tvgId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tvg_id'],
+      )!,
+      nom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nom'],
+      ),
+      logo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}logo'],
+      ),
+    );
+  }
+
+  @override
+  $EpgChannelsTable createAlias(String alias) {
+    return $EpgChannelsTable(attachedDatabase, alias);
+  }
+}
+
+class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
+  final int id;
+  final int? sourceId;
+
+  /// Attribut `id` de `<channel>`, rapproché de `channels.tvg_id`.
+  final String tvgId;
+  final String? nom;
+  final String? logo;
+  const EpgChannelRow({
+    required this.id,
+    this.sourceId,
+    required this.tvgId,
+    this.nom,
+    this.logo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || sourceId != null) {
+      map['source_id'] = Variable<int>(sourceId);
+    }
+    map['tvg_id'] = Variable<String>(tvgId);
+    if (!nullToAbsent || nom != null) {
+      map['nom'] = Variable<String>(nom);
+    }
+    if (!nullToAbsent || logo != null) {
+      map['logo'] = Variable<String>(logo);
+    }
+    return map;
+  }
+
+  EpgChannelsCompanion toCompanion(bool nullToAbsent) {
+    return EpgChannelsCompanion(
+      id: Value(id),
+      sourceId: sourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceId),
+      tvgId: Value(tvgId),
+      nom: nom == null && nullToAbsent ? const Value.absent() : Value(nom),
+      logo: logo == null && nullToAbsent ? const Value.absent() : Value(logo),
+    );
+  }
+
+  factory EpgChannelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EpgChannelRow(
+      id: serializer.fromJson<int>(json['id']),
+      sourceId: serializer.fromJson<int?>(json['sourceId']),
+      tvgId: serializer.fromJson<String>(json['tvgId']),
+      nom: serializer.fromJson<String?>(json['nom']),
+      logo: serializer.fromJson<String?>(json['logo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceId': serializer.toJson<int?>(sourceId),
+      'tvgId': serializer.toJson<String>(tvgId),
+      'nom': serializer.toJson<String?>(nom),
+      'logo': serializer.toJson<String?>(logo),
+    };
+  }
+
+  EpgChannelRow copyWith({
+    int? id,
+    Value<int?> sourceId = const Value.absent(),
+    String? tvgId,
+    Value<String?> nom = const Value.absent(),
+    Value<String?> logo = const Value.absent(),
+  }) => EpgChannelRow(
+    id: id ?? this.id,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
+    tvgId: tvgId ?? this.tvgId,
+    nom: nom.present ? nom.value : this.nom,
+    logo: logo.present ? logo.value : this.logo,
+  );
+  EpgChannelRow copyWithCompanion(EpgChannelsCompanion data) {
+    return EpgChannelRow(
+      id: data.id.present ? data.id.value : this.id,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      tvgId: data.tvgId.present ? data.tvgId.value : this.tvgId,
+      nom: data.nom.present ? data.nom.value : this.nom,
+      logo: data.logo.present ? data.logo.value : this.logo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EpgChannelRow(')
+          ..write('id: $id, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('tvgId: $tvgId, ')
+          ..write('nom: $nom, ')
+          ..write('logo: $logo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, sourceId, tvgId, nom, logo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EpgChannelRow &&
+          other.id == this.id &&
+          other.sourceId == this.sourceId &&
+          other.tvgId == this.tvgId &&
+          other.nom == this.nom &&
+          other.logo == this.logo);
+}
+
+class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
+  final Value<int> id;
+  final Value<int?> sourceId;
+  final Value<String> tvgId;
+  final Value<String?> nom;
+  final Value<String?> logo;
+  const EpgChannelsCompanion({
+    this.id = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.tvgId = const Value.absent(),
+    this.nom = const Value.absent(),
+    this.logo = const Value.absent(),
+  });
+  EpgChannelsCompanion.insert({
+    this.id = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    required String tvgId,
+    this.nom = const Value.absent(),
+    this.logo = const Value.absent(),
+  }) : tvgId = Value(tvgId);
+  static Insertable<EpgChannelRow> custom({
+    Expression<int>? id,
+    Expression<int>? sourceId,
+    Expression<String>? tvgId,
+    Expression<String>? nom,
+    Expression<String>? logo,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceId != null) 'source_id': sourceId,
+      if (tvgId != null) 'tvg_id': tvgId,
+      if (nom != null) 'nom': nom,
+      if (logo != null) 'logo': logo,
+    });
+  }
+
+  EpgChannelsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? sourceId,
+    Value<String>? tvgId,
+    Value<String?>? nom,
+    Value<String?>? logo,
+  }) {
+    return EpgChannelsCompanion(
+      id: id ?? this.id,
+      sourceId: sourceId ?? this.sourceId,
+      tvgId: tvgId ?? this.tvgId,
+      nom: nom ?? this.nom,
+      logo: logo ?? this.logo,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<int>(sourceId.value);
+    }
+    if (tvgId.present) {
+      map['tvg_id'] = Variable<String>(tvgId.value);
+    }
+    if (nom.present) {
+      map['nom'] = Variable<String>(nom.value);
+    }
+    if (logo.present) {
+      map['logo'] = Variable<String>(logo.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EpgChannelsCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('tvgId: $tvgId, ')
+          ..write('nom: $nom, ')
+          ..write('logo: $logo')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProgrammesTable extends Programmes
+    with TableInfo<$ProgrammesTable, ProgrammeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProgrammesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _epgChannelIdMeta = const VerificationMeta(
+    'epgChannelId',
+  );
+  @override
+  late final GeneratedColumn<int> epgChannelId = GeneratedColumn<int>(
+    'epg_channel_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES epg_channels (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _debutUtcMeta = const VerificationMeta(
+    'debutUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> debutUtc = GeneratedColumn<DateTime>(
+    'debut_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finUtcMeta = const VerificationMeta('finUtc');
+  @override
+  late final GeneratedColumn<DateTime> finUtc = GeneratedColumn<DateTime>(
+    'fin_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titreMeta = const VerificationMeta('titre');
+  @override
+  late final GeneratedColumn<String> titre = GeneratedColumn<String>(
+    'titre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categorieMeta = const VerificationMeta(
+    'categorie',
+  );
+  @override
+  late final GeneratedColumn<String> categorie = GeneratedColumn<String>(
+    'categorie',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  @override
+  late final GeneratedColumn<String> image = GeneratedColumn<String>(
+    'image',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    epgChannelId,
+    debutUtc,
+    finUtc,
+    titre,
+    description,
+    categorie,
+    image,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'programmes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProgrammeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('epg_channel_id')) {
+      context.handle(
+        _epgChannelIdMeta,
+        epgChannelId.isAcceptableOrUnknown(
+          data['epg_channel_id']!,
+          _epgChannelIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_epgChannelIdMeta);
+    }
+    if (data.containsKey('debut_utc')) {
+      context.handle(
+        _debutUtcMeta,
+        debutUtc.isAcceptableOrUnknown(data['debut_utc']!, _debutUtcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_debutUtcMeta);
+    }
+    if (data.containsKey('fin_utc')) {
+      context.handle(
+        _finUtcMeta,
+        finUtc.isAcceptableOrUnknown(data['fin_utc']!, _finUtcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finUtcMeta);
+    }
+    if (data.containsKey('titre')) {
+      context.handle(
+        _titreMeta,
+        titre.isAcceptableOrUnknown(data['titre']!, _titreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titreMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('categorie')) {
+      context.handle(
+        _categorieMeta,
+        categorie.isAcceptableOrUnknown(data['categorie']!, _categorieMeta),
+      );
+    }
+    if (data.containsKey('image')) {
+      context.handle(
+        _imageMeta,
+        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProgrammeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProgrammeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      epgChannelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}epg_channel_id'],
+      )!,
+      debutUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}debut_utc'],
+      )!,
+      finUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fin_utc'],
+      )!,
+      titre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titre'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      categorie: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categorie'],
+      ),
+      image: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image'],
+      ),
+    );
+  }
+
+  @override
+  $ProgrammesTable createAlias(String alias) {
+    return $ProgrammesTable(attachedDatabase, alias);
+  }
+}
+
+class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
+  final int id;
+  final int epgChannelId;
+  final DateTime debutUtc;
+  final DateTime finUtc;
+  final String titre;
+  final String? description;
+  final String? categorie;
+  final String? image;
+  const ProgrammeRow({
+    required this.id,
+    required this.epgChannelId,
+    required this.debutUtc,
+    required this.finUtc,
+    required this.titre,
+    this.description,
+    this.categorie,
+    this.image,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['epg_channel_id'] = Variable<int>(epgChannelId);
+    map['debut_utc'] = Variable<DateTime>(debutUtc);
+    map['fin_utc'] = Variable<DateTime>(finUtc);
+    map['titre'] = Variable<String>(titre);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || categorie != null) {
+      map['categorie'] = Variable<String>(categorie);
+    }
+    if (!nullToAbsent || image != null) {
+      map['image'] = Variable<String>(image);
+    }
+    return map;
+  }
+
+  ProgrammesCompanion toCompanion(bool nullToAbsent) {
+    return ProgrammesCompanion(
+      id: Value(id),
+      epgChannelId: Value(epgChannelId),
+      debutUtc: Value(debutUtc),
+      finUtc: Value(finUtc),
+      titre: Value(titre),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      categorie: categorie == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categorie),
+      image: image == null && nullToAbsent
+          ? const Value.absent()
+          : Value(image),
+    );
+  }
+
+  factory ProgrammeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProgrammeRow(
+      id: serializer.fromJson<int>(json['id']),
+      epgChannelId: serializer.fromJson<int>(json['epgChannelId']),
+      debutUtc: serializer.fromJson<DateTime>(json['debutUtc']),
+      finUtc: serializer.fromJson<DateTime>(json['finUtc']),
+      titre: serializer.fromJson<String>(json['titre']),
+      description: serializer.fromJson<String?>(json['description']),
+      categorie: serializer.fromJson<String?>(json['categorie']),
+      image: serializer.fromJson<String?>(json['image']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'epgChannelId': serializer.toJson<int>(epgChannelId),
+      'debutUtc': serializer.toJson<DateTime>(debutUtc),
+      'finUtc': serializer.toJson<DateTime>(finUtc),
+      'titre': serializer.toJson<String>(titre),
+      'description': serializer.toJson<String?>(description),
+      'categorie': serializer.toJson<String?>(categorie),
+      'image': serializer.toJson<String?>(image),
+    };
+  }
+
+  ProgrammeRow copyWith({
+    int? id,
+    int? epgChannelId,
+    DateTime? debutUtc,
+    DateTime? finUtc,
+    String? titre,
+    Value<String?> description = const Value.absent(),
+    Value<String?> categorie = const Value.absent(),
+    Value<String?> image = const Value.absent(),
+  }) => ProgrammeRow(
+    id: id ?? this.id,
+    epgChannelId: epgChannelId ?? this.epgChannelId,
+    debutUtc: debutUtc ?? this.debutUtc,
+    finUtc: finUtc ?? this.finUtc,
+    titre: titre ?? this.titre,
+    description: description.present ? description.value : this.description,
+    categorie: categorie.present ? categorie.value : this.categorie,
+    image: image.present ? image.value : this.image,
+  );
+  ProgrammeRow copyWithCompanion(ProgrammesCompanion data) {
+    return ProgrammeRow(
+      id: data.id.present ? data.id.value : this.id,
+      epgChannelId: data.epgChannelId.present
+          ? data.epgChannelId.value
+          : this.epgChannelId,
+      debutUtc: data.debutUtc.present ? data.debutUtc.value : this.debutUtc,
+      finUtc: data.finUtc.present ? data.finUtc.value : this.finUtc,
+      titre: data.titre.present ? data.titre.value : this.titre,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      categorie: data.categorie.present ? data.categorie.value : this.categorie,
+      image: data.image.present ? data.image.value : this.image,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgrammeRow(')
+          ..write('id: $id, ')
+          ..write('epgChannelId: $epgChannelId, ')
+          ..write('debutUtc: $debutUtc, ')
+          ..write('finUtc: $finUtc, ')
+          ..write('titre: $titre, ')
+          ..write('description: $description, ')
+          ..write('categorie: $categorie, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    epgChannelId,
+    debutUtc,
+    finUtc,
+    titre,
+    description,
+    categorie,
+    image,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProgrammeRow &&
+          other.id == this.id &&
+          other.epgChannelId == this.epgChannelId &&
+          other.debutUtc == this.debutUtc &&
+          other.finUtc == this.finUtc &&
+          other.titre == this.titre &&
+          other.description == this.description &&
+          other.categorie == this.categorie &&
+          other.image == this.image);
+}
+
+class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
+  final Value<int> id;
+  final Value<int> epgChannelId;
+  final Value<DateTime> debutUtc;
+  final Value<DateTime> finUtc;
+  final Value<String> titre;
+  final Value<String?> description;
+  final Value<String?> categorie;
+  final Value<String?> image;
+  const ProgrammesCompanion({
+    this.id = const Value.absent(),
+    this.epgChannelId = const Value.absent(),
+    this.debutUtc = const Value.absent(),
+    this.finUtc = const Value.absent(),
+    this.titre = const Value.absent(),
+    this.description = const Value.absent(),
+    this.categorie = const Value.absent(),
+    this.image = const Value.absent(),
+  });
+  ProgrammesCompanion.insert({
+    this.id = const Value.absent(),
+    required int epgChannelId,
+    required DateTime debutUtc,
+    required DateTime finUtc,
+    required String titre,
+    this.description = const Value.absent(),
+    this.categorie = const Value.absent(),
+    this.image = const Value.absent(),
+  }) : epgChannelId = Value(epgChannelId),
+       debutUtc = Value(debutUtc),
+       finUtc = Value(finUtc),
+       titre = Value(titre);
+  static Insertable<ProgrammeRow> custom({
+    Expression<int>? id,
+    Expression<int>? epgChannelId,
+    Expression<DateTime>? debutUtc,
+    Expression<DateTime>? finUtc,
+    Expression<String>? titre,
+    Expression<String>? description,
+    Expression<String>? categorie,
+    Expression<String>? image,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (epgChannelId != null) 'epg_channel_id': epgChannelId,
+      if (debutUtc != null) 'debut_utc': debutUtc,
+      if (finUtc != null) 'fin_utc': finUtc,
+      if (titre != null) 'titre': titre,
+      if (description != null) 'description': description,
+      if (categorie != null) 'categorie': categorie,
+      if (image != null) 'image': image,
+    });
+  }
+
+  ProgrammesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? epgChannelId,
+    Value<DateTime>? debutUtc,
+    Value<DateTime>? finUtc,
+    Value<String>? titre,
+    Value<String?>? description,
+    Value<String?>? categorie,
+    Value<String?>? image,
+  }) {
+    return ProgrammesCompanion(
+      id: id ?? this.id,
+      epgChannelId: epgChannelId ?? this.epgChannelId,
+      debutUtc: debutUtc ?? this.debutUtc,
+      finUtc: finUtc ?? this.finUtc,
+      titre: titre ?? this.titre,
+      description: description ?? this.description,
+      categorie: categorie ?? this.categorie,
+      image: image ?? this.image,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (epgChannelId.present) {
+      map['epg_channel_id'] = Variable<int>(epgChannelId.value);
+    }
+    if (debutUtc.present) {
+      map['debut_utc'] = Variable<DateTime>(debutUtc.value);
+    }
+    if (finUtc.present) {
+      map['fin_utc'] = Variable<DateTime>(finUtc.value);
+    }
+    if (titre.present) {
+      map['titre'] = Variable<String>(titre.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (categorie.present) {
+      map['categorie'] = Variable<String>(categorie.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<String>(image.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProgrammesCompanion(')
+          ..write('id: $id, ')
+          ..write('epgChannelId: $epgChannelId, ')
+          ..write('debutUtc: $debutUtc, ')
+          ..write('finUtc: $finUtc, ')
+          ..write('titre: $titre, ')
+          ..write('description: $description, ')
+          ..write('categorie: $categorie, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2065,6 +3085,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FavoritesTable favorites = $FavoritesTable(this);
   late final $HistoryTable history = $HistoryTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $EpgChannelsTable epgChannels = $EpgChannelsTable(this);
+  late final $ProgrammesTable programmes = $ProgrammesTable(this);
   late final Index sourcesNomUnique = Index(
     'sources_nom_unique',
     'CREATE UNIQUE INDEX sources_nom_unique ON sources (nom COLLATE NOCASE)',
@@ -2081,6 +3103,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'history_vu_le',
     'CREATE INDEX history_vu_le ON history (vu_le)',
   );
+  late final Index epgChannelsSourceTvg = Index(
+    'epg_channels_source_tvg',
+    'CREATE UNIQUE INDEX epg_channels_source_tvg ON epg_channels (ifnull(source_id, 0), tvg_id)',
+  );
+  late final Index programmesChaineDebut = Index(
+    'programmes_chaine_debut',
+    'CREATE INDEX programmes_chaine_debut ON programmes (epg_channel_id, debut_utc)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2091,10 +3121,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     favorites,
     history,
     settings,
+    epgChannels,
+    programmes,
     sourcesNomUnique,
     channelsTvgId,
     favoritesAjouteLe,
     historyVuLe,
+    epgChannelsSourceTvg,
+    programmesChaineDebut,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2119,6 +3153,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('history', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sources',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('epg_channels', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'epg_channels',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('programmes', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -2132,6 +3180,9 @@ typedef $$SourcesTableCreateCompanionBuilder = SourcesCompanion Function({
   Value<String?> referer,
   Value<DateTime?> majLe,
   Value<bool> active,
+  Value<String?> statutCompte,
+  Value<DateTime?> expireLe,
+  Value<int?> connexionsMax,
 });
 typedef $$SourcesTableUpdateCompanionBuilder = SourcesCompanion Function({
   Value<int> id,
@@ -2143,6 +3194,9 @@ typedef $$SourcesTableUpdateCompanionBuilder = SourcesCompanion Function({
   Value<String?> referer,
   Value<DateTime?> majLe,
   Value<bool> active,
+  Value<String?> statutCompte,
+  Value<DateTime?> expireLe,
+  Value<int?> connexionsMax,
 });
 
 final class $$SourcesTableReferences
@@ -2203,6 +3257,24 @@ final class $$SourcesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$EpgChannelsTable, List<EpgChannelRow>>
+  _epgChannelsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.epgChannels,
+    aliasName: 'sources__id__epg_channels__source_id',
+  );
+
+  $$EpgChannelsTableProcessedTableManager get epgChannelsRefs {
+    final manager = $$EpgChannelsTableTableManager(
+      $_db,
+      $_db.epgChannels,
+    ).filter((f) => f.sourceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_epgChannelsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SourcesTableFilterComposer
@@ -2257,6 +3329,21 @@ class $$SourcesTableFilterComposer
 
   ColumnFilters<bool> get active => $composableBuilder(
     column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statutCompte => $composableBuilder(
+    column: $table.statutCompte,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expireLe => $composableBuilder(
+    column: $table.expireLe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get connexionsMax => $composableBuilder(
+    column: $table.connexionsMax,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2334,6 +3421,31 @@ class $$SourcesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> epgChannelsRefs(
+    Expression<bool> Function($$EpgChannelsTableFilterComposer f) f,
+  ) {
+    final $$EpgChannelsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.epgChannels,
+      getReferencedColumn: (t) => t.sourceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpgChannelsTableFilterComposer(
+            $db: $db,
+            $table: $db.epgChannels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SourcesTableOrderingComposer
@@ -2389,6 +3501,21 @@ class $$SourcesTableOrderingComposer
     column: $table.active,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get statutCompte => $composableBuilder(
+    column: $table.statutCompte,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expireLe => $composableBuilder(
+    column: $table.expireLe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get connexionsMax => $composableBuilder(
+    column: $table.connexionsMax,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SourcesTableAnnotationComposer
@@ -2426,6 +3553,19 @@ class $$SourcesTableAnnotationComposer
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get statutCompte => $composableBuilder(
+    column: $table.statutCompte,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get expireLe =>
+      $composableBuilder(column: $table.expireLe, builder: (column) => column);
+
+  GeneratedColumn<int> get connexionsMax => $composableBuilder(
+    column: $table.connexionsMax,
+    builder: (column) => column,
+  );
 
   Expression<T> channelsRefs<T extends Object>(
     Expression<T> Function($$ChannelsTableAnnotationComposer a) f,
@@ -2501,6 +3641,31 @@ class $$SourcesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> epgChannelsRefs<T extends Object>(
+    Expression<T> Function($$EpgChannelsTableAnnotationComposer a) f,
+  ) {
+    final $$EpgChannelsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.epgChannels,
+      getReferencedColumn: (t) => t.sourceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpgChannelsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.epgChannels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SourcesTableTableManager
@@ -2520,6 +3685,7 @@ class $$SourcesTableTableManager
             bool channelsRefs,
             bool favoritesRefs,
             bool historyRefs,
+            bool epgChannelsRefs,
           })
         > {
   $$SourcesTableTableManager(_$AppDatabase db, $SourcesTable table)
@@ -2544,6 +3710,9 @@ class $$SourcesTableTableManager
                 Value<String?> referer = const Value.absent(),
                 Value<DateTime?> majLe = const Value.absent(),
                 Value<bool> active = const Value.absent(),
+                Value<String?> statutCompte = const Value.absent(),
+                Value<DateTime?> expireLe = const Value.absent(),
+                Value<int?> connexionsMax = const Value.absent(),
               }) => SourcesCompanion(
                 id: id,
                 nom: nom,
@@ -2554,6 +3723,9 @@ class $$SourcesTableTableManager
                 referer: referer,
                 majLe: majLe,
                 active: active,
+                statutCompte: statutCompte,
+                expireLe: expireLe,
+                connexionsMax: connexionsMax,
               ),
           createCompanionCallback:
               ({
@@ -2566,6 +3738,9 @@ class $$SourcesTableTableManager
                 Value<String?> referer = const Value.absent(),
                 Value<DateTime?> majLe = const Value.absent(),
                 Value<bool> active = const Value.absent(),
+                Value<String?> statutCompte = const Value.absent(),
+                Value<DateTime?> expireLe = const Value.absent(),
+                Value<int?> connexionsMax = const Value.absent(),
               }) => SourcesCompanion.insert(
                 id: id,
                 nom: nom,
@@ -2576,6 +3751,9 @@ class $$SourcesTableTableManager
                 referer: referer,
                 majLe: majLe,
                 active: active,
+                statutCompte: statutCompte,
+                expireLe: expireLe,
+                connexionsMax: connexionsMax,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2590,6 +3768,7 @@ class $$SourcesTableTableManager
                 channelsRefs = false,
                 favoritesRefs = false,
                 historyRefs = false,
+                epgChannelsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -2597,6 +3776,7 @@ class $$SourcesTableTableManager
                     if (channelsRefs) db.channels,
                     if (favoritesRefs) db.favorites,
                     if (historyRefs) db.history,
+                    if (epgChannelsRefs) db.epgChannels,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2661,6 +3841,26 @@ class $$SourcesTableTableManager
                           referencedColumn: 'source_id',
                           typedResults: items,
                         ),
+                      if (epgChannelsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SourceRow,
+                          $SourcesTable,
+                          EpgChannelRow,
+                          $EpgChannelsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SourcesTableReferences
+                              ._epgChannelsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SourcesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).epgChannelsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'source_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2685,6 +3885,7 @@ typedef $$SourcesTableProcessedTableManager =
         bool channelsRefs,
         bool favoritesRefs,
         bool historyRefs,
+        bool epgChannelsRefs,
       })
     >;
 typedef $$ChannelsTableCreateCompanionBuilder = ChannelsCompanion Function({
@@ -3847,6 +5048,771 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$EpgChannelsTableCreateCompanionBuilder =
+    EpgChannelsCompanion Function({
+      Value<int> id,
+      Value<int?> sourceId,
+      required String tvgId,
+      Value<String?> nom,
+      Value<String?> logo,
+    });
+typedef $$EpgChannelsTableUpdateCompanionBuilder =
+    EpgChannelsCompanion Function({
+      Value<int> id,
+      Value<int?> sourceId,
+      Value<String> tvgId,
+      Value<String?> nom,
+      Value<String?> logo,
+    });
+
+final class $$EpgChannelsTableReferences
+    extends BaseReferences<_$AppDatabase, $EpgChannelsTable, EpgChannelRow> {
+  $$EpgChannelsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $SourcesTable _sourceIdTable(_$AppDatabase db) =>
+      db.sources.createAlias('epg_channels__source_id__sources__id');
+
+  $$SourcesTableProcessedTableManager? get sourceId {
+    final $_column = $_itemColumn<int>('source_id');
+    if ($_column == null) return null;
+    final manager = $$SourcesTableTableManager(
+      $_db,
+      $_db.sources,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ProgrammesTable, List<ProgrammeRow>>
+  _programmesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.programmes,
+    aliasName: 'epg_channels__id__programmes__epg_channel_id',
+  );
+
+  $$ProgrammesTableProcessedTableManager get programmesRefs {
+    final manager = $$ProgrammesTableTableManager(
+      $_db,
+      $_db.programmes,
+    ).filter((f) => f.epgChannelId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_programmesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$EpgChannelsTableFilterComposer
+    extends Composer<_$AppDatabase, $EpgChannelsTable> {
+  $$EpgChannelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tvgId => $composableBuilder(
+    column: $table.tvgId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nom => $composableBuilder(
+    column: $table.nom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logo => $composableBuilder(
+    column: $table.logo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SourcesTableFilterComposer get sourceId {
+    final $$SourcesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableFilterComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> programmesRefs(
+    Expression<bool> Function($$ProgrammesTableFilterComposer f) f,
+  ) {
+    final $$ProgrammesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.programmes,
+      getReferencedColumn: (t) => t.epgChannelId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProgrammesTableFilterComposer(
+            $db: $db,
+            $table: $db.programmes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$EpgChannelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $EpgChannelsTable> {
+  $$EpgChannelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tvgId => $composableBuilder(
+    column: $table.tvgId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nom => $composableBuilder(
+    column: $table.nom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logo => $composableBuilder(
+    column: $table.logo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SourcesTableOrderingComposer get sourceId {
+    final $$SourcesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableOrderingComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EpgChannelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EpgChannelsTable> {
+  $$EpgChannelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tvgId =>
+      $composableBuilder(column: $table.tvgId, builder: (column) => column);
+
+  GeneratedColumn<String> get nom =>
+      $composableBuilder(column: $table.nom, builder: (column) => column);
+
+  GeneratedColumn<String> get logo =>
+      $composableBuilder(column: $table.logo, builder: (column) => column);
+
+  $$SourcesTableAnnotationComposer get sourceId {
+    final $$SourcesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> programmesRefs<T extends Object>(
+    Expression<T> Function($$ProgrammesTableAnnotationComposer a) f,
+  ) {
+    final $$ProgrammesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.programmes,
+      getReferencedColumn: (t) => t.epgChannelId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProgrammesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.programmes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$EpgChannelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EpgChannelsTable,
+          EpgChannelRow,
+          $$EpgChannelsTableFilterComposer,
+          $$EpgChannelsTableOrderingComposer,
+          $$EpgChannelsTableAnnotationComposer,
+          $$EpgChannelsTableCreateCompanionBuilder,
+          $$EpgChannelsTableUpdateCompanionBuilder,
+          (EpgChannelRow, $$EpgChannelsTableReferences),
+          EpgChannelRow,
+          PrefetchHooks Function({bool sourceId, bool programmesRefs})
+        > {
+  $$EpgChannelsTableTableManager(_$AppDatabase db, $EpgChannelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EpgChannelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EpgChannelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EpgChannelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> sourceId = const Value.absent(),
+                Value<String> tvgId = const Value.absent(),
+                Value<String?> nom = const Value.absent(),
+                Value<String?> logo = const Value.absent(),
+              }) => EpgChannelsCompanion(
+                id: id,
+                sourceId: sourceId,
+                tvgId: tvgId,
+                nom: nom,
+                logo: logo,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> sourceId = const Value.absent(),
+                required String tvgId,
+                Value<String?> nom = const Value.absent(),
+                Value<String?> logo = const Value.absent(),
+              }) => EpgChannelsCompanion.insert(
+                id: id,
+                sourceId: sourceId,
+                tvgId: tvgId,
+                nom: nom,
+                logo: logo,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EpgChannelsTable, EpgChannelRow>(table),
+                  $$EpgChannelsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sourceId = false, programmesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (programmesRefs) db.programmes],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sourceId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sourceId,
+                        referencedTable: $$EpgChannelsTableReferences
+                            ._sourceIdTable(db),
+                        referencedColumn: $$EpgChannelsTableReferences
+                            ._sourceIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (programmesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      EpgChannelRow,
+                      $EpgChannelsTable,
+                      ProgrammeRow,
+                      $ProgrammesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$EpgChannelsTableReferences
+                          ._programmesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$EpgChannelsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).programmesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'epg_channel_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EpgChannelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EpgChannelsTable,
+      EpgChannelRow,
+      $$EpgChannelsTableFilterComposer,
+      $$EpgChannelsTableOrderingComposer,
+      $$EpgChannelsTableAnnotationComposer,
+      $$EpgChannelsTableCreateCompanionBuilder,
+      $$EpgChannelsTableUpdateCompanionBuilder,
+      (EpgChannelRow, $$EpgChannelsTableReferences),
+      EpgChannelRow,
+      PrefetchHooks Function({bool sourceId, bool programmesRefs})
+    >;
+typedef $$ProgrammesTableCreateCompanionBuilder = ProgrammesCompanion Function({
+  Value<int> id,
+  required int epgChannelId,
+  required DateTime debutUtc,
+  required DateTime finUtc,
+  required String titre,
+  Value<String?> description,
+  Value<String?> categorie,
+  Value<String?> image,
+});
+typedef $$ProgrammesTableUpdateCompanionBuilder = ProgrammesCompanion Function({
+  Value<int> id,
+  Value<int> epgChannelId,
+  Value<DateTime> debutUtc,
+  Value<DateTime> finUtc,
+  Value<String> titre,
+  Value<String?> description,
+  Value<String?> categorie,
+  Value<String?> image,
+});
+
+final class $$ProgrammesTableReferences
+    extends BaseReferences<_$AppDatabase, $ProgrammesTable, ProgrammeRow> {
+  $$ProgrammesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $EpgChannelsTable _epgChannelIdTable(_$AppDatabase db) => db
+      .epgChannels
+      .createAlias('programmes__epg_channel_id__epg_channels__id');
+
+  $$EpgChannelsTableProcessedTableManager get epgChannelId {
+    final $_column = $_itemColumn<int>('epg_channel_id')!;
+
+    final manager = $$EpgChannelsTableTableManager(
+      $_db,
+      $_db.epgChannels,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_epgChannelIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProgrammesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProgrammesTable> {
+  $$ProgrammesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get debutUtc => $composableBuilder(
+    column: $table.debutUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get finUtc => $composableBuilder(
+    column: $table.finUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titre => $composableBuilder(
+    column: $table.titre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categorie => $composableBuilder(
+    column: $table.categorie,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EpgChannelsTableFilterComposer get epgChannelId {
+    final $$EpgChannelsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.epgChannelId,
+      referencedTable: $db.epgChannels,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpgChannelsTableFilterComposer(
+            $db: $db,
+            $table: $db.epgChannels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProgrammesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProgrammesTable> {
+  $$ProgrammesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get debutUtc => $composableBuilder(
+    column: $table.debutUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get finUtc => $composableBuilder(
+    column: $table.finUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titre => $composableBuilder(
+    column: $table.titre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categorie => $composableBuilder(
+    column: $table.categorie,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EpgChannelsTableOrderingComposer get epgChannelId {
+    final $$EpgChannelsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.epgChannelId,
+      referencedTable: $db.epgChannels,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpgChannelsTableOrderingComposer(
+            $db: $db,
+            $table: $db.epgChannels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProgrammesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProgrammesTable> {
+  $$ProgrammesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get debutUtc =>
+      $composableBuilder(column: $table.debutUtc, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get finUtc =>
+      $composableBuilder(column: $table.finUtc, builder: (column) => column);
+
+  GeneratedColumn<String> get titre =>
+      $composableBuilder(column: $table.titre, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categorie =>
+      $composableBuilder(column: $table.categorie, builder: (column) => column);
+
+  GeneratedColumn<String> get image =>
+      $composableBuilder(column: $table.image, builder: (column) => column);
+
+  $$EpgChannelsTableAnnotationComposer get epgChannelId {
+    final $$EpgChannelsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.epgChannelId,
+      referencedTable: $db.epgChannels,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpgChannelsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.epgChannels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProgrammesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProgrammesTable,
+          ProgrammeRow,
+          $$ProgrammesTableFilterComposer,
+          $$ProgrammesTableOrderingComposer,
+          $$ProgrammesTableAnnotationComposer,
+          $$ProgrammesTableCreateCompanionBuilder,
+          $$ProgrammesTableUpdateCompanionBuilder,
+          (ProgrammeRow, $$ProgrammesTableReferences),
+          ProgrammeRow,
+          PrefetchHooks Function({bool epgChannelId})
+        > {
+  $$ProgrammesTableTableManager(_$AppDatabase db, $ProgrammesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProgrammesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProgrammesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProgrammesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> epgChannelId = const Value.absent(),
+                Value<DateTime> debutUtc = const Value.absent(),
+                Value<DateTime> finUtc = const Value.absent(),
+                Value<String> titre = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> categorie = const Value.absent(),
+                Value<String?> image = const Value.absent(),
+              }) => ProgrammesCompanion(
+                id: id,
+                epgChannelId: epgChannelId,
+                debutUtc: debutUtc,
+                finUtc: finUtc,
+                titre: titre,
+                description: description,
+                categorie: categorie,
+                image: image,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int epgChannelId,
+                required DateTime debutUtc,
+                required DateTime finUtc,
+                required String titre,
+                Value<String?> description = const Value.absent(),
+                Value<String?> categorie = const Value.absent(),
+                Value<String?> image = const Value.absent(),
+              }) => ProgrammesCompanion.insert(
+                id: id,
+                epgChannelId: epgChannelId,
+                debutUtc: debutUtc,
+                finUtc: finUtc,
+                titre: titre,
+                description: description,
+                categorie: categorie,
+                image: image,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProgrammesTable, ProgrammeRow>(table),
+                  $$ProgrammesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({epgChannelId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (epgChannelId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.epgChannelId,
+                        referencedTable: $$ProgrammesTableReferences
+                            ._epgChannelIdTable(db),
+                        referencedColumn: $$ProgrammesTableReferences
+                            ._epgChannelIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProgrammesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProgrammesTable,
+      ProgrammeRow,
+      $$ProgrammesTableFilterComposer,
+      $$ProgrammesTableOrderingComposer,
+      $$ProgrammesTableAnnotationComposer,
+      $$ProgrammesTableCreateCompanionBuilder,
+      $$ProgrammesTableUpdateCompanionBuilder,
+      (ProgrammeRow, $$ProgrammesTableReferences),
+      ProgrammeRow,
+      PrefetchHooks Function({bool epgChannelId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3861,4 +5827,8 @@ class $AppDatabaseManager {
       $$HistoryTableTableManager(_db, _db.history);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$EpgChannelsTableTableManager get epgChannels =>
+      $$EpgChannelsTableTableManager(_db, _db.epgChannels);
+  $$ProgrammesTableTableManager get programmes =>
+      $$ProgrammesTableTableManager(_db, _db.programmes);
 }

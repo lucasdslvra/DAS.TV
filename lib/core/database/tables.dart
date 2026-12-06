@@ -24,6 +24,14 @@ class Sources extends Table {
   /// Dernier rafraîchissement réussi (RG4), en UTC.
   DateTimeColumn get majLe => dateTime().nullable()();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
+
+  /// Compte Xtream (US05), relu à chaque rafraîchissement : statut
+  /// (`active`, `expired`, `banned`, `disabled`, `other`), date
+  /// d'expiration en UTC et nombre de connexions simultanées. `null` pour
+  /// une M3U, ou si le serveur ne les donne pas.
+  TextColumn get statutCompte => text().nullable()();
+  DateTimeColumn get expireLe => dateTime().nullable()();
+  IntColumn get connexionsMax => integer().nullable()();
 }
 
 /// Chaînes live, identifiées par source + URL de flux (RG2).
@@ -80,6 +88,50 @@ class History extends Table {
 
   @override
   Set<Column> get primaryKey => {sourceId, streamUrl};
+}
+
+/// Chaînes d'un guide XMLTV (US05, ADR 0024).
+///
+/// [sourceId] désigne la source dont vient le guide (`xmltv.php` Xtream,
+/// URL du guide saisie) ; `NULL` est réservé à l'EPG public du pipeline
+/// (US04). Un même `tvg-id` peut ainsi exister une fois par source : le
+/// guide de la source passe avant l'EPG public. Supprimé avec sa source.
+@DataClassName('EpgChannelRow')
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX epg_channels_source_tvg '
+  'ON epg_channels (ifnull(source_id, 0), tvg_id)',
+)
+class EpgChannels extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sourceId => integer().nullable().references(
+    Sources,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+
+  /// Attribut `id` de `<channel>`, rapproché de `channels.tvg_id`.
+  TextColumn get tvgId => text()();
+  TextColumn get nom => text().nullable()();
+  TextColumn get logo => text().nullable()();
+}
+
+/// Programmes d'une chaîne de guide, horaires en UTC. Seuls la veille, le
+/// jour et les 2 jours suivants sont gardés (RG5).
+@DataClassName('ProgrammeRow')
+@TableIndex(
+  name: 'programmes_chaine_debut',
+  columns: {#epgChannelId, #debutUtc},
+)
+class Programmes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get epgChannelId =>
+      integer().references(EpgChannels, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get debutUtc => dateTime()();
+  DateTimeColumn get finUtc => dateTime()();
+  TextColumn get titre => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get categorie => text().nullable()();
+  TextColumn get image => text().nullable()();
 }
 
 /// Réglages : une valeur JSON par clé (ADR 0003). Aucun secret ici.

@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -162,6 +163,64 @@ void main() {
       );
     },
   );
+
+  test('v3 → v4 garde sources, chaînes et favoris ; compte Xtream vide, '
+      'guide vide (US05)', () async {
+    const source = v3.SourcesData(
+      id: 1,
+      nom: 'Salon',
+      type: 'm3u',
+      url: 'http://playlist.example.test/salon.m3u',
+      epgUrl: 'http://guide.example.test/salon.xml',
+      majLe: 1764950400,
+      active: 1,
+    );
+    const channel = v3.ChannelsData(
+      id: 1,
+      sourceId: 1,
+      streamUrl: 'http://stream.example.test/1.m3u8',
+      nom: 'Canal Nord',
+      nomNormalise: 'canal nord',
+      tvgId: 'canalnord.test',
+      position: 0,
+    );
+    const favorite = v3.FavoritesData(
+      sourceId: 1,
+      streamUrl: 'http://stream.example.test/1.m3u8',
+      ajouteLe: 1764950400,
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: (executor) => _AppDatabaseAt(executor, 4),
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(oldDb.sources, source)
+          ..insert(oldDb.channels, channel)
+          ..insert(oldDb.favorites, favorite);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.sources).get(), [
+          const v4.SourcesData(
+            id: 1,
+            nom: 'Salon',
+            type: 'm3u',
+            url: 'http://playlist.example.test/salon.m3u',
+            epgUrl: 'http://guide.example.test/salon.xml',
+            majLe: 1764950400,
+            active: 1,
+          ),
+        ]);
+        expect(await newDb.select(newDb.channels).get(), hasLength(1));
+        expect(await newDb.select(newDb.favorites).get(), hasLength(1));
+        expect(await newDb.select(newDb.epgChannels).get(), isEmpty);
+        expect(await newDb.select(newDb.programmes).get(), isEmpty);
+      },
+    );
+  });
 }
 
 /// Base de l'app arrêtée à [schemaVersion] : une migration vers une version
