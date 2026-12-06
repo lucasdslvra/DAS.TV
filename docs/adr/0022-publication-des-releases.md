@@ -17,12 +17,13 @@
   - sans clé, la release est signée avec la clé debug, pour que `flutter run --release` marche ;
   - le workflow refuse ce cas : `apksigner` et `keytool` ne doivent pas trouver `CN=Android Debug` ;
   - les secrets ne vont qu'au job android, le keystore est décodé dans `$RUNNER_TEMP` et supprimé à la fin du job.
+  - Java 21 : le lint des builds release (`lintVitalAnalyzeRelease`) appelle des API absentes de Java 17 (`List.removeLast`). `ci.yml` garde Java 17 : il ne construit qu'en debug, sans ce lint.
 - **Windows** :
   - installeur Inno Setup, par utilisateur sans droits administrateur, avec un `AppId` fixe ;
   - ZIP portable ;
   - le runtime Visual C++ (`msvcp140`, `vcruntime140`, `vcruntime140_1`) est copié à côté de l'exe depuis le dossier redistribuable de Visual Studio. Sans lui, l'app ne démarre pas sur un Windows neuf.
 - **Linux, deux jobs** : le greffon `media_kit_video` est lié à la libmpv présente au build. Ubuntu 22.04 fournit `libmpv.so.1` ; Ubuntu 24.04, Debian 13 et Fedora fournissent `libmpv.so.2`. Un seul build ne sert donc pas toutes les distributions.
-  - **AppImage**, construite sur Ubuntu 22.04 : elle tourne partout où la glibc est au moins celle de la 22.04 (exigence « Ubuntu 22.04+ » de la spec).
+  - **AppImage**, construite dans un conteneur `ubuntu:22.04` propre : elle tourne partout où la glibc est au moins celle de la 22.04 (exigence « Ubuntu 22.04+ » de la spec). Pas directement sur le runner `ubuntu-22.04` : il a des dépôts tiers (PPA), dont les bibliothèques finiraient dans l'AppImage sans sources disponibles. Le premier essai du tag `v1.0.0-rc1` a échoué ainsi : 404 en cherchant des sources sur Launchpad.
   - **tar.gz**, construit sur Ubuntu 24.04 : il utilise la `libmpv.so.2` du système et n'embarque rien.
 - **Contenu de l'AppImage** (`packaging/linux/build_appimage.sh`) :
   - elle embarque libmpv, FFmpeg et leurs dépendances depuis Ubuntu, ce qui donne le HEVC partout (ADR 0014) ;

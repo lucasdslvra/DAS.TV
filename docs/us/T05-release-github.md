@@ -66,11 +66,18 @@ Les critères encore décochés se vérifient sur le premier run réel du workfl
 | Relevé de licence automatisé | `check_native_licenses.sh` sur les APK locaux (LGPL v3, `-Dgpl=false`) et dans le build de l'AppImage (GPL v2 attendue) ; refuse la libmpv GPL de Fedora en mode LGPL | vérifié le 06/12/2026 |
 | Icône de l'application | `release_test.dart` : proportions de `VBrand` et couleurs de `tokens.json`, toutes les tailles iOS (RVB sans alpha) et Android (classique, adaptative, monochrome), `.ico` à 8 tailles, PNG de l'AppImage, pixels de l'icône iOS ; build Android debug accepté | vérifié le 06/12/2026 |
 
+### Premier essai : `v1.0.0-rc1` (06/12/2026)
+
+Run 47663608245 : `check`, Windows, tar.gz et iOS réussis. Deux échecs, corrigés, aucune release créée :
+
+- Android : le lint des builds release plante sous Java 17 (`List.removeLast`, API de Java 21). Le job passe à Java 21.
+- AppImage : 404 sur Launchpad en cherchant les sources d'une bibliothèque embarquée. Le runner `ubuntu-22.04` a des dépôts tiers (PPA) ; l'AppImage se construit maintenant dans un conteneur `ubuntu:22.04` propre, comme l'essai local. `collect_sources.sh` nomme désormais le paquet en cause.
+
 ### Essai sur la prérelease
 
 1. Mettre à jour `version:` dans `pubspec.yaml` si besoin (le tag doit porter la même version : `1.0.0` pour `v1.0.0-rc1`).
 2. Optionnel : lancer le workflow « Release » à la main (onglet Actions, *Run workflow*) : tout se construit, rien n'est publié.
-3. `git tag v1.0.0-rc1 && git push origin v1.0.0-rc1`.
+3. `git tag v1.0.0-rc2 && git push origin v1.0.0-rc2` (`v1.0.0-rc1` pointe sur la version d'avant les corrections).
 4. Vérifier la release, marquée prerelease : 3 APK, AAB, installeur et ZIP Windows, AppImage, tar.gz, archive des sources, IPA, `THIRD_PARTY_NOTICES.txt`, `SHA256SUMS.txt` ; le résumé du job « publish » (relevé de licence) et celui du job « android » (empreinte SHA-256 du certificat).
 5. Installer : APK sur un téléphone, installeur Windows, AppImage et tar.gz sous Linux, IPA par AltStore.
 6. Cocher les critères restants.
