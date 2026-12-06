@@ -24,7 +24,19 @@ final Map<int, MigrationStep> appMigrationSteps = {
   // US03 : `normalizeName` couvre plus de lettres latines et les accents
   // combinants.
   1: (m) => renormalizeChannelNames(m.database),
+  // US16 : la recherche passe par `nom_normalise` (ADR 0019), la table FTS5
+  // de T04 et ses triggers ne servent plus.
+  2: dropChannelsFts,
 };
+
+/// Retire la table FTS5 `channels_fts` et ses trois triggers (ADR 0019).
+Future<void> dropChannelsFts(Migrator m) async {
+  final db = m.database;
+  for (final trigger in const ['insert', 'update', 'delete']) {
+    await db.customStatement('DROP TRIGGER IF EXISTS channels_fts_$trigger');
+  }
+  await db.customStatement('DROP TABLE IF EXISTS channels_fts');
+}
 
 /// Taille des lots de [renormalizeChannelNames].
 const int _renormalizeBatchSize = 500;

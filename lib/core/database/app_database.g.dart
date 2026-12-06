@@ -3,173 +3,6 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class ChannelsFts extends Table
-    with
-        TableInfo<ChannelsFts, ChannelsFt>,
-        VirtualTableInfo<ChannelsFts, ChannelsFt> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  ChannelsFts(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _nomMeta = const VerificationMeta('nom');
-  late final GeneratedColumn<String> nom = GeneratedColumn<String>(
-    'nom',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [nom];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'channels_fts';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<ChannelsFt> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('nom')) {
-      context.handle(
-        _nomMeta,
-        nom.isAcceptableOrUnknown(data['nom']!, _nomMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => const {};
-  @override
-  ChannelsFt map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ChannelsFt(
-      nom: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}nom'],
-      ),
-    );
-  }
-
-  @override
-  ChannelsFts createAlias(String alias) {
-    return ChannelsFts(attachedDatabase, alias);
-  }
-
-  @override
-  bool get dontWriteConstraints => true;
-  @override
-  String get moduleAndArgs =>
-      'fts5(nom, content = \'channels\', content_rowid = \'id\', tokenize = \'unicode61 remove_diacritics 2\')';
-}
-
-class ChannelsFt extends DataClass implements Insertable<ChannelsFt> {
-  final String? nom;
-  const ChannelsFt({this.nom});
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (!nullToAbsent || nom != null) {
-      map['nom'] = Variable<String>(nom);
-    }
-    return map;
-  }
-
-  ChannelsFtsCompanion toCompanion(bool nullToAbsent) {
-    return ChannelsFtsCompanion(
-      nom: nom == null && nullToAbsent ? const Value.absent() : Value(nom),
-    );
-  }
-
-  factory ChannelsFt.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ChannelsFt(nom: serializer.fromJson<String?>(json['nom']));
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{'nom': serializer.toJson<String?>(nom)};
-  }
-
-  ChannelsFt copyWith({Value<String?> nom = const Value.absent()}) =>
-      ChannelsFt(nom: nom.present ? nom.value : this.nom);
-  ChannelsFt copyWithCompanion(ChannelsFtsCompanion data) {
-    return ChannelsFt(nom: data.nom.present ? data.nom.value : this.nom);
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ChannelsFt(')
-          ..write('nom: $nom')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => nom.hashCode;
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) || (other is ChannelsFt && other.nom == this.nom);
-}
-
-class ChannelsFtsCompanion extends UpdateCompanion<ChannelsFt> {
-  final Value<String?> nom;
-  final Value<int> rowid;
-  const ChannelsFtsCompanion({
-    this.nom = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  ChannelsFtsCompanion.insert({
-    this.nom = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  static Insertable<ChannelsFt> custom({
-    Expression<String>? nom,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (nom != null) 'nom': nom,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  ChannelsFtsCompanion copyWith({Value<String?>? nom, Value<int>? rowid}) {
-    return ChannelsFtsCompanion(
-      nom: nom ?? this.nom,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (nom.present) {
-      map['nom'] = Variable<String>(nom.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ChannelsFtsCompanion(')
-          ..write('nom: $nom, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $SourcesTable extends Sources with TableInfo<$SourcesTable, SourceRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2227,21 +2060,8 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final ChannelsFts channelsFts = ChannelsFts(this);
   late final $SourcesTable sources = $SourcesTable(this);
   late final $ChannelsTable channels = $ChannelsTable(this);
-  late final Trigger channelsFtsInsert = Trigger(
-    'CREATE TRIGGER channels_fts_insert AFTER INSERT ON channels BEGIN INSERT INTO channels_fts ("rowid", nom) VALUES (new.id, new.nom);END',
-    'channels_fts_insert',
-  );
-  late final Trigger channelsFtsDelete = Trigger(
-    'CREATE TRIGGER channels_fts_delete AFTER DELETE ON channels BEGIN INSERT INTO channels_fts (channels_fts, "rowid", nom) VALUES (\'delete\', old.id, old.nom);END',
-    'channels_fts_delete',
-  );
-  late final Trigger channelsFtsUpdate = Trigger(
-    'CREATE TRIGGER channels_fts_update AFTER UPDATE OF nom ON channels BEGIN INSERT INTO channels_fts (channels_fts, "rowid", nom) VALUES (\'delete\', old.id, old.nom);INSERT INTO channels_fts ("rowid", nom) VALUES (new.id, new.nom);END',
-    'channels_fts_update',
-  );
   late final $FavoritesTable favorites = $FavoritesTable(this);
   late final $HistoryTable history = $HistoryTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
@@ -2266,12 +2086,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    channelsFts,
     sources,
     channels,
-    channelsFtsInsert,
-    channelsFtsDelete,
-    channelsFtsUpdate,
     favorites,
     history,
     settings,
@@ -2291,27 +2107,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
-        'channels',
-        limitUpdateKind: UpdateKind.insert,
-      ),
-      result: [TableUpdate('channels_fts', kind: UpdateKind.insert)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'channels',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('channels_fts', kind: UpdateKind.insert)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'channels',
-        limitUpdateKind: UpdateKind.update,
-      ),
-      result: [TableUpdate('channels_fts', kind: UpdateKind.insert)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
         'sources',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -2327,122 +2122,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $ChannelsFtsCreateCompanionBuilder = ChannelsFtsCompanion Function({
-  Value<String?> nom,
-  Value<int> rowid,
-});
-typedef $ChannelsFtsUpdateCompanionBuilder = ChannelsFtsCompanion Function({
-  Value<String?> nom,
-  Value<int> rowid,
-});
-
-class $ChannelsFtsFilterComposer extends Composer<_$AppDatabase, ChannelsFts> {
-  $ChannelsFtsFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get nom => $composableBuilder(
-    column: $table.nom,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $ChannelsFtsOrderingComposer
-    extends Composer<_$AppDatabase, ChannelsFts> {
-  $ChannelsFtsOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get nom => $composableBuilder(
-    column: $table.nom,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $ChannelsFtsAnnotationComposer
-    extends Composer<_$AppDatabase, ChannelsFts> {
-  $ChannelsFtsAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get nom =>
-      $composableBuilder(column: $table.nom, builder: (column) => column);
-}
-
-class $ChannelsFtsTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          ChannelsFts,
-          ChannelsFt,
-          $ChannelsFtsFilterComposer,
-          $ChannelsFtsOrderingComposer,
-          $ChannelsFtsAnnotationComposer,
-          $ChannelsFtsCreateCompanionBuilder,
-          $ChannelsFtsUpdateCompanionBuilder,
-          (ChannelsFt, BaseReferences<_$AppDatabase, ChannelsFts, ChannelsFt>),
-          ChannelsFt,
-          PrefetchHooks Function()
-        > {
-  $ChannelsFtsTableManager(_$AppDatabase db, ChannelsFts table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $ChannelsFtsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $ChannelsFtsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $ChannelsFtsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String?> nom = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => ChannelsFtsCompanion(nom: nom, rowid: rowid),
-          createCompanionCallback: ({
-            Value<String?> nom = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => ChannelsFtsCompanion.insert(nom: nom, rowid: rowid),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<ChannelsFts, ChannelsFt>(table),
-                  BaseReferences<_$AppDatabase, ChannelsFts, ChannelsFt>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $ChannelsFtsProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      ChannelsFts,
-      ChannelsFt,
-      $ChannelsFtsFilterComposer,
-      $ChannelsFtsOrderingComposer,
-      $ChannelsFtsAnnotationComposer,
-      $ChannelsFtsCreateCompanionBuilder,
-      $ChannelsFtsUpdateCompanionBuilder,
-      (ChannelsFt, BaseReferences<_$AppDatabase, ChannelsFts, ChannelsFt>),
-      ChannelsFt,
-      PrefetchHooks Function()
-    >;
 typedef $$SourcesTableCreateCompanionBuilder = SourcesCompanion Function({
   Value<int> id,
   required String nom,
@@ -4172,8 +3851,6 @@ typedef $$SettingsTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $ChannelsFtsTableManager get channelsFts =>
-      $ChannelsFtsTableManager(_db, _db.channelsFts);
   $$SourcesTableTableManager get sources =>
       $$SourcesTableTableManager(_db, _db.sources);
   $$ChannelsTableTableManager get channels =>

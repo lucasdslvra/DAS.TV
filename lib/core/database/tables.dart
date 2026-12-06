@@ -30,8 +30,7 @@ class Sources extends Table {
 ///
 /// `stream_url` est stockée telle quelle pour M3U et sans identifiants pour
 /// Xtream (ADR 0002). `user_agent` et `referer` viennent de `#EXTVLCOPT`.
-/// Recherche plein texte sur `nom` : table `channels_fts`
-/// (`channels_fts.drift`).
+/// Recherche sur `nom_normalise` (ADR 0016, 0019).
 @DataClassName('ChannelRow')
 @TableIndex(name: 'channels_tvg_id', columns: {#tvgId})
 class Channels extends Table {

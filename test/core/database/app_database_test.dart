@@ -41,48 +41,36 @@ void main() {
         ),
       );
 
-  Future<List<String>> search(String query) async {
-    final rows = await db
-        .customSelect(
-          'SELECT c.nom FROM channels_fts f '
-          'JOIN channels c ON c.id = f.rowid '
-          'WHERE channels_fts MATCH ? ORDER BY c.nom',
-          variables: [Variable.withString(query)],
-        )
-        .get();
-    return [for (final row in rows) row.read<String>('nom')];
-  }
-
   group('schéma', () {
-    test('crée les tables MVP, la table FTS5 et leurs index', () async {
-      final rows = await db
-          .customSelect(
-            "SELECT type, name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'",
-          )
-          .get();
-      final objects = {
-        for (final row in rows)
-          '${row.read<String>('type')}:${row.read<String>('name')}',
-      };
-      expect(
-        objects,
-        containsAll([
-          'table:sources',
-          'table:channels',
-          'table:favorites',
-          'table:history',
-          'table:settings',
-          'table:channels_fts',
-          'index:sources_nom_unique',
-          'index:channels_tvg_id',
-          'index:favorites_ajoute_le',
-          'index:history_vu_le',
-          'trigger:channels_fts_insert',
-          'trigger:channels_fts_update',
-          'trigger:channels_fts_delete',
-        ]),
-      );
-    });
+    test(
+      'crée les tables MVP et leurs index, sans table FTS5 (ADR 0019)',
+      () async {
+        final rows = await db
+            .customSelect(
+              "SELECT type, name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'",
+            )
+            .get();
+        final objects = {
+          for (final row in rows)
+            '${row.read<String>('type')}:${row.read<String>('name')}',
+        };
+        expect(
+          objects,
+          containsAll([
+            'table:sources',
+            'table:channels',
+            'table:favorites',
+            'table:history',
+            'table:settings',
+            'index:sources_nom_unique',
+            'index:channels_tvg_id',
+            'index:favorites_ajoute_le',
+            'index:history_vu_le',
+          ]),
+        );
+        expect(objects.where((name) => name.contains('fts')), isEmpty);
+      },
+    );
 
     test('active les clés étrangères à l\'ouverture', () async {
       final row = await db.customSelect('PRAGMA foreign_keys').getSingle();
@@ -156,47 +144,6 @@ void main() {
       expect(channel.userAgent, 'Lecteur/1.0');
       expect(channel.referer, 'http://portail.example.test/');
       expect(channel.catchupJours, 7);
-    });
-  });
-
-  group('recherche FTS5 sur le nom', () {
-    test('insensible à la casse et aux accents, par préfixe', () async {
-      final source = await addSource('A');
-      await addChannel(source, 'Télé Nord');
-      await addChannel(source, 'Canal Été');
-      await addChannel(source, 'Atlas Info');
-
-      expect(await search('tele'), ['Télé Nord']);
-      expect(await search('TÉLÉ'), ['Télé Nord']);
-      expect(await search('ete'), ['Canal Été']);
-      expect(await search('at*'), ['Atlas Info']);
-    });
-
-    test('suit les modifications et les suppressions', () async {
-      final source = await addSource('A');
-      final id = await addChannel(source, 'Canal Nord');
-
-      await (db.update(db.channels)..where((c) => c.id.equals(id))).write(
-        const ChannelsCompanion(nom: Value('Canal Sud')),
-      );
-      expect(await search('nord'), isEmpty);
-      expect(await search('sud'), ['Canal Sud']);
-
-      await (db.delete(db.channels)..where((c) => c.id.equals(id))).go();
-      expect(await search('sud'), isEmpty);
-    });
-
-    test('l\'index reste cohérent avec la table', () async {
-      final source = await addSource('A');
-      for (var i = 0; i < 20; i++) {
-        await addChannel(source, 'Chaîne $i');
-      }
-      await (db.delete(
-        db.channels,
-      )..where((c) => c.id.isSmallerThanValue(5))).go();
-      await db.customStatement(
-        "INSERT INTO channels_fts (channels_fts, rank) VALUES ('integrity-check', 1)",
-      );
     });
   });
 
@@ -287,7 +234,6 @@ void main() {
           b,
         ]);
         expect((await db.select(db.history).get()).map((h) => h.sourceId), [b]);
-        expect(await search('nord'), ['Canal Nord']);
       },
     );
   });

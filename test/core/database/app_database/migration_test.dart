@@ -8,6 +8,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -25,7 +26,7 @@ void main() {
         for (final toVersion in versions.skip(i + 1)) {
           test('vers $toVersion', () async {
             final schema = await verifier.schemaAt(fromVersion);
-            final db = AppDatabase(schema.newConnection());
+            final db = _AppDatabaseAt(schema.newConnection(), toVersion);
             await verifier.migrateAndValidate(db, toVersion);
             await db.close();
           });
@@ -89,7 +90,7 @@ void main() {
         newVersion: 2,
         createOld: v1.DatabaseAtV1.new,
         createNew: v2.DatabaseAtV2.new,
-        openTestedDatabase: AppDatabase.new,
+        openTestedDatabase: (executor) => _AppDatabaseAt(executor, 2),
         createItems: (batch, oldDb) {
           batch
             ..insert(oldDb.sources, source)
@@ -109,4 +110,76 @@ void main() {
       );
     },
   );
+
+  test(
+    'v2 → v3 retire la table FTS5 et ses triggers, garde les chaînes (US16)',
+    () async {
+      const source = v2.SourcesData(
+        id: 1,
+        nom: 'Salon',
+        type: 'm3u',
+        url: 'http://playlist.example.test/salon.m3u',
+        active: 1,
+      );
+      const channel = v2.ChannelsData(
+        id: 1,
+        sourceId: 1,
+        streamUrl: 'http://stream.example.test/1.m3u8',
+        nom: 'Canal Nord',
+        nomNormalise: 'canal nord',
+        position: 0,
+      );
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 3,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v3.DatabaseAtV3.new,
+        openTestedDatabase: (executor) => _AppDatabaseAt(executor, 3),
+        createItems: (batch, oldDb) {
+          batch
+            ..insert(oldDb.sources, source)
+            ..insert(oldDb.channels, channel);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.channels).get(), [
+            const v3.ChannelsData(
+              id: 1,
+              sourceId: 1,
+              streamUrl: 'http://stream.example.test/1.m3u8',
+              nom: 'Canal Nord',
+              nomNormalise: 'canal nord',
+              position: 0,
+            ),
+          ]);
+          final fts = await newDb
+              .customSelect(
+                "SELECT name FROM sqlite_schema WHERE name LIKE '%fts%'",
+              )
+              .get();
+          expect(fts, isEmpty);
+        },
+      );
+    },
+  );
+}
+
+/// Base de l'app arrêtée à [schemaVersion] : une migration vers une version
+/// intermédiaire n'applique que ses étapes, pour être comparée au schéma
+/// exporté de cette version.
+///
+/// Jusqu'à la v2, la base contient la table virtuelle `channels_fts` (T04,
+/// retirée par US16) : le vérificateur de drift doit la connaître pour
+/// ignorer ses tables internes (`channels_fts_data`…).
+class _AppDatabaseAt extends AppDatabase {
+  _AppDatabaseAt(super.executor, this.schemaVersion);
+
+  @override
+  final int schemaVersion;
+
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables => [
+    ...super.allTables,
+    if (schemaVersion < 3) v2.ChannelsFts(this),
+  ];
 }

@@ -151,14 +151,6 @@ void main() {
           report.parseDuration + report.insertDuration,
         );
 
-        // Les triggers FTS5 de T04 suivent l'import.
-        final hits = await db
-            .customSelect(
-              "SELECT rowid FROM channels_fts WHERE channels_fts MATCH 'decouverte'",
-            )
-            .get();
-        expect(hits, hasLength(2500));
-
         // Entrée 150 : en-têtes #EXTVLCOPT (1 sur 50) et catchup (1 sur 10).
         final row = await (db.select(
           db.channels,
