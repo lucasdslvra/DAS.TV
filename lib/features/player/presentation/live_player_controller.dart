@@ -64,10 +64,6 @@ final livePlayerProvider =
 class LivePlayerController extends Notifier<LivePlayerState> {
   late PlayerService _service;
 
-  /// Incrémenté à chaque ouverture : écarte les réponses d'une chaîne
-  /// quittée entre-temps.
-  int _openToken = 0;
-
   /// L'historique de la chaîne courante est déjà écrit.
   bool _recorded = false;
 
@@ -78,8 +74,8 @@ class LivePlayerController extends Notifier<LivePlayerState> {
   /// arrêté, ne le remplacent pas.
   bool _localFailure = false;
 
-  /// Langue audio préférée, lue une fois par lancement.
-  Future<String?> _preferredLanguage = Future.value();
+  /// Langue audio préférée, fixée au lancement d'une liste.
+  String? _preferredLanguage;
 
   @override
   LivePlayerState build() {
@@ -109,7 +105,8 @@ class LivePlayerController extends Notifier<LivePlayerState> {
     int index, {
     required String appLanguage,
   }) {
-    _preferredLanguage = _readPreferredLanguage(appLanguage);
+    _preferredLanguage =
+        ref.read(settingsControllerProvider).audioLanguage ?? appLanguage;
     return _open(LiveQueue(channels, index: index));
   }
 
@@ -146,7 +143,6 @@ class LivePlayerController extends Notifier<LivePlayerState> {
   /// déjà libéré (fermeture de l'app) : le lecteur l'est avec lui.
   Future<void> close() async {
     if (!ref.mounted) return;
-    _openToken++;
     _audioPending = false;
     _localFailure = false;
     state = state.withQueue(null);
@@ -160,7 +156,6 @@ class LivePlayerController extends Notifier<LivePlayerState> {
   }
 
   Future<void> _open(LiveQueue queue) async {
-    ++_openToken;
     _recorded = false;
     _audioPending = true;
     _localFailure = false;
@@ -190,11 +185,15 @@ class LivePlayerController extends Notifier<LivePlayerState> {
         .overriddenBy(
           SourceHeaders(userAgent: channel.userAgent, referer: channel.referer),
         );
+    // Mémoire tampon lue à chaque ouverture : un changement vaut dès la
+    // lecture suivante (US15).
+    final bufferSeconds = ref.read(settingsControllerProvider).bufferSeconds;
     await _service.open(
       PlayableMedia(
         url: url,
         userAgent: headers.userAgent,
         referer: headers.referer,
+        buffer: Duration(seconds: bufferSeconds),
       ),
     );
   }
@@ -232,25 +231,9 @@ class LivePlayerController extends Notifier<LivePlayerState> {
     state = state.copyWith(tracks: tracks);
     if (!_audioPending || tracks.audio.isEmpty) return;
     _audioPending = false;
-    final token = _openToken;
-    final language = await _preferredLanguage;
-    if (!ref.mounted || token != _openToken) return;
-    final track = preferredAudioTrack(tracks.audio, language);
+    final track = preferredAudioTrack(tracks.audio, _preferredLanguage);
     if (track != null && track.id != tracks.selectedAudioId) {
       await _service.selectAudioTrack(track.id);
-    }
-  }
-
-  /// Réglage « Langue audio préférée », à défaut la langue de l'app.
-  Future<String?> _readPreferredLanguage(String appLanguage) async {
-    try {
-      final setting = await ref
-          .read(settingsRepositoryProvider)
-          .audioLanguage();
-      return setting ?? appLanguage;
-    } on Object catch (error) {
-      AppLog.warning('Langue audio préférée illisible', error: error);
-      return appLanguage;
     }
   }
 }

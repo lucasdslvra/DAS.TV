@@ -46,10 +46,9 @@ enum MainSection {
 /// - Rechercher (US16) ouvre l'écran Recherche ; [searchActive] : on y est
 ///   déjà, le bouton passe en blanc inversé (PC-13). [search] faux le
 ///   retire, pour l'en-tête mobile de Direct qui a son propre champ (MO-05).
-/// - Sources (US11) ouvre l'écran Sources, avec l'icône Réglages : en
-///   attendant l'écran Réglages (US15), qui s'intercalera. [sourcesActive] :
-///   on y est déjà (blanc inversé, PC-03). [sources] faux le retire (écran
-///   Bienvenue, sans source à gérer).
+/// - Réglages (US15) ouvre l'écran Réglages, d'où l'on gagne Sources.
+///   [settingsActive] : on est dans Réglages ou l'un de ses écrans (blanc
+///   inversé, PC-14 et PC-03). [settings] faux le retire.
 /// - Les builds de développement ajoutent un accès aux outils (galerie,
 ///   prototypes).
 List<Widget> mainActions(
@@ -57,8 +56,8 @@ List<Widget> mainActions(
   required bool mobile,
   bool search = true,
   bool searchActive = false,
-  bool sources = true,
-  bool sourcesActive = false,
+  bool settings = true,
+  bool settingsActive = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final variant = mobile ? VIconButtonVariant.solid : VIconButtonVariant.glass;
@@ -73,15 +72,15 @@ List<Widget> mainActions(
         // Déjà dans la Recherche : le bouton reste plein, sans effet.
         onPressed: searchActive ? () {} : () => context.push(AppRoutes.search),
       ),
-    if (sources)
+    if (settings)
       VIconButton(
         icon: VIcons.settings,
-        semanticLabel: l10n.navSources,
-        variant: sourcesActive ? VIconButtonVariant.primary : variant,
+        semanticLabel: l10n.actionSettings,
+        variant: settingsActive ? VIconButtonVariant.primary : variant,
         size: size,
-        onPressed: sourcesActive
+        onPressed: settingsActive
             ? () {}
-            : () => context.push(AppRoutes.sources),
+            : () => context.push(AppRoutes.settings),
       ),
     if (devRoutesEnabled)
       VIconButton(
@@ -95,7 +94,7 @@ List<Widget> mainActions(
 }
 
 /// Écran hors sections dont la barre du haut met le bouton en avant.
-enum _TopBarPage { search, sources }
+enum _TopBarPage { search, settings }
 
 /// Barre du haut PC et TV (fiche Navigation PC) : logo, pilule des sections
 /// disponibles, boutons icône. Posée sur le hero de l'Accueil, au-dessus de
@@ -110,13 +109,13 @@ class MainTopBar extends StatelessWidget {
     : current = null,
       _page = _TopBarPage.search;
 
-  /// Barre de l'écran Sources : aucune section choisie, bouton Sources en
-  /// blanc inversé (PC-03).
-  const MainTopBar.sources({super.key})
+  /// Barre des écrans Réglages, Sources et Rapports de plantage : aucune
+  /// section choisie, bouton Réglages en blanc inversé (PC-14, PC-03).
+  const MainTopBar.settings({super.key})
     : current = null,
-      _page = _TopBarPage.sources;
+      _page = _TopBarPage.settings;
 
-  /// Section courante ; `null` dans les écrans Recherche et Sources.
+  /// Section courante ; `null` dans les écrans Recherche et Réglages.
   final MainSection? current;
   final _TopBarPage? _page;
 
@@ -138,7 +137,7 @@ class MainTopBar extends StatelessWidget {
           context,
           mobile: false,
           searchActive: _page == _TopBarPage.search,
-          sourcesActive: _page == _TopBarPage.sources,
+          settingsActive: _page == _TopBarPage.settings,
         ),
       ),
     );

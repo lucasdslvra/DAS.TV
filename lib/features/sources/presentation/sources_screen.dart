@@ -52,7 +52,8 @@ class SourcesScreen extends ConsumerWidget {
   final VoidCallback onAddSource;
   final ValueChanged<int> onEditSource;
 
-  /// Retour (mobile).
+  /// Retour aux Réglages : bouton « Réglages » (MO-03), bouton rond
+  /// « Retour » à gauche du titre sur PC.
   final VoidCallback onClose;
 
   /// Barre du haut PC (navigation principale).
@@ -94,10 +95,11 @@ class SourcesScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             VMobileHeader.navbar(
-              leading: VButton(
-                label: l10n.actionBack,
+              leading: VIconButton(
                 icon: VIcons.left,
-                variant: VButtonVariant.link,
+                semanticLabel: l10n.actionBack,
+                variant: VIconButtonVariant.solid,
+                size: VIconButtonSize.small,
                 onPressed: onClose,
               ),
               trailing: VIconButton(
@@ -166,12 +168,28 @@ class SourcesScreen extends ConsumerWidget {
                           spacing: verre.space.s4,
                           runSpacing: verre.space.s4,
                           children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                l10n.sourcesTitle,
-                                style: verre.text.title1,
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Retour aux Réglages, à la place du fil
+                                // d'Ariane de PC-03 (décision US15).
+                                VIconButton(
+                                  icon: VIcons.left,
+                                  semanticLabel: l10n.actionBack,
+                                  variant: VIconButtonVariant.solid,
+                                  onPressed: onClose,
+                                ),
+                                SizedBox(width: verre.space.s4),
+                                Flexible(
+                                  child: Semantics(
+                                    header: true,
+                                    child: Text(
+                                      l10n.sourcesTitle,
+                                      style: verre.text.title1,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                             VButton(
                               label: l10n.addSourceTitle,

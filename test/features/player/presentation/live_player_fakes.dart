@@ -55,12 +55,23 @@ final class FakeFavorites implements FavoritesRepository {
   }
 }
 
-/// Réglages en mémoire.
+/// Réglages en mémoire : [value] sert de réglages de départ au
+/// contrôleur ; chaque enregistrement est noté.
 final class FakeSettings implements SettingsRepository {
-  String? audio;
+  AppSettings value = AppSettings.defaults;
+  final List<AppSettings> saved = [];
+
+  /// Langue audio préférée (raccourci).
+  set audio(String? code) => value = value.copyWith(audioLanguage: () => code);
 
   @override
-  Future<String?> audioLanguage() async => audio;
+  Future<AppSettings> load() async => value;
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    saved.add(settings);
+    value = settings;
+  }
 }
 
 /// Plein écran du système : `true` à l'entrée, `false` à la sortie.
@@ -102,6 +113,7 @@ final class PlayerTestBed {
     historyRepositoryProvider.overrideWithValue(history),
     favoritesRepositoryProvider.overrideWithValue(favorites),
     settingsRepositoryProvider.overrideWithValue(settings),
+    initialSettingsProvider.overrideWith((ref) => settings.value),
     channelLogoImageProvider.overrideWithValue((_) => null),
   ];
 
@@ -258,6 +270,7 @@ final class ScreenTestBed {
     historyRepositoryProvider.overrideWithValue(history),
     favoritesRepositoryProvider.overrideWithValue(favorites),
     settingsRepositoryProvider.overrideWithValue(settings),
+    initialSettingsProvider.overrideWith((ref) => settings.value),
     channelLogoImageProvider.overrideWithValue((_) => null),
   ];
 }

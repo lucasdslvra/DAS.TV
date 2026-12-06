@@ -8,6 +8,7 @@ final class PlayableMedia {
     this.userAgent,
     this.referer,
     this.isLive = true,
+    this.buffer,
   });
 
   final Uri url;
@@ -23,6 +24,10 @@ final class PlayableMedia {
   /// Sur un direct, une fin de flux est une coupure ; sur un contenu à la
   /// demande, c'est la fin normale de la lecture.
   final bool isLive;
+
+  /// Mémoire tampon demandée (Réglages › Lecture, US15) ; `null` : celle du
+  /// moteur.
+  final Duration? buffer;
 
   @override
   String toString() => 'PlayableMedia(${url.scheme}://…, live: $isLive)';

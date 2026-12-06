@@ -225,8 +225,8 @@ void main() {
       }
     });
 
-    test('sans source : Bienvenue, sauf ajout et outils', () {
-      for (final path in ['/', '/home', '/live', '/live/play']) {
+    test('sans source : Bienvenue, sauf ajout, Réglages et outils', () {
+      for (final path in ['/', '/home', '/live', '/live/play', '/sources']) {
         expect(
           redirectForSources(path, hasSources: false),
           AppRoutes.welcome,
@@ -237,6 +237,8 @@ void main() {
         '/welcome',
         '/welcome/add',
         '/sources/add',
+        '/settings',
+        '/settings/crash-reports',
         '/dev',
         '/dev/gallery',
       ]) {

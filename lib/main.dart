@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/bootstrap.dart';
-import 'app/providers.dart';
 
-void main() {
-  bootstrap();
+Future<void> main() async {
+  final container = await bootstrap();
   runApp(
-    ProviderScope(overrides: appProviderOverrides, child: const DastvApp()),
+    UncontrolledProviderScope(container: container, child: const DastvApp()),
   );
 }

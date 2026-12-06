@@ -1,4 +1,9 @@
+import 'dart:io';
+
+import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/database/database_provider.dart';
 import '../core/network/network_provider.dart';
@@ -11,7 +16,9 @@ import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/data/native_screen_mode.dart';
 import '../features/player/presentation/player_providers.dart';
+import '../features/settings/data/directory_image_cache.dart';
 import '../features/settings/data/drift_settings_repository.dart';
+import '../features/settings/data/file_crash_report_store.dart';
 import '../features/settings/presentation/settings_providers.dart';
 import '../features/sources/data/drift_playlist_importer.dart';
 import '../features/sources/data/drift_source_repository.dart';
@@ -47,6 +54,32 @@ final List<Override> appProviderOverrides = [
   ),
   settingsRepositoryProvider.overrideWith(
     (ref) => DriftSettingsRepository(ref.watch(appDatabaseProvider)),
+  ),
+  defaultHeadersFromSettings,
+  imageCacheStoreProvider.overrideWith(
+    (ref) => DirectoryImageCache(
+      directories: () async => [await logoCacheDirectory()],
+      // Images en mémoire et logos en échec oubliés : relus sur le réseau.
+      onCleared: () {
+        PaintingBinding.instance.imageCache
+          ..clear()
+          ..clearLiveImages();
+        ref.read(logoCacheProvider).forgetFailures();
+      },
+    ),
+  ),
+  crashReportRepositoryProvider.overrideWith(
+    (ref) => FileCrashReportStore(
+      directory: () async {
+        final support = await getApplicationSupportDirectory();
+        return Directory(
+          '${support.path}${Platform.pathSeparator}crash_reports',
+        );
+      },
+    ),
+  ),
+  urlOpenerProvider.overrideWithValue(
+    (url) => launchUrl(url, mode: LaunchMode.externalApplication),
   ),
   // Lecteur media_kit unique, créé à la première lecture.
   playerServiceProvider.overrideWith((ref) {
