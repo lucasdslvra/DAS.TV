@@ -614,6 +614,10 @@ abstract final class VerreMetrics {
   static const double welcomeMaxWidth = 860;
   static const double welcomeGap = 40;
 
+  /// Écart entre les boutons de l'écran Bienvenue mobile (MO-01 : `gap:
+  /// 10px`).
+  static const double welcomeButtonGap = 10;
+
   // ---- TV (« Adapter aux écrans », fiche Focus TV)
   /// Agrandissement au focus sur TV (`focus-scale` vaut 1.05 ailleurs).
   static const double tvFocusScale = 1.08;

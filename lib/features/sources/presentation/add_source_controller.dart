@@ -6,13 +6,33 @@ import '../../../core/utils/app_log.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/source_naming.dart';
+import '../domain/xtream_importer.dart';
+import '../domain/xtream_server.dart';
 import 'sources_providers.dart';
 
-/// Origine de la playlist.
-enum AddSourceMode { url, file }
+/// Origine de la source, dans l'ordre des segments (PC-02, MO-02).
+enum AddSourceMode { url, xtream, file }
 
 /// Étape de l'ajout d'une source.
-enum AddSourcePhase { idle, downloading, reading, analysing, inserting, done }
+enum AddSourcePhase {
+  idle,
+
+  /// Lecture du compte Xtream.
+  connecting,
+
+  /// Téléchargement de la playlist M3U.
+  downloading,
+
+  /// Téléchargement du catalogue Xtream.
+  catalog,
+  reading,
+  analysing,
+  inserting,
+
+  /// Téléchargement et lecture du guide Xtream.
+  guide,
+  done,
+}
 
 /// Demande d'ajout, validée par l'écran (URL bien formée, fichier choisi).
 final class AddSourceRequest {
@@ -25,6 +45,9 @@ final class AddSourceRequest {
     this.epgUrl = '',
     this.userAgent = '',
     this.referer = '',
+    this.server = '',
+    this.username = '',
+    this.password = '',
   });
 
   final AddSourceMode mode;
@@ -38,8 +61,16 @@ final class AddSourceRequest {
   final String userAgent;
   final String referer;
 
+  /// Compte Xtream (US05) : serveur saisi, identifiant et mot de passe.
+  final String server;
+  final String username;
+  final String password;
+
   /// « Chaîne {n} », traduit.
   final String untitledName;
+
+  @override
+  String toString() => 'AddSourceRequest(${mode.name})';
 }
 
 /// État de l'écran d'ajout de source.
@@ -80,9 +111,12 @@ final class AddSourceState {
   /// Import en cours : formulaire remplacé par la progression.
   bool get busy => phase != AddSourcePhase.idle && phase != AddSourcePhase.done;
 
-  /// Seul le téléchargement s'annule (décision US01) : l'analyse et
+  /// Seuls les téléchargements s'annulent (décision US01) : l'analyse et
   /// l'insertion durent quelques secondes et vont jusqu'au bout.
-  bool get cancellable => phase == AddSourcePhase.downloading;
+  bool get cancellable =>
+      phase == AddSourcePhase.downloading ||
+      phase == AddSourcePhase.connecting ||
+      phase == AddSourcePhase.catalog;
 }
 
 /// Part du téléchargement dans la barre de progression.
@@ -91,20 +125,25 @@ const double downloadShare = 0.3;
 /// Début de l'insertion dans la barre de progression.
 const double insertStart = 0.35;
 
-/// Ajoute une source M3U : téléchargement ou lecture du fichier, puis import
-/// dans la base (US01).
+/// Ajoute une source M3U (téléchargement ou lecture du fichier, puis import
+/// dans la base, US01) ou un compte Xtream (US05).
 class AddSourceController extends Notifier<AddSourceState> {
   PlaylistDownload? _download;
+  ImportCancellation? _cancellation;
 
   @override
   AddSourceState build() {
-    ref.onDispose(() => _download?.cancel());
+    ref.onDispose(() {
+      _download?.cancel();
+      _cancellation?.cancel();
+    });
     return const AddSourceState();
   }
 
   /// Lance l'ajout. Sans effet si un import est déjà en cours.
   Future<void> submit(AddSourceRequest request) async {
     if (state.busy) return;
+    if (request.mode == AddSourceMode.xtream) return _submitXtream(request);
     final fromFile = request.mode == AddSourceMode.file;
     state = AddSourceState(
       phase: fromFile ? AddSourcePhase.reading : AddSourcePhase.downloading,
@@ -164,9 +203,86 @@ class AddSourceController extends Notifier<AddSourceState> {
     }
   }
 
+  /// Connexion Xtream : compte, chaînes, coffre, guide (US05).
+  Future<void> _submitXtream(AddSourceRequest request) async {
+    state = const AddSourceState(phase: AddSourcePhase.connecting);
+    final cancellation = _cancellation = ImportCancellation();
+    try {
+      final name = await _sourceName(request);
+      if (!ref.mounted) return;
+      final server = normalizeXtreamServer(request.server);
+      if (server == null) {
+        throw const PlaylistImportException(PlaylistImportFailure.notXtream);
+      }
+      final report = await ref
+          .read(xtreamImporterProvider)
+          .importNewSource(
+            draft: XtreamSourceDraft(
+              name: name,
+              server: server,
+              credentials: SourceCredentials(
+                username: request.username.trim(),
+                password: request.password,
+              ),
+              epgUrl: _filled(request.epgUrl),
+              userAgent: _filled(request.userAgent),
+              referer: _filled(request.referer),
+            ),
+            untitledName: request.untitledName,
+            cancellation: cancellation,
+            onProgress: (progress) => _onXtreamProgress(progress, name),
+          );
+      if (!ref.mounted) return;
+      state = AddSourceState(
+        phase: AddSourcePhase.done,
+        progress: 1,
+        inserted: report.channelCount,
+        total: report.channelCount,
+        report: report,
+        sourceName: name,
+      );
+    } on PlaylistImportException catch (error) {
+      if (!ref.mounted) return;
+      state = AddSourceState(
+        error: error.failure == PlaylistImportFailure.cancelled ? null : error,
+      );
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'Ajout Xtream : échec inattendu',
+        error: error,
+        stackTrace: stackTrace,
+        secrets: [request.password, request.username],
+      );
+      if (!ref.mounted) return;
+      state = const AddSourceState(
+        error: PlaylistImportException(PlaylistImportFailure.storage),
+      );
+    } finally {
+      _cancellation = null;
+    }
+  }
+
+  void _onXtreamProgress(XtreamImportProgress progress, String name) {
+    if (!ref.mounted || !state.busy) return;
+    state = AddSourceState(
+      phase: switch (progress.step) {
+        XtreamImportStep.account => AddSourcePhase.connecting,
+        XtreamImportStep.catalog => AddSourcePhase.catalog,
+        XtreamImportStep.inserting => AddSourcePhase.inserting,
+        XtreamImportStep.guide => AddSourcePhase.guide,
+      },
+      progress: progress.progress,
+      inserted: progress.inserted,
+      total: progress.total,
+      sourceName: name,
+    );
+  }
+
   /// Interrompt le téléchargement en cours.
   void cancel() {
-    if (state.cancellable) _download?.cancel();
+    if (!state.cancellable) return;
+    _download?.cancel();
+    _cancellation?.cancel();
   }
 
   /// Efface l'erreur affichée (l'utilisateur corrige sa saisie).
@@ -183,10 +299,14 @@ class AddSourceController extends Notifier<AddSourceState> {
       }
       return typed;
     }
-    final proposed = request.mode == AddSourceMode.file
-        ? proposedNameForFile(request.file!.name)
-        : proposedNameForUrl(request.url);
-    return repository.availableName(proposed ?? 'M3U');
+    final proposed = switch (request.mode) {
+      AddSourceMode.file => proposedNameForFile(request.file!.name),
+      AddSourceMode.url => proposedNameForUrl(request.url),
+      AddSourceMode.xtream => proposedNameForXtream(request.server),
+    };
+    return repository.availableName(
+      proposed ?? (request.mode == AddSourceMode.xtream ? 'Xtream' : 'M3U'),
+    );
   }
 
   Future<Uint8List> _read(AddSourceRequest request) =>

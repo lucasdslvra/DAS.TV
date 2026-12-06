@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// Écran Bienvenue : le principe de l'application en une phrase.
   ///
   /// In fr, this message translates to:
-  /// **'Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes.'**
+  /// **'Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes et le guide des programmes.'**
   String get welcomeText;
 
   /// Écran Bienvenue : rappel obligatoire que l'application ne fournit aucun contenu (spec, positionnement « lecteur vide »).
@@ -1586,10 +1586,10 @@ abstract class AppLocalizations {
   /// **'À propos'**
   String get settingsGroupAbout;
 
-  /// Réglages : sous-titre de la ligne Sources (Xtream arrive avec US05).
+  /// Réglages : sous-titre de la ligne Sources.
   ///
   /// In fr, this message translates to:
-  /// **'Playlists M3U'**
+  /// **'Playlists M3U et comptes Xtream'**
   String get settingsSourcesSubtitle;
 
   /// Réglages : nombre de sources actives.
@@ -1945,6 +1945,240 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Essai de mise à jour (prereleases)'**
   String get devUpdateTrial;
+
+  /// Écran Bienvenue : carte (PC) et bouton (mobile) d'ajout d'un compte Xtream (US05).
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte Xtream Codes'**
+  String get welcomeChoiceXtream;
+
+  /// Écran Bienvenue PC : description de la carte « Compte Xtream Codes ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur, identifiant et mot de passe de votre fournisseur.'**
+  String get welcomeChoiceXtreamText;
+
+  /// Segment : compte Xtream Codes (US05).
+  ///
+  /// In fr, this message translates to:
+  /// **'Xtream Codes'**
+  String get addSourceTypeXtream;
+
+  /// Segment mobile (MO-02) : playlist en ligne.
+  ///
+  /// In fr, this message translates to:
+  /// **'M3U'**
+  String get addSourceTypeM3uShort;
+
+  /// Segment mobile (MO-02) : compte Xtream Codes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Xtream'**
+  String get addSourceTypeXtreamShort;
+
+  /// Segment mobile (MO-02) : fichier sur l'appareil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier'**
+  String get addSourceTypeFileShort;
+
+  /// Ajout Xtream (PC-02) : où vont les identifiants (RG6).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les identifiants restent sur cet appareil, dans le coffre sécurisé du système.'**
+  String get addSourceXtreamIntro;
+
+  /// Ajout Xtream mobile (MO-02) : où vont les identifiants (RG6).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les identifiants restent sur ce téléphone, dans le trousseau sécurisé.'**
+  String get addSourceXtreamIntroMobile;
+
+  /// Ajout Xtream : champ adresse du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur'**
+  String get addSourceServer;
+
+  /// Ajout Xtream : champ identifiant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant'**
+  String get addSourceUsername;
+
+  /// Ajout Xtream : champ mot de passe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get addSourcePassword;
+
+  /// Ajout Xtream : texte indicatif du champ guide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser le guide du fournisseur (xmltv.php)'**
+  String get addSourceXtreamEpgPlaceholder;
+
+  /// Ajout et modification Xtream : aide du champ guide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour utiliser le guide fourni par le serveur.'**
+  String get addSourceXtreamEpgHint;
+
+  /// Ajout Xtream PC (PC-02) : bouton principal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get addSourceConnect;
+
+  /// Ajout Xtream : lecture du compte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion au serveur…'**
+  String get importConnecting;
+
+  /// Ajout Xtream : téléchargement du catalogue live.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement des chaînes…'**
+  String get importDownloadingChannels;
+
+  /// Ajout Xtream : import du guide xmltv.php.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement du guide des programmes…'**
+  String get importGuide;
+
+  /// Toast de fin d'import Xtream : programmes du guide gardés.
+  ///
+  /// In fr, this message translates to:
+  /// **'guide : {count, plural, =0{aucun programme} =1{1 programme} other{{count} programmes}}'**
+  String importDoneGuide(int count);
+
+  /// Toast de fin d'import Xtream : le guide n'a pas pu être importé.
+  ///
+  /// In fr, this message translates to:
+  /// **'guide indisponible'**
+  String get importDoneGuideFailed;
+
+  /// Ajout Xtream : adresse du serveur vide ou illisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l\'adresse du serveur, par exemple http://fournisseur.exemple:8080.'**
+  String get errorServerInvalid;
+
+  /// Ajout Xtream : identifiant vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l\'identifiant fourni par votre opérateur.'**
+  String get errorUsernameMissing;
+
+  /// Ajout Xtream : mot de passe vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le mot de passe fourni par votre opérateur.'**
+  String get errorPasswordMissing;
+
+  /// Ajout Xtream : identifiants refusés, le serveur ne donne pas de message (décision US05).
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant ou mot de passe refusé par le serveur.'**
+  String get errorXtreamRejected;
+
+  /// Ajout Xtream : réponse inattendue du serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce serveur ne répond pas comme un serveur Xtream Codes. Vérifiez l\'adresse fournie par votre opérateur.'**
+  String get errorNotXtream;
+
+  /// Ajout Xtream : aucune chaîne live.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte ne contient aucune chaîne.'**
+  String get errorXtreamEmpty;
+
+  /// Source Xtream sans identifiants dans le coffre (restauration, changement d'appareil).
+  ///
+  /// In fr, this message translates to:
+  /// **'Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau.'**
+  String get errorCredentialsMissing;
+
+  /// Coffre du système inaccessible (trousseau verrouillé…).
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'utiliser le coffre sécurisé du système. Déverrouillez-le, puis réessayez.'**
+  String get errorVault;
+
+  /// Badge d'erreur d'une source Xtream : identifiants refusés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiants refusés'**
+  String get sourceErrorRejected;
+
+  /// Badge d'erreur d'une source Xtream : réponse qui n'est pas celle d'un serveur Xtream.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse inattendue du serveur'**
+  String get sourceErrorNotXtream;
+
+  /// Badge d'erreur d'une source Xtream : identifiants absents du coffre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiants manquants'**
+  String get sourceErrorCredentialsMissing;
+
+  /// Badge d'erreur : coffre du système inaccessible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coffre inaccessible'**
+  String get sourceErrorVault;
+
+  /// Ligne d'une source Xtream (PC-03) : connexions simultanées.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 connexion max} other{{count} connexions max}}'**
+  String sourceMaxConnections(int count);
+
+  /// Ligne d'une source Xtream (PC-03) : date d'expiration du compte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire le {date}'**
+  String sourceExpiresOn(String date);
+
+  /// Ligne d'une source Xtream : compte expiré à cette date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré le {date}'**
+  String sourceExpiredOn(String date);
+
+  /// Ligne d'une source Xtream : compte expiré, sans date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte expiré'**
+  String get sourceAccountExpired;
+
+  /// Ligne d'une source Xtream : compte banni ou désactivé par le fournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte suspendu'**
+  String get sourceAccountSuspended;
+
+  /// Modifier une source Xtream : texte indicatif du mot de passe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inchangé'**
+  String get editSourcePasswordKeep;
+
+  /// Modifier une source Xtream : aide du mot de passe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour garder le mot de passe actuel.'**
+  String get editSourcePasswordHint;
+
+  /// Lecteur : source Xtream sans identifiants dans le coffre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau dans Réglages › Sources.'**
+  String get playerFailureCredentialsMissing;
 }
 
 class _AppLocalizationsDelegate

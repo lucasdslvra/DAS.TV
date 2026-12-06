@@ -17,7 +17,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get welcomeText =>
-      'Ajoutez la playlist fournie par votre opérateur pour retrouver vos chaînes.';
+      'Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes et le guide des programmes.';
 
   @override
   String get welcomeNoContent => 'dastv ne fournit aucun contenu.';
@@ -1003,7 +1003,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsGroupAbout => 'À propos';
 
   @override
-  String get settingsSourcesSubtitle => 'Playlists M3U';
+  String get settingsSourcesSubtitle => 'Playlists M3U et comptes Xtream';
 
   @override
   String settingsSourcesActive(int count) {
@@ -1237,4 +1237,156 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devUpdateTrial => 'Essai de mise à jour (prereleases)';
+
+  @override
+  String get welcomeChoiceXtream => 'Compte Xtream Codes';
+
+  @override
+  String get welcomeChoiceXtreamText =>
+      'Serveur, identifiant et mot de passe de votre fournisseur.';
+
+  @override
+  String get addSourceTypeXtream => 'Xtream Codes';
+
+  @override
+  String get addSourceTypeM3uShort => 'M3U';
+
+  @override
+  String get addSourceTypeXtreamShort => 'Xtream';
+
+  @override
+  String get addSourceTypeFileShort => 'Fichier';
+
+  @override
+  String get addSourceXtreamIntro =>
+      'Les identifiants restent sur cet appareil, dans le coffre sécurisé du système.';
+
+  @override
+  String get addSourceXtreamIntroMobile =>
+      'Les identifiants restent sur ce téléphone, dans le trousseau sécurisé.';
+
+  @override
+  String get addSourceServer => 'Serveur';
+
+  @override
+  String get addSourceUsername => 'Identifiant';
+
+  @override
+  String get addSourcePassword => 'Mot de passe';
+
+  @override
+  String get addSourceXtreamEpgPlaceholder =>
+      'Utiliser le guide du fournisseur (xmltv.php)';
+
+  @override
+  String get addSourceXtreamEpgHint =>
+      'Laissez vide pour utiliser le guide fourni par le serveur.';
+
+  @override
+  String get addSourceConnect => 'Se connecter';
+
+  @override
+  String get importConnecting => 'Connexion au serveur…';
+
+  @override
+  String get importDownloadingChannels => 'Téléchargement des chaînes…';
+
+  @override
+  String get importGuide => 'Téléchargement du guide des programmes…';
+
+  @override
+  String importDoneGuide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count programmes',
+      one: '1 programme',
+      zero: 'aucun programme',
+    );
+    return 'guide : $_temp0';
+  }
+
+  @override
+  String get importDoneGuideFailed => 'guide indisponible';
+
+  @override
+  String get errorServerInvalid =>
+      'Saisissez l\'adresse du serveur, par exemple http://fournisseur.exemple:8080.';
+
+  @override
+  String get errorUsernameMissing =>
+      'Saisissez l\'identifiant fourni par votre opérateur.';
+
+  @override
+  String get errorPasswordMissing =>
+      'Saisissez le mot de passe fourni par votre opérateur.';
+
+  @override
+  String get errorXtreamRejected =>
+      'Identifiant ou mot de passe refusé par le serveur.';
+
+  @override
+  String get errorNotXtream =>
+      'Ce serveur ne répond pas comme un serveur Xtream Codes. Vérifiez l\'adresse fournie par votre opérateur.';
+
+  @override
+  String get errorXtreamEmpty => 'Ce compte ne contient aucune chaîne.';
+
+  @override
+  String get errorCredentialsMissing =>
+      'Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau.';
+
+  @override
+  String get errorVault =>
+      'Impossible d\'utiliser le coffre sécurisé du système. Déverrouillez-le, puis réessayez.';
+
+  @override
+  String get sourceErrorRejected => 'Identifiants refusés';
+
+  @override
+  String get sourceErrorNotXtream => 'Réponse inattendue du serveur';
+
+  @override
+  String get sourceErrorCredentialsMissing => 'Identifiants manquants';
+
+  @override
+  String get sourceErrorVault => 'Coffre inaccessible';
+
+  @override
+  String sourceMaxConnections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connexions max',
+      one: '1 connexion max',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sourceExpiresOn(String date) {
+    return 'Expire le $date';
+  }
+
+  @override
+  String sourceExpiredOn(String date) {
+    return 'Expiré le $date';
+  }
+
+  @override
+  String get sourceAccountExpired => 'Compte expiré';
+
+  @override
+  String get sourceAccountSuspended => 'Compte suspendu';
+
+  @override
+  String get editSourcePasswordKeep => 'Inchangé';
+
+  @override
+  String get editSourcePasswordHint =>
+      'Laissez vide pour garder le mot de passe actuel.';
+
+  @override
+  String get playerFailureCredentialsMissing =>
+      'Les identifiants de cette source ne sont plus sur cet appareil. Saisissez-les de nouveau dans Réglages › Sources.';
 }

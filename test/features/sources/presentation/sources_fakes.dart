@@ -6,6 +6,8 @@ import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/domain/playlist_loader.dart';
 import 'package:dastv/features/sources/domain/source.dart';
 import 'package:dastv/features/sources/domain/source_repository.dart';
+import 'package:dastv/features/sources/domain/xtream_account.dart';
+import 'package:dastv/features/sources/domain/xtream_importer.dart';
 
 /// Sources en mémoire. Construite avec des noms : sources M3U actives,
 /// sans chaîne ; avec [FakeSourceRepository.withSources] : sources données.
@@ -85,9 +87,19 @@ final class FakeSourceRepository implements SourceRepository {
     if (source != null) put(copySource(source, active: active));
   }
 
+  /// Identifiants Xtream du coffre simulé, par source.
+  final Map<int, String> usernames = {};
+
+  /// Derniers changements d'identifiants reçus par [update].
+  final List<SourceEdit> edits = [];
+
+  @override
+  Future<String?> xtreamUsername(int id) async => usernames[id];
+
   @override
   Future<void> update(int id, SourceEdit edit) async {
     calls.add('update $id');
+    edits.add(edit);
     if (sources.any(
       (s) => s.id != id && s.name.toLowerCase() == edit.name.toLowerCase(),
     )) {
@@ -107,6 +119,9 @@ final class FakeSourceRepository implements SourceRepository {
         updatedAt: source.updatedAt,
         active: source.active,
         channelCount: source.channelCount,
+        accountStatus: source.accountStatus,
+        expiresAt: source.expiresAt,
+        maxConnections: source.maxConnections,
       ),
     );
   }
@@ -130,14 +145,24 @@ Source fakeSource(
   DateTime? updatedAt,
   bool neverUpdated = false,
   SourceType type = SourceType.m3u,
+  XtreamAccountStatus? accountStatus,
+  DateTime? expiresAt,
+  int? maxConnections,
 }) => Source(
   id: id,
   name: name,
   type: type,
-  url: url ?? 'http://playlist.example.test/$id.m3u',
+  url:
+      url ??
+      (type == SourceType.xtream
+          ? 'http://fournisseur.example.test:8080'
+          : 'http://playlist.example.test/$id.m3u'),
   active: active,
   channelCount: channelCount,
   updatedAt: neverUpdated ? null : (updatedAt ?? DateTime.now().toUtc()),
+  accountStatus: accountStatus,
+  expiresAt: expiresAt,
+  maxConnections: maxConnections,
 );
 
 /// Copie de [source] avec quelques champs changés.
@@ -158,6 +183,9 @@ Source copySource(
   updatedAt: updatedAt ?? source.updatedAt,
   active: active ?? source.active,
   channelCount: channelCount ?? source.channelCount,
+  accountStatus: source.accountStatus,
+  expiresAt: source.expiresAt,
+  maxConnections: source.maxConnections,
 );
 
 final class FakeDownload implements PlaylistDownload {
@@ -245,3 +273,52 @@ PickedPlaylistFile pickedFile(
         )
       : Uint8List.fromList(utf8.encode(content)),
 );
+
+/// Connexions Xtream simulées : chaque appel attend que le test termine
+/// [pending].
+final class FakeXtreamImporter implements XtreamImporter {
+  final List<XtreamSourceDraft> drafts = [];
+  final List<int> refreshes = [];
+  XtreamProgressListener? onProgress;
+  ImportCancellation? cancellation;
+  Completer<ImportReport>? pending;
+
+  @override
+  Future<ImportReport> importNewSource({
+    required XtreamSourceDraft draft,
+    required String untitledName,
+    XtreamProgressListener? onProgress,
+    ImportCancellation? cancellation,
+  }) {
+    drafts.add(draft);
+    return _wait(onProgress, cancellation);
+  }
+
+  @override
+  Future<ImportReport> refreshSource({
+    required int sourceId,
+    required String untitledName,
+    XtreamProgressListener? onProgress,
+    ImportCancellation? cancellation,
+  }) {
+    refreshes.add(sourceId);
+    return _wait(onProgress, cancellation);
+  }
+
+  Future<ImportReport> _wait(
+    XtreamProgressListener? onProgress,
+    ImportCancellation? cancellation,
+  ) {
+    this.onProgress = onProgress;
+    this.cancellation = cancellation;
+    final completer = pending = Completer();
+    cancellation?.onCancel(() {
+      if (!completer.isCompleted) {
+        completer.completeError(
+          const PlaylistImportException(PlaylistImportFailure.cancelled),
+        );
+      }
+    });
+    return completer.future;
+  }
+}

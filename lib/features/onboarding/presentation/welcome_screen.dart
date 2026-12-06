@@ -13,9 +13,9 @@ import '../../../core/l10n/generated/app_localizations.dart';
 /// Écran Bienvenue, ouvert tant qu'aucune source n'existe (US13 ; maquettes
 /// PC-01 et MO-01).
 ///
-/// Le principe en une phrase, deux façons d'ajouter une source (playlist
-/// M3U par URL, fichier local) et le rappel « dastv ne fournit aucun
-/// contenu. ». Le compte Xtream Codes arrive avec US05 (v1.1).
+/// Le principe en une phrase, trois façons d'ajouter une source (playlist
+/// M3U par URL, compte Xtream Codes depuis US05, fichier local) et le
+/// rappel « dastv ne fournit aucun contenu. ».
 ///
 /// - PC : barre réduite au logo, état vide, cartes de choix, note.
 /// - Mobile : état vide centré, bouton principal, lien et note en bas.
@@ -24,12 +24,16 @@ class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({
     super.key,
     required this.onAddUrl,
+    required this.onAddXtream,
     required this.onAddFile,
     this.actions = const [],
   });
 
   /// Formulaire d'ajout, sur l'URL.
   final VoidCallback onAddUrl;
+
+  /// Formulaire d'ajout, sur le compte Xtream Codes (US05).
+  final VoidCallback onAddXtream;
 
   /// Formulaire d'ajout, sur le fichier local.
   final VoidCallback onAddFile;
@@ -52,12 +56,14 @@ class WelcomeScreen extends StatelessWidget {
           ? _MobileLayout(
               intro: intro,
               onAddUrl: onAddUrl,
+              onAddXtream: onAddXtream,
               onAddFile: onAddFile,
               actions: actions,
             )
           : _WideLayout(
               intro: intro,
               onAddUrl: onAddUrl,
+              onAddXtream: onAddXtream,
               onAddFile: onAddFile,
               actions: actions,
             ),
@@ -85,12 +91,14 @@ class _WideLayout extends StatelessWidget {
   const _WideLayout({
     required this.intro,
     required this.onAddUrl,
+    required this.onAddXtream,
     required this.onAddFile,
     required this.actions,
   });
 
   final Widget intro;
   final VoidCallback onAddUrl;
+  final VoidCallback onAddXtream;
   final VoidCallback onAddFile;
   final List<Widget> actions;
 
@@ -104,6 +112,12 @@ class _WideLayout extends StatelessWidget {
         title: l10n.welcomeChoiceM3u,
         description: l10n.welcomeChoiceM3uText,
         onPressed: onAddUrl,
+      ),
+      VSourceCard.choice(
+        icon: VIcons.server,
+        title: l10n.welcomeChoiceXtream,
+        description: l10n.welcomeChoiceXtreamText,
+        onPressed: onAddXtream,
       ),
       VSourceCard.choice(
         icon: VIcons.file,
@@ -212,12 +226,14 @@ class _MobileLayout extends StatelessWidget {
   const _MobileLayout({
     required this.intro,
     required this.onAddUrl,
+    required this.onAddXtream,
     required this.onAddFile,
     required this.actions,
   });
 
   final Widget intro;
   final VoidCallback onAddUrl;
+  final VoidCallback onAddXtream;
   final VoidCallback onAddFile;
   final List<Widget> actions;
 
@@ -252,6 +268,15 @@ class _MobileLayout extends StatelessWidget {
                     icon: VIcons.link,
                     block: true,
                     onPressed: onAddUrl,
+                  ),
+                  // 10 px entre les boutons (MO-01).
+                  const SizedBox(height: VerreMetrics.welcomeButtonGap),
+                  VButton(
+                    label: l10n.welcomeChoiceXtream,
+                    icon: VIcons.server,
+                    variant: VButtonVariant.plain,
+                    block: true,
+                    onPressed: onAddXtream,
                   ),
                   // 10 px entre les boutons, 6 px de plus au-dessus du lien.
                   SizedBox(height: space.s4),

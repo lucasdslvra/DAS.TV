@@ -17,7 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeText =>
-      'Add the playlist from your provider to find your channels.';
+      'Add the playlist or account from your provider to find your channels and the programme guide.';
 
   @override
   String get welcomeNoContent => 'dastv does not provide any content.';
@@ -998,7 +998,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupAbout => 'About';
 
   @override
-  String get settingsSourcesSubtitle => 'M3U playlists';
+  String get settingsSourcesSubtitle => 'M3U playlists and Xtream accounts';
 
   @override
   String settingsSourcesActive(int count) {
@@ -1231,4 +1231,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devUpdateTrial => 'Update trial (prereleases)';
+
+  @override
+  String get welcomeChoiceXtream => 'Xtream Codes account';
+
+  @override
+  String get welcomeChoiceXtreamText =>
+      'Server, username and password from your provider.';
+
+  @override
+  String get addSourceTypeXtream => 'Xtream Codes';
+
+  @override
+  String get addSourceTypeM3uShort => 'M3U';
+
+  @override
+  String get addSourceTypeXtreamShort => 'Xtream';
+
+  @override
+  String get addSourceTypeFileShort => 'File';
+
+  @override
+  String get addSourceXtreamIntro =>
+      'Your credentials stay on this device, in the system\'s secure vault.';
+
+  @override
+  String get addSourceXtreamIntroMobile =>
+      'Your credentials stay on this phone, in the secure keychain.';
+
+  @override
+  String get addSourceServer => 'Server';
+
+  @override
+  String get addSourceUsername => 'Username';
+
+  @override
+  String get addSourcePassword => 'Password';
+
+  @override
+  String get addSourceXtreamEpgPlaceholder =>
+      'Use the provider\'s guide (xmltv.php)';
+
+  @override
+  String get addSourceXtreamEpgHint =>
+      'Leave empty to use the guide provided by the server.';
+
+  @override
+  String get addSourceConnect => 'Sign in';
+
+  @override
+  String get importConnecting => 'Connecting to the server…';
+
+  @override
+  String get importDownloadingChannels => 'Downloading channels…';
+
+  @override
+  String get importGuide => 'Downloading the programme guide…';
+
+  @override
+  String importDoneGuide(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count programmes',
+      one: '1 programme',
+      zero: 'no programmes',
+    );
+    return 'guide: $_temp0';
+  }
+
+  @override
+  String get importDoneGuideFailed => 'guide unavailable';
+
+  @override
+  String get errorServerInvalid =>
+      'Enter the server address, for example http://provider.example:8080.';
+
+  @override
+  String get errorUsernameMissing => 'Enter the username from your provider.';
+
+  @override
+  String get errorPasswordMissing => 'Enter the password from your provider.';
+
+  @override
+  String get errorXtreamRejected =>
+      'Username or password rejected by the server.';
+
+  @override
+  String get errorNotXtream =>
+      'This server doesn\'t respond like an Xtream Codes server. Check the address from your provider.';
+
+  @override
+  String get errorXtreamEmpty => 'This account has no channels.';
+
+  @override
+  String get errorCredentialsMissing =>
+      'This source\'s credentials are no longer on this device. Enter them again.';
+
+  @override
+  String get errorVault =>
+      'Couldn\'t use the system\'s secure vault. Unlock it, then try again.';
+
+  @override
+  String get sourceErrorRejected => 'Credentials rejected';
+
+  @override
+  String get sourceErrorNotXtream => 'Unexpected server response';
+
+  @override
+  String get sourceErrorCredentialsMissing => 'Missing credentials';
+
+  @override
+  String get sourceErrorVault => 'Vault unavailable';
+
+  @override
+  String sourceMaxConnections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connections max',
+      one: '1 connection max',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sourceExpiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String sourceExpiredOn(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get sourceAccountExpired => 'Account expired';
+
+  @override
+  String get sourceAccountSuspended => 'Account suspended';
+
+  @override
+  String get editSourcePasswordKeep => 'Unchanged';
+
+  @override
+  String get editSourcePasswordHint =>
+      'Leave empty to keep the current password.';
+
+  @override
+  String get playerFailureCredentialsMissing =>
+      'This source\'s credentials are no longer on this device. Enter them again in Settings › Sources.';
 }

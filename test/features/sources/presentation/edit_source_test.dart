@@ -12,6 +12,7 @@ import 'package:dastv/features/sources/presentation/edit_source_screen.dart';
 import 'package:dastv/features/sources/presentation/sources_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,6 +137,72 @@ void main() {
         edit(userAgent: 'Lecteur-Test/2.0').changesDownload(source),
         isTrue,
       );
+    });
+  });
+
+  group('Modifier en base : identifiants Xtream (US05, RG6)', () {
+    late AppDatabase db;
+    late SecureVault vault;
+    late DriftSourceRepository sources;
+    late int id;
+
+    SourceEdit edit({
+      String name = 'Fournisseur',
+      String? username,
+      String? newPassword,
+    }) => SourceEdit(
+      name: name,
+      url: 'http://fournisseur.example.test:8080',
+      username: username,
+      newPassword: newPassword,
+    );
+
+    setUp(() async {
+      FlutterSecureStorage.setMockInitialValues({});
+      db = AppDatabase(NativeDatabase.memory());
+      vault = SecureVault();
+      sources = DriftSourceRepository(db, vault);
+      id = await db
+          .into(db.sources)
+          .insert(
+            SourcesCompanion.insert(
+              nom: 'Fournisseur',
+              type: SourceKind.xtream,
+              url: 'http://fournisseur.example.test:8080',
+            ),
+          );
+    });
+    tearDown(() => db.close());
+
+    test('identifiant changé sans mot de passe : celui du coffre est '
+        'gardé', () async {
+      await vault.write(
+        id,
+        const SourceCredentials(
+          username: 'lecteur42',
+          password: 'Mdp-Secret_9',
+        ),
+      );
+      await sources.update(id, edit(username: 'lecteur43'));
+      final stored = (await vault.read(id))!;
+      expect((stored.username, stored.password), ('lecteur43', 'Mdp-Secret_9'));
+      expect(await sources.xtreamUsername(id), 'lecteur43');
+    });
+
+    test('coffre vide et pas de mot de passe : credentialsMissing, le reste '
+        'est enregistré', () async {
+      await expectLater(
+        sources.update(id, edit(name: 'Salon', username: 'lecteur42')),
+        throwsA(
+          isA<PlaylistImportException>().having(
+            (e) => e.failure,
+            'failure',
+            PlaylistImportFailure.credentialsMissing,
+          ),
+        ),
+      );
+      expect(await vault.read(id), isNull);
+      expect((await sources.find(id))!.name, 'Salon');
     });
   });
 
@@ -328,5 +395,139 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('Formulaire Modifier : compte Xtream (US05)', () {
+    late FakeSourceRepository repository;
+    late FakeXtreamImporter xtream;
+    var done = 0;
+
+    Future<void> pump(WidgetTester tester) async {
+      setSurface(tester, const Size(1440, 900));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sourceRepositoryProvider.overrideWithValue(repository),
+            playlistLoaderProvider.overrideWithValue(FakeLoader()),
+            playlistImporterProvider.overrideWithValue(FakeImporter()),
+            xtreamImporterProvider.overrideWithValue(xtream),
+          ],
+          child: verreHarness(
+            EditSourceScreen(sourceId: 1, onDone: () => done++),
+            center: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() {
+      done = 0;
+      xtream = FakeXtreamImporter();
+      repository = FakeSourceRepository.withSources([
+        fakeSource(1, 'Fournisseur', type: SourceType.xtream),
+      ])..usernames[1] = 'lecteur42';
+    });
+
+    testWidgets(
+      'serveur et identifiant préremplis, mot de passe « Inchangé »',
+      (tester) async {
+        await pump(tester);
+        expect(
+          _value(tester, 'Serveur'),
+          'http://fournisseur.example.test:8080',
+        );
+        expect(_value(tester, 'Identifiant'), 'lecteur42');
+        expect(_value(tester, 'Mot de passe'), '');
+        expect(find.text('Inchangé'), findsOneWidget);
+        expect(
+          find.text('Laissez vide pour garder le mot de passe actuel.'),
+          findsOneWidget,
+        );
+        expect(find.text('URL de la playlist'), findsNothing);
+      },
+    );
+
+    testWidgets('renommer seulement : identifiants non touchés, sans '
+        'rafraîchissement', (tester) async {
+      await pump(tester);
+      await tester.enterText(_field('Nom de la source'), 'Salon');
+      await save(tester);
+      final edit = repository.edits.single;
+      expect(edit.name, 'Salon');
+      expect(edit.username, isNull);
+      expect(edit.newPassword, isNull);
+      expect(xtream.refreshes, isEmpty);
+      expect(done, 1);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('nouveau mot de passe : enregistré, puis la source se '
+        'rafraîchit', (tester) async {
+      await pump(tester);
+      await tester.enterText(_field('Mot de passe'), 'Nouveau-Mdp_7');
+      await save(tester);
+      final edit = repository.edits.single;
+      expect(edit.username, 'lecteur42');
+      expect(edit.newPassword, 'Nouveau-Mdp_7');
+      expect(edit.url, 'http://fournisseur.example.test:8080');
+      expect(xtream.refreshes, [1]);
+      expect(done, 1);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('serveur saisi avec player_api.php : normalisé', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.enterText(
+        _field('Serveur'),
+        'autre.example.test:8000/player_api.php?username=x',
+      );
+      await save(tester);
+      expect(repository.edits.single.url, 'http://autre.example.test:8000');
+      expect(xtream.refreshes, [1]);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('identifiants absents du coffre : mot de passe obligatoire', (
+      tester,
+    ) async {
+      repository.usernames.clear();
+      await pump(tester);
+      expect(_value(tester, 'Identifiant'), '');
+      expect(find.text('Inchangé'), findsNothing);
+      expect(
+        find.text(
+          'Les identifiants de cette source ne sont plus sur cet appareil. '
+          'Saisissez-les de nouveau.',
+        ),
+        findsOneWidget,
+      );
+      await save(tester);
+      expect(repository.calls, isEmpty);
+      expect(done, 0);
+
+      await tester.enterText(_field('Identifiant'), 'lecteur42');
+      await tester.enterText(_field('Mot de passe'), 'Mdp-Secret_9');
+      await save(tester);
+      final edit = repository.edits.single;
+      expect(edit.username, 'lecteur42');
+      expect(edit.newPassword, 'Mdp-Secret_9');
+      expect(xtream.refreshes, [1]);
+      expect(done, 1);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
   });
 }

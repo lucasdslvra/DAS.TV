@@ -4,6 +4,7 @@ import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/source.dart';
 import '../domain/source_repository.dart';
+import '../domain/xtream_importer.dart';
 
 /// La présentation ne dépend que du domaine : les implémentations (drift,
 /// réseau, sélecteur de fichiers) sont fournies par `app/providers.dart`,
@@ -18,6 +19,11 @@ final sourceRepositoryProvider = Provider<SourceRepository>(
 
 final playlistImporterProvider = Provider<PlaylistImporter>(
   (ref) => _notWired('playlistImporterProvider'),
+);
+
+/// Connexion aux comptes Xtream (US05).
+final xtreamImporterProvider = Provider<XtreamImporter>(
+  (ref) => _notWired('xtreamImporterProvider'),
 );
 
 final playlistLoaderProvider = Provider<PlaylistLoader>(

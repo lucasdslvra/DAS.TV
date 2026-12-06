@@ -28,7 +28,9 @@ const double _maxWidth = 920;
 ///
 /// Chaque source montre son type, son nombre de chaînes, sa dernière mise à
 /// jour et son état : à jour, mise à jour en cours (barre de progression),
-/// erreur (ce qui s'est passé et « Réessayer ») ou désactivée.
+/// erreur (ce qui s'est passé et « Réessayer ») ou désactivée. Une source
+/// Xtream montre aussi ses connexions max et la date d'expiration du compte,
+/// en badge `warning` à moins de 7 jours (US05).
 /// L'interrupteur l'active ou la désactive sur-le-champ.
 ///
 /// - PC : bouton Rafraîchir, interrupteur et bouton « Plus » (Modifier,
@@ -294,20 +296,28 @@ class _SourceRow extends StatelessWidget {
     final refreshing = activity is SourceRefreshing;
     final failure = activity is SourceFailed ? activity.error : null;
 
+    final account = xtreamAccountBadge(l10n, source, now, locale);
     final meta = <String>[
       if (!(mobile && failure != null)) sourceSummary(l10n, source),
+      // Compte Xtream (US05) : connexions max, expiration lointaine.
+      if (!(mobile && failure != null))
+        ...xtreamAccountMeta(l10n, source, now, locale),
       if (!source.active)
         l10n.sourceStatusDisabled
       else if (!mobile && failure == null && !refreshing)
         sourceUpdatedLabel(l10n, source, now),
     ];
 
+    // Un seul badge : erreur, puis compte Xtream (expiration proche,
+    // expiré, suspendu), puis « À jour » (décision US05).
     final Widget? status;
     if (failure != null) {
       status = VBadge(
         label: sourceErrorLabel(l10n, failure),
         tone: VBadgeTone.danger,
       );
+    } else if (account != null) {
+      status = VBadge(label: account.label, tone: account.tone);
     } else if (source.active && !refreshing && isSourceUpToDate(source, now)) {
       status = VBadge(
         label: l10n.sourceStatusUpToDate,
