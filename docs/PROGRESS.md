@@ -61,9 +61,9 @@ Porte : US1 à US3 validées, v1.0 publiée sur GitHub Releases. Écart validé 
 | --- | --- | --- | --- | --- |
 | [US01](us/US01-ajouter-playlist-m3u.md) | Ajouter une playlist M3U | En revue | `feat/us01-ajouter-playlist-m3u` (non poussée) | Films et séries masqués jusqu'à la v1.2 ; ADR 0011 ; `file_selector` ajouté ; reste la mesure 60 i/s sur Galaxy S8+ (tableau T07) |
 | [US13](us/US13-premier-lancement.md) | Découvrir l'app au premier lancement | À faire | | US ajoutée |
-| [US14](us/US14-accueil.md) | Accueil et navigation principale | À faire | | US ajoutée ; pose le shell de navigation |
+| [US14](us/US14-accueil.md) | Accueil et navigation principale | En revue | `feat/us14-accueil` (non poussée) | ADR 0017 ; VHero, VRail, VChannelTile, VFeatureCard ; l'app s'ouvre sur l'Accueil dès qu'une source existe ; Rechercher et Réglages masqués jusqu'à US16 et US15 |
 | [US02](us/US02-regarder-une-chaine.md) | Regarder une chaîne | Terminé | `feat/us02-regarder-une-chaine` | Clôturé le 05/12/2026 ; ADR 0012, 0014 (vidéo sans décodeur) et 0015 (media_kit_video corrigé sous Linux, remplace 0013) ; écrit l'historique ; démarrage 1,8 s sur Linux ; mesures Android et mémoire 1080p à consigner (tableau ci-dessous) |
-| [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | En revue | `feat/us03-retrouver-mes-chaines` (non poussée) | ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
+| [US03](us/US03-retrouver-mes-chaines.md) | Retrouver mes chaînes (recherche, favoris) | Terminé | `feat/us03-retrouver-mes-chaines` | Clôturé le 06/12/2026 ; ADR 0016 ; schéma v2 (recalcul de `nom_normalise`) ; VSearchField, VEmptyState, icône `heartFill` ; recherche en 6 ms sur 10 000 chaînes (PC), mesure Galaxy S8+ à faire |
 | [US16](us/US16-recherche-globale.md) | Recherche globale | À faire | | US ajoutée ; chaînes seulement au MVP |
 | [US11](us/US11-gerer-mes-sources.md) | Gérer mes sources (plusieurs sources, activation, rafraîchissement, suppression) | À faire | | US ajoutée |
 | [US15](us/US15-reglages.md) | Régler l'application | À faire | | US ajoutée |
@@ -154,6 +154,12 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Chips de Direct | Maquettes : « Favoris » choisi | « Favoris » en premier, « Toutes » choisi par défaut ; choisir un chip efface la recherche | US03 |
 | Icône cœur plein | Fiche Icônes : cœur en trait seulement | `heartFill`, même tracé rempli, comme « Retirer des favoris » dans PC-05 | US03 |
 | Focus PC des éléments posés dans un conteneur | `focus-scale` et `shadow-focus` partout (CLAUDE.md) | Segment, chip et en-tête « Options avancées » ne grandissent pas (ils débordaient de leur piste ou de leur carte, et la rangée de chips rogne) : survol en `surface-2`, focus clavier en liseré `accent` 2 px (`vInsetFocusBorder`). La fiche Chips ne prévoit d'agrandissement qu'en TV, qui reste à faire au jalon 4 | US01 |
+| Boutons Rechercher et Réglages (US14) | Toujours dans la barre du haut et les en-têtes mobiles | Masqués tant que leur écran n'existe pas (US16, US15) | US14, ADR 0017 |
+| Hero et carte vedette sans image | Texte `on-media` (blanc) quel que soit le thème | Sans image (avant US04) : fond `surface-1`, couleurs du thème, logo de la chaîne à droite (PC) ou en haut à droite (mobile) | US14 |
+| Carte vedette mobile | MO-04 : 196 px | 176 px, comme la fiche Carte vedette et la charte | US14 |
+| Zapping depuis l'Accueil | — | Tuile favorite : dans les favoris. Hero : dans les favoris si la chaîne en fait partie, sinon dans toutes les chaînes | US14 |
+| Accueil sans chaîne récente ni favori | — | État vide « Votre accueil est encore vide », bouton « Voir les chaînes » | US14 |
+| Démarrage | — | Accueil dès qu'une source existe, sinon écran provisoire (US13) ; outils de développement sur `/dev` | US14, ADR 0017 |
 
 ## À traiter
 
@@ -190,3 +196,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - US16 : décider l'usage de la table FTS5 `channels_fts` (classement par pertinence, programmes) ou la retirer avec ses triggers, ce qui allège l'import (ADR 0016).
 - US03 : mesurer sur Galaxy S8+ une recherche sur 10 000 chaînes (objectif : moins de 50 ms, ADR 0016).
 - Mise en avant du terme cherché dans les lignes de résultat : ni la fiche Ligne de chaîne ni la fiche Recherche ne la prévoient.
+- US15 et US16 : ajouter Réglages et Rechercher à `mainActions` (`lib/app/main_shell.dart`) quand leur écran existe ; boutons icône de la barre PC et des en-têtes mobiles.
+- US04 et US14 : image du programme dans le hero et la carte vedette (texte `on-media`, voiles), programme en cours, temps restant, bouton Guide du hero ; progression et heure de fin dans `VChannelTile`.
+- Hero sans image ni logo : le haut du hero reste vide sur `surface-1`. À revoir avec l'image d'US04, ou avec un visuel de remplacement si la charte en prévoit un.
+- Accueil TV (jalon 4) : hero sur tout l'écran, une seule rangée qui dépasse en bas, pilule visible seulement en haut de l'accueil, rangées calées sur l'élément focalisé.
