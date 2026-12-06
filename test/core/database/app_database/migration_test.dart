@@ -10,6 +10,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -218,6 +219,93 @@ void main() {
         expect(await newDb.select(newDb.favorites).get(), hasLength(1));
         expect(await newDb.select(newDb.epgChannels).get(), isEmpty);
         expect(await newDb.select(newDb.programmes).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v4 → v5 calcule les clés RG3 et le titre normalisé, rapproche les '
+      'chaînes du guide de leur source (US04)', () async {
+    const sources = [
+      v4.SourcesData(
+        id: 1,
+        nom: 'Salon',
+        type: 'xtream',
+        url: 'http://xtream.example.test',
+        active: 1,
+      ),
+      v4.SourcesData(
+        id: 2,
+        nom: 'Chambre',
+        type: 'm3u',
+        url: 'http://playlist.example.test/chambre.m3u',
+        active: 1,
+      ),
+    ];
+    v4.ChannelsData channel(int id, int sourceId, String nom, String? tvg) =>
+        v4.ChannelsData(
+          id: id,
+          sourceId: sourceId,
+          streamUrl: 'http://stream.example.test/$id.ts',
+          nom: nom,
+          nomNormalise: nom.toLowerCase(),
+          tvgId: tvg,
+          position: id,
+        );
+    final channels = [
+      channel(1, 1, 'Canal Nord HD', 'canalnord.test'),
+      channel(2, 1, 'Atlas Info FHD', null),
+      channel(3, 1, 'Méridien', 'inconnu.test'),
+      channel(4, 2, 'Canal Nord', 'canalnord.test'),
+    ];
+    const epgChannels = [
+      v4.EpgChannelsData(id: 1, sourceId: 1, tvgId: 'canalnord.test'),
+      v4.EpgChannelsData(
+        id: 2,
+        sourceId: 1,
+        tvgId: 'atlas.test',
+        nom: 'Atlas Info',
+      ),
+    ];
+    const programme = v4.ProgrammesData(
+      id: 1,
+      epgChannelId: 1,
+      debutUtc: 1764950400,
+      finUtc: 1764954000,
+      titre: 'Journal du soir élargi',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: (executor) => _AppDatabaseAt(executor, 5),
+      createItems: (batch, oldDb) {
+        batch
+          ..insertAll(oldDb.sources, sources)
+          ..insertAll(oldDb.channels, channels)
+          ..insertAll(oldDb.epgChannels, epgChannels)
+          ..insert(oldDb.programmes, programme);
+      },
+      validateItems: (newDb) async {
+        final rows = await (newDb.select(
+          newDb.channels,
+        )..orderBy([(c) => OrderingTerm(expression: c.id)])).get();
+        expect(
+          [for (final row in rows) (row.cleEpg, row.epgChannelId)],
+          [
+            ('canalnord', 1),
+            ('atlasinfo', 2),
+            ('meridien', null),
+            // Le guide de la source 1 ne sert pas à la source 2.
+            ('canalnord', null),
+          ],
+        );
+        final guide = await newDb.select(newDb.epgChannels).get();
+        expect([for (final row in guide) row.cle], [null, 'atlasinfo']);
+        final programmes = await newDb.select(newDb.programmes).get();
+        expect(programmes.single.titreNormalise, 'journal du soir elargi');
+        expect(programmes.single.titre, 'Journal du soir élargi');
       },
     );
   });

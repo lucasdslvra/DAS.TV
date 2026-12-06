@@ -838,10 +838,287 @@ i1.GeneratedColumn<String> _column_35(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema5 extends i0.VersionedSchema {
+  Schema5({required super.database}) : super(version: 5);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    sources,
+    channels,
+    favorites,
+    history,
+    settings,
+    epgChannels,
+    programmes,
+    sourcesNomUnique,
+    channelsTvgId,
+    favoritesAjouteLe,
+    historyVuLe,
+    epgChannelsSourceTvg,
+    epgChannelsSourceCle,
+    programmesChaineDebut,
+  ];
+  late final Shape6 sources = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'sources',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_23,
+        _column_24,
+        _column_25,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 channels = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'channels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(source_id, stream_url)'],
+      columns: [
+        _column_1,
+        _column_10,
+        _column_11,
+        _column_2,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_6,
+        _column_7,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 favorites = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'favorites',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [_column_10, _column_11, _column_18],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 history = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'history',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [_column_10, _column_11, _column_19],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 settings = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(cle)'],
+      columns: [_column_20, _column_21, _column_22],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 epgChannels = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'epg_channels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_14,
+        _column_38,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 programmes = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'programmes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_39,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index sourcesNomUnique = i1.Index(
+    'sources_nom_unique',
+    'CREATE UNIQUE INDEX sources_nom_unique ON sources (nom COLLATE NOCASE)',
+  );
+  final i1.Index channelsTvgId = i1.Index(
+    'channels_tvg_id',
+    'CREATE INDEX channels_tvg_id ON channels (tvg_id)',
+  );
+  final i1.Index favoritesAjouteLe = i1.Index(
+    'favorites_ajoute_le',
+    'CREATE INDEX favorites_ajoute_le ON favorites (ajoute_le)',
+  );
+  final i1.Index historyVuLe = i1.Index(
+    'history_vu_le',
+    'CREATE INDEX history_vu_le ON history (vu_le)',
+  );
+  final i1.Index epgChannelsSourceTvg = i1.Index(
+    'epg_channels_source_tvg',
+    'CREATE UNIQUE INDEX epg_channels_source_tvg ON epg_channels (ifnull(source_id, 0), tvg_id)',
+  );
+  final i1.Index epgChannelsSourceCle = i1.Index(
+    'epg_channels_source_cle',
+    'CREATE INDEX epg_channels_source_cle ON epg_channels (source_id, cle)',
+  );
+  final i1.Index programmesChaineDebut = i1.Index(
+    'programmes_chaine_debut',
+    'CREATE INDEX programmes_chaine_debut ON programmes (epg_channel_id, debut_utc)',
+  );
+}
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get sourceId =>
+      columnsByName['source_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get streamUrl =>
+      columnsByName['stream_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get nom =>
+      columnsByName['nom']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get nomNormalise =>
+      columnsByName['nom_normalise']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get tvgId =>
+      columnsByName['tvg_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get logo =>
+      columnsByName['logo']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get groupe =>
+      columnsByName['groupe']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get position =>
+      columnsByName['position']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get catchupJours =>
+      columnsByName['catchup_jours']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get userAgent =>
+      columnsByName['user_agent']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get referer =>
+      columnsByName['referer']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cleEpg =>
+      columnsByName['cle_epg']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get epgChannelId =>
+      columnsByName['epg_channel_id']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_36(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'cle_epg',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_37(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'epg_channel_id',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape10 extends i0.VersionedTable {
+  Shape10({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get sourceId =>
+      columnsByName['source_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get tvgId =>
+      columnsByName['tvg_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get nom =>
+      columnsByName['nom']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get logo =>
+      columnsByName['logo']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get cle =>
+      columnsByName['cle']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_38(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'cle',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape11 extends i0.VersionedTable {
+  Shape11({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get epgChannelId =>
+      columnsByName['epg_channel_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get debutUtc =>
+      columnsByName['debut_utc']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get finUtc =>
+      columnsByName['fin_utc']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get titre =>
+      columnsByName['titre']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get description =>
+      columnsByName['description']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get categorie =>
+      columnsByName['categorie']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get image =>
+      columnsByName['image']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get titreNormalise =>
+      columnsByName['titre_normalise']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_39(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'titre_normalise',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -860,6 +1137,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from3To4(migrator, schema);
         return 4;
+      case 4:
+        final schema = Schema5(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from4To5(migrator, schema);
+        return 5;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -870,10 +1152,12 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
+    from4To5: from4To5,
   ),
 );

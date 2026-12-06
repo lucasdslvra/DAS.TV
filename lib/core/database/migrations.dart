@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../utils/epg_key.dart';
 import '../utils/name_normalizer.dart';
 
 /// Étape de migration : passe le schéma de la version `n` à `n + 1`.
@@ -29,7 +30,122 @@ final Map<int, MigrationStep> appMigrationSteps = {
   2: dropChannelsFts,
   // US05 : compte Xtream sur `sources`, tables du guide XMLTV (ADR 0024).
   3: addXtreamAccountAndEpg,
+  // US04 : clés de rapprochement RG3, chaîne du guide rapprochée, titre
+  // normalisé pour la recherche (ADR 0025).
+  4: addEpgMatching,
 };
+
+/// Ajoute les colonnes du rapprochement avec le guide et de la recherche
+/// dans les programmes, puis les remplit pour les données déjà en base.
+///
+/// SQL figé, comme [addXtreamAccountAndEpg].
+Future<void> addEpgMatching(Migrator m) async {
+  final db = m.database;
+  for (final statement in const [
+    'ALTER TABLE channels ADD COLUMN cle_epg TEXT NULL',
+    'ALTER TABLE channels ADD COLUMN epg_channel_id INTEGER NULL',
+    'ALTER TABLE epg_channels ADD COLUMN cle TEXT NULL',
+    'ALTER TABLE programmes ADD COLUMN titre_normalise TEXT NULL',
+    'CREATE INDEX IF NOT EXISTS epg_channels_source_cle '
+        'ON epg_channels (source_id, cle)',
+  ]) {
+    await db.customStatement(statement);
+  }
+  await _fillByBatch(
+    db,
+    table: 'channels',
+    source: 'nom',
+    target: 'cle_epg',
+    compute: epgNameKey,
+  );
+  await _fillByBatch(
+    db,
+    table: 'epg_channels',
+    source: 'nom',
+    target: 'cle',
+    compute: epgNameKey,
+  );
+  await _fillByBatch(
+    db,
+    table: 'programmes',
+    source: 'titre',
+    target: 'titre_normalise',
+    compute: normalizeName,
+  );
+  await db.customStatement(matchChannelsToGuideSql());
+}
+
+/// Remplit [target] depuis [source] par lots, avec [compute] (colonnes
+/// figées de [addEpgMatching]).
+Future<void> _fillByBatch(
+  GeneratedDatabase db, {
+  required String table,
+  required String source,
+  required String target,
+  required String? Function(String value) compute,
+}) async {
+  var lastId = 0;
+  while (true) {
+    final rows = await db
+        .customSelect(
+          'SELECT id, $source AS valeur FROM $table WHERE id > ? '
+          'ORDER BY id LIMIT ?',
+          variables: [
+            Variable.withInt(lastId),
+            Variable.withInt(_renormalizeBatchSize),
+          ],
+        )
+        .get();
+    if (rows.isEmpty) return;
+    await db.batch((batch) {
+      for (final row in rows) {
+        final value = row.read<String?>('valeur');
+        batch.customStatement('UPDATE $table SET $target = ? WHERE id = ?', [
+          value == null ? null : compute(value),
+          row.read<int>('id'),
+        ]);
+      }
+    });
+    lastId = rows.last.read<int>('id');
+  }
+}
+
+/// Clé de la table `settings` qui porte le pays de l'appareil (`"fr"`),
+/// préféré par le rapprochement par nom (ADR 0026).
+const String epgCountrySettingKey = 'epg_country';
+
+/// Ordre des chaînes de guide de même nom : celle dont le `tvg-id` finit
+/// par le pays de l'appareil (`canalnord.fr` en France), puis la première
+/// du guide.
+const String _countryFirst =
+    "(lower(e.tvg_id) LIKE '%.' || (SELECT json_extract(valeur, '\$') "
+    "FROM settings WHERE cle = '$epgCountrySettingKey')) DESC, e.id";
+
+/// Rapproche les chaînes de leur guide (RG3, ADR 0025 et 0026).
+///
+/// D'abord le guide de leur source : même `tvg-id`, sinon même clé de nom
+/// (`cle_epg` = `cle`), y compris quand le `tvg-id` existe mais ne figure
+/// pas dans le guide (écart validé). Puis, en repli, le guide par défaut
+/// (`source_id` NULL), dans le même ordre. Le guide d'une autre source
+/// n'est jamais pris. Entre plusieurs chaînes de même nom, celle du pays
+/// de l'appareil passe en premier.
+///
+/// [forSource] : limité à une source, dont l'id est l'unique paramètre `?` ;
+/// sinon toutes les sources.
+String matchChannelsToGuideSql({bool forSource = false}) =>
+    'UPDATE channels SET epg_channel_id = coalesce('
+    '(SELECT e.id FROM epg_channels e '
+    'WHERE ifnull(e.source_id, 0) = channels.source_id '
+    'AND e.tvg_id = channels.tvg_id), '
+    '(SELECT e.id FROM epg_channels e '
+    'WHERE e.source_id = channels.source_id AND e.cle = channels.cle_epg '
+    'ORDER BY $_countryFirst LIMIT 1), '
+    '(SELECT e.id FROM epg_channels e '
+    'WHERE ifnull(e.source_id, 0) = 0 AND e.tvg_id = channels.tvg_id), '
+    '(SELECT e.id FROM epg_channels e '
+    'WHERE e.source_id IS NULL AND e.cle = channels.cle_epg '
+    'ORDER BY $_countryFirst LIMIT 1))'
+    '${forSource ? ' WHERE source_id = ?' : ''}';
 
 /// Ajoute les colonnes du compte Xtream et crée les tables du guide.
 ///

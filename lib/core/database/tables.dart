@@ -39,6 +39,12 @@ class Sources extends Table {
 /// `stream_url` est stockée telle quelle pour M3U et sans identifiants pour
 /// Xtream (ADR 0002). `user_agent` et `referer` viennent de `#EXTVLCOPT`.
 /// Recherche sur `nom_normalise` (ADR 0016, 0019).
+///
+/// Guide (US04) : `cle_epg` est la clé RG3 du nom (`epgNameKey`) ;
+/// `epg_channel_id` désigne la chaîne du guide rapprochée, recalculée après
+/// chaque import de la playlist ou du guide de la source (ADR 0025). Pas de
+/// clé étrangère : le guide est remplacé en bloc, et le rapprochement suit
+/// dans la même transaction.
 @DataClassName('ChannelRow')
 @TableIndex(name: 'channels_tvg_id', columns: {#tvgId})
 class Channels extends Table {
@@ -55,6 +61,8 @@ class Channels extends Table {
   IntColumn get catchupJours => integer().nullable()();
   TextColumn get userAgent => text().nullable()();
   TextColumn get referer => text().nullable()();
+  TextColumn get cleEpg => text().nullable()();
+  IntColumn get epgChannelId => integer().nullable()();
 
   @override
   List<Set<Column>> get uniqueKeys => [
@@ -101,6 +109,7 @@ class History extends Table {
   'CREATE UNIQUE INDEX epg_channels_source_tvg '
   'ON epg_channels (ifnull(source_id, 0), tvg_id)',
 )
+@TableIndex(name: 'epg_channels_source_cle', columns: {#sourceId, #cle})
 class EpgChannels extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get sourceId => integer().nullable().references(
@@ -113,6 +122,10 @@ class EpgChannels extends Table {
   TextColumn get tvgId => text()();
   TextColumn get nom => text().nullable()();
   TextColumn get logo => text().nullable()();
+
+  /// Clé RG3 de [nom] (`epgNameKey`, US04), rapprochée de
+  /// `channels.cle_epg` quand le `tvg-id` ne suffit pas.
+  TextColumn get cle => text().nullable()();
 }
 
 /// Programmes d'une chaîne de guide, horaires en UTC. Seuls la veille, le
@@ -132,6 +145,9 @@ class Programmes extends Table {
   TextColumn get description => text().nullable()();
   TextColumn get categorie => text().nullable()();
   TextColumn get image => text().nullable()();
+
+  /// [titre] passé par `normalizeName`, pour la recherche (US04).
+  TextColumn get titreNormalise => text().nullable()();
 }
 
 /// Réglages : une valeur JSON par clé (ADR 0003). Aucun secret ici.

@@ -851,6 +851,26 @@ class $ChannelsTable extends Channels
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _cleEpgMeta = const VerificationMeta('cleEpg');
+  @override
+  late final GeneratedColumn<String> cleEpg = GeneratedColumn<String>(
+    'cle_epg',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _epgChannelIdMeta = const VerificationMeta(
+    'epgChannelId',
+  );
+  @override
+  late final GeneratedColumn<int> epgChannelId = GeneratedColumn<int>(
+    'epg_channel_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -865,6 +885,8 @@ class $ChannelsTable extends Channels
     catchupJours,
     userAgent,
     referer,
+    cleEpg,
+    epgChannelId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -963,6 +985,21 @@ class $ChannelsTable extends Channels
         referer.isAcceptableOrUnknown(data['referer']!, _refererMeta),
       );
     }
+    if (data.containsKey('cle_epg')) {
+      context.handle(
+        _cleEpgMeta,
+        cleEpg.isAcceptableOrUnknown(data['cle_epg']!, _cleEpgMeta),
+      );
+    }
+    if (data.containsKey('epg_channel_id')) {
+      context.handle(
+        _epgChannelIdMeta,
+        epgChannelId.isAcceptableOrUnknown(
+          data['epg_channel_id']!,
+          _epgChannelIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1024,6 +1061,14 @@ class $ChannelsTable extends Channels
         DriftSqlType.string,
         data['${effectivePrefix}referer'],
       ),
+      cleEpg: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cle_epg'],
+      ),
+      epgChannelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}epg_channel_id'],
+      ),
     );
   }
 
@@ -1046,6 +1091,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
   final int? catchupJours;
   final String? userAgent;
   final String? referer;
+  final String? cleEpg;
+  final int? epgChannelId;
   const ChannelRow({
     required this.id,
     required this.sourceId,
@@ -1059,6 +1106,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
     this.catchupJours,
     this.userAgent,
     this.referer,
+    this.cleEpg,
+    this.epgChannelId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1087,6 +1136,12 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
     if (!nullToAbsent || referer != null) {
       map['referer'] = Variable<String>(referer);
     }
+    if (!nullToAbsent || cleEpg != null) {
+      map['cle_epg'] = Variable<String>(cleEpg);
+    }
+    if (!nullToAbsent || epgChannelId != null) {
+      map['epg_channel_id'] = Variable<int>(epgChannelId);
+    }
     return map;
   }
 
@@ -1114,6 +1169,12 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
       referer: referer == null && nullToAbsent
           ? const Value.absent()
           : Value(referer),
+      cleEpg: cleEpg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cleEpg),
+      epgChannelId: epgChannelId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(epgChannelId),
     );
   }
 
@@ -1135,6 +1196,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
       catchupJours: serializer.fromJson<int?>(json['catchupJours']),
       userAgent: serializer.fromJson<String?>(json['userAgent']),
       referer: serializer.fromJson<String?>(json['referer']),
+      cleEpg: serializer.fromJson<String?>(json['cleEpg']),
+      epgChannelId: serializer.fromJson<int?>(json['epgChannelId']),
     );
   }
   @override
@@ -1153,6 +1216,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
       'catchupJours': serializer.toJson<int?>(catchupJours),
       'userAgent': serializer.toJson<String?>(userAgent),
       'referer': serializer.toJson<String?>(referer),
+      'cleEpg': serializer.toJson<String?>(cleEpg),
+      'epgChannelId': serializer.toJson<int?>(epgChannelId),
     };
   }
 
@@ -1169,6 +1234,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
     Value<int?> catchupJours = const Value.absent(),
     Value<String?> userAgent = const Value.absent(),
     Value<String?> referer = const Value.absent(),
+    Value<String?> cleEpg = const Value.absent(),
+    Value<int?> epgChannelId = const Value.absent(),
   }) => ChannelRow(
     id: id ?? this.id,
     sourceId: sourceId ?? this.sourceId,
@@ -1182,6 +1249,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
     catchupJours: catchupJours.present ? catchupJours.value : this.catchupJours,
     userAgent: userAgent.present ? userAgent.value : this.userAgent,
     referer: referer.present ? referer.value : this.referer,
+    cleEpg: cleEpg.present ? cleEpg.value : this.cleEpg,
+    epgChannelId: epgChannelId.present ? epgChannelId.value : this.epgChannelId,
   );
   ChannelRow copyWithCompanion(ChannelsCompanion data) {
     return ChannelRow(
@@ -1201,6 +1270,10 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
           : this.catchupJours,
       userAgent: data.userAgent.present ? data.userAgent.value : this.userAgent,
       referer: data.referer.present ? data.referer.value : this.referer,
+      cleEpg: data.cleEpg.present ? data.cleEpg.value : this.cleEpg,
+      epgChannelId: data.epgChannelId.present
+          ? data.epgChannelId.value
+          : this.epgChannelId,
     );
   }
 
@@ -1218,7 +1291,9 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
           ..write('position: $position, ')
           ..write('catchupJours: $catchupJours, ')
           ..write('userAgent: $userAgent, ')
-          ..write('referer: $referer')
+          ..write('referer: $referer, ')
+          ..write('cleEpg: $cleEpg, ')
+          ..write('epgChannelId: $epgChannelId')
           ..write(')'))
         .toString();
   }
@@ -1237,6 +1312,8 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
     catchupJours,
     userAgent,
     referer,
+    cleEpg,
+    epgChannelId,
   );
   @override
   bool operator ==(Object other) =>
@@ -1253,7 +1330,9 @@ class ChannelRow extends DataClass implements Insertable<ChannelRow> {
           other.position == this.position &&
           other.catchupJours == this.catchupJours &&
           other.userAgent == this.userAgent &&
-          other.referer == this.referer);
+          other.referer == this.referer &&
+          other.cleEpg == this.cleEpg &&
+          other.epgChannelId == this.epgChannelId);
 }
 
 class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
@@ -1269,6 +1348,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
   final Value<int?> catchupJours;
   final Value<String?> userAgent;
   final Value<String?> referer;
+  final Value<String?> cleEpg;
+  final Value<int?> epgChannelId;
   const ChannelsCompanion({
     this.id = const Value.absent(),
     this.sourceId = const Value.absent(),
@@ -1282,6 +1363,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
     this.catchupJours = const Value.absent(),
     this.userAgent = const Value.absent(),
     this.referer = const Value.absent(),
+    this.cleEpg = const Value.absent(),
+    this.epgChannelId = const Value.absent(),
   });
   ChannelsCompanion.insert({
     this.id = const Value.absent(),
@@ -1296,6 +1379,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
     this.catchupJours = const Value.absent(),
     this.userAgent = const Value.absent(),
     this.referer = const Value.absent(),
+    this.cleEpg = const Value.absent(),
+    this.epgChannelId = const Value.absent(),
   }) : sourceId = Value(sourceId),
        streamUrl = Value(streamUrl),
        nom = Value(nom),
@@ -1314,6 +1399,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
     Expression<int>? catchupJours,
     Expression<String>? userAgent,
     Expression<String>? referer,
+    Expression<String>? cleEpg,
+    Expression<int>? epgChannelId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1328,6 +1415,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
       if (catchupJours != null) 'catchup_jours': catchupJours,
       if (userAgent != null) 'user_agent': userAgent,
       if (referer != null) 'referer': referer,
+      if (cleEpg != null) 'cle_epg': cleEpg,
+      if (epgChannelId != null) 'epg_channel_id': epgChannelId,
     });
   }
 
@@ -1344,6 +1433,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
     Value<int?>? catchupJours,
     Value<String?>? userAgent,
     Value<String?>? referer,
+    Value<String?>? cleEpg,
+    Value<int?>? epgChannelId,
   }) {
     return ChannelsCompanion(
       id: id ?? this.id,
@@ -1358,6 +1449,8 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
       catchupJours: catchupJours ?? this.catchupJours,
       userAgent: userAgent ?? this.userAgent,
       referer: referer ?? this.referer,
+      cleEpg: cleEpg ?? this.cleEpg,
+      epgChannelId: epgChannelId ?? this.epgChannelId,
     );
   }
 
@@ -1400,6 +1493,12 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
     if (referer.present) {
       map['referer'] = Variable<String>(referer.value);
     }
+    if (cleEpg.present) {
+      map['cle_epg'] = Variable<String>(cleEpg.value);
+    }
+    if (epgChannelId.present) {
+      map['epg_channel_id'] = Variable<int>(epgChannelId.value);
+    }
     return map;
   }
 
@@ -1417,7 +1516,9 @@ class ChannelsCompanion extends UpdateCompanion<ChannelRow> {
           ..write('position: $position, ')
           ..write('catchupJours: $catchupJours, ')
           ..write('userAgent: $userAgent, ')
-          ..write('referer: $referer')
+          ..write('referer: $referer, ')
+          ..write('cleEpg: $cleEpg, ')
+          ..write('epgChannelId: $epgChannelId')
           ..write(')'))
         .toString();
   }
@@ -2281,8 +2382,17 @@ class $EpgChannelsTable extends EpgChannels
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _cleMeta = const VerificationMeta('cle');
   @override
-  List<GeneratedColumn> get $columns => [id, sourceId, tvgId, nom, logo];
+  late final GeneratedColumn<String> cle = GeneratedColumn<String>(
+    'cle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, sourceId, tvgId, nom, logo, cle];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2324,6 +2434,12 @@ class $EpgChannelsTable extends EpgChannels
         logo.isAcceptableOrUnknown(data['logo']!, _logoMeta),
       );
     }
+    if (data.containsKey('cle')) {
+      context.handle(
+        _cleMeta,
+        cle.isAcceptableOrUnknown(data['cle']!, _cleMeta),
+      );
+    }
     return context;
   }
 
@@ -2353,6 +2469,10 @@ class $EpgChannelsTable extends EpgChannels
         DriftSqlType.string,
         data['${effectivePrefix}logo'],
       ),
+      cle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cle'],
+      ),
     );
   }
 
@@ -2370,12 +2490,17 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
   final String tvgId;
   final String? nom;
   final String? logo;
+
+  /// Clé RG3 de [nom] (`epgNameKey`, US04), rapprochée de
+  /// `channels.cle_epg` quand le `tvg-id` ne suffit pas.
+  final String? cle;
   const EpgChannelRow({
     required this.id,
     this.sourceId,
     required this.tvgId,
     this.nom,
     this.logo,
+    this.cle,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2391,6 +2516,9 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
     if (!nullToAbsent || logo != null) {
       map['logo'] = Variable<String>(logo);
     }
+    if (!nullToAbsent || cle != null) {
+      map['cle'] = Variable<String>(cle);
+    }
     return map;
   }
 
@@ -2403,6 +2531,7 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
       tvgId: Value(tvgId),
       nom: nom == null && nullToAbsent ? const Value.absent() : Value(nom),
       logo: logo == null && nullToAbsent ? const Value.absent() : Value(logo),
+      cle: cle == null && nullToAbsent ? const Value.absent() : Value(cle),
     );
   }
 
@@ -2417,6 +2546,7 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
       tvgId: serializer.fromJson<String>(json['tvgId']),
       nom: serializer.fromJson<String?>(json['nom']),
       logo: serializer.fromJson<String?>(json['logo']),
+      cle: serializer.fromJson<String?>(json['cle']),
     );
   }
   @override
@@ -2428,6 +2558,7 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
       'tvgId': serializer.toJson<String>(tvgId),
       'nom': serializer.toJson<String?>(nom),
       'logo': serializer.toJson<String?>(logo),
+      'cle': serializer.toJson<String?>(cle),
     };
   }
 
@@ -2437,12 +2568,14 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
     String? tvgId,
     Value<String?> nom = const Value.absent(),
     Value<String?> logo = const Value.absent(),
+    Value<String?> cle = const Value.absent(),
   }) => EpgChannelRow(
     id: id ?? this.id,
     sourceId: sourceId.present ? sourceId.value : this.sourceId,
     tvgId: tvgId ?? this.tvgId,
     nom: nom.present ? nom.value : this.nom,
     logo: logo.present ? logo.value : this.logo,
+    cle: cle.present ? cle.value : this.cle,
   );
   EpgChannelRow copyWithCompanion(EpgChannelsCompanion data) {
     return EpgChannelRow(
@@ -2451,6 +2584,7 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
       tvgId: data.tvgId.present ? data.tvgId.value : this.tvgId,
       nom: data.nom.present ? data.nom.value : this.nom,
       logo: data.logo.present ? data.logo.value : this.logo,
+      cle: data.cle.present ? data.cle.value : this.cle,
     );
   }
 
@@ -2461,13 +2595,14 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
           ..write('sourceId: $sourceId, ')
           ..write('tvgId: $tvgId, ')
           ..write('nom: $nom, ')
-          ..write('logo: $logo')
+          ..write('logo: $logo, ')
+          ..write('cle: $cle')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sourceId, tvgId, nom, logo);
+  int get hashCode => Object.hash(id, sourceId, tvgId, nom, logo, cle);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2476,7 +2611,8 @@ class EpgChannelRow extends DataClass implements Insertable<EpgChannelRow> {
           other.sourceId == this.sourceId &&
           other.tvgId == this.tvgId &&
           other.nom == this.nom &&
-          other.logo == this.logo);
+          other.logo == this.logo &&
+          other.cle == this.cle);
 }
 
 class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
@@ -2485,12 +2621,14 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
   final Value<String> tvgId;
   final Value<String?> nom;
   final Value<String?> logo;
+  final Value<String?> cle;
   const EpgChannelsCompanion({
     this.id = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.tvgId = const Value.absent(),
     this.nom = const Value.absent(),
     this.logo = const Value.absent(),
+    this.cle = const Value.absent(),
   });
   EpgChannelsCompanion.insert({
     this.id = const Value.absent(),
@@ -2498,6 +2636,7 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
     required String tvgId,
     this.nom = const Value.absent(),
     this.logo = const Value.absent(),
+    this.cle = const Value.absent(),
   }) : tvgId = Value(tvgId);
   static Insertable<EpgChannelRow> custom({
     Expression<int>? id,
@@ -2505,6 +2644,7 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
     Expression<String>? tvgId,
     Expression<String>? nom,
     Expression<String>? logo,
+    Expression<String>? cle,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2512,6 +2652,7 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
       if (tvgId != null) 'tvg_id': tvgId,
       if (nom != null) 'nom': nom,
       if (logo != null) 'logo': logo,
+      if (cle != null) 'cle': cle,
     });
   }
 
@@ -2521,6 +2662,7 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
     Value<String>? tvgId,
     Value<String?>? nom,
     Value<String?>? logo,
+    Value<String?>? cle,
   }) {
     return EpgChannelsCompanion(
       id: id ?? this.id,
@@ -2528,6 +2670,7 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
       tvgId: tvgId ?? this.tvgId,
       nom: nom ?? this.nom,
       logo: logo ?? this.logo,
+      cle: cle ?? this.cle,
     );
   }
 
@@ -2549,6 +2692,9 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
     if (logo.present) {
       map['logo'] = Variable<String>(logo.value);
     }
+    if (cle.present) {
+      map['cle'] = Variable<String>(cle.value);
+    }
     return map;
   }
 
@@ -2559,7 +2705,8 @@ class EpgChannelsCompanion extends UpdateCompanion<EpgChannelRow> {
           ..write('sourceId: $sourceId, ')
           ..write('tvgId: $tvgId, ')
           ..write('nom: $nom, ')
-          ..write('logo: $logo')
+          ..write('logo: $logo, ')
+          ..write('cle: $cle')
           ..write(')'))
         .toString();
   }
@@ -2658,6 +2805,17 @@ class $ProgrammesTable extends Programmes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _titreNormaliseMeta = const VerificationMeta(
+    'titreNormalise',
+  );
+  @override
+  late final GeneratedColumn<String> titreNormalise = GeneratedColumn<String>(
+    'titre_normalise',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2668,6 +2826,7 @@ class $ProgrammesTable extends Programmes
     description,
     categorie,
     image,
+    titreNormalise,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2740,6 +2899,15 @@ class $ProgrammesTable extends Programmes
         image.isAcceptableOrUnknown(data['image']!, _imageMeta),
       );
     }
+    if (data.containsKey('titre_normalise')) {
+      context.handle(
+        _titreNormaliseMeta,
+        titreNormalise.isAcceptableOrUnknown(
+          data['titre_normalise']!,
+          _titreNormaliseMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2781,6 +2949,10 @@ class $ProgrammesTable extends Programmes
         DriftSqlType.string,
         data['${effectivePrefix}image'],
       ),
+      titreNormalise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titre_normalise'],
+      ),
     );
   }
 
@@ -2799,6 +2971,9 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
   final String? description;
   final String? categorie;
   final String? image;
+
+  /// [titre] passé par `normalizeName`, pour la recherche (US04).
+  final String? titreNormalise;
   const ProgrammeRow({
     required this.id,
     required this.epgChannelId,
@@ -2808,6 +2983,7 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
     this.description,
     this.categorie,
     this.image,
+    this.titreNormalise,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2825,6 +3001,9 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
     }
     if (!nullToAbsent || image != null) {
       map['image'] = Variable<String>(image);
+    }
+    if (!nullToAbsent || titreNormalise != null) {
+      map['titre_normalise'] = Variable<String>(titreNormalise);
     }
     return map;
   }
@@ -2845,6 +3024,9 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
       image: image == null && nullToAbsent
           ? const Value.absent()
           : Value(image),
+      titreNormalise: titreNormalise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(titreNormalise),
     );
   }
 
@@ -2862,6 +3044,7 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
       description: serializer.fromJson<String?>(json['description']),
       categorie: serializer.fromJson<String?>(json['categorie']),
       image: serializer.fromJson<String?>(json['image']),
+      titreNormalise: serializer.fromJson<String?>(json['titreNormalise']),
     );
   }
   @override
@@ -2876,6 +3059,7 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
       'description': serializer.toJson<String?>(description),
       'categorie': serializer.toJson<String?>(categorie),
       'image': serializer.toJson<String?>(image),
+      'titreNormalise': serializer.toJson<String?>(titreNormalise),
     };
   }
 
@@ -2888,6 +3072,7 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
     Value<String?> description = const Value.absent(),
     Value<String?> categorie = const Value.absent(),
     Value<String?> image = const Value.absent(),
+    Value<String?> titreNormalise = const Value.absent(),
   }) => ProgrammeRow(
     id: id ?? this.id,
     epgChannelId: epgChannelId ?? this.epgChannelId,
@@ -2897,6 +3082,9 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
     description: description.present ? description.value : this.description,
     categorie: categorie.present ? categorie.value : this.categorie,
     image: image.present ? image.value : this.image,
+    titreNormalise: titreNormalise.present
+        ? titreNormalise.value
+        : this.titreNormalise,
   );
   ProgrammeRow copyWithCompanion(ProgrammesCompanion data) {
     return ProgrammeRow(
@@ -2912,6 +3100,9 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
           : this.description,
       categorie: data.categorie.present ? data.categorie.value : this.categorie,
       image: data.image.present ? data.image.value : this.image,
+      titreNormalise: data.titreNormalise.present
+          ? data.titreNormalise.value
+          : this.titreNormalise,
     );
   }
 
@@ -2925,7 +3116,8 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
           ..write('titre: $titre, ')
           ..write('description: $description, ')
           ..write('categorie: $categorie, ')
-          ..write('image: $image')
+          ..write('image: $image, ')
+          ..write('titreNormalise: $titreNormalise')
           ..write(')'))
         .toString();
   }
@@ -2940,6 +3132,7 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
     description,
     categorie,
     image,
+    titreNormalise,
   );
   @override
   bool operator ==(Object other) =>
@@ -2952,7 +3145,8 @@ class ProgrammeRow extends DataClass implements Insertable<ProgrammeRow> {
           other.titre == this.titre &&
           other.description == this.description &&
           other.categorie == this.categorie &&
-          other.image == this.image);
+          other.image == this.image &&
+          other.titreNormalise == this.titreNormalise);
 }
 
 class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
@@ -2964,6 +3158,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
   final Value<String?> description;
   final Value<String?> categorie;
   final Value<String?> image;
+  final Value<String?> titreNormalise;
   const ProgrammesCompanion({
     this.id = const Value.absent(),
     this.epgChannelId = const Value.absent(),
@@ -2973,6 +3168,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
     this.description = const Value.absent(),
     this.categorie = const Value.absent(),
     this.image = const Value.absent(),
+    this.titreNormalise = const Value.absent(),
   });
   ProgrammesCompanion.insert({
     this.id = const Value.absent(),
@@ -2983,6 +3179,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
     this.description = const Value.absent(),
     this.categorie = const Value.absent(),
     this.image = const Value.absent(),
+    this.titreNormalise = const Value.absent(),
   }) : epgChannelId = Value(epgChannelId),
        debutUtc = Value(debutUtc),
        finUtc = Value(finUtc),
@@ -2996,6 +3193,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
     Expression<String>? description,
     Expression<String>? categorie,
     Expression<String>? image,
+    Expression<String>? titreNormalise,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3006,6 +3204,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
       if (description != null) 'description': description,
       if (categorie != null) 'categorie': categorie,
       if (image != null) 'image': image,
+      if (titreNormalise != null) 'titre_normalise': titreNormalise,
     });
   }
 
@@ -3018,6 +3217,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
     Value<String?>? description,
     Value<String?>? categorie,
     Value<String?>? image,
+    Value<String?>? titreNormalise,
   }) {
     return ProgrammesCompanion(
       id: id ?? this.id,
@@ -3028,6 +3228,7 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
       description: description ?? this.description,
       categorie: categorie ?? this.categorie,
       image: image ?? this.image,
+      titreNormalise: titreNormalise ?? this.titreNormalise,
     );
   }
 
@@ -3058,6 +3259,9 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
     if (image.present) {
       map['image'] = Variable<String>(image.value);
     }
+    if (titreNormalise.present) {
+      map['titre_normalise'] = Variable<String>(titreNormalise.value);
+    }
     return map;
   }
 
@@ -3071,7 +3275,8 @@ class ProgrammesCompanion extends UpdateCompanion<ProgrammeRow> {
           ..write('titre: $titre, ')
           ..write('description: $description, ')
           ..write('categorie: $categorie, ')
-          ..write('image: $image')
+          ..write('image: $image, ')
+          ..write('titreNormalise: $titreNormalise')
           ..write(')'))
         .toString();
   }
@@ -3107,6 +3312,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'epg_channels_source_tvg',
     'CREATE UNIQUE INDEX epg_channels_source_tvg ON epg_channels (ifnull(source_id, 0), tvg_id)',
   );
+  late final Index epgChannelsSourceCle = Index(
+    'epg_channels_source_cle',
+    'CREATE INDEX epg_channels_source_cle ON epg_channels (source_id, cle)',
+  );
   late final Index programmesChaineDebut = Index(
     'programmes_chaine_debut',
     'CREATE INDEX programmes_chaine_debut ON programmes (epg_channel_id, debut_utc)',
@@ -3128,6 +3337,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     favoritesAjouteLe,
     historyVuLe,
     epgChannelsSourceTvg,
+    epgChannelsSourceCle,
     programmesChaineDebut,
   ];
   @override
@@ -3901,6 +4111,8 @@ typedef $$ChannelsTableCreateCompanionBuilder = ChannelsCompanion Function({
   Value<int?> catchupJours,
   Value<String?> userAgent,
   Value<String?> referer,
+  Value<String?> cleEpg,
+  Value<int?> epgChannelId,
 });
 typedef $$ChannelsTableUpdateCompanionBuilder = ChannelsCompanion Function({
   Value<int> id,
@@ -3915,6 +4127,8 @@ typedef $$ChannelsTableUpdateCompanionBuilder = ChannelsCompanion Function({
   Value<int?> catchupJours,
   Value<String?> userAgent,
   Value<String?> referer,
+  Value<String?> cleEpg,
+  Value<int?> epgChannelId,
 });
 
 final class $$ChannelsTableReferences
@@ -4000,6 +4214,16 @@ class $$ChannelsTableFilterComposer
 
   ColumnFilters<String> get referer => $composableBuilder(
     column: $table.referer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cleEpg => $composableBuilder(
+    column: $table.cleEpg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get epgChannelId => $composableBuilder(
+    column: $table.epgChannelId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4091,6 +4315,16 @@ class $$ChannelsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get cleEpg => $composableBuilder(
+    column: $table.cleEpg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get epgChannelId => $composableBuilder(
+    column: $table.epgChannelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SourcesTableOrderingComposer get sourceId {
     final $$SourcesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4161,6 +4395,14 @@ class $$ChannelsTableAnnotationComposer
   GeneratedColumn<String> get referer =>
       $composableBuilder(column: $table.referer, builder: (column) => column);
 
+  GeneratedColumn<String> get cleEpg =>
+      $composableBuilder(column: $table.cleEpg, builder: (column) => column);
+
+  GeneratedColumn<int> get epgChannelId => $composableBuilder(
+    column: $table.epgChannelId,
+    builder: (column) => column,
+  );
+
   $$SourcesTableAnnotationComposer get sourceId {
     final $$SourcesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -4225,6 +4467,8 @@ class $$ChannelsTableTableManager
                 Value<int?> catchupJours = const Value.absent(),
                 Value<String?> userAgent = const Value.absent(),
                 Value<String?> referer = const Value.absent(),
+                Value<String?> cleEpg = const Value.absent(),
+                Value<int?> epgChannelId = const Value.absent(),
               }) => ChannelsCompanion(
                 id: id,
                 sourceId: sourceId,
@@ -4238,6 +4482,8 @@ class $$ChannelsTableTableManager
                 catchupJours: catchupJours,
                 userAgent: userAgent,
                 referer: referer,
+                cleEpg: cleEpg,
+                epgChannelId: epgChannelId,
               ),
           createCompanionCallback:
               ({
@@ -4253,6 +4499,8 @@ class $$ChannelsTableTableManager
                 Value<int?> catchupJours = const Value.absent(),
                 Value<String?> userAgent = const Value.absent(),
                 Value<String?> referer = const Value.absent(),
+                Value<String?> cleEpg = const Value.absent(),
+                Value<int?> epgChannelId = const Value.absent(),
               }) => ChannelsCompanion.insert(
                 id: id,
                 sourceId: sourceId,
@@ -4266,6 +4514,8 @@ class $$ChannelsTableTableManager
                 catchupJours: catchupJours,
                 userAgent: userAgent,
                 referer: referer,
+                cleEpg: cleEpg,
+                epgChannelId: epgChannelId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5055,6 +5305,7 @@ typedef $$EpgChannelsTableCreateCompanionBuilder =
       required String tvgId,
       Value<String?> nom,
       Value<String?> logo,
+      Value<String?> cle,
     });
 typedef $$EpgChannelsTableUpdateCompanionBuilder =
     EpgChannelsCompanion Function({
@@ -5063,6 +5314,7 @@ typedef $$EpgChannelsTableUpdateCompanionBuilder =
       Value<String> tvgId,
       Value<String?> nom,
       Value<String?> logo,
+      Value<String?> cle,
     });
 
 final class $$EpgChannelsTableReferences
@@ -5131,6 +5383,11 @@ class $$EpgChannelsTableFilterComposer
 
   ColumnFilters<String> get logo => $composableBuilder(
     column: $table.logo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cle => $composableBuilder(
+    column: $table.cle,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5212,6 +5469,11 @@ class $$EpgChannelsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get cle => $composableBuilder(
+    column: $table.cle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SourcesTableOrderingComposer get sourceId {
     final $$SourcesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5256,6 +5518,9 @@ class $$EpgChannelsTableAnnotationComposer
 
   GeneratedColumn<String> get logo =>
       $composableBuilder(column: $table.logo, builder: (column) => column);
+
+  GeneratedColumn<String> get cle =>
+      $composableBuilder(column: $table.cle, builder: (column) => column);
 
   $$SourcesTableAnnotationComposer get sourceId {
     final $$SourcesTableAnnotationComposer composer = $composerBuilder(
@@ -5339,12 +5604,14 @@ class $$EpgChannelsTableTableManager
                 Value<String> tvgId = const Value.absent(),
                 Value<String?> nom = const Value.absent(),
                 Value<String?> logo = const Value.absent(),
+                Value<String?> cle = const Value.absent(),
               }) => EpgChannelsCompanion(
                 id: id,
                 sourceId: sourceId,
                 tvgId: tvgId,
                 nom: nom,
                 logo: logo,
+                cle: cle,
               ),
           createCompanionCallback:
               ({
@@ -5353,12 +5620,14 @@ class $$EpgChannelsTableTableManager
                 required String tvgId,
                 Value<String?> nom = const Value.absent(),
                 Value<String?> logo = const Value.absent(),
+                Value<String?> cle = const Value.absent(),
               }) => EpgChannelsCompanion.insert(
                 id: id,
                 sourceId: sourceId,
                 tvgId: tvgId,
                 nom: nom,
                 logo: logo,
+                cle: cle,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5455,6 +5724,7 @@ typedef $$ProgrammesTableCreateCompanionBuilder = ProgrammesCompanion Function({
   Value<String?> description,
   Value<String?> categorie,
   Value<String?> image,
+  Value<String?> titreNormalise,
 });
 typedef $$ProgrammesTableUpdateCompanionBuilder = ProgrammesCompanion Function({
   Value<int> id,
@@ -5465,6 +5735,7 @@ typedef $$ProgrammesTableUpdateCompanionBuilder = ProgrammesCompanion Function({
   Value<String?> description,
   Value<String?> categorie,
   Value<String?> image,
+  Value<String?> titreNormalise,
 });
 
 final class $$ProgrammesTableReferences
@@ -5531,6 +5802,11 @@ class $$ProgrammesTableFilterComposer
 
   ColumnFilters<String> get image => $composableBuilder(
     column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titreNormalise => $composableBuilder(
+    column: $table.titreNormalise,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5602,6 +5878,11 @@ class $$ProgrammesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get titreNormalise => $composableBuilder(
+    column: $table.titreNormalise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$EpgChannelsTableOrderingComposer get epgChannelId {
     final $$EpgChannelsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5657,6 +5938,11 @@ class $$ProgrammesTableAnnotationComposer
 
   GeneratedColumn<String> get image =>
       $composableBuilder(column: $table.image, builder: (column) => column);
+
+  GeneratedColumn<String> get titreNormalise => $composableBuilder(
+    column: $table.titreNormalise,
+    builder: (column) => column,
+  );
 
   $$EpgChannelsTableAnnotationComposer get epgChannelId {
     final $$EpgChannelsTableAnnotationComposer composer = $composerBuilder(
@@ -5718,6 +6004,7 @@ class $$ProgrammesTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<String?> categorie = const Value.absent(),
                 Value<String?> image = const Value.absent(),
+                Value<String?> titreNormalise = const Value.absent(),
               }) => ProgrammesCompanion(
                 id: id,
                 epgChannelId: epgChannelId,
@@ -5727,6 +6014,7 @@ class $$ProgrammesTableTableManager
                 description: description,
                 categorie: categorie,
                 image: image,
+                titreNormalise: titreNormalise,
               ),
           createCompanionCallback:
               ({
@@ -5738,6 +6026,7 @@ class $$ProgrammesTableTableManager
                 Value<String?> description = const Value.absent(),
                 Value<String?> categorie = const Value.absent(),
                 Value<String?> image = const Value.absent(),
+                Value<String?> titreNormalise = const Value.absent(),
               }) => ProgrammesCompanion.insert(
                 id: id,
                 epgChannelId: epgChannelId,
@@ -5747,6 +6036,7 @@ class $$ProgrammesTableTableManager
                 description: description,
                 categorie: categorie,
                 image: image,
+                titreNormalise: titreNormalise,
               ),
           withReferenceMapper: (p0) => p0
               .map(
