@@ -1,0 +1,445 @@
+# Publication des releases (T05, ADR 0022).
+#
+# Un tag v* construit les 4 plateformes en parallèle, refait le relevé de
+# licence des binaires libmpv (ADR 0010), puis publie une GitHub Release
+# (prerelease si le tag contient « - », par exemple v1.0.0-rc1).
+# Lancé à la main (workflow_dispatch), il construit tout sans rien publier :
+# les fichiers restent dans les artefacts du run.
+#
+# Secrets (job android seulement) : ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# Ne jamais activer `set -x` ni afficher une variable qui en contient un.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Version et mentions tierces
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Le tag doit porter la version de pubspec.yaml : l'app compare sa
+      # version au dernier tag pour proposer une mise à jour (US17).
+      - name: Version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          pubspec=$(sed -n 's/^version: *\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml)
+          if [ "$EVENT" = push ]; then
+            version=${REF_NAME#v}
+            if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+              echo "::error::Tag $REF_NAME invalide : vX.Y.Z ou vX.Y.Z-suffixe attendu"
+              exit 1
+            fi
+            if [ "${version%%-*}" != "$pubspec" ]; then
+              echo "::error::Le tag $REF_NAME ne correspond pas à la version $pubspec de pubspec.yaml"
+              exit 1
+            fi
+          else
+            version=$pubspec-essai.$RUN_NUMBER
+          fi
+          prerelease=false
+          if [[ $version == *-* ]]; then prerelease=true; fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >>"$GITHUB_OUTPUT"
+          echo "Version $version (prerelease : $prerelease)"
+
+      - name: Mentions tierces
+        run: packaging/notices.sh THIRD_PARTY_NOTICES.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notices
+          path: THIRD_PARTY_NOTICES.txt
+          retention-days: 7
+
+  android:
+    name: Android (APK par ABI, AAB)
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=false
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret ANDROID_$name manquant"
+              missing=true
+            fi
+          done
+          if $missing; then exit 1; fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode >"$RUNNER_TEMP/dastv-release.jks"
+
+      - name: Build APK par ABI et AAB
+        env:
+          DASTV_KEYSTORE_PATH: ${{ runner.temp }}/dastv-release.jks
+          DASTV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DASTV_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DASTV_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --split-per-abi
+          flutter build appbundle --release
+
+      - name: Supprimer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/dastv-release.jks"
+
+      # Sans clé, Gradle signerait avec la clé debug : une release ainsi
+      # signée ne pourrait jamais être mise à jour par la suivante.
+      - name: Signature vérifiée
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          {
+            echo "### Certificat de signature Android"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            certs=$("$apksigner" verify --print-certs "$apk")
+            if grep -q 'CN=Android Debug' <<<"$certs"; then
+              echo "::error::$apk est signé avec la clé debug"
+              exit 1
+            fi
+          done
+          "$apksigner" verify --print-certs "$apk" | grep 'SHA-256' >>"$GITHUB_STEP_SUMMARY"
+          aab=build/app/outputs/bundle/release/app-release.aab
+          if keytool -printcert -jarfile "$aab" | grep -q 'CN=Android Debug'; then
+            echo "::error::$aab est signé avec la clé debug"
+            exit 1
+          fi
+          echo '```' >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Fichiers de la release
+        run: |
+          mkdir -p dist
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/dastv-$VERSION-android-$abi.apk"
+          done
+          cp build/app/outputs/bundle/release/app-release.aab "dist/dastv-$VERSION-android.aab"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-android
+          path: dist/
+          retention-days: 7
+
+  windows:
+    name: Windows (installeur, ZIP)
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build windows --release
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: notices
+
+      # Sans le runtime Visual C++, l'app ne démarre pas sur un Windows neuf.
+      - name: Dossier de l'app
+        run: |
+          $app = "build\windows\x64\runner\Release"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $crt = & $vswhere -latest -products * -find "VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" | Select-Object -Last 1
+          if (-not $crt) { throw "Runtime Visual C++ introuvable" }
+          Copy-Item "$crt\msvcp140.dll", "$crt\vcruntime140.dll", "$crt\vcruntime140_1.dll" $app
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.txt $app
+          if (-not (Test-Path "$app\libmpv-2.dll")) { throw "libmpv-2.dll absente du build" }
+
+      - name: ZIP portable
+        run: |
+          $name = "dastv-$env:VERSION-windows-x64"
+          New-Item -ItemType Directory -Force dist, "staging\$name" | Out-Null
+          Copy-Item -Recurse "build\windows\x64\runner\Release\*" "staging\$name"
+          Compress-Archive -Path "staging\$name" -DestinationPath "dist\$name.zip"
+
+      - name: Installeur Inno Setup
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          $num = $env:VERSION.Split('-')[0]
+          $source = (Resolve-Path "build\windows\x64\runner\Release").Path
+          $output = (Resolve-Path dist).Path
+          & $iscc "/DAppVersion=$env:VERSION" "/DAppNumVersion=$num" "/DSourceDir=$source" "/DOutputDir=$output" packaging\windows\dastv.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-windows
+          path: dist/
+          retention-days: 7
+
+  # Ubuntu 22.04 : l'AppImage tourne sur toute distribution dont la glibc
+  # est au moins celle de la 22.04. Elle embarque libmpv.so.1 et FFmpeg
+  # d'Ubuntu (GPL, HEVC compris), sources jointes (ADR 0010, ADR 0022).
+  linux-appimage:
+    name: Linux (AppImage)
+    needs: check
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Paquets de build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev \
+            libmpv-dev libepoxy-dev libsecret-1-dev patchelf
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build linux --release
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: notices
+
+      - name: AppImage
+        run: packaging/linux/build_appimage.sh "$VERSION" THIRD_PARTY_NOTICES.txt dist
+
+      - name: Sources des bibliothèques embarquées
+        run: |
+          packaging/linux/collect_sources.sh "$VERSION" "dist/dastv-$VERSION-linux-bundled-libraries.txt" dist
+          rm "dist/dastv-$VERSION-linux-bundled-libraries.txt"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-linux-appimage
+          path: dist/
+          retention-days: 7
+
+  # Ubuntu 24.04 : le tar.gz utilise la libmpv du système, libmpv.so.2
+  # (Ubuntu 24.04+, Debian 13+, Fedora). Il n'embarque rien.
+  linux-tarball:
+    name: Linux (tar.gz)
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Paquets de build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev \
+            libmpv-dev libepoxy-dev libsecret-1-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build linux --release
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: notices
+
+      - name: tar.gz
+        run: |
+          bundle=build/linux/x64/release/bundle
+          if ! readelf -d "$bundle"/lib/libmedia_kit_video_plugin.so | grep -q 'libmpv.so.2'; then
+            echo "::error::Le greffon vidéo n'est pas lié à libmpv.so.2"
+            exit 1
+          fi
+          name=dastv-$VERSION-linux-x86_64
+          mkdir -p "staging/$name" dist
+          cp -a "$bundle/." "staging/$name/"
+          cp LICENSE THIRD_PARTY_NOTICES.txt "staging/$name/"
+          sed "s/@VERSION@/$VERSION/" packaging/linux/README-tarball.txt >"staging/$name/README.txt"
+          tar -C staging -czf "dist/$name.tar.gz" "$name"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-linux-tarball
+          path: dist/
+          retention-days: 7
+
+  ios:
+    name: iOS (IPA non signée)
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      # Signée par l'utilisateur à l'installation (AltStore, SideStore,
+      # Sideloadly).
+      - name: IPA non signée
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir -p build/ipa/Payload dist
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          (cd build/ipa && zip -qry "../../dist/dastv-$VERSION-ios-unsigned.ipa" Payload)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-ios
+          path: dist/
+          retention-days: 7
+
+  publish:
+    name: Relevé de licence et GitHub Release
+    needs: [check, android, windows, linux-appimage, linux-tarball, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: notices
+          path: dist
+
+      # Relevé de l'ADR 0010 sur les binaires livrés (l'AppImage est relevée
+      # dans son job, où la GPL est attendue).
+      - name: Relevé de licence (Android, iOS, Windows)
+        run: |
+          check=packaging/check_native_licenses.sh
+          tmp=$RUNNER_TEMP/licences
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            mkdir -p "$tmp/android-$abi"
+            unzip -q -o "dist/dastv-$VERSION-android-$abi.apk" "lib/$abi/libmpv.so" -d "$tmp/android-$abi"
+            "$check" lgpl "Android $abi" "$tmp/android-$abi/lib/$abi/libmpv.so"
+          done
+          mkdir -p "$tmp/windows"
+          unzip -q -o -j "dist/dastv-$VERSION-windows-x64.zip" '*/libmpv-2.dll' -d "$tmp/windows"
+          "$check" lgpl Windows "$tmp/windows/libmpv-2.dll"
+          mkdir -p "$tmp/ios"
+          unzip -q -o "dist/dastv-$VERSION-ios-unsigned.ipa" 'Payload/Runner.app/Frameworks/*' -d "$tmp/ios"
+          binaries=()
+          for framework in "$tmp"/ios/Payload/Runner.app/Frameworks/*.framework; do
+            binaries+=("$framework/$(basename "$framework" .framework)")
+          done
+          "$check" lgpl iOS "${binaries[@]}"
+
+      - name: Sommes SHA-256
+        run: |
+          cd dist
+          sha256sum -- * >SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publier
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sed "s/@VERSION@/$VERSION/g" packaging/release_notes.md >"$RUNNER_TEMP/notes.md"
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* \
+            --verify-tag \
+            --title "dastv $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes \
+            "${flags[@]}"
