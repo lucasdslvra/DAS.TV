@@ -103,11 +103,13 @@ class NetworkClient {
   /// Corps de la réponse en flux, pour les grosses playlists et les XMLTV.
   ///
   /// Les échecs survenus pendant la lecture du flux arrivent aussi en
-  /// [NetworkException].
+  /// [NetworkException]. [onReceiveProgress] : comme pour [getBytes], au fil
+  /// de la lecture du flux.
   Future<Stream<Uint8List>> getStream(
     Uri url, {
     SourceHeaders? headers,
     CancelToken? cancelToken,
+    void Function(int received, int? total)? onReceiveProgress,
   }) async {
     final response = await _get<ResponseBody>(
       url,
@@ -116,7 +118,19 @@ class NetworkClient {
       cancelToken,
     );
     final body = response.data!;
-    return body.stream.handleError(
+    final announced = int.tryParse(
+      body.headers[Headers.contentLengthHeader]?.firstOrNull ?? '',
+    );
+    final total = announced != null && announced > 0 ? announced : null;
+    var received = 0;
+    final stream = onReceiveProgress == null
+        ? body.stream
+        : body.stream.map((chunk) {
+            received += chunk.length;
+            onReceiveProgress(received, total);
+            return chunk;
+          });
+    return stream.handleError(
       (Object error, StackTrace stackTrace) => Error.throwWithStackTrace(
         error is DioException
             ? NetworkException.fromDio(error)

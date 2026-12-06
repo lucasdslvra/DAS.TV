@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<!-- Guide fictif pour les tests (US05) : noms de la charte, aucun fournisseur réel. -->
+<tv generator-info-name="dastv-tests">
+  <channel id="canalnord.fr">
+    <display-name>Canal Nord</display-name>
+    <icon src="http://logos.example.test/canalnord.png"/>
+  </channel>
+  <channel id="atlas.info">
+    <display-name lang="fr">Atlas Info</display-name>
+  </channel>
+  <channel id="sans.rapport">
+    <display-name>Chaîne Absente</display-name>
+  </channel>
+  <channel id="decouverte.id">
+    <display-name>Découverte HD</display-name>
+  </channel>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="canalnord.fr">
+    <title lang="fr">Le Journal du Nord</title>
+    <desc lang="fr">Les nouvelles de la région.</desc>
+    <category lang="fr">Information</category>
+    <icon src="http://images.example.test/journal.jpg"/>
+  </programme>
+  <programme start="20261127210000 +0100" stop="20261127223000 +0100" channel="canalnord.fr">
+    <title>Soirée Cinéma &amp; Débat</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127203000 +0100" channel="atlas.info">
+    <title>Atlas Matin</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="sans.rapport">
+    <title>Hors de la playlist</title>
+  </programme>
+  <programme start="20261127200000 +0100" stop="20261127210000 +0100" channel="decouverte.id">
+    <title>Documentaire</title>
+  </programme>
+  <programme start="20261215200000 +0100" stop="20261215210000 +0100" channel="canalnord.fr">
+    <title>Trop tard pour la fenêtre RG5</title>
+  </programme>
+  <programme start="20261120200000 +0100" stop="20261120210000 +0100" channel="canalnord.fr">
+    <title>Trop tôt pour la fenêtre RG5</title>
+  </programme>
+  <programme start="20261127230000 +0100" channel="atlas.info">
+    <title>Sans fin annoncée</title>
+  </programme>
+  <programme start="pas une date" stop="20261127210000 +0100" channel="atlas.info">
+    <title>Horaire illisible</title>
+  </programme>
+  <programme start="20261127220000 +0100" stop="20261127230000 +0100" channel="non.declaree">
+    <title>Chaîne non déclarée mais dans la playlist</title>
+  </programme>
+</tv>
