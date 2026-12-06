@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=dastv
+GenericName=IPTV player
+GenericName[fr]=Lecteur IPTV
+Comment=Watch the M3U playlist you bring. Provides no content.
+Comment[fr]=Regardez la playlist M3U que vous apportez. Ne fournit aucun contenu.
+Exec=dastv
+Icon=dastv
+Terminal=false
+Categories=AudioVideo;Video;Player;TV;
+StartupWMClass=io.github.lucasdslvra.dastv
+X-AppImage-Version=@VERSION@
