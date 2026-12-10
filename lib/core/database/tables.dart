@@ -1,5 +1,15 @@
 import 'package:drift/drift.dart';
 
+/// Index de l'ordre « derniers ajoutés d'abord » des films (US06, schéma
+/// v7). SQL figé : aussi créé par la migration `addVodLatestIndex`.
+const String vodItemsLatestIndex =
+    'CREATE INDEX vod_items_latest ON vod_items (type, ajoute_le DESC, '
+    '(CASE WHEN ajoute_le IS NULL THEN 0 ELSE CAST(substr(stream_url, '
+    "length(rtrim(stream_url, '0123456789.$_letters')) + 1) AS INTEGER) END) "
+    'DESC, source_id, position)';
+
+const String _letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 /// Type de source (RG1).
 enum SourceKind { m3u, xtream }
 
@@ -148,6 +158,99 @@ class Programmes extends Table {
 
   /// [titre] passé par `normalizeName`, pour la recherche (US04).
   TextColumn get titreNormalise => text().nullable()();
+}
+
+/// Nature d'un contenu à la demande (RG7) : film ou épisode de série.
+enum VodKind { movie, episode }
+
+/// Films et épisodes (v1.2, US06), identifiés par source + URL de flux
+/// comme les chaînes (RG2).
+///
+/// `stream_url` est stockée telle quelle pour M3U et sans identifiants pour
+/// Xtream (`/movie/{id}.{ext}`, ADR 0002). Remplacés en bloc à chaque
+/// rafraîchissement de la source : les détails, favoris et la progression
+/// tiennent par la clé stable source + URL (ADR 0027).
+///
+/// Écarts à la spec (ADR 0027) : `genres` (genres reconnus, `,drame,`),
+/// `qualite` (`uhd`, `fhd`, `hd`, `sd`), `sortie_le` (date de sortie),
+/// `ajoute_le` (date d'ajout chez le fournisseur) et `position` (ordre du
+/// fournisseur). Recherche sur `titre_normalise` (`LIKE`, ADR 0019), sans
+/// FTS5.
+@DataClassName('VodItemRow')
+@TableIndex(
+  name: 'vod_items_source_categorie',
+  columns: {#sourceId, #categorie},
+)
+@TableIndex(name: 'vod_items_series', columns: {#seriesId})
+// Ordre de « Ajoutés récemment » et « Tous » (`DriftVodRepository`) :
+// chaque page se lit dans l'index, sans trier tout le catalogue. L'expression
+// doit rester celle de `DriftVodRepository._streamNumber`.
+@TableIndex.sql(vodItemsLatestIndex)
+class VodItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sourceId =>
+      integer().references(Sources, #id, onDelete: KeyAction.cascade)();
+  TextColumn get type => textEnum<VodKind>()();
+  TextColumn get streamUrl => text()();
+  TextColumn get titre => text()();
+  TextColumn get titreNormalise => text()();
+  TextColumn get affiche => text().nullable()();
+  TextColumn get categorie => text().nullable()();
+  IntColumn get annee => integer().nullable()();
+  IntColumn get dureeS => integer().nullable()();
+
+  /// Note sur 10.
+  RealColumn get note => real().nullable()();
+
+  /// Extension du conteneur (`mkv`, `mp4`…).
+  TextColumn get extension => text().nullable()();
+
+  /// Série de l'épisode (US07), sans clé étrangère avant US07.
+  IntColumn get seriesId => integer().nullable()();
+  IntColumn get saison => integer().nullable()();
+  IntColumn get episode => integer().nullable()();
+
+  /// Genres reconnus, entourés de virgules (`,drame,thriller,`).
+  TextColumn get genres => text().nullable()();
+  TextColumn get qualite => text().nullable()();
+  DateTimeColumn get sortieLe => dateTime().nullable()();
+  DateTimeColumn get ajouteLe => dateTime().nullable()();
+  IntColumn get position => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {sourceId, streamUrl},
+  ];
+}
+
+/// Détails d'un film ou d'un épisode, chargés à l'ouverture de la fiche
+/// (`get_vod_info`, RG10) et gardés 7 jours, sur la clé stable source +
+/// URL : ils survivent au rafraîchissement de la source et partent avec
+/// elle.
+///
+/// Écarts à la spec (ADR 0027) : `duree_s`, `annee`, `note`, `fond`
+/// (image de fond), `qualite` et `sortie_le`, que le catalogue ne donne pas
+/// toujours.
+@DataClassName('VodDetailsRow')
+class VodDetails extends Table {
+  IntColumn get sourceId =>
+      integer().references(Sources, #id, onDelete: KeyAction.cascade)();
+  TextColumn get streamUrl => text()();
+  TextColumn get synopsis => text().nullable()();
+  TextColumn get casting => text().nullable()();
+  TextColumn get realisateur => text().nullable()();
+  TextColumn get genre => text().nullable()();
+  TextColumn get bandeAnnonce => text().nullable()();
+  IntColumn get dureeS => integer().nullable()();
+  IntColumn get annee => integer().nullable()();
+  RealColumn get note => real().nullable()();
+  TextColumn get fond => text().nullable()();
+  TextColumn get qualite => text().nullable()();
+  DateTimeColumn get sortieLe => dateTime().nullable()();
+  DateTimeColumn get majLe => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {sourceId, streamUrl};
 }
 
 /// Réglages : une valeur JSON par clé (ADR 0003). Aucun secret ici.
