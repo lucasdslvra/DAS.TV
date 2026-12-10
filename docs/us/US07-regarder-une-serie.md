@@ -1,6 +1,6 @@
 # US07 — Regarder une série épisode par épisode
 
-**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : À faire
+**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : En revue
 
 ## Récit
 
@@ -8,9 +8,9 @@ En tant qu'utilisateur, je veux enchaîner les épisodes d'une série.
 
 ## Critères d'acceptation
 
-- [ ] La fiche série liste les saisons et leurs épisodes, dans l'ordre.
-- [ ] À la fin d'un épisode, le suivant démarre après un compte à rebours de 10 s, annulable.
-- [ ] Un épisode déjà vu est signalé dans la liste.
+- [x] La fiche série liste les saisons et leurs épisodes, dans l'ordre.
+- [x] À la fin d'un épisode, le suivant démarre après un compte à rebours de 10 s, annulable.
+- [x] Un épisode déjà vu est signalé dans la liste.
 
 ## Règles de gestion
 
@@ -35,7 +35,7 @@ En tant qu'utilisateur, je veux enchaîner les épisodes d'une série.
 
 - Xtream : `get_series_categories`, `get_series`, `get_series_info` ; URL `/series/{user}/{pass}/{id}.{ext}` à masquer.
 - M3U : extraction saison/épisode par RG8 dans le parseur, en isolate.
-- Le réglage « Épisode suivant automatique » figure dans les maquettes Réglages (`PC-14`, `MO-14`, `TV-14`) mais pas dans la spec : à confirmer.
+- Le réglage « Épisode suivant automatique » figure dans les maquettes Réglages (`PC-14`, `MO-14`, `TV-14`) mais pas dans la spec : retenu le 10/12/2026, activé par défaut (ADR 0028).
 
 ## Hors périmètre
 
@@ -45,6 +45,6 @@ En tant qu'utilisateur, je veux enchaîner les épisodes d'une série.
 
 | Critère | Type de test | Fichier |
 | --- | --- | --- |
-| Saisons et épisodes dans l'ordre | unitaire (RG8 : `S01E02`, `1x02`, sans motif) + widget (fiche) | `test/features/vod/data/episode_parser_test.dart`, `test/features/vod/presentation/series_detail_screen_test.dart` |
-| Épisode suivant après 10 s, annulable | widget (VUpNext, horloge simulée) | `test/features/player/presentation/up_next_test.dart` |
-| Épisode vu signalé | base en mémoire (`vu` à plus de 90 %) + widget (VEpisode) | `test/features/vod/data/playback_progress_dao_test.dart` |
+| Saisons et épisodes dans l'ordre | unitaire (RG8 : `S01E02`, `1x02`, sans motif) + base en mémoire (import, rafraîchissement, `get_series_info`) + widget (fiche) | `test/features/vod/data/episode_parser_test.dart`, `test/features/vod/data/series_repository_test.dart`, `test/features/vod/presentation/series_detail_screen_test.dart` |
+| Épisode suivant après 10 s, annulable | widget (VUpNext, horloge simulée) | `test/features/player/presentation/up_next_test.dart`, `test/core/design/widgets/v_up_next_test.dart` |
+| Épisode vu signalé | base en mémoire (`vu` à plus de 90 %) + widget (VEpisode) | `test/features/vod/data/series_repository_test.dart` (groupe « Progression »), `test/core/design/widgets/v_episode_test.dart`, `test/features/vod/presentation/series_detail_screen_test.dart` |
