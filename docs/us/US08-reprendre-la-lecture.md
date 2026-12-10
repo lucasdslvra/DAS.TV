@@ -1,6 +1,6 @@
 # US08 — Reprendre là où je me suis arrêté
 
-**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : À faire
+**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : En revue
 
 ## Récit
 
@@ -8,10 +8,10 @@ En tant qu'utilisateur, je veux retrouver ma position dans un film ou un épisod
 
 ## Critères d'acceptation
 
-- [ ] Rouvrir un contenu entamé propose « Reprendre à 42:10 » ou « Depuis le début ».
-- [ ] La rangée « Reprendre » liste les contenus entamés, du plus récent au plus ancien.
-- [ ] La progression survit au rafraîchissement de la source.
-- [ ] Une playlist M3U qui contient des films est répartie selon RG7 sans aucune configuration.
+- [x] Rouvrir un contenu entamé propose « Reprendre à 42:10 » ou « Depuis le début ».
+- [x] La rangée « Reprendre » liste les contenus entamés, du plus récent au plus ancien.
+- [x] La progression survit au rafraîchissement de la source.
+- [x] Une playlist M3U qui contient des films est répartie selon RG7 sans aucune configuration.
 
 ## Règles de gestion
 
