@@ -3783,7 +3783,9 @@ class VodItemRow extends DataClass implements Insertable<VodItemRow> {
   /// Extension du conteneur (`mkv`, `mp4`…).
   final String? extension;
 
-  /// Série de l'épisode (US07), sans clé étrangère avant US07.
+  /// Série de l'épisode (`series.id`, US07). Pas de clé étrangère : la
+  /// colonne date du schéma v6 ; la série et ses épisodes partent ensemble
+  /// à l'import (`DriftPlaylistImporter`).
   final int? seriesId;
   final int? saison;
   final int? episode;
@@ -5195,6 +5197,1383 @@ class VodDetailsCompanion extends UpdateCompanion<VodDetailsRow> {
   }
 }
 
+class $SeriesTable extends Series with TableInfo<$SeriesTable, SeriesRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceId = GeneratedColumn<int>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sources (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _idFournisseurMeta = const VerificationMeta(
+    'idFournisseur',
+  );
+  @override
+  late final GeneratedColumn<String> idFournisseur = GeneratedColumn<String>(
+    'id_fournisseur',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idXtreamMeta = const VerificationMeta(
+    'idXtream',
+  );
+  @override
+  late final GeneratedColumn<String> idXtream = GeneratedColumn<String>(
+    'id_xtream',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titreMeta = const VerificationMeta('titre');
+  @override
+  late final GeneratedColumn<String> titre = GeneratedColumn<String>(
+    'titre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titreNormaliseMeta = const VerificationMeta(
+    'titreNormalise',
+  );
+  @override
+  late final GeneratedColumn<String> titreNormalise = GeneratedColumn<String>(
+    'titre_normalise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _afficheMeta = const VerificationMeta(
+    'affiche',
+  );
+  @override
+  late final GeneratedColumn<String> affiche = GeneratedColumn<String>(
+    'affiche',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fondMeta = const VerificationMeta('fond');
+  @override
+  late final GeneratedColumn<String> fond = GeneratedColumn<String>(
+    'fond',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categorieMeta = const VerificationMeta(
+    'categorie',
+  );
+  @override
+  late final GeneratedColumn<String> categorie = GeneratedColumn<String>(
+    'categorie',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _synopsisMeta = const VerificationMeta(
+    'synopsis',
+  );
+  @override
+  late final GeneratedColumn<String> synopsis = GeneratedColumn<String>(
+    'synopsis',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _castingMeta = const VerificationMeta(
+    'casting',
+  );
+  @override
+  late final GeneratedColumn<String> casting = GeneratedColumn<String>(
+    'casting',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _anneeMeta = const VerificationMeta('annee');
+  @override
+  late final GeneratedColumn<int> annee = GeneratedColumn<int>(
+    'annee',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<double> note = GeneratedColumn<double>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _genresMeta = const VerificationMeta('genres');
+  @override
+  late final GeneratedColumn<String> genres = GeneratedColumn<String>(
+    'genres',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ajouteLeMeta = const VerificationMeta(
+    'ajouteLe',
+  );
+  @override
+  late final GeneratedColumn<DateTime> ajouteLe = GeneratedColumn<DateTime>(
+    'ajoute_le',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailsMajLeMeta = const VerificationMeta(
+    'detailsMajLe',
+  );
+  @override
+  late final GeneratedColumn<DateTime> detailsMajLe = GeneratedColumn<DateTime>(
+    'details_maj_le',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sourceId,
+    idFournisseur,
+    idXtream,
+    titre,
+    titreNormalise,
+    affiche,
+    fond,
+    categorie,
+    synopsis,
+    casting,
+    annee,
+    note,
+    genres,
+    ajouteLe,
+    position,
+    detailsMajLe,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'series';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SeriesRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('id_fournisseur')) {
+      context.handle(
+        _idFournisseurMeta,
+        idFournisseur.isAcceptableOrUnknown(
+          data['id_fournisseur']!,
+          _idFournisseurMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_idFournisseurMeta);
+    }
+    if (data.containsKey('id_xtream')) {
+      context.handle(
+        _idXtreamMeta,
+        idXtream.isAcceptableOrUnknown(data['id_xtream']!, _idXtreamMeta),
+      );
+    }
+    if (data.containsKey('titre')) {
+      context.handle(
+        _titreMeta,
+        titre.isAcceptableOrUnknown(data['titre']!, _titreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titreMeta);
+    }
+    if (data.containsKey('titre_normalise')) {
+      context.handle(
+        _titreNormaliseMeta,
+        titreNormalise.isAcceptableOrUnknown(
+          data['titre_normalise']!,
+          _titreNormaliseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_titreNormaliseMeta);
+    }
+    if (data.containsKey('affiche')) {
+      context.handle(
+        _afficheMeta,
+        affiche.isAcceptableOrUnknown(data['affiche']!, _afficheMeta),
+      );
+    }
+    if (data.containsKey('fond')) {
+      context.handle(
+        _fondMeta,
+        fond.isAcceptableOrUnknown(data['fond']!, _fondMeta),
+      );
+    }
+    if (data.containsKey('categorie')) {
+      context.handle(
+        _categorieMeta,
+        categorie.isAcceptableOrUnknown(data['categorie']!, _categorieMeta),
+      );
+    }
+    if (data.containsKey('synopsis')) {
+      context.handle(
+        _synopsisMeta,
+        synopsis.isAcceptableOrUnknown(data['synopsis']!, _synopsisMeta),
+      );
+    }
+    if (data.containsKey('casting')) {
+      context.handle(
+        _castingMeta,
+        casting.isAcceptableOrUnknown(data['casting']!, _castingMeta),
+      );
+    }
+    if (data.containsKey('annee')) {
+      context.handle(
+        _anneeMeta,
+        annee.isAcceptableOrUnknown(data['annee']!, _anneeMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('genres')) {
+      context.handle(
+        _genresMeta,
+        genres.isAcceptableOrUnknown(data['genres']!, _genresMeta),
+      );
+    }
+    if (data.containsKey('ajoute_le')) {
+      context.handle(
+        _ajouteLeMeta,
+        ajouteLe.isAcceptableOrUnknown(data['ajoute_le']!, _ajouteLeMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('details_maj_le')) {
+      context.handle(
+        _detailsMajLeMeta,
+        detailsMajLe.isAcceptableOrUnknown(
+          data['details_maj_le']!,
+          _detailsMajLeMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {sourceId, idFournisseur},
+  ];
+  @override
+  SeriesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeriesRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_id'],
+      )!,
+      idFournisseur: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id_fournisseur'],
+      )!,
+      idXtream: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id_xtream'],
+      ),
+      titre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titre'],
+      )!,
+      titreNormalise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titre_normalise'],
+      )!,
+      affiche: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}affiche'],
+      ),
+      fond: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fond'],
+      ),
+      categorie: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categorie'],
+      ),
+      synopsis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}synopsis'],
+      ),
+      casting: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}casting'],
+      ),
+      annee: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}annee'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}note'],
+      ),
+      genres: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genres'],
+      ),
+      ajouteLe: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ajoute_le'],
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      detailsMajLe: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}details_maj_le'],
+      ),
+    );
+  }
+
+  @override
+  $SeriesTable createAlias(String alias) {
+    return $SeriesTable(attachedDatabase, alias);
+  }
+}
+
+class SeriesRow extends DataClass implements Insertable<SeriesRow> {
+  final int id;
+  final int sourceId;
+  final String idFournisseur;
+
+  /// `series_id` Xtream : celui de la source Xtream, ou celui trouvé dans
+  /// `get_series` pour une playlist M3U générée par un serveur Xtream
+  /// (rapprochement par nom). `null` : pas de `get_series_info`.
+  final String? idXtream;
+  final String titre;
+  final String titreNormalise;
+  final String? affiche;
+  final String? fond;
+  final String? categorie;
+  final String? synopsis;
+  final String? casting;
+  final int? annee;
+
+  /// Note sur 10.
+  final double? note;
+
+  /// Genre tel que le fournisseur l'écrit (« Drame, Aventure »).
+  final String? genres;
+  final DateTime? ajouteLe;
+  final int position;
+
+  /// Dernier chargement de `get_series_info` (RG10), en UTC ; `null` :
+  /// jamais chargé.
+  final DateTime? detailsMajLe;
+  const SeriesRow({
+    required this.id,
+    required this.sourceId,
+    required this.idFournisseur,
+    this.idXtream,
+    required this.titre,
+    required this.titreNormalise,
+    this.affiche,
+    this.fond,
+    this.categorie,
+    this.synopsis,
+    this.casting,
+    this.annee,
+    this.note,
+    this.genres,
+    this.ajouteLe,
+    required this.position,
+    this.detailsMajLe,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['source_id'] = Variable<int>(sourceId);
+    map['id_fournisseur'] = Variable<String>(idFournisseur);
+    if (!nullToAbsent || idXtream != null) {
+      map['id_xtream'] = Variable<String>(idXtream);
+    }
+    map['titre'] = Variable<String>(titre);
+    map['titre_normalise'] = Variable<String>(titreNormalise);
+    if (!nullToAbsent || affiche != null) {
+      map['affiche'] = Variable<String>(affiche);
+    }
+    if (!nullToAbsent || fond != null) {
+      map['fond'] = Variable<String>(fond);
+    }
+    if (!nullToAbsent || categorie != null) {
+      map['categorie'] = Variable<String>(categorie);
+    }
+    if (!nullToAbsent || synopsis != null) {
+      map['synopsis'] = Variable<String>(synopsis);
+    }
+    if (!nullToAbsent || casting != null) {
+      map['casting'] = Variable<String>(casting);
+    }
+    if (!nullToAbsent || annee != null) {
+      map['annee'] = Variable<int>(annee);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<double>(note);
+    }
+    if (!nullToAbsent || genres != null) {
+      map['genres'] = Variable<String>(genres);
+    }
+    if (!nullToAbsent || ajouteLe != null) {
+      map['ajoute_le'] = Variable<DateTime>(ajouteLe);
+    }
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || detailsMajLe != null) {
+      map['details_maj_le'] = Variable<DateTime>(detailsMajLe);
+    }
+    return map;
+  }
+
+  SeriesCompanion toCompanion(bool nullToAbsent) {
+    return SeriesCompanion(
+      id: Value(id),
+      sourceId: Value(sourceId),
+      idFournisseur: Value(idFournisseur),
+      idXtream: idXtream == null && nullToAbsent
+          ? const Value.absent()
+          : Value(idXtream),
+      titre: Value(titre),
+      titreNormalise: Value(titreNormalise),
+      affiche: affiche == null && nullToAbsent
+          ? const Value.absent()
+          : Value(affiche),
+      fond: fond == null && nullToAbsent ? const Value.absent() : Value(fond),
+      categorie: categorie == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categorie),
+      synopsis: synopsis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(synopsis),
+      casting: casting == null && nullToAbsent
+          ? const Value.absent()
+          : Value(casting),
+      annee: annee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(annee),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      genres: genres == null && nullToAbsent
+          ? const Value.absent()
+          : Value(genres),
+      ajouteLe: ajouteLe == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ajouteLe),
+      position: Value(position),
+      detailsMajLe: detailsMajLe == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detailsMajLe),
+    );
+  }
+
+  factory SeriesRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeriesRow(
+      id: serializer.fromJson<int>(json['id']),
+      sourceId: serializer.fromJson<int>(json['sourceId']),
+      idFournisseur: serializer.fromJson<String>(json['idFournisseur']),
+      idXtream: serializer.fromJson<String?>(json['idXtream']),
+      titre: serializer.fromJson<String>(json['titre']),
+      titreNormalise: serializer.fromJson<String>(json['titreNormalise']),
+      affiche: serializer.fromJson<String?>(json['affiche']),
+      fond: serializer.fromJson<String?>(json['fond']),
+      categorie: serializer.fromJson<String?>(json['categorie']),
+      synopsis: serializer.fromJson<String?>(json['synopsis']),
+      casting: serializer.fromJson<String?>(json['casting']),
+      annee: serializer.fromJson<int?>(json['annee']),
+      note: serializer.fromJson<double?>(json['note']),
+      genres: serializer.fromJson<String?>(json['genres']),
+      ajouteLe: serializer.fromJson<DateTime?>(json['ajouteLe']),
+      position: serializer.fromJson<int>(json['position']),
+      detailsMajLe: serializer.fromJson<DateTime?>(json['detailsMajLe']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceId': serializer.toJson<int>(sourceId),
+      'idFournisseur': serializer.toJson<String>(idFournisseur),
+      'idXtream': serializer.toJson<String?>(idXtream),
+      'titre': serializer.toJson<String>(titre),
+      'titreNormalise': serializer.toJson<String>(titreNormalise),
+      'affiche': serializer.toJson<String?>(affiche),
+      'fond': serializer.toJson<String?>(fond),
+      'categorie': serializer.toJson<String?>(categorie),
+      'synopsis': serializer.toJson<String?>(synopsis),
+      'casting': serializer.toJson<String?>(casting),
+      'annee': serializer.toJson<int?>(annee),
+      'note': serializer.toJson<double?>(note),
+      'genres': serializer.toJson<String?>(genres),
+      'ajouteLe': serializer.toJson<DateTime?>(ajouteLe),
+      'position': serializer.toJson<int>(position),
+      'detailsMajLe': serializer.toJson<DateTime?>(detailsMajLe),
+    };
+  }
+
+  SeriesRow copyWith({
+    int? id,
+    int? sourceId,
+    String? idFournisseur,
+    Value<String?> idXtream = const Value.absent(),
+    String? titre,
+    String? titreNormalise,
+    Value<String?> affiche = const Value.absent(),
+    Value<String?> fond = const Value.absent(),
+    Value<String?> categorie = const Value.absent(),
+    Value<String?> synopsis = const Value.absent(),
+    Value<String?> casting = const Value.absent(),
+    Value<int?> annee = const Value.absent(),
+    Value<double?> note = const Value.absent(),
+    Value<String?> genres = const Value.absent(),
+    Value<DateTime?> ajouteLe = const Value.absent(),
+    int? position,
+    Value<DateTime?> detailsMajLe = const Value.absent(),
+  }) => SeriesRow(
+    id: id ?? this.id,
+    sourceId: sourceId ?? this.sourceId,
+    idFournisseur: idFournisseur ?? this.idFournisseur,
+    idXtream: idXtream.present ? idXtream.value : this.idXtream,
+    titre: titre ?? this.titre,
+    titreNormalise: titreNormalise ?? this.titreNormalise,
+    affiche: affiche.present ? affiche.value : this.affiche,
+    fond: fond.present ? fond.value : this.fond,
+    categorie: categorie.present ? categorie.value : this.categorie,
+    synopsis: synopsis.present ? synopsis.value : this.synopsis,
+    casting: casting.present ? casting.value : this.casting,
+    annee: annee.present ? annee.value : this.annee,
+    note: note.present ? note.value : this.note,
+    genres: genres.present ? genres.value : this.genres,
+    ajouteLe: ajouteLe.present ? ajouteLe.value : this.ajouteLe,
+    position: position ?? this.position,
+    detailsMajLe: detailsMajLe.present ? detailsMajLe.value : this.detailsMajLe,
+  );
+  SeriesRow copyWithCompanion(SeriesCompanion data) {
+    return SeriesRow(
+      id: data.id.present ? data.id.value : this.id,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      idFournisseur: data.idFournisseur.present
+          ? data.idFournisseur.value
+          : this.idFournisseur,
+      idXtream: data.idXtream.present ? data.idXtream.value : this.idXtream,
+      titre: data.titre.present ? data.titre.value : this.titre,
+      titreNormalise: data.titreNormalise.present
+          ? data.titreNormalise.value
+          : this.titreNormalise,
+      affiche: data.affiche.present ? data.affiche.value : this.affiche,
+      fond: data.fond.present ? data.fond.value : this.fond,
+      categorie: data.categorie.present ? data.categorie.value : this.categorie,
+      synopsis: data.synopsis.present ? data.synopsis.value : this.synopsis,
+      casting: data.casting.present ? data.casting.value : this.casting,
+      annee: data.annee.present ? data.annee.value : this.annee,
+      note: data.note.present ? data.note.value : this.note,
+      genres: data.genres.present ? data.genres.value : this.genres,
+      ajouteLe: data.ajouteLe.present ? data.ajouteLe.value : this.ajouteLe,
+      position: data.position.present ? data.position.value : this.position,
+      detailsMajLe: data.detailsMajLe.present
+          ? data.detailsMajLe.value
+          : this.detailsMajLe,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeriesRow(')
+          ..write('id: $id, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('idFournisseur: $idFournisseur, ')
+          ..write('idXtream: $idXtream, ')
+          ..write('titre: $titre, ')
+          ..write('titreNormalise: $titreNormalise, ')
+          ..write('affiche: $affiche, ')
+          ..write('fond: $fond, ')
+          ..write('categorie: $categorie, ')
+          ..write('synopsis: $synopsis, ')
+          ..write('casting: $casting, ')
+          ..write('annee: $annee, ')
+          ..write('note: $note, ')
+          ..write('genres: $genres, ')
+          ..write('ajouteLe: $ajouteLe, ')
+          ..write('position: $position, ')
+          ..write('detailsMajLe: $detailsMajLe')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sourceId,
+    idFournisseur,
+    idXtream,
+    titre,
+    titreNormalise,
+    affiche,
+    fond,
+    categorie,
+    synopsis,
+    casting,
+    annee,
+    note,
+    genres,
+    ajouteLe,
+    position,
+    detailsMajLe,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeriesRow &&
+          other.id == this.id &&
+          other.sourceId == this.sourceId &&
+          other.idFournisseur == this.idFournisseur &&
+          other.idXtream == this.idXtream &&
+          other.titre == this.titre &&
+          other.titreNormalise == this.titreNormalise &&
+          other.affiche == this.affiche &&
+          other.fond == this.fond &&
+          other.categorie == this.categorie &&
+          other.synopsis == this.synopsis &&
+          other.casting == this.casting &&
+          other.annee == this.annee &&
+          other.note == this.note &&
+          other.genres == this.genres &&
+          other.ajouteLe == this.ajouteLe &&
+          other.position == this.position &&
+          other.detailsMajLe == this.detailsMajLe);
+}
+
+class SeriesCompanion extends UpdateCompanion<SeriesRow> {
+  final Value<int> id;
+  final Value<int> sourceId;
+  final Value<String> idFournisseur;
+  final Value<String?> idXtream;
+  final Value<String> titre;
+  final Value<String> titreNormalise;
+  final Value<String?> affiche;
+  final Value<String?> fond;
+  final Value<String?> categorie;
+  final Value<String?> synopsis;
+  final Value<String?> casting;
+  final Value<int?> annee;
+  final Value<double?> note;
+  final Value<String?> genres;
+  final Value<DateTime?> ajouteLe;
+  final Value<int> position;
+  final Value<DateTime?> detailsMajLe;
+  const SeriesCompanion({
+    this.id = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.idFournisseur = const Value.absent(),
+    this.idXtream = const Value.absent(),
+    this.titre = const Value.absent(),
+    this.titreNormalise = const Value.absent(),
+    this.affiche = const Value.absent(),
+    this.fond = const Value.absent(),
+    this.categorie = const Value.absent(),
+    this.synopsis = const Value.absent(),
+    this.casting = const Value.absent(),
+    this.annee = const Value.absent(),
+    this.note = const Value.absent(),
+    this.genres = const Value.absent(),
+    this.ajouteLe = const Value.absent(),
+    this.position = const Value.absent(),
+    this.detailsMajLe = const Value.absent(),
+  });
+  SeriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int sourceId,
+    required String idFournisseur,
+    this.idXtream = const Value.absent(),
+    required String titre,
+    required String titreNormalise,
+    this.affiche = const Value.absent(),
+    this.fond = const Value.absent(),
+    this.categorie = const Value.absent(),
+    this.synopsis = const Value.absent(),
+    this.casting = const Value.absent(),
+    this.annee = const Value.absent(),
+    this.note = const Value.absent(),
+    this.genres = const Value.absent(),
+    this.ajouteLe = const Value.absent(),
+    required int position,
+    this.detailsMajLe = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       idFournisseur = Value(idFournisseur),
+       titre = Value(titre),
+       titreNormalise = Value(titreNormalise),
+       position = Value(position);
+  static Insertable<SeriesRow> custom({
+    Expression<int>? id,
+    Expression<int>? sourceId,
+    Expression<String>? idFournisseur,
+    Expression<String>? idXtream,
+    Expression<String>? titre,
+    Expression<String>? titreNormalise,
+    Expression<String>? affiche,
+    Expression<String>? fond,
+    Expression<String>? categorie,
+    Expression<String>? synopsis,
+    Expression<String>? casting,
+    Expression<int>? annee,
+    Expression<double>? note,
+    Expression<String>? genres,
+    Expression<DateTime>? ajouteLe,
+    Expression<int>? position,
+    Expression<DateTime>? detailsMajLe,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceId != null) 'source_id': sourceId,
+      if (idFournisseur != null) 'id_fournisseur': idFournisseur,
+      if (idXtream != null) 'id_xtream': idXtream,
+      if (titre != null) 'titre': titre,
+      if (titreNormalise != null) 'titre_normalise': titreNormalise,
+      if (affiche != null) 'affiche': affiche,
+      if (fond != null) 'fond': fond,
+      if (categorie != null) 'categorie': categorie,
+      if (synopsis != null) 'synopsis': synopsis,
+      if (casting != null) 'casting': casting,
+      if (annee != null) 'annee': annee,
+      if (note != null) 'note': note,
+      if (genres != null) 'genres': genres,
+      if (ajouteLe != null) 'ajoute_le': ajouteLe,
+      if (position != null) 'position': position,
+      if (detailsMajLe != null) 'details_maj_le': detailsMajLe,
+    });
+  }
+
+  SeriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? sourceId,
+    Value<String>? idFournisseur,
+    Value<String?>? idXtream,
+    Value<String>? titre,
+    Value<String>? titreNormalise,
+    Value<String?>? affiche,
+    Value<String?>? fond,
+    Value<String?>? categorie,
+    Value<String?>? synopsis,
+    Value<String?>? casting,
+    Value<int?>? annee,
+    Value<double?>? note,
+    Value<String?>? genres,
+    Value<DateTime?>? ajouteLe,
+    Value<int>? position,
+    Value<DateTime?>? detailsMajLe,
+  }) {
+    return SeriesCompanion(
+      id: id ?? this.id,
+      sourceId: sourceId ?? this.sourceId,
+      idFournisseur: idFournisseur ?? this.idFournisseur,
+      idXtream: idXtream ?? this.idXtream,
+      titre: titre ?? this.titre,
+      titreNormalise: titreNormalise ?? this.titreNormalise,
+      affiche: affiche ?? this.affiche,
+      fond: fond ?? this.fond,
+      categorie: categorie ?? this.categorie,
+      synopsis: synopsis ?? this.synopsis,
+      casting: casting ?? this.casting,
+      annee: annee ?? this.annee,
+      note: note ?? this.note,
+      genres: genres ?? this.genres,
+      ajouteLe: ajouteLe ?? this.ajouteLe,
+      position: position ?? this.position,
+      detailsMajLe: detailsMajLe ?? this.detailsMajLe,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<int>(sourceId.value);
+    }
+    if (idFournisseur.present) {
+      map['id_fournisseur'] = Variable<String>(idFournisseur.value);
+    }
+    if (idXtream.present) {
+      map['id_xtream'] = Variable<String>(idXtream.value);
+    }
+    if (titre.present) {
+      map['titre'] = Variable<String>(titre.value);
+    }
+    if (titreNormalise.present) {
+      map['titre_normalise'] = Variable<String>(titreNormalise.value);
+    }
+    if (affiche.present) {
+      map['affiche'] = Variable<String>(affiche.value);
+    }
+    if (fond.present) {
+      map['fond'] = Variable<String>(fond.value);
+    }
+    if (categorie.present) {
+      map['categorie'] = Variable<String>(categorie.value);
+    }
+    if (synopsis.present) {
+      map['synopsis'] = Variable<String>(synopsis.value);
+    }
+    if (casting.present) {
+      map['casting'] = Variable<String>(casting.value);
+    }
+    if (annee.present) {
+      map['annee'] = Variable<int>(annee.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<double>(note.value);
+    }
+    if (genres.present) {
+      map['genres'] = Variable<String>(genres.value);
+    }
+    if (ajouteLe.present) {
+      map['ajoute_le'] = Variable<DateTime>(ajouteLe.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (detailsMajLe.present) {
+      map['details_maj_le'] = Variable<DateTime>(detailsMajLe.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeriesCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('idFournisseur: $idFournisseur, ')
+          ..write('idXtream: $idXtream, ')
+          ..write('titre: $titre, ')
+          ..write('titreNormalise: $titreNormalise, ')
+          ..write('affiche: $affiche, ')
+          ..write('fond: $fond, ')
+          ..write('categorie: $categorie, ')
+          ..write('synopsis: $synopsis, ')
+          ..write('casting: $casting, ')
+          ..write('annee: $annee, ')
+          ..write('note: $note, ')
+          ..write('genres: $genres, ')
+          ..write('ajouteLe: $ajouteLe, ')
+          ..write('position: $position, ')
+          ..write('detailsMajLe: $detailsMajLe')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlaybackProgressTable extends PlaybackProgress
+    with TableInfo<$PlaybackProgressTable, PlaybackProgressRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlaybackProgressTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceId = GeneratedColumn<int>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES sources (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _streamUrlMeta = const VerificationMeta(
+    'streamUrl',
+  );
+  @override
+  late final GeneratedColumn<String> streamUrl = GeneratedColumn<String>(
+    'stream_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionSMeta = const VerificationMeta(
+    'positionS',
+  );
+  @override
+  late final GeneratedColumn<int> positionS = GeneratedColumn<int>(
+    'position_s',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dureeSMeta = const VerificationMeta('dureeS');
+  @override
+  late final GeneratedColumn<int> dureeS = GeneratedColumn<int>(
+    'duree_s',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vuMeta = const VerificationMeta('vu');
+  @override
+  late final GeneratedColumn<bool> vu = GeneratedColumn<bool>(
+    'vu',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("vu" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _majLeMeta = const VerificationMeta('majLe');
+  @override
+  late final GeneratedColumn<DateTime> majLe = GeneratedColumn<DateTime>(
+    'maj_le',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    streamUrl,
+    positionS,
+    dureeS,
+    vu,
+    majLe,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'playback_progress';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlaybackProgressRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('stream_url')) {
+      context.handle(
+        _streamUrlMeta,
+        streamUrl.isAcceptableOrUnknown(data['stream_url']!, _streamUrlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_streamUrlMeta);
+    }
+    if (data.containsKey('position_s')) {
+      context.handle(
+        _positionSMeta,
+        positionS.isAcceptableOrUnknown(data['position_s']!, _positionSMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionSMeta);
+    }
+    if (data.containsKey('duree_s')) {
+      context.handle(
+        _dureeSMeta,
+        dureeS.isAcceptableOrUnknown(data['duree_s']!, _dureeSMeta),
+      );
+    }
+    if (data.containsKey('vu')) {
+      context.handle(_vuMeta, vu.isAcceptableOrUnknown(data['vu']!, _vuMeta));
+    }
+    if (data.containsKey('maj_le')) {
+      context.handle(
+        _majLeMeta,
+        majLe.isAcceptableOrUnknown(data['maj_le']!, _majLeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_majLeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, streamUrl};
+  @override
+  PlaybackProgressRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlaybackProgressRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_id'],
+      )!,
+      streamUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stream_url'],
+      )!,
+      positionS: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position_s'],
+      )!,
+      dureeS: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duree_s'],
+      ),
+      vu: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}vu'],
+      )!,
+      majLe: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}maj_le'],
+      )!,
+    );
+  }
+
+  @override
+  $PlaybackProgressTable createAlias(String alias) {
+    return $PlaybackProgressTable(attachedDatabase, alias);
+  }
+}
+
+class PlaybackProgressRow extends DataClass
+    implements Insertable<PlaybackProgressRow> {
+  final int sourceId;
+  final String streamUrl;
+  final int positionS;
+  final int? dureeS;
+
+  /// Vu à plus de 90 % (RG9).
+  final bool vu;
+  final DateTime majLe;
+  const PlaybackProgressRow({
+    required this.sourceId,
+    required this.streamUrl,
+    required this.positionS,
+    this.dureeS,
+    required this.vu,
+    required this.majLe,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<int>(sourceId);
+    map['stream_url'] = Variable<String>(streamUrl);
+    map['position_s'] = Variable<int>(positionS);
+    if (!nullToAbsent || dureeS != null) {
+      map['duree_s'] = Variable<int>(dureeS);
+    }
+    map['vu'] = Variable<bool>(vu);
+    map['maj_le'] = Variable<DateTime>(majLe);
+    return map;
+  }
+
+  PlaybackProgressCompanion toCompanion(bool nullToAbsent) {
+    return PlaybackProgressCompanion(
+      sourceId: Value(sourceId),
+      streamUrl: Value(streamUrl),
+      positionS: Value(positionS),
+      dureeS: dureeS == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dureeS),
+      vu: Value(vu),
+      majLe: Value(majLe),
+    );
+  }
+
+  factory PlaybackProgressRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlaybackProgressRow(
+      sourceId: serializer.fromJson<int>(json['sourceId']),
+      streamUrl: serializer.fromJson<String>(json['streamUrl']),
+      positionS: serializer.fromJson<int>(json['positionS']),
+      dureeS: serializer.fromJson<int?>(json['dureeS']),
+      vu: serializer.fromJson<bool>(json['vu']),
+      majLe: serializer.fromJson<DateTime>(json['majLe']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<int>(sourceId),
+      'streamUrl': serializer.toJson<String>(streamUrl),
+      'positionS': serializer.toJson<int>(positionS),
+      'dureeS': serializer.toJson<int?>(dureeS),
+      'vu': serializer.toJson<bool>(vu),
+      'majLe': serializer.toJson<DateTime>(majLe),
+    };
+  }
+
+  PlaybackProgressRow copyWith({
+    int? sourceId,
+    String? streamUrl,
+    int? positionS,
+    Value<int?> dureeS = const Value.absent(),
+    bool? vu,
+    DateTime? majLe,
+  }) => PlaybackProgressRow(
+    sourceId: sourceId ?? this.sourceId,
+    streamUrl: streamUrl ?? this.streamUrl,
+    positionS: positionS ?? this.positionS,
+    dureeS: dureeS.present ? dureeS.value : this.dureeS,
+    vu: vu ?? this.vu,
+    majLe: majLe ?? this.majLe,
+  );
+  PlaybackProgressRow copyWithCompanion(PlaybackProgressCompanion data) {
+    return PlaybackProgressRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      streamUrl: data.streamUrl.present ? data.streamUrl.value : this.streamUrl,
+      positionS: data.positionS.present ? data.positionS.value : this.positionS,
+      dureeS: data.dureeS.present ? data.dureeS.value : this.dureeS,
+      vu: data.vu.present ? data.vu.value : this.vu,
+      majLe: data.majLe.present ? data.majLe.value : this.majLe,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaybackProgressRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('streamUrl: $streamUrl, ')
+          ..write('positionS: $positionS, ')
+          ..write('dureeS: $dureeS, ')
+          ..write('vu: $vu, ')
+          ..write('majLe: $majLe')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(sourceId, streamUrl, positionS, dureeS, vu, majLe);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlaybackProgressRow &&
+          other.sourceId == this.sourceId &&
+          other.streamUrl == this.streamUrl &&
+          other.positionS == this.positionS &&
+          other.dureeS == this.dureeS &&
+          other.vu == this.vu &&
+          other.majLe == this.majLe);
+}
+
+class PlaybackProgressCompanion extends UpdateCompanion<PlaybackProgressRow> {
+  final Value<int> sourceId;
+  final Value<String> streamUrl;
+  final Value<int> positionS;
+  final Value<int?> dureeS;
+  final Value<bool> vu;
+  final Value<DateTime> majLe;
+  final Value<int> rowid;
+  const PlaybackProgressCompanion({
+    this.sourceId = const Value.absent(),
+    this.streamUrl = const Value.absent(),
+    this.positionS = const Value.absent(),
+    this.dureeS = const Value.absent(),
+    this.vu = const Value.absent(),
+    this.majLe = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlaybackProgressCompanion.insert({
+    required int sourceId,
+    required String streamUrl,
+    required int positionS,
+    this.dureeS = const Value.absent(),
+    this.vu = const Value.absent(),
+    required DateTime majLe,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       streamUrl = Value(streamUrl),
+       positionS = Value(positionS),
+       majLe = Value(majLe);
+  static Insertable<PlaybackProgressRow> custom({
+    Expression<int>? sourceId,
+    Expression<String>? streamUrl,
+    Expression<int>? positionS,
+    Expression<int>? dureeS,
+    Expression<bool>? vu,
+    Expression<DateTime>? majLe,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (streamUrl != null) 'stream_url': streamUrl,
+      if (positionS != null) 'position_s': positionS,
+      if (dureeS != null) 'duree_s': dureeS,
+      if (vu != null) 'vu': vu,
+      if (majLe != null) 'maj_le': majLe,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlaybackProgressCompanion copyWith({
+    Value<int>? sourceId,
+    Value<String>? streamUrl,
+    Value<int>? positionS,
+    Value<int?>? dureeS,
+    Value<bool>? vu,
+    Value<DateTime>? majLe,
+    Value<int>? rowid,
+  }) {
+    return PlaybackProgressCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      streamUrl: streamUrl ?? this.streamUrl,
+      positionS: positionS ?? this.positionS,
+      dureeS: dureeS ?? this.dureeS,
+      vu: vu ?? this.vu,
+      majLe: majLe ?? this.majLe,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<int>(sourceId.value);
+    }
+    if (streamUrl.present) {
+      map['stream_url'] = Variable<String>(streamUrl.value);
+    }
+    if (positionS.present) {
+      map['position_s'] = Variable<int>(positionS.value);
+    }
+    if (dureeS.present) {
+      map['duree_s'] = Variable<int>(dureeS.value);
+    }
+    if (vu.present) {
+      map['vu'] = Variable<bool>(vu.value);
+    }
+    if (majLe.present) {
+      map['maj_le'] = Variable<DateTime>(majLe.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaybackProgressCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('streamUrl: $streamUrl, ')
+          ..write('positionS: $positionS, ')
+          ..write('dureeS: $dureeS, ')
+          ..write('vu: $vu, ')
+          ..write('majLe: $majLe, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5207,6 +6586,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProgrammesTable programmes = $ProgrammesTable(this);
   late final $VodItemsTable vodItems = $VodItemsTable(this);
   late final $VodDetailsTable vodDetails = $VodDetailsTable(this);
+  late final $SeriesTable series = $SeriesTable(this);
+  late final $PlaybackProgressTable playbackProgress = $PlaybackProgressTable(
+    this,
+  );
   late final Index sourcesNomUnique = Index(
     'sources_nom_unique',
     'CREATE UNIQUE INDEX sources_nom_unique ON sources (nom COLLATE NOCASE)',
@@ -5247,6 +6630,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'vod_items_latest',
     'CREATE INDEX vod_items_latest ON vod_items (type, ajoute_le DESC,(CASE WHEN ajoute_le IS NULL THEN 0 ELSE CAST(substr(stream_url, length(rtrim(stream_url, \'0123456789.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\')) + 1) AS INTEGER) END)DESC, source_id, position)',
   );
+  late final Index seriesLatest = Index(
+    'series_latest',
+    'CREATE INDEX series_latest ON series (ajoute_le DESC, source_id, position)',
+  );
+  late final Index playbackProgressMajLe = Index(
+    'playback_progress_maj_le',
+    'CREATE INDEX playback_progress_maj_le ON playback_progress (maj_le)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5261,6 +6652,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     programmes,
     vodItems,
     vodDetails,
+    series,
+    playbackProgress,
     sourcesNomUnique,
     channelsTvgId,
     favoritesAjouteLe,
@@ -5271,6 +6664,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     vodItemsSourceCategorie,
     vodItemsSeries,
     vodItemsLatest,
+    seriesLatest,
+    playbackProgressMajLe,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5322,6 +6717,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('vod_details', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sources',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('series', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'sources',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('playback_progress', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -5463,6 +6872,45 @@ final class $$SourcesTableReferences
     ).filter((f) => f.sourceId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_vodDetailsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SeriesTable, List<SeriesRow>> _seriesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.series,
+    aliasName: 'sources__id__series__source_id',
+  );
+
+  $$SeriesTableProcessedTableManager get seriesRefs {
+    final manager = $$SeriesTableTableManager(
+      $_db,
+      $_db.series,
+    ).filter((f) => f.sourceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_seriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PlaybackProgressTable, List<PlaybackProgressRow>>
+  _playbackProgressRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.playbackProgress,
+    aliasName: 'sources__id__playback_progress__source_id',
+  );
+
+  $$PlaybackProgressTableProcessedTableManager get playbackProgressRefs {
+    final manager = $$PlaybackProgressTableTableManager(
+      $_db,
+      $_db.playbackProgress,
+    ).filter((f) => f.sourceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _playbackProgressRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5680,6 +7128,56 @@ class $$SourcesTableFilterComposer
           }) => $$VodDetailsTableFilterComposer(
             $db: $db,
             $table: $db.vodDetails,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> seriesRefs(
+    Expression<bool> Function($$SeriesTableFilterComposer f) f,
+  ) {
+    final $$SeriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.series,
+      getReferencedColumn: (t) => t.sourceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SeriesTableFilterComposer(
+            $db: $db,
+            $table: $db.series,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> playbackProgressRefs(
+    Expression<bool> Function($$PlaybackProgressTableFilterComposer f) f,
+  ) {
+    final $$PlaybackProgressTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.playbackProgress,
+      getReferencedColumn: (t) => t.sourceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlaybackProgressTableFilterComposer(
+            $db: $db,
+            $table: $db.playbackProgress,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5958,6 +7456,56 @@ class $$SourcesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> seriesRefs<T extends Object>(
+    Expression<T> Function($$SeriesTableAnnotationComposer a) f,
+  ) {
+    final $$SeriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.series,
+      getReferencedColumn: (t) => t.sourceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SeriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.series,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> playbackProgressRefs<T extends Object>(
+    Expression<T> Function($$PlaybackProgressTableAnnotationComposer a) f,
+  ) {
+    final $$PlaybackProgressTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.playbackProgress,
+      getReferencedColumn: (t) => t.sourceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlaybackProgressTableAnnotationComposer(
+            $db: $db,
+            $table: $db.playbackProgress,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SourcesTableTableManager
@@ -5980,6 +7528,8 @@ class $$SourcesTableTableManager
             bool epgChannelsRefs,
             bool vodItemsRefs,
             bool vodDetailsRefs,
+            bool seriesRefs,
+            bool playbackProgressRefs,
           })
         > {
   $$SourcesTableTableManager(_$AppDatabase db, $SourcesTable table)
@@ -6065,6 +7615,8 @@ class $$SourcesTableTableManager
                 epgChannelsRefs = false,
                 vodItemsRefs = false,
                 vodDetailsRefs = false,
+                seriesRefs = false,
+                playbackProgressRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -6075,6 +7627,8 @@ class $$SourcesTableTableManager
                     if (epgChannelsRefs) db.epgChannels,
                     if (vodItemsRefs) db.vodItems,
                     if (vodDetailsRefs) db.vodDetails,
+                    if (seriesRefs) db.series,
+                    if (playbackProgressRefs) db.playbackProgress,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -6199,6 +7753,46 @@ class $$SourcesTableTableManager
                           referencedColumn: 'source_id',
                           typedResults: items,
                         ),
+                      if (seriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SourceRow,
+                          $SourcesTable,
+                          SeriesRow,
+                          $SeriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SourcesTableReferences
+                              ._seriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SourcesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).seriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'source_id',
+                          typedResults: items,
+                        ),
+                      if (playbackProgressRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SourceRow,
+                          $SourcesTable,
+                          PlaybackProgressRow,
+                          $PlaybackProgressTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SourcesTableReferences
+                              ._playbackProgressRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SourcesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).playbackProgressRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'source_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6226,6 +7820,8 @@ typedef $$SourcesTableProcessedTableManager =
         bool epgChannelsRefs,
         bool vodItemsRefs,
         bool vodDetailsRefs,
+        bool seriesRefs,
+        bool playbackProgressRefs,
       })
     >;
 typedef $$ChannelsTableCreateCompanionBuilder = ChannelsCompanion Function({
@@ -9316,6 +10912,895 @@ typedef $$VodDetailsTableProcessedTableManager =
       VodDetailsRow,
       PrefetchHooks Function({bool sourceId})
     >;
+typedef $$SeriesTableCreateCompanionBuilder = SeriesCompanion Function({
+  Value<int> id,
+  required int sourceId,
+  required String idFournisseur,
+  Value<String?> idXtream,
+  required String titre,
+  required String titreNormalise,
+  Value<String?> affiche,
+  Value<String?> fond,
+  Value<String?> categorie,
+  Value<String?> synopsis,
+  Value<String?> casting,
+  Value<int?> annee,
+  Value<double?> note,
+  Value<String?> genres,
+  Value<DateTime?> ajouteLe,
+  required int position,
+  Value<DateTime?> detailsMajLe,
+});
+typedef $$SeriesTableUpdateCompanionBuilder = SeriesCompanion Function({
+  Value<int> id,
+  Value<int> sourceId,
+  Value<String> idFournisseur,
+  Value<String?> idXtream,
+  Value<String> titre,
+  Value<String> titreNormalise,
+  Value<String?> affiche,
+  Value<String?> fond,
+  Value<String?> categorie,
+  Value<String?> synopsis,
+  Value<String?> casting,
+  Value<int?> annee,
+  Value<double?> note,
+  Value<String?> genres,
+  Value<DateTime?> ajouteLe,
+  Value<int> position,
+  Value<DateTime?> detailsMajLe,
+});
+
+final class $$SeriesTableReferences
+    extends BaseReferences<_$AppDatabase, $SeriesTable, SeriesRow> {
+  $$SeriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $SourcesTable _sourceIdTable(_$AppDatabase db) =>
+      db.sources.createAlias('series__source_id__sources__id');
+
+  $$SourcesTableProcessedTableManager get sourceId {
+    final $_column = $_itemColumn<int>('source_id')!;
+
+    final manager = $$SourcesTableTableManager(
+      $_db,
+      $_db.sources,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SeriesTableFilterComposer
+    extends Composer<_$AppDatabase, $SeriesTable> {
+  $$SeriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idFournisseur => $composableBuilder(
+    column: $table.idFournisseur,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idXtream => $composableBuilder(
+    column: $table.idXtream,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titre => $composableBuilder(
+    column: $table.titre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titreNormalise => $composableBuilder(
+    column: $table.titreNormalise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get affiche => $composableBuilder(
+    column: $table.affiche,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fond => $composableBuilder(
+    column: $table.fond,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categorie => $composableBuilder(
+    column: $table.categorie,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get synopsis => $composableBuilder(
+    column: $table.synopsis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get casting => $composableBuilder(
+    column: $table.casting,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get annee => $composableBuilder(
+    column: $table.annee,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ajouteLe => $composableBuilder(
+    column: $table.ajouteLe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get detailsMajLe => $composableBuilder(
+    column: $table.detailsMajLe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SourcesTableFilterComposer get sourceId {
+    final $$SourcesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableFilterComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SeriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SeriesTable> {
+  $$SeriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get idFournisseur => $composableBuilder(
+    column: $table.idFournisseur,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get idXtream => $composableBuilder(
+    column: $table.idXtream,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titre => $composableBuilder(
+    column: $table.titre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titreNormalise => $composableBuilder(
+    column: $table.titreNormalise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get affiche => $composableBuilder(
+    column: $table.affiche,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fond => $composableBuilder(
+    column: $table.fond,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categorie => $composableBuilder(
+    column: $table.categorie,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get synopsis => $composableBuilder(
+    column: $table.synopsis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get casting => $composableBuilder(
+    column: $table.casting,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get annee => $composableBuilder(
+    column: $table.annee,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ajouteLe => $composableBuilder(
+    column: $table.ajouteLe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get detailsMajLe => $composableBuilder(
+    column: $table.detailsMajLe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SourcesTableOrderingComposer get sourceId {
+    final $$SourcesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableOrderingComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SeriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SeriesTable> {
+  $$SeriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get idFournisseur => $composableBuilder(
+    column: $table.idFournisseur,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get idXtream =>
+      $composableBuilder(column: $table.idXtream, builder: (column) => column);
+
+  GeneratedColumn<String> get titre =>
+      $composableBuilder(column: $table.titre, builder: (column) => column);
+
+  GeneratedColumn<String> get titreNormalise => $composableBuilder(
+    column: $table.titreNormalise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get affiche =>
+      $composableBuilder(column: $table.affiche, builder: (column) => column);
+
+  GeneratedColumn<String> get fond =>
+      $composableBuilder(column: $table.fond, builder: (column) => column);
+
+  GeneratedColumn<String> get categorie =>
+      $composableBuilder(column: $table.categorie, builder: (column) => column);
+
+  GeneratedColumn<String> get synopsis =>
+      $composableBuilder(column: $table.synopsis, builder: (column) => column);
+
+  GeneratedColumn<String> get casting =>
+      $composableBuilder(column: $table.casting, builder: (column) => column);
+
+  GeneratedColumn<int> get annee =>
+      $composableBuilder(column: $table.annee, builder: (column) => column);
+
+  GeneratedColumn<double> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get genres =>
+      $composableBuilder(column: $table.genres, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ajouteLe =>
+      $composableBuilder(column: $table.ajouteLe, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get detailsMajLe => $composableBuilder(
+    column: $table.detailsMajLe,
+    builder: (column) => column,
+  );
+
+  $$SourcesTableAnnotationComposer get sourceId {
+    final $$SourcesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SeriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SeriesTable,
+          SeriesRow,
+          $$SeriesTableFilterComposer,
+          $$SeriesTableOrderingComposer,
+          $$SeriesTableAnnotationComposer,
+          $$SeriesTableCreateCompanionBuilder,
+          $$SeriesTableUpdateCompanionBuilder,
+          (SeriesRow, $$SeriesTableReferences),
+          SeriesRow,
+          PrefetchHooks Function({bool sourceId})
+        > {
+  $$SeriesTableTableManager(_$AppDatabase db, $SeriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> sourceId = const Value.absent(),
+                Value<String> idFournisseur = const Value.absent(),
+                Value<String?> idXtream = const Value.absent(),
+                Value<String> titre = const Value.absent(),
+                Value<String> titreNormalise = const Value.absent(),
+                Value<String?> affiche = const Value.absent(),
+                Value<String?> fond = const Value.absent(),
+                Value<String?> categorie = const Value.absent(),
+                Value<String?> synopsis = const Value.absent(),
+                Value<String?> casting = const Value.absent(),
+                Value<int?> annee = const Value.absent(),
+                Value<double?> note = const Value.absent(),
+                Value<String?> genres = const Value.absent(),
+                Value<DateTime?> ajouteLe = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime?> detailsMajLe = const Value.absent(),
+              }) => SeriesCompanion(
+                id: id,
+                sourceId: sourceId,
+                idFournisseur: idFournisseur,
+                idXtream: idXtream,
+                titre: titre,
+                titreNormalise: titreNormalise,
+                affiche: affiche,
+                fond: fond,
+                categorie: categorie,
+                synopsis: synopsis,
+                casting: casting,
+                annee: annee,
+                note: note,
+                genres: genres,
+                ajouteLe: ajouteLe,
+                position: position,
+                detailsMajLe: detailsMajLe,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int sourceId,
+                required String idFournisseur,
+                Value<String?> idXtream = const Value.absent(),
+                required String titre,
+                required String titreNormalise,
+                Value<String?> affiche = const Value.absent(),
+                Value<String?> fond = const Value.absent(),
+                Value<String?> categorie = const Value.absent(),
+                Value<String?> synopsis = const Value.absent(),
+                Value<String?> casting = const Value.absent(),
+                Value<int?> annee = const Value.absent(),
+                Value<double?> note = const Value.absent(),
+                Value<String?> genres = const Value.absent(),
+                Value<DateTime?> ajouteLe = const Value.absent(),
+                required int position,
+                Value<DateTime?> detailsMajLe = const Value.absent(),
+              }) => SeriesCompanion.insert(
+                id: id,
+                sourceId: sourceId,
+                idFournisseur: idFournisseur,
+                idXtream: idXtream,
+                titre: titre,
+                titreNormalise: titreNormalise,
+                affiche: affiche,
+                fond: fond,
+                categorie: categorie,
+                synopsis: synopsis,
+                casting: casting,
+                annee: annee,
+                note: note,
+                genres: genres,
+                ajouteLe: ajouteLe,
+                position: position,
+                detailsMajLe: detailsMajLe,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SeriesTable, SeriesRow>(table),
+                  $$SeriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sourceId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sourceId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sourceId,
+                        referencedTable: $$SeriesTableReferences._sourceIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$SeriesTableReferences
+                            ._sourceIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SeriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SeriesTable,
+      SeriesRow,
+      $$SeriesTableFilterComposer,
+      $$SeriesTableOrderingComposer,
+      $$SeriesTableAnnotationComposer,
+      $$SeriesTableCreateCompanionBuilder,
+      $$SeriesTableUpdateCompanionBuilder,
+      (SeriesRow, $$SeriesTableReferences),
+      SeriesRow,
+      PrefetchHooks Function({bool sourceId})
+    >;
+typedef $$PlaybackProgressTableCreateCompanionBuilder =
+    PlaybackProgressCompanion Function({
+      required int sourceId,
+      required String streamUrl,
+      required int positionS,
+      Value<int?> dureeS,
+      Value<bool> vu,
+      required DateTime majLe,
+      Value<int> rowid,
+    });
+typedef $$PlaybackProgressTableUpdateCompanionBuilder =
+    PlaybackProgressCompanion Function({
+      Value<int> sourceId,
+      Value<String> streamUrl,
+      Value<int> positionS,
+      Value<int?> dureeS,
+      Value<bool> vu,
+      Value<DateTime> majLe,
+      Value<int> rowid,
+    });
+
+final class $$PlaybackProgressTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PlaybackProgressTable,
+          PlaybackProgressRow
+        > {
+  $$PlaybackProgressTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SourcesTable _sourceIdTable(_$AppDatabase db) =>
+      db.sources.createAlias('playback_progress__source_id__sources__id');
+
+  $$SourcesTableProcessedTableManager get sourceId {
+    final $_column = $_itemColumn<int>('source_id')!;
+
+    final manager = $$SourcesTableTableManager(
+      $_db,
+      $_db.sources,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PlaybackProgressTableFilterComposer
+    extends Composer<_$AppDatabase, $PlaybackProgressTable> {
+  $$PlaybackProgressTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get streamUrl => $composableBuilder(
+    column: $table.streamUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get positionS => $composableBuilder(
+    column: $table.positionS,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dureeS => $composableBuilder(
+    column: $table.dureeS,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get vu => $composableBuilder(
+    column: $table.vu,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get majLe => $composableBuilder(
+    column: $table.majLe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SourcesTableFilterComposer get sourceId {
+    final $$SourcesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableFilterComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlaybackProgressTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlaybackProgressTable> {
+  $$PlaybackProgressTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get streamUrl => $composableBuilder(
+    column: $table.streamUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get positionS => $composableBuilder(
+    column: $table.positionS,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dureeS => $composableBuilder(
+    column: $table.dureeS,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get vu => $composableBuilder(
+    column: $table.vu,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get majLe => $composableBuilder(
+    column: $table.majLe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SourcesTableOrderingComposer get sourceId {
+    final $$SourcesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableOrderingComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlaybackProgressTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlaybackProgressTable> {
+  $$PlaybackProgressTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get streamUrl =>
+      $composableBuilder(column: $table.streamUrl, builder: (column) => column);
+
+  GeneratedColumn<int> get positionS =>
+      $composableBuilder(column: $table.positionS, builder: (column) => column);
+
+  GeneratedColumn<int> get dureeS =>
+      $composableBuilder(column: $table.dureeS, builder: (column) => column);
+
+  GeneratedColumn<bool> get vu =>
+      $composableBuilder(column: $table.vu, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get majLe =>
+      $composableBuilder(column: $table.majLe, builder: (column) => column);
+
+  $$SourcesTableAnnotationComposer get sourceId {
+    final $$SourcesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceId,
+      referencedTable: $db.sources,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SourcesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sources,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlaybackProgressTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlaybackProgressTable,
+          PlaybackProgressRow,
+          $$PlaybackProgressTableFilterComposer,
+          $$PlaybackProgressTableOrderingComposer,
+          $$PlaybackProgressTableAnnotationComposer,
+          $$PlaybackProgressTableCreateCompanionBuilder,
+          $$PlaybackProgressTableUpdateCompanionBuilder,
+          (PlaybackProgressRow, $$PlaybackProgressTableReferences),
+          PlaybackProgressRow,
+          PrefetchHooks Function({bool sourceId})
+        > {
+  $$PlaybackProgressTableTableManager(
+    _$AppDatabase db,
+    $PlaybackProgressTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlaybackProgressTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlaybackProgressTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlaybackProgressTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> sourceId = const Value.absent(),
+                Value<String> streamUrl = const Value.absent(),
+                Value<int> positionS = const Value.absent(),
+                Value<int?> dureeS = const Value.absent(),
+                Value<bool> vu = const Value.absent(),
+                Value<DateTime> majLe = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlaybackProgressCompanion(
+                sourceId: sourceId,
+                streamUrl: streamUrl,
+                positionS: positionS,
+                dureeS: dureeS,
+                vu: vu,
+                majLe: majLe,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int sourceId,
+                required String streamUrl,
+                required int positionS,
+                Value<int?> dureeS = const Value.absent(),
+                Value<bool> vu = const Value.absent(),
+                required DateTime majLe,
+                Value<int> rowid = const Value.absent(),
+              }) => PlaybackProgressCompanion.insert(
+                sourceId: sourceId,
+                streamUrl: streamUrl,
+                positionS: positionS,
+                dureeS: dureeS,
+                vu: vu,
+                majLe: majLe,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlaybackProgressTable, PlaybackProgressRow>(
+                    table,
+                  ),
+                  $$PlaybackProgressTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sourceId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sourceId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sourceId,
+                        referencedTable: $$PlaybackProgressTableReferences
+                            ._sourceIdTable(db),
+                        referencedColumn: $$PlaybackProgressTableReferences
+                            ._sourceIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PlaybackProgressTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlaybackProgressTable,
+      PlaybackProgressRow,
+      $$PlaybackProgressTableFilterComposer,
+      $$PlaybackProgressTableOrderingComposer,
+      $$PlaybackProgressTableAnnotationComposer,
+      $$PlaybackProgressTableCreateCompanionBuilder,
+      $$PlaybackProgressTableUpdateCompanionBuilder,
+      (PlaybackProgressRow, $$PlaybackProgressTableReferences),
+      PlaybackProgressRow,
+      PrefetchHooks Function({bool sourceId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9338,4 +11823,8 @@ class $AppDatabaseManager {
       $$VodItemsTableTableManager(_db, _db.vodItems);
   $$VodDetailsTableTableManager get vodDetails =>
       $$VodDetailsTableTableManager(_db, _db.vodDetails);
+  $$SeriesTableTableManager get series =>
+      $$SeriesTableTableManager(_db, _db.series);
+  $$PlaybackProgressTableTableManager get playbackProgress =>
+      $$PlaybackProgressTableTableManager(_db, _db.playbackProgress);
 }

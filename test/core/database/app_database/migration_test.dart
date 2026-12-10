@@ -13,6 +13,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -393,6 +394,53 @@ void main() {
             )
             .get();
         expect(index, hasLength(1));
+      },
+    );
+  });
+
+  test('v7 → v8 garde films et favoris ; tables des séries et de la '
+      'progression vides (US07)', () async {
+    const source = v7.SourcesData(
+      id: 1,
+      nom: 'Salon',
+      type: 'm3u',
+      url: 'http://playlist.example.test/salon.m3u',
+      active: 1,
+    );
+    const movie = v7.VodItemsData(
+      id: 1,
+      sourceId: 1,
+      type: 'movie',
+      streamUrl: 'http://vod.example.test/movie/1.mkv',
+      titre: 'Le Dernier Phare',
+      titreNormalise: 'le dernier phare',
+      position: 0,
+    );
+    final favorite = v7.FavoritesData(
+      sourceId: 1,
+      streamUrl: 'http://vod.example.test/movie/1.mkv',
+      ajouteLe: DateTime.utc(2026, 12, 1).millisecondsSinceEpoch ~/ 1000,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: (executor) => _AppDatabaseAt(executor, 8),
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(oldDb.sources, source)
+          ..insert(oldDb.vodItems, movie)
+          ..insert(oldDb.favorites, favorite);
+      },
+      validateItems: (newDb) async {
+        expect(
+          (await newDb.select(newDb.vodItems).get()).single.titre,
+          'Le Dernier Phare',
+        );
+        expect(await newDb.select(newDb.favorites).get(), hasLength(1));
+        expect(await newDb.select(newDb.series).get(), isEmpty);
+        expect(await newDb.select(newDb.playbackProgress).get(), isEmpty);
       },
     );
   });
