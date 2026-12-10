@@ -1,6 +1,6 @@
 # US06 — Parcourir et lancer un film
 
-**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : À faire
+**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : En revue
 
 ## Récit
 
@@ -8,10 +8,10 @@ En tant qu'utilisateur, je veux trouver un film dans le catalogue de mon fournis
 
 ## Critères d'acceptation
 
-- [ ] Les catégories de films s'affichent avec leurs affiches.
-- [ ] La recherche trouve un film par son titre, sans tenir compte des accents ni de la casse.
-- [ ] La fiche affiche synopsis, durée et année quand le fournisseur les fournit.
-- [ ] Le lecteur permet pause, avance et retour de 10 s, et déplacement libre dans la barre de progression.
+- [x] Les catégories de films s'affichent avec leurs affiches.
+- [x] La recherche trouve un film par son titre, sans tenir compte des accents ni de la casse.
+- [x] La fiche affiche synopsis, durée et année quand le fournisseur les fournit.
+- [x] Le lecteur permet pause, avance et retour de 10 s, et déplacement libre dans la barre de progression.
 
 ## Règles de gestion
 
