@@ -2,7 +2,9 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/name_normalizer.dart';
+import '../domain/playback_progress.dart';
 import '../domain/vod_repository.dart';
+import 'drift_playback_progress_repository.dart';
 import 'xtream_vod_info_fetcher.dart';
 
 /// Films dans drift (US06), limités aux sources actives.
@@ -100,10 +102,7 @@ final class DriftVodRepository implements VodRepository {
       ..orderBy(_order(query))
       ..limit(limit, offset: offset);
     final rows = await select.get();
-    return [
-      for (final row in rows)
-        movieFromRows(row.readTable(items), row.readTable(_db.sources)),
-    ];
+    return [for (final row in rows) _movie(row)];
   }
 
   @override
@@ -133,10 +132,7 @@ final class DriftVodRepository implements VodRepository {
       ..orderBy(_order(query))
       ..limit(limit);
     final rows = await select.get();
-    return [
-      for (final row in rows)
-        movieFromRows(row.readTable(items), row.readTable(_db.sources)),
-    ];
+    return [for (final row in rows) _movie(row)];
   }
 
   List<Join> _joins(MovieQuery query, {bool useColumns = true}) {
@@ -157,14 +153,32 @@ final class DriftVodRepository implements VodRepository {
               favorites.streamUrl.equalsExp(items.streamUrl),
           useColumns: false,
         ),
-      if (!query.isSearching && query.section == MovieSection.watched)
-        innerJoin(
+      // Position enregistrée : barre de reprise des affiches (US08), et
+      // rubrique « Vues récemment » (condition dans [_where]).
+      if (useColumns || _watched(query))
+        leftOuterJoin(
           _db.playbackProgress,
           _db.playbackProgress.sourceId.equalsExp(items.sourceId) &
               _db.playbackProgress.streamUrl.equalsExp(items.streamUrl),
-          useColumns: false,
+          useColumns: useColumns,
         ),
     ];
+  }
+
+  static bool _watched(MovieQuery query) =>
+      !query.isSearching && query.section == MovieSection.watched;
+
+  /// Film d'une ligne de la jointure, avec sa position enregistrée.
+  Movie _movie(TypedResult row) {
+    final item = row.readTable(_db.vodItems);
+    return movieFromRows(
+      item,
+      row.readTable(_db.sources),
+      progress: playbackPositionFromData(
+        row.readTableOrNull(_db.playbackProgress),
+        fallbackDuration: item.dureeS,
+      ),
+    );
   }
 
   Expression<bool> _where(MovieQuery query) {
@@ -179,6 +193,8 @@ final class DriftVodRepository implements VodRepository {
             '%${_escapeLike(normalizeName(query.search))}%',
             escapeChar: _likeEscape,
           );
+    } else if (_watched(query)) {
+      where = where & _db.playbackProgress.sourceId.isNotNull();
     } else if (query.section == MovieSection.recent) {
       where = where & items.ajouteLe.isBiggerOrEqualValue(_recentSince);
     } else if (query.section == MovieSection.category) {
@@ -259,7 +275,28 @@ final class DriftVodRepository implements VodRepository {
 }
 
 /// Film d'une ligne de `vod_items` et de sa source.
-Movie movieFromRows(VodItemRow row, SourceRow source) {
+Movie movieFromRows(
+  VodItemRow row,
+  SourceRow source, {
+  PlaybackPosition? progress,
+}) => movieFromItem(
+  row,
+  sourceName: source.nom,
+  xtreamSource: source.type == SourceKind.xtream,
+  userAgent: source.userAgent,
+  referer: source.referer,
+  progress: progress,
+);
+
+/// Film d'une ligne de `vod_items`, avec ce qu'il faut de sa source.
+Movie movieFromItem(
+  VodItemRow row, {
+  String? sourceName,
+  bool xtreamSource = false,
+  String? userAgent,
+  String? referer,
+  PlaybackPosition? progress,
+}) {
   final seconds = row.dureeS;
   return Movie(
     id: row.id,
@@ -277,11 +314,10 @@ Movie movieFromRows(VodItemRow row, SourceRow source) {
     genres: MovieGenre.decode(row.genres),
     releasedAt: row.sortieLe?.toUtc(),
     addedAt: row.ajouteLe?.toUtc(),
-    sourceName: source.nom,
-    fromXtream:
-        source.type == SourceKind.xtream ||
-        XtreamMovieLink.parse(row.streamUrl) != null,
-    userAgent: source.userAgent,
-    referer: source.referer,
+    sourceName: sourceName,
+    fromXtream: xtreamSource || XtreamMovieLink.parse(row.streamUrl) != null,
+    progress: progress,
+    userAgent: userAgent,
+    referer: referer,
   );
 }

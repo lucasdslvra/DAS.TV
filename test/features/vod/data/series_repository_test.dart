@@ -4,6 +4,7 @@ import 'package:dastv/core/database/app_database.dart';
 import 'package:dastv/features/channels/data/drift_favorites_repository.dart';
 import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
 import 'package:dastv/features/sources/domain/playlist_importer.dart';
+import 'package:dastv/features/vod/data/drift_playback_progress_repository.dart';
 import 'package:dastv/features/vod/data/drift_series_details_repository.dart';
 import 'package:dastv/features/vod/data/drift_series_repository.dart';
 import 'package:dastv/features/vod/data/series_entry.dart';

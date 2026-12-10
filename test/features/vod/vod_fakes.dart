@@ -166,6 +166,7 @@ Movie testMovie(
   double? rating,
   bool fromXtream = false,
   String? poster,
+  PlaybackPosition? progress,
 }) => Movie(
   id: id,
   sourceId: sourceId,
@@ -182,6 +183,7 @@ Movie testMovie(
   rating: rating,
   sourceName: 'Maison',
   fromXtream: fromXtream,
+  progress: progress,
 );
 
 /// Séries et épisodes en mémoire (US07), filtrés comme le dépôt drift.
@@ -300,6 +302,7 @@ extension on Episode {
     duration: duration,
     synopsis: synopsis,
     seen: true,
+    progress: progress,
   );
 }
 
@@ -311,9 +314,16 @@ final class FakeSeriesDetails implements SeriesDetailsRepository {
   Future<void> refresh(TvSeries series) async => requests.add(series.id);
 }
 
-/// Progression enregistrée (RG9), en mémoire.
+/// Progression enregistrée (RG9), en mémoire. [positions] donne la
+/// position lue par les fiches ; [resume] la rangée « Reprendre » (US08).
 final class FakeProgress implements PlaybackProgressRepository {
+  FakeProgress({Map<ChannelKey, PlaybackPosition>? positions, this.resume})
+    : positions = positions ?? {};
+
   final List<(ChannelKey, Duration, Duration?)> saves = [];
+  final Map<ChannelKey, PlaybackPosition> positions;
+  List<ResumeEntry>? resume;
+  final List<ResumeKind> resumeRequests = [];
 
   @override
   Future<void> save(
@@ -321,6 +331,28 @@ final class FakeProgress implements PlaybackProgressRepository {
     required Duration position,
     Duration? duration,
   }) async => saves.add((key, position, duration));
+
+  @override
+  Stream<PlaybackPosition?> watch(ChannelKey key) =>
+      Stream.value(positions[key]);
+
+  @override
+  Stream<List<ResumeEntry>> watchResume({
+    ResumeKind kind = ResumeKind.all,
+    int limit = resumeRailLimit,
+  }) {
+    resumeRequests.add(kind);
+    final entries = [
+      for (final entry in resume ?? const <ResumeEntry>[])
+        if (switch (kind) {
+          ResumeKind.all => true,
+          ResumeKind.movies => entry is ResumeMovie,
+          ResumeKind.series => entry is ResumeEpisode,
+        })
+          entry,
+    ];
+    return Stream.value(entries.take(limit).toList());
+  }
 }
 
 /// Série fictive (noms de la charte), source 1 par défaut.
@@ -364,6 +396,7 @@ Episode testEpisode(
   String? synopsis,
   bool seen = false,
   int sourceId = 1,
+  PlaybackPosition? progress,
 }) => Episode(
   id: id,
   sourceId: sourceId,
@@ -376,4 +409,5 @@ Episode testEpisode(
   duration: duration,
   synopsis: synopsis,
   seen: seen,
+  progress: progress,
 );

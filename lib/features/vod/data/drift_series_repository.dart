@@ -2,9 +2,9 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/name_normalizer.dart';
-import '../../channels/domain/channel.dart';
 import '../domain/playback_progress.dart';
 import '../domain/series_repository.dart';
+import 'drift_playback_progress_repository.dart';
 
 /// Séries dans drift (US07), limitées aux sources actives.
 ///
@@ -119,7 +119,8 @@ final class DriftSeriesRepository implements SeriesRepository {
   Stream<List<Episode>> watchEpisodes(int seriesId) => _db
       .customSelect(
         'SELECT v.*, se.titre AS serie_titre, s.user_agent AS source_ua, '
-        's.referer AS source_referer, d.synopsis AS resume, p.vu AS vu '
+        's.referer AS source_referer, d.synopsis AS resume, p.vu AS vu, '
+        'p.position_s AS p_position, p.duree_s AS p_duree, p.maj_le AS p_maj '
         'FROM vod_items v '
         'INNER JOIN series se ON se.id = v.series_id '
         'INNER JOIN sources s ON s.id = v.source_id '
@@ -142,14 +143,19 @@ final class DriftSeriesRepository implements SeriesRepository {
       .map(
         (rows) => [
           for (final row in rows)
-            episodeFromRow(
-              _db.vodItems.map(row.data),
-              seriesTitle: row.read<String>('serie_titre'),
-              synopsis: row.readNullable<String>('resume'),
-              seen: (row.readNullable<int>('vu') ?? 0) == 1,
-              userAgent: row.readNullable<String>('source_ua'),
-              referer: row.readNullable<String>('source_referer'),
-            ),
+            if (_db.vodItems.map(row.data) case final item)
+              episodeFromRow(
+                item,
+                seriesTitle: row.read<String>('serie_titre'),
+                synopsis: row.readNullable<String>('resume'),
+                seen: (row.readNullable<int>('vu') ?? 0) == 1,
+                progress: playbackPositionFromRow(
+                  row,
+                  fallbackDuration: item.dureeS,
+                ),
+                userAgent: row.readNullable<String>('source_ua'),
+                referer: row.readNullable<String>('source_referer'),
+              ),
         ],
       );
 
@@ -257,6 +263,7 @@ Episode episodeFromRow(
   required String seriesTitle,
   String? synopsis,
   bool seen = false,
+  PlaybackPosition? progress,
   String? userAgent,
   String? referer,
 }) {
@@ -276,43 +283,8 @@ Episode episodeFromRow(
         : Duration(seconds: seconds),
     synopsis: synopsis,
     seen: seen,
+    progress: progress,
     userAgent: userAgent,
     referer: referer,
-  );
-}
-
-/// Progression de lecture dans drift (RG9).
-final class DriftPlaybackProgressRepository
-    implements PlaybackProgressRepository {
-  DriftPlaybackProgressRepository(this._db, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
-
-  final AppDatabase _db;
-  final DateTime Function() _clock;
-
-  @override
-  Future<void> save(
-    ChannelKey key, {
-    required Duration position,
-    Duration? duration,
-  }) => _db.customInsert(
-    'INSERT INTO playback_progress '
-    '(source_id, stream_url, position_s, duree_s, vu, maj_le) '
-    'VALUES (?, ?, ?, ?, ?, ?) '
-    'ON CONFLICT (source_id, stream_url) DO UPDATE SET '
-    'position_s = excluded.position_s, '
-    'duree_s = coalesce(excluded.duree_s, duree_s), '
-    // Vu le reste : revoir un épisode depuis le début ne l'efface pas.
-    'vu = max(vu, excluded.vu), '
-    'maj_le = excluded.maj_le',
-    variables: [
-      Variable.withInt(key.sourceId),
-      Variable.withString(key.streamUrl),
-      Variable.withInt(position.inSeconds),
-      Variable(duration?.inSeconds),
-      Variable.withBool(isSeen(position, duration)),
-      Variable.withDateTime(_clock().toUtc()),
-    ],
-    updates: {_db.playbackProgress},
   );
 }

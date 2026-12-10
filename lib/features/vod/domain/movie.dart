@@ -1,6 +1,7 @@
 import '../../../core/utils/name_normalizer.dart';
 import '../../channels/domain/channel.dart';
 import 'movie_metadata.dart';
+import 'playback_position.dart';
 import 'vod_playable.dart';
 
 export 'movie_metadata.dart';
@@ -37,6 +38,7 @@ final class Movie implements VodPlayable {
     this.addedAt,
     this.sourceName,
     this.fromXtream = false,
+    this.progress,
     this.userAgent,
     this.referer,
   });
@@ -77,6 +79,11 @@ final class Movie implements VodPlayable {
   /// Source Xtream, ou playlist M3U générée par un serveur Xtream : les
   /// détails viennent de `get_vod_info` (RG10).
   final bool fromXtream;
+
+  /// Position enregistrée, lue avec les pages de la grille (barre de
+  /// reprise des affiches, US08) ; `null` ailleurs ou si le film n'a jamais
+  /// été lancé.
+  final PlaybackPosition? progress;
 
   /// En-têtes de la source.
   @override
@@ -158,7 +165,7 @@ enum MovieSection {
 
   /// Contenus dont la lecture a commencé, les derniers regardés d'abord
   /// (« Vues récemment » de l'écran Séries ; demande du 10/12/2026). Pas de
-  /// chip côté Films : la rangée « Reprendre » arrive avec US08.
+  /// chip côté Films : la rangée « Reprendre » les montre (US08).
   watched,
 }
 
