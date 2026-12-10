@@ -13,6 +13,7 @@ import 'package:dastv/features/player/domain/screen_mode.dart';
 import 'package:dastv/features/player/presentation/player_providers.dart';
 import 'package:dastv/features/settings/domain/settings_repository.dart';
 import 'package:dastv/features/settings/presentation/settings_providers.dart';
+import 'package:dastv/features/vod/presentation/vod_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart' show addTearDown;
@@ -20,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../epg/epg_fakes.dart';
 import '../../sources/presentation/sources_fakes.dart' show FakeEpgImporter;
+import '../../vod/vod_fakes.dart';
 import '../data/player_fakes.dart';
 
 /// Historique en mémoire : chaque lecture notée. [lastWatched] est la
@@ -127,6 +129,19 @@ final class PlayerTestBed {
   /// Guide des programmes, vide par défaut (US04).
   final epg = FakeEpgRepository();
 
+  /// Films (US06), aucun par défaut ; favoris partagés avec les chaînes.
+  late final vod = FakeVodRepository(
+    favoriteKeys: () => {...favorites.keys},
+    clock: () => now,
+  );
+  final vodDetails = FakeVodDetails();
+
+  /// Affiches demandées (URL) ; aucune image par défaut.
+  final List<String?> posterRequests = [];
+
+  /// Images demandées en grand (fiche).
+  final List<String?> fullPosterRequests = [];
+
   /// Heure figée : programmes en cours et progression stables, sans minuterie.
   DateTime now = testNow;
 
@@ -144,6 +159,17 @@ final class PlayerTestBed {
     settingsRepositoryProvider.overrideWithValue(settings),
     initialSettingsProvider.overrideWith((ref) => settings.value),
     channelLogoImageProvider.overrideWithValue((_) => null),
+    vodRepositoryProvider.overrideWithValue(vod),
+    vodDetailsRepositoryProvider.overrideWithValue(vodDetails),
+    posterImageProvider.overrideWithValue((url, {full = false}) {
+      posterRequests.add(url);
+      if (full) fullPosterRequests.add(url);
+      return null;
+    }),
+    movieImageProvider.overrideWithValue((movie) {
+      posterRequests.add(movie.poster);
+      return null;
+    }),
   ];
 
   /// Conteneur libéré à la fin du test, avant le lecteur.
@@ -191,8 +217,15 @@ final List<Channel> testGroup = [
 final class ScriptedPlayerService implements PlayerService {
   final _states = StreamController<PlaybackState>.broadcast(sync: true);
   final _tracks = StreamController<MediaTracks>.broadcast(sync: true);
+  final _positions = StreamController<Duration>.broadcast(sync: true);
+  final _durations = StreamController<Duration?>.broadcast(sync: true);
+  final _buffered = StreamController<Duration>.broadcast(sync: true);
 
   final List<PlayableMedia> opens = [];
+
+  /// Positions de reprise demandées à l'ouverture (films).
+  final List<Duration?> openStarts = [];
+  final List<Duration> seeks = [];
   final List<String> audioSelections = [];
   final List<String?> subtitleSelections = [];
   int pauses = 0;
@@ -220,18 +253,40 @@ final class ScriptedPlayerService implements PlayerService {
     _tracks.add(value);
   }
 
+  /// Avancement d'un film : position, durée, mémoire tampon.
+  void emitProgress(
+    Duration position, {
+    Duration? duration,
+    Duration? buffered,
+  }) {
+    this.position = position;
+    _positions.add(position);
+    if (duration != null) {
+      this.duration = duration;
+      _durations.add(duration);
+    }
+    if (buffered != null) {
+      this.buffered = buffered;
+      _buffered.add(buffered);
+    }
+  }
+
   @override
   Stream<PlaybackState> get states => _states.stream;
   @override
   Stream<PlayerFailure> get failures => const Stream.empty();
   @override
-  Duration get position => Duration.zero;
+  Duration position = Duration.zero;
   @override
-  Stream<Duration> get positions => const Stream.empty();
+  Stream<Duration> get positions => _positions.stream;
   @override
-  Duration? get duration => null;
+  Duration buffered = Duration.zero;
   @override
-  Stream<Duration?> get durations => const Stream.empty();
+  Stream<Duration> get bufferedPositions => _buffered.stream;
+  @override
+  Duration? duration;
+  @override
+  Stream<Duration?> get durations => _durations.stream;
   @override
   Stream<MediaTracks> get trackChanges => _tracks.stream;
 
@@ -242,6 +297,7 @@ final class ScriptedPlayerService implements PlayerService {
     Duration? start,
   }) async {
     opens.add(media);
+    openStarts.add(start);
     emitStatus(PlaybackStatus.opening);
   }
 
@@ -264,7 +320,10 @@ final class ScriptedPlayerService implements PlayerService {
   }
 
   @override
-  Future<void> seek(Duration position) async {}
+  Future<void> seek(Duration position) async {
+    seeks.add(position);
+    emitProgress(position);
+  }
 
   @override
   Future<void> selectAudioTrack(String trackId) async =>
@@ -305,6 +364,19 @@ final class ScreenTestBed {
   );
   final epgImporter = FakeEpgImporter();
 
+  /// Films (US06), aucun par défaut ; favoris partagés avec les chaînes.
+  late final vod = FakeVodRepository(
+    favoriteKeys: () => {...favorites.keys},
+    clock: () => now,
+  );
+  final vodDetails = FakeVodDetails();
+
+  /// Affiches demandées (URL) ; aucune image par défaut.
+  final List<String?> posterRequests = [];
+
+  /// Images demandées en grand (fiche).
+  final List<String?> fullPosterRequests = [];
+
   /// Heure figée : programmes en cours et progression stables, sans minuterie.
   DateTime now = testNow;
 
@@ -324,6 +396,17 @@ final class ScreenTestBed {
     settingsRepositoryProvider.overrideWithValue(settings),
     initialSettingsProvider.overrideWith((ref) => settings.value),
     channelLogoImageProvider.overrideWithValue((_) => null),
+    vodRepositoryProvider.overrideWithValue(vod),
+    vodDetailsRepositoryProvider.overrideWithValue(vodDetails),
+    posterImageProvider.overrideWithValue((url, {full = false}) {
+      posterRequests.add(url);
+      if (full) fullPosterRequests.add(url);
+      return null;
+    }),
+    movieImageProvider.overrideWithValue((movie) {
+      posterRequests.add(movie.poster);
+      return null;
+    }),
     if (locator case final locator?)
       streamLocatorProvider.overrideWithValue(locator),
   ];

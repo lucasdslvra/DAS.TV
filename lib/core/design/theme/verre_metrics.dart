@@ -728,4 +728,105 @@ abstract final class VerreMetrics {
 
   /// Écart entre le champ et les chips sur mobile.
   static const double searchChipsGapMobile = 14;
+
+  // ---- Affiche (.v-poster, fiche Poster, US06)
+  /// 160 px sur PC, 120 px en `--sm` (rangées mobiles), 2:3.
+  static const double posterWidth = 160;
+  static const double posterWidthSm = 120;
+  static const double posterAspectRatio = 2 / 3;
+
+  /// Coins de `--sm` : 12 px (`radius-md` sinon).
+  static const double posterRadiusSm = 12;
+  static const EdgeInsets posterPadding = EdgeInsets.all(16);
+  static const EdgeInsets posterPaddingSm = EdgeInsets.all(12);
+
+  /// Titre posé sur l'affiche tant que l'image n'est pas chargée.
+  static const double posterTitleFontSize = 19;
+  static const double posterTitleFontSizeSm = 15;
+  static const double posterTitleLineHeight = 1.05;
+  static const FontWeight posterTitleWeight = FontWeight.w800;
+  static const double posterTitleLetterSpacingEm = -0.02;
+
+  /// Barre de reprise (`__bar`) : 4 px en bas.
+  static const double posterBarHeight = 4;
+
+  /// Badge (`__badge`) : 10 px du haut et de la droite.
+  static const double posterBadgeInset = 10;
+
+  /// Légende (`.v-poster-caption`) : 10 px sous l'affiche, 2 px entre les
+  /// lignes, 14 px puis 13 px.
+  static const double posterCaptionTop = 10;
+  static const double posterCaptionGap = 2;
+  static const double posterCaptionFontSize = 14;
+  static const double posterCaptionSubFontSize = 13;
+
+  /// Grille d'affiches (`.v-grid`) : colonnes de 150 px au moins (PC-07),
+  /// 28 px entre les rangées, 20 px entre les colonnes.
+  static const double posterGridMinWidth = 150;
+  static const double posterGridRowGap = 28;
+  static const double posterGridColumnGap = 20;
+
+  /// `.v-grid--mobile` : 3 colonnes, 16 px entre les rangées, 10 px entre
+  /// les colonnes.
+  static const int posterGridColumnsMobile = 3;
+  static const double posterGridRowGapMobile = 16;
+  static const double posterGridColumnGapMobile = 10;
+
+  /// Rangée d'affiches (`.v-rail--tight`, PC-09) : 18 px entre les
+  /// affiches.
+  static const double posterRailGap = 18;
+
+  // ---- Fiche film (PC-09, MO-09)
+  /// `.v-detail-meta` : 15 px, 8 px entre les lignes, 14 px entre les
+  /// éléments.
+  static const double detailMetaFontSize = 15;
+  static const double detailMetaRunGap = 8;
+  static const double detailMetaGap = 14;
+
+  /// Contenu du hero de la fiche PC : 620 px au plus.
+  static const double detailHeroMaxWidth = 620;
+
+  /// `.v-kv` : première colonne de 120 px, 10 px entre les lignes, 20 px
+  /// entre les colonnes, 15 px.
+  static const double detailKeyWidth = 120;
+  static const double detailKvRowGap = 10;
+  static const double detailKvColumnGap = 20;
+  static const double detailKvFontSize = 15;
+
+  /// Colonnes « À propos » (420 px au moins) et détails (360 px au moins),
+  /// 48 px entre elles.
+  static const double detailAboutMinWidth = 420;
+  static const double detailKvMinWidth = 360;
+  static const double detailColumnsGap = 48;
+
+  /// Image de la fiche mobile : 340 px, fondu de 200 px, contenu remonté
+  /// de 40 px.
+  static const double detailArtHeightMobile = 340;
+  static const double detailFadeHeightMobile = 200;
+  static const double detailOverlapMobile = 40;
+
+  /// Boutons posés sur l'image mobile : 16 px des bords.
+  static const double detailButtonInsetMobile = 16;
+
+  /// Synopsis mobile : 15 px, interligne 22 px.
+  static const double detailBodyFontSizeMobile = 15;
+  static const double detailBodyLineHeightMobile = 22 / 15;
+
+  // ---- Lecteur VOD (PC-12, MO-12)
+  /// Curseur de la barre (`__knob`) : 14 px, ombre `0 2px 6px` à 40 %.
+  static const double scrubberKnobSize = 14;
+  static const double scrubberKnobShadowBlur = 6;
+  static const double scrubberKnobShadowOffset = 2;
+  static const double scrubberKnobShadowOpacity = 0.4;
+
+  /// Mémoire tampon (`__buffer`) : blanc à 32 %.
+  static const double scrubberBufferOpacity = 0.32;
+
+  /// Zone tactile de la barre, plus haute que la piste de 5 px.
+  static const double scrubberHitHeight = 32;
+
+  /// Commandes centrales du lecteur mobile : 36 px entre les boutons,
+  /// Pause en 68 px.
+  static const double vodCenterGap = 36;
+  static const double vodCenterPrimarySize = 68;
 }

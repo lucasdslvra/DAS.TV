@@ -64,6 +64,15 @@ final initialSettingsProvider = Provider<AppSettings>(
 final settingsControllerProvider =
     NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
 
+/// Limite du cache des images tirée des réglages (US06). Posé par
+/// `appProviderOverrides`.
+final Override imageCacheLimitFromSettings = imageCacheLimitProvider
+    .overrideWith(
+      (ref) => ref.watch(
+        settingsControllerProvider.select((s) => s.imageCacheLimitBytes),
+      ),
+    );
+
 /// En-têtes par défaut du client HTTP et du lecteur, tirés des réglages
 /// (US15). Posé par `appProviderOverrides`.
 final Override defaultHeadersFromSettings = defaultHeadersProvider.overrideWith(
@@ -121,6 +130,20 @@ class SettingsController extends Notifier<AppSettings> {
   /// Code ISO 639-1, ou `null` pour « Langue de l'app ».
   Future<void> setAudioLanguage(String? code) =>
       _update(state.copyWith(audioLanguage: () => normalizedSetting(code)));
+
+  /// Limite du cache des images, une des
+  /// [AppSettings.imageCacheLimitChoices]. Une limite abaissée s'applique
+  /// aussitôt : les images lues le moins récemment sont supprimées.
+  Future<void> setImageCacheLimitMb(int megabytes) async {
+    assert(AppSettings.imageCacheLimitChoices.contains(megabytes));
+    await _update(state.copyWith(imageCacheLimitMb: megabytes));
+    await ref.read(imageCacheBudgetProvider).enforce();
+  }
+
+  /// Préfixes des films et séries (RG7), saisis séparés par des virgules ;
+  /// vide : les préfixes par défaut.
+  Future<void> setVodGroupPrefixes(String text) =>
+      _update(state.copyWith(vodGroupPrefixes: parseVodGroupPrefixes(text)));
 
   /// Désactiver efface les rapports déjà enregistrés.
   Future<void> setCrashReports(bool enabled) async {

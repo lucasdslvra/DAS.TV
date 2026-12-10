@@ -11,6 +11,11 @@ import 'package:dastv/features/sources/domain/playlist_importer.dart';
 import 'package:dastv/features/sources/domain/source_naming.dart';
 import 'package:dastv/features/sources/domain/xtream_importer.dart';
 import 'package:dastv/features/sources/domain/xtream_server.dart';
+import 'package:dastv/features/vod/data/drift_vod_details_repository.dart';
+import 'package:dastv/features/vod/data/drift_vod_repository.dart';
+import 'package:dastv/features/vod/data/xtream_m3u_movie_enricher.dart';
+import 'package:dastv/features/vod/data/xtream_vod_info_fetcher.dart';
+import 'package:dastv/features/vod/domain/vod_repository.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -162,6 +167,8 @@ void main() {
         'player_api.php',
         'player_api.php get_live_categories',
         'player_api.php get_live_streams',
+        'player_api.php get_vod_categories',
+        'player_api.php get_vod_streams',
         'xmltv.php',
       ]);
       expect(
@@ -240,6 +247,240 @@ void main() {
       (await db.select(db.sources).getSingle()).epgUrl,
       'file:///guide-maison.xml',
     );
+  });
+
+  group('Films (US06)', () {
+    test('catalogue des films importé, URL sans identifiants', () async {
+      final report = await add();
+      expect(report.movieCount, 2);
+      final movies = await (db.select(
+        db.vodItems,
+      )..orderBy([(v) => OrderingTerm(expression: v.position)])).get();
+      expect(movies.map((m) => m.streamUrl), [
+        '/movie/501.mkv',
+        '/movie/502.mp4',
+      ]);
+      expect(movies.map((m) => m.categorie), ['Drame', 'Comédie']);
+      expect(movies.first.affiche, 'http://images.example.test/phare.jpg');
+      expect(movies.first.annee, 2024);
+      expect(movies.first.note, 7.4);
+      expect(movies.first.ajouteLe?.toUtc(), DateTime.utc(2024, 12, 2));
+      expect(movies.last.annee, 2022);
+      expect(movies.last.qualite, 'uhd');
+      for (final movie in movies) {
+        expect(movie.streamUrl, isNot(contains(fakeUsername)));
+        expect(movie.streamUrl, isNot(contains(fakePassword)));
+      }
+    });
+
+    test(
+      'détails get_vod_info : identifiants du coffre, rien en base',
+      () async {
+        final report = await add();
+        final row = await (db.select(
+          db.vodItems,
+        )..where((v) => v.streamUrl.equals('/movie/501.mkv'))).getSingle();
+        final source = await db.select(db.sources).getSingle();
+        final movie = movieFromRows(row, source);
+        expect(movie.fromXtream, isTrue);
+        server.calls.clear();
+        final details = await DriftVodDetailsRepository(
+          db,
+          fetchInfo: XtreamVodInfoFetcher(db, XtreamApi(client), vault).call,
+          clock: () => importedAt,
+        ).details(movie);
+        expect(server.calls, ['player_api.php get_vod_info']);
+        expect(details?.synopsis, startsWith('Sur une île'));
+        expect(details?.director, 'Maëlle Kerjean');
+        expect(details?.duration, const Duration(minutes: 104));
+        expect(details?.quality, VideoQuality.uhd);
+        expect(report.sourceId, source.id);
+        final stored = await db.select(db.vodDetails).getSingle();
+        expect(stored.streamUrl, '/movie/501.mkv');
+      },
+    );
+
+    test('films illisibles : les chaînes sont importées, les films déjà en '
+        'base restent', () async {
+      final report = await add();
+      expect(await db.select(db.vodItems).get(), hasLength(2));
+      server.vodStatus = 500;
+      final refreshed = await importer().refreshSource(
+        sourceId: report.sourceId,
+        untitledName: 'Chaîne {n}',
+      );
+      expect(refreshed.channelCount, 4);
+      expect(await db.select(db.vodItems).get(), hasLength(2));
+    });
+  });
+
+  group('Playlist M3U générée par un serveur Xtream (US06)', () {
+    String movieUrl(int id) =>
+        '${server.base}/movie/$fakeUsername/$fakePassword/$id.mkv';
+    Uint8List playlist(List<int> ids) => Uint8List.fromList(
+      [
+        '#EXTM3U',
+        '#EXTINF:-1 group-title="Infos",Canal Nord',
+        'http://live.example.test/canal-nord.ts',
+        for (final id in ids) ...[
+          '#EXTINF:-1 group-title="Films",Film $id',
+          movieUrl(id),
+        ],
+      ].join('\n').codeUnits,
+    );
+
+    test('date d\'ajout : aucune pour le catalogue du premier import, date '
+        'du rafraîchissement pour un film apparu ensuite, gardée', () async {
+      var now = DateTime.utc(2026, 11, 1);
+      final playlists = DriftPlaylistImporter(db, clock: () => now);
+      final report = await playlists.importNewSource(
+        draft: const M3uSourceDraft(name: 'Maison', url: 'file:///maison.m3u'),
+        bytes: playlist([501, 502]),
+        untitledName: 'Chaîne {n}',
+      );
+      Future<Map<String, DateTime?>> added() async => {
+        for (final row in await db.select(db.vodItems).get())
+          row.titre: row.ajouteLe?.toUtc(),
+      };
+      expect(await added(), {'Film 501': null, 'Film 502': null});
+
+      now = DateTime.utc(2026, 12, 1);
+      await playlists.refreshSource(
+        sourceId: report.sourceId,
+        bytes: playlist([501, 502, 503, 504]),
+        untitledName: 'Chaîne {n}',
+      );
+      now = DateTime.utc(2026, 12, 5);
+      await playlists.refreshSource(
+        sourceId: report.sourceId,
+        bytes: playlist([501, 502, 503, 504]),
+        untitledName: 'Chaîne {n}',
+      );
+      expect(await added(), {
+        'Film 501': null,
+        'Film 502': null,
+        'Film 503': DateTime.utc(2026, 12, 1),
+        'Film 504': DateTime.utc(2026, 12, 1),
+      });
+    });
+
+    test('Ajoutés récemment : le dernier mois seulement, le plus grand numéro '
+        'Xtream d\'abord ; Tous : même ordre, sans limite', () async {
+      var now = DateTime.utc(2026, 10, 1);
+      final playlists = DriftPlaylistImporter(db, clock: () => now);
+      final report = await playlists.importNewSource(
+        draft: const M3uSourceDraft(name: 'Maison', url: 'file:///maison.m3u'),
+        bytes: playlist([501]),
+        untitledName: 'Chaîne {n}',
+      );
+      now = DateTime.utc(2026, 10, 20);
+      await playlists.refreshSource(
+        sourceId: report.sourceId,
+        bytes: playlist([501, 502]),
+        untitledName: 'Chaîne {n}',
+      );
+      now = DateTime.utc(2026, 12, 1);
+      await playlists.refreshSource(
+        sourceId: report.sourceId,
+        bytes: playlist([501, 502, 503, 610]),
+        untitledName: 'Chaîne {n}',
+      );
+      // 08/12 : Film 502 (20/10) est sorti de la fenêtre d'un mois.
+      final repository = DriftVodRepository(
+        db,
+        clock: () => DateTime.utc(2026, 12, 8),
+      );
+      final catalog = await repository.watchCatalog().first;
+      expect(catalog.count, 4);
+      expect(catalog.recentCount, 2);
+      const recent = MovieQuery(section: MovieSection.recent);
+      final movies = await repository.moviesPage(recent, offset: 0, limit: 10);
+      expect(movies.map((m) => m.title), ['Film 610', 'Film 503']);
+      expect(await repository.watchCount(recent).first, 2);
+      // « Tous » : même ordre, tout le catalogue, films sans date à la fin.
+      final all = await repository.moviesPage(
+        const MovieQuery(),
+        offset: 0,
+        limit: 10,
+      );
+      expect(all.map((m) => m.title), [
+        'Film 610',
+        'Film 503',
+        'Film 502',
+        'Film 501',
+      ]);
+    });
+
+    test('catalogue get_vod_streams du même serveur : date d\'ajout, note, '
+        'année, genres, affiche manquante', () async {
+      final playlists = DriftPlaylistImporter(
+        db,
+        clock: () => importedAt,
+        enrichMovies: XtreamM3uMovieEnricher(db, XtreamApi(client)).call,
+      );
+      await playlists.importNewSource(
+        draft: const M3uSourceDraft(name: 'Maison', url: 'file:///maison.m3u'),
+        bytes: playlist([501, 502, 777]),
+        untitledName: 'Chaîne {n}',
+      );
+      expect(server.calls, ['player_api.php get_vod_streams']);
+      final rows = {
+        for (final row in await db.select(db.vodItems).get()) row.titre: row,
+      };
+      final phare = rows['Film 501']!;
+      expect(phare.ajouteLe?.toUtc(), DateTime.utc(2024, 12, 2));
+      expect(phare.note, 7.4);
+      expect(phare.annee, 2024);
+      expect(MovieGenre.decode(phare.genres), {MovieGenre.drama});
+      expect(phare.affiche, 'http://images.example.test/phare.jpg');
+      expect(rows['Film 502']!.annee, 2022);
+      // Absent du catalogue : ce que la playlist donne.
+      expect(rows['Film 777']!.ajouteLe, isNull);
+      expect(rows['Film 777']!.note, isNull);
+    });
+
+    test('catalogue get_vod_streams en échec : import réussi, films de la '
+        'playlist', () async {
+      server.vodStatus = 500;
+      final report =
+          await DriftPlaylistImporter(
+            db,
+            enrichMovies: XtreamM3uMovieEnricher(db, XtreamApi(client)).call,
+          ).importNewSource(
+            draft: const M3uSourceDraft(
+              name: 'Maison',
+              url: 'file:///maison.m3u',
+            ),
+            bytes: playlist([501]),
+            untitledName: 'Chaîne {n}',
+          );
+      expect(report.movieCount, 1);
+      expect((await db.select(db.vodItems).getSingle()).note, isNull);
+    });
+
+    test('détails get_vod_info : serveur et identifiants lus dans l\'URL du '
+        'film, coffre ignoré', () async {
+      final report = await DriftPlaylistImporter(db).importNewSource(
+        draft: const M3uSourceDraft(name: 'Maison', url: 'file:///maison.m3u'),
+        bytes: playlist([501]),
+        untitledName: 'Chaîne {n}',
+      );
+      final row = await db.select(db.vodItems).getSingle();
+      final source = await db.select(db.sources).getSingle();
+      final movie = movieFromRows(row, source);
+      expect(movie.fromXtream, isTrue);
+      expect(await vault.read(report.sourceId), isNull);
+      final details = await DriftVodDetailsRepository(
+        db,
+        fetchInfo: XtreamVodInfoFetcher(db, XtreamApi(client), vault).call,
+        clock: () => importedAt,
+      ).details(movie);
+      expect(server.calls, ['player_api.php get_vod_info']);
+      expect(details?.synopsis, startsWith('Sur une île'));
+      expect(details?.duration, const Duration(minutes: 104));
+      final updated = await db.select(db.vodItems).getSingle();
+      expect(updated.dureeS, 104 * 60);
+    });
   });
 
   group('Rafraîchissement', () {

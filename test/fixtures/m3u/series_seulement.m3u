@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 group-title="Séries",Planète océan S01E01
+http://stream.example.test/series/2.mkv
+#EXTINF:-1 group-title="Séries",Planète océan S01E02
+http://stream.example.test/series/3.mkv

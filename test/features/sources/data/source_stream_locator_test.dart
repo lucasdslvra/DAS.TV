@@ -51,7 +51,7 @@ void main() {
 
   test('URL absolue (M3U) : lue telle quelle, sans secret', () async {
     final located = await locator.locate(
-      channel(m3u, 'http://stream.example.test/live/1.ts'),
+      channel(m3u, 'http://stream.example.test/live/1.ts').key,
     );
     expect(located.url.toString(), 'http://stream.example.test/live/1.ts');
     expect(located.secrets, isEmpty);
@@ -60,7 +60,9 @@ void main() {
   test(
     'URL Xtream : serveur, chemin de base et identifiants du coffre',
     () async {
-      final located = await locator.locate(channel(xtream, '/live/1001.ts'));
+      final located = await locator.locate(
+        channel(xtream, '/live/1001.ts').key,
+      );
       expect(
         located.url.toString(),
         'http://fournisseur.example.test:8080/base/live/lecteur42/Mdp-Secret_9/1001.ts',
@@ -77,7 +79,9 @@ void main() {
         xtream,
         const SourceCredentials(username: 'lecteur42', password: 'Autre-Mdp_3'),
       );
-      final located = await locator.locate(channel(xtream, '/live/1001.m3u8'));
+      final located = await locator.locate(
+        channel(xtream, '/live/1001.m3u8').key,
+      );
       expect(located.url.path, '/base/live/lecteur42/Autre-Mdp_3/1001.m3u8');
     },
   );
@@ -85,7 +89,7 @@ void main() {
   test('identifiants absents du coffre : credentialsMissing', () async {
     await vault.delete(xtream);
     await expectLater(
-      locator.locate(channel(xtream, '/live/1001.ts')),
+      locator.locate(channel(xtream, '/live/1001.ts').key),
       throwsA(
         isA<StreamLocateException>().having(
           (e) => e.failure,
@@ -99,7 +103,7 @@ void main() {
   test('URL relative hors Xtream, ou chemin incomplet : unsupported', () async {
     for (final (sourceId, url) in [(m3u, '/live/1.ts'), (xtream, '1001.ts')]) {
       await expectLater(
-        locator.locate(channel(sourceId, url)),
+        locator.locate(channel(sourceId, url).key),
         throwsA(
           isA<StreamLocateException>().having(
             (e) => e.failure,

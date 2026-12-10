@@ -12,6 +12,9 @@ import '../../../core/utils/app_log.dart';
 import '../../../core/utils/epg_key.dart';
 import '../../../core/utils/name_normalizer.dart';
 import '../../epg/domain/epg_importer.dart';
+import '../../vod/data/movie_entry.dart';
+import '../../vod/data/xtream_vod_catalog.dart';
+import '../../vod/domain/movie_metadata.dart';
 import '../domain/m3u_classifier.dart';
 import '../domain/playlist_entry.dart';
 import '../domain/playlist_importer.dart';
@@ -59,6 +62,7 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     this.vodGroupPrefixes = defaultVodGroupPrefixes,
     DateTime Function()? clock,
     this.epg,
+    this.enrichMovies,
   }) : _compute = compute ?? _computeWithDatabase,
        _clock = clock ?? DateTime.now;
 
@@ -68,6 +72,11 @@ final class DriftPlaylistImporter implements PlaylistImporter {
 
   /// Guide des playlists M3U (US04) ; `null` : pas d'import de guide.
   final EpgImporter? epg;
+
+  /// Complète les films de la source après l'import (playlist générée par
+  /// un serveur Xtream, ADR 0027) ; ne lève pas.
+  final Future<void> Function(int sourceId, SourceHeaders headers)?
+  enrichMovies;
 
   /// Préfixes de groupe des films et séries (RG7).
   final List<String> vodGroupPrefixes;
@@ -89,11 +98,12 @@ final class DriftPlaylistImporter implements PlaylistImporter {
       bytes,
       onProgress,
     );
-    return _withGuide(
-      report,
-      SourceHeaders(userAgent: draft.userAgent, referer: draft.referer),
-      onProgress,
+    final headers = SourceHeaders(
+      userAgent: draft.userAgent,
+      referer: draft.referer,
     );
+    await _enrich(report, headers);
+    return _withGuide(report, headers, onProgress);
   }
 
   @override
@@ -117,11 +127,17 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     final source = await (_db.select(
       _db.sources,
     )..where((s) => s.id.equals(sourceId))).getSingleOrNull();
-    return _withGuide(
-      report,
-      SourceHeaders(userAgent: source?.userAgent, referer: source?.referer),
-      onProgress,
+    final headers = SourceHeaders(
+      userAgent: source?.userAgent,
+      referer: source?.referer,
     );
+    await _enrich(report, headers);
+    return _withGuide(report, headers, onProgress);
+  }
+
+  Future<void> _enrich(ImportReport report, SourceHeaders headers) async {
+    if (report.movieCount == 0) return;
+    await enrichMovies?.call(report.sourceId, headers);
   }
 
   /// Importe le guide de [report] (URL http ou https retenue pour la
@@ -159,9 +175,11 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     Uint8List bytes,
     ImportProgressListener? onProgress,
   ) async {
-    final heavy = job.xtream == null
-        ? exceedsLines(bytes, isolateLineThreshold)
-        : bytes.length > xtreamIsolateBytes;
+    final heavy = switch (job.xtream) {
+      null => exceedsLines(bytes, isolateLineThreshold),
+      final xtream =>
+        bytes.length + (xtream.vodStreams?.length ?? 0) > xtreamIsolateBytes,
+    };
     final ImportOutcome outcome;
     if (!heavy) {
       outcome = await runImportJob(_db, job, bytes, onProgress);
@@ -220,7 +238,8 @@ final class DriftPlaylistImporter implements PlaylistImporter {
   ImportReport _logged(String label, ImportReport report) {
     AppLog.info(
       '$label : ${report.channelCount} chaînes, '
-      '${report.hiddenVodCount} films et séries masqués, '
+      '${report.movieCount} films, '
+      '${report.hiddenEpisodeCount} épisodes masqués, '
       '${report.ignoredCount} entrées ignorées, '
       '${report.duplicateCount} doublons, '
       'parsing ${report.parseDuration.inMilliseconds} ms, '
@@ -295,16 +314,24 @@ final class NewSourceRow {
   final String? referer;
 }
 
-/// Catalogue live d'un compte Xtream à importer (US05).
+/// Catalogue d'un compte Xtream à importer : chaînes (US05) et films
+/// (US06).
 final class XtreamCatalogJob {
   const XtreamCatalogJob({
     required this.categories,
     required this.extension,
     required this.account,
+    this.vodStreams,
+    this.vodCategories,
   });
 
   /// Réponse JSON de `get_live_categories`.
   final Uint8List categories;
+
+  /// Réponses JSON de `get_vod_streams` et `get_vod_categories` ; `null`
+  /// si elles n'ont pas pu être lues : les films déjà en base restent.
+  final Uint8List? vodStreams;
+  final Uint8List? vodCategories;
 
   /// Extension des URL de flux (`ts` ou `m3u8`).
   final String extension;
@@ -395,7 +422,19 @@ Future<ImportOutcome> runImportJob(
       if (catalog == null) {
         return const ImportFailed(PlaylistImportFailure.notXtream);
       }
-      prepared = preparePlaylist(catalog, untitledName: job.untitledName);
+      final vodStreams = xtream.vodStreams;
+      final movies = vodStreams == null
+          ? null
+          : prepareXtreamMovies(
+              streams: vodStreams,
+              categories: xtream.vodCategories ?? Uint8List(0),
+            );
+      prepared = preparePlaylist(
+        catalog,
+        untitledName: job.untitledName,
+        xtream: true,
+        xtreamMovies: movies,
+      );
     } else {
       final playlist = parseM3u(
         utf8.decode(bytes, allowMalformed: true),
@@ -412,14 +451,16 @@ Future<ImportOutcome> runImportJob(
       detail: maskSecrets('$error\n$stackTrace'),
     );
   }
-  if (prepared.channels.isEmpty) {
+  if (prepared.channels.isEmpty && (prepared.movies?.isEmpty ?? true)) {
     return ImportFailed(
-      prepared.hiddenVodCount > 0
+      prepared.hiddenEpisodeCount > 0
           ? PlaylistImportFailure.onlyVod
           : PlaylistImportFailure.empty,
     );
   }
-  final total = prepared.channels.length;
+  final channelTotal = prepared.channels.length;
+  final movies = prepared.movies;
+  final total = channelTotal + (movies?.length ?? 0);
   onProgress?.call(ImportParsed(total));
   final parseDuration = clock.elapsed;
 
@@ -443,16 +484,48 @@ Future<ImportOutcome> runImportJob(
         ),
         _ => throw StateError('ImportJob sans cible'),
       };
-      for (var start = 0; start < total; start += insertBatchSize) {
-        final end = start + insertBatchSize < total
+      for (var start = 0; start < channelTotal; start += insertBatchSize) {
+        final end = start + insertBatchSize < channelTotal
             ? start + insertBatchSize
-            : total;
+            : channelTotal;
         final batch = [
           for (var i = start; i < end; i++)
             channelRow(sourceId, i, prepared.channels[i]),
         ];
         await db.batch((b) => b.insertAll(db.channels, batch));
         onProgress?.call(ImportInserted(end, total));
+      }
+      // Films (US06) : remplacés en bloc. Sans catalogue lu (échec de
+      // `get_vod_streams`), ceux de la base restent.
+      if (movies != null) {
+        final firstSeen = await movieFirstSeen(db, sourceId);
+        await (db.delete(db.vodItems)..where(
+              (v) =>
+                  v.sourceId.equals(sourceId) &
+                  v.type.equalsValue(VodKind.movie),
+            ))
+            .go();
+        for (var start = 0; start < movies.length; start += insertBatchSize) {
+          final end = start + insertBatchSize < movies.length
+              ? start + insertBatchSize
+              : movies.length;
+          final batch = [
+            for (var i = start; i < end; i++)
+              movieRow(
+                sourceId,
+                i,
+                movies[i],
+                seenAt: firstSeen.isEmpty
+                    ? null
+                    : firstSeen.containsKey(movies[i].url)
+                    ? firstSeen[movies[i].url]
+                    : job.importedAt,
+              ),
+          ];
+          await db.batch((b) => b.insertAll(db.vodItems, batch));
+          onProgress?.call(ImportInserted(channelTotal + end, total));
+        }
+        await mergeMovieDetails(db, sourceId);
       }
       // Guide déjà en base pour cette source : rapprochement RG3 des
       // nouvelles chaînes (ADR 0025).
@@ -464,8 +537,9 @@ Future<ImportOutcome> runImportJob(
     return ImportSucceeded(
       ImportReport(
         sourceId: sourceId,
-        channelCount: total,
-        hiddenVodCount: prepared.hiddenVodCount,
+        channelCount: channelTotal,
+        movieCount: movies?.length ?? 0,
+        hiddenEpisodeCount: prepared.hiddenEpisodeCount,
         ignoredCount: prepared.ignoredCount,
         duplicateCount: prepared.duplicateCount,
         epgUrl: epgUrl,
@@ -590,11 +664,102 @@ ChannelsCompanion channelRow(int sourceId, int position, PlaylistEntry entry) =>
       referer: Value(entry.referer),
     );
 
-/// Chaînes d'une playlist prêtes à insérer, et décompte du rapport.
+/// Films déjà en base pour [sourceId], par URL, avec leur date d'ajout
+/// (`null` : film du premier import) : à garder d'un rafraîchissement à
+/// l'autre. Vide au premier import.
+Future<Map<String, DateTime?>> movieFirstSeen(
+  AppDatabase db,
+  int sourceId,
+) async {
+  final items = db.vodItems;
+  final query = db.selectOnly(items)
+    ..addColumns([items.streamUrl, items.ajouteLe])
+    ..where(
+      items.sourceId.equals(sourceId) & items.type.equalsValue(VodKind.movie),
+    );
+  return {
+    for (final row in await query.get())
+      row.read(items.streamUrl)!: row.read(items.ajouteLe),
+  };
+}
+
+/// Ligne `vod_items` du film [movie], à la position [position].
+///
+/// Sans date d'ajout du fournisseur (playlist M3U, champ `added` absent),
+/// le film prend [seenAt] : la date du rafraîchissement où il est apparu,
+/// `null` s'il était là dès le premier import (catalogue de départ, pas un
+/// ajout de la source ; ADR 0027).
+VodItemsCompanion movieRow(
+  int sourceId,
+  int position,
+  MovieEntry movie, {
+  DateTime? seenAt,
+}) => VodItemsCompanion.insert(
+  sourceId: sourceId,
+  type: VodKind.movie,
+  streamUrl: movie.url,
+  titre: movie.title,
+  titreNormalise: normalizeName(movie.title),
+  position: position,
+  affiche: Value(movie.poster),
+  categorie: Value(movie.category),
+  annee: Value(movie.year),
+  dureeS: Value(movie.durationSeconds),
+  note: Value(movie.rating),
+  extension: Value(movie.extension),
+  genres: Value(MovieGenre.encode(movie.genres)),
+  qualite: Value(movie.quality?.name),
+  sortieLe: Value(movie.releasedAt),
+  ajouteLe: Value(movie.addedAt ?? seenAt),
+);
+
+/// Reporte sur les films de [sourceId] ce que leurs détails déjà chargés
+/// (`get_vod_info`, RG10) apprennent : année, durée, note, qualité, date de
+/// sortie et genres. Les détails survivent ainsi au remplacement des films
+/// à chaque rafraîchissement (ADR 0027).
+Future<void> mergeMovieDetails(AppDatabase db, int sourceId) async {
+  await db.customStatement(
+    'UPDATE vod_items SET '
+    'annee = coalesce(d.annee, vod_items.annee), '
+    'duree_s = coalesce(d.duree_s, vod_items.duree_s), '
+    'note = coalesce(d.note, vod_items.note), '
+    'qualite = coalesce(d.qualite, vod_items.qualite), '
+    'sortie_le = coalesce(d.sortie_le, vod_items.sortie_le) '
+    'FROM vod_details d '
+    'WHERE d.source_id = vod_items.source_id '
+    'AND d.stream_url = vod_items.stream_url AND vod_items.source_id = ?',
+    [sourceId],
+  );
+  final rows = await db
+      .customSelect(
+        'SELECT v.id, v.genres, d.genre FROM vod_items v '
+        'JOIN vod_details d ON d.source_id = v.source_id '
+        'AND d.stream_url = v.stream_url '
+        'WHERE v.source_id = ? AND d.genre IS NOT NULL',
+        variables: [Variable.withInt(sourceId)],
+      )
+      .get();
+  if (rows.isEmpty) return;
+  await db.batch((batch) {
+    for (final row in rows) {
+      final genres = {
+        ...MovieGenre.decode(row.read<String?>('genres')),
+        ...MovieGenre.parse(row.read<String>('genre')),
+      };
+      batch.customStatement('UPDATE vod_items SET genres = ? WHERE id = ?', [
+        MovieGenre.encode(MovieGenre.values.where(genres.contains)),
+        row.read<int>('id'),
+      ]);
+    }
+  });
+}
+
+/// Chaînes et films d'une playlist prêts à insérer, et décompte du rapport.
 final class PreparedPlaylist {
   const PreparedPlaylist({
     required this.channels,
-    required this.hiddenVodCount,
+    this.movies,
+    this.hiddenEpisodeCount = 0,
     required this.ignoredCount,
     required this.duplicateCount,
     this.epgUrl,
@@ -602,30 +767,55 @@ final class PreparedPlaylist {
 
   /// Entrées live, dédoublonnées, toutes nommées, dans l'ordre.
   final List<PlaylistEntry> channels;
-  final int hiddenVodCount;
+
+  /// Films, dédoublonnés, tous nommés, dans l'ordre (US06) ; `null` : pas
+  /// de catalogue de films lu (échec Xtream), ceux de la base restent.
+  final List<MovieEntry>? movies;
+
+  /// Épisodes de série (RG8), masqués jusqu'à US07.
+  final int hiddenEpisodeCount;
   final int ignoredCount;
   final int duplicateCount;
   final String? epgUrl;
 }
 
-/// Garde les entrées live de [playlist] (RG7), sans doublon d'URL (RG2 : la
-/// première occurrence est gardée), et nomme celles qui n'ont pas de nom
+/// Répartit les entrées de [playlist] (RG7) : chaînes live et films, sans
+/// doublon d'URL (RG2 : la première occurrence est gardée) ; les épisodes
+/// sont comptés et masqués jusqu'à US07. Nomme les entrées sans nom
 /// d'après [untitledName] (`{n}` = position dans la liste, à partir de 1).
+///
+/// [xtream] : catalogue live d'un compte Xtream, dont les films viennent
+/// de [xtreamMovies] (`get_vod_streams`) ; `null` si ce catalogue n'a pas
+/// pu être lu.
 PreparedPlaylist preparePlaylist(
   M3uPlaylist playlist, {
   required String untitledName,
+  bool xtream = false,
+  List<MovieEntry>? xtreamMovies,
 }) {
   final channels = <PlaylistEntry>[];
+  final playlistMovies = <MovieEntry>[];
   final seen = <String>{};
   var hidden = 0;
   var duplicates = 0;
   for (final entry in playlist.entries) {
-    if (entry.kind == PlaylistEntryKind.vod) {
+    if (entry.kind == PlaylistEntryKind.episode) {
       hidden++;
       continue;
     }
     if (!seen.add(entry.url)) {
       duplicates++;
+      continue;
+    }
+    if (entry.kind == PlaylistEntryKind.movie) {
+      playlistMovies.add(
+        MovieEntry.fromPlaylist(
+          entry,
+          title: entry.name.isNotEmpty
+              ? null
+              : untitledName.replaceAll('{n}', '${playlistMovies.length + 1}'),
+        ),
+      );
       continue;
     }
     channels.add(
@@ -637,9 +827,22 @@ PreparedPlaylist preparePlaylist(
             ),
     );
   }
+  // Compte Xtream : films du catalogue, sans doublon d'URL.
+  final List<MovieEntry>? movies;
+  if (xtreamMovies != null) {
+    final urls = <String>{};
+    movies = [
+      for (final movie in xtreamMovies)
+        if (urls.add(movie.url)) movie,
+    ];
+    duplicates += xtreamMovies.length - movies.length;
+  } else {
+    movies = xtream ? null : playlistMovies;
+  }
   return PreparedPlaylist(
     channels: channels,
-    hiddenVodCount: hidden,
+    movies: movies,
+    hiddenEpisodeCount: hidden,
     ignoredCount: playlist.ignoredCount,
     duplicateCount: duplicates,
     epgUrl: playlist.epgUrl,

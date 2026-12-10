@@ -58,7 +58,7 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester);
-      expect(find.text('Bienvenue sur dastv'), findsOneWidget);
+      expect(find.text('Bienvenue sur DAStv'), findsOneWidget);
       expect(
         find.text(
           'Ajoutez la playlist ou le compte fourni par votre opérateur pour '
@@ -66,7 +66,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('dastv ne fournit aucun contenu.'), findsOneWidget);
+      expect(find.text('DAStv ne fournit aucun contenu.'), findsOneWidget);
       // Barre réduite : le logo, sans pilule de navigation.
       expect(find.byType(VTopBar), findsOneWidget);
       expect(find.byType(VNavPill), findsNothing);
@@ -116,15 +116,15 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester, formFactor: FormFactor.mobile);
-      expect(find.text('Bienvenue sur dastv'), findsOneWidget);
+      expect(find.text('Bienvenue sur DAStv'), findsOneWidget);
       expect(find.byType(VSourceCard), findsNothing);
       expect(find.byType(VTopBar), findsNothing);
 
-      final note = tester.getRect(find.text('dastv ne fournit aucun contenu.'));
+      final note = tester.getRect(find.text('DAStv ne fournit aucun contenu.'));
       final button = tester.getRect(find.text('Coller une URL M3U'));
       final xtream = tester.getRect(find.text('Compte Xtream Codes'));
       final link = tester.getRect(find.text('Importer un fichier .m3u'));
-      final title = tester.getRect(find.text('Bienvenue sur dastv'));
+      final title = tester.getRect(find.text('Bienvenue sur DAStv'));
       expect(title.bottom, lessThan(button.top));
       expect(button.bottom, lessThan(xtream.top));
       expect(xtream.bottom, lessThan(link.top));
@@ -146,7 +146,7 @@ void main() {
           formFactor: formFactor,
           locale: const Locale('en'),
         );
-        expect(find.text('Welcome to dastv'), findsOneWidget);
+        expect(find.text('Welcome to DAStv'), findsOneWidget);
         expect(
           find.text(
             'Add the playlist or account from your provider to find your '
@@ -155,7 +155,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('dastv does not provide any content.'),
+          find.text('DAStv does not provide any content.'),
           findsOneWidget,
         );
         if (formFactor == FormFactor.mobile) {
@@ -173,11 +173,11 @@ void main() {
       ) async {
         await pumpScreen(tester, formFactor: formFactor, textScale: 2);
         expect(tester.takeException(), isNull);
-        expect(find.text('Bienvenue sur dastv'), findsOneWidget);
+        expect(find.text('Bienvenue sur DAStv'), findsOneWidget);
         // Le bas de l'écran reste accessible : la note et les choix
         // s'atteignent en défilant.
         await tester.ensureVisible(
-          find.text('dastv ne fournit aucun contenu.'),
+          find.text('DAStv ne fournit aucun contenu.'),
         );
         await tester.pump();
         expect(tester.takeException(), isNull);

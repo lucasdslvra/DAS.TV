@@ -1,0 +1,16 @@
+{
+  "info": {
+    "plot": "Sur une île de la mer d'Iroise, le dernier gardien de phare refuse l'automatisation.",
+    "cast": "Paul Rivière, Inès Morvan, Jo Calvez",
+    "director": "Maëlle Kerjean",
+    "genre": "Drame",
+    "youtube_trailer": "aBcDeF12345",
+    "duration_secs": 6240,
+    "duration": "01:44:00",
+    "releasedate": "2024-11-20",
+    "rating": "7.4",
+    "backdrop_path": ["http://images.example.test/phare-fond.jpg"],
+    "video": {"width": 3840, "height": 2160}
+  },
+  "movie_data": {"stream_id": 501, "name": "Le Dernier Phare (2024)", "container_extension": "mkv"}
+}

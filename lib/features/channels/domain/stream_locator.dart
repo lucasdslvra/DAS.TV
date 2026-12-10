@@ -1,7 +1,7 @@
 import 'channel.dart';
 
-/// URL de lecture d'une chaîne, et les secrets à masquer dans les journaux
-/// qui la concernent.
+/// URL de lecture d'une chaîne ou d'un film, et les secrets à masquer dans
+/// les journaux qui la concernent.
 final class LocatedStream {
   const LocatedStream(this.url, {this.secrets = const []});
 
@@ -33,13 +33,13 @@ final class StreamLocateException implements Exception {
   String toString() => 'StreamLocateException(${failure.name})';
 }
 
-/// Trouve l'URL à lire pour une chaîne. Une URL M3U est lue telle quelle ;
-/// une URL Xtream, stockée sans identifiants (`/live/{id}.ts`), est
-/// reconstruite avec le serveur de la source et les identifiants du coffre
-/// (ADR 0002).
+/// Trouve l'URL à lire pour une chaîne ou un film, d'après sa clé stable
+/// source + URL. Une URL M3U est lue telle quelle ; une URL Xtream, stockée
+/// sans identifiants (`/live/{id}.ts`, `/movie/{id}.mkv`), est reconstruite
+/// avec le serveur de la source et les identifiants du coffre (ADR 0002).
 abstract interface class StreamLocator {
   /// Lève [StreamLocateException].
-  Future<LocatedStream> locate(Channel channel);
+  Future<LocatedStream> locate(ChannelKey key);
 }
 
 /// URL lue telle quelle : suffit aux sources M3U (et aux tests).
@@ -47,8 +47,8 @@ final class DirectStreamLocator implements StreamLocator {
   const DirectStreamLocator();
 
   @override
-  Future<LocatedStream> locate(Channel channel) async {
-    final url = Uri.tryParse(channel.streamUrl);
+  Future<LocatedStream> locate(ChannelKey key) async {
+    final url = Uri.tryParse(key.streamUrl);
     if (url == null || !url.hasScheme) {
       throw const StreamLocateException(StreamLocateFailure.unsupported);
     }

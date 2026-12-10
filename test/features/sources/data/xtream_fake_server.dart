@@ -23,6 +23,13 @@ final class FakeXtreamServer {
   String account = _fixture('account.json');
   String categories = _fixture('categories.json');
   String streams = _fixture('streams.json');
+
+  /// Films (US06) ; `vodStatus` autre que 200 : catalogue des films en
+  /// échec.
+  String vodCategories = _fixture('vod_categories.json');
+  String vodStreams = _fixture('vod_streams.json');
+  String vodInfo = _fixture('vod_info.json');
+  int vodStatus = 200;
   List<int> xmltv = File('test/fixtures/xmltv/guide.xml').readAsBytesSync();
   int accountStatus = 200;
   int xmltvStatus = 200;
@@ -65,6 +72,14 @@ final class FakeXtreamServer {
           response.add(utf8.encode(categories));
         } else if (action == 'get_live_streams') {
           response.add(utf8.encode(streams));
+        } else if (action == 'get_vod_categories') {
+          response.statusCode = vodStatus;
+          response.add(utf8.encode(vodCategories));
+        } else if (action == 'get_vod_streams') {
+          response.statusCode = vodStatus;
+          response.add(utf8.encode(vodStreams));
+        } else if (action == 'get_vod_info') {
+          response.add(utf8.encode(vodInfo));
         } else {
           response.write('[]');
         }

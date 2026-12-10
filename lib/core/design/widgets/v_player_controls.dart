@@ -45,6 +45,7 @@ class VPlayerControls extends StatelessWidget {
     this.topActions = const [],
     this.primaryAction,
     this.transportActions = const [],
+    this.trailingTransportActions = const [],
     this.status,
     this.caption,
     this.previous,
@@ -52,6 +53,7 @@ class VPlayerControls extends StatelessWidget {
     this.panel,
     this.notice,
     this.center,
+    this.centerControls,
   });
 
   final bool visible;
@@ -77,6 +79,9 @@ class VPlayerControls extends StatelessWidget {
   /// Boutons du transport, avant le bouton principal.
   final List<Widget> transportActions;
 
+  /// Boutons du transport, après le bouton principal (+10 s en VOD, PC-12).
+  final List<Widget> trailingTransportActions;
+
   /// Ligne sous le titre : barre de temps ([VLiveScrubber]), badge EN
   /// DIRECT.
   final Widget? status;
@@ -95,6 +100,10 @@ class VPlayerControls extends StatelessWidget {
 
   /// Contenu centré sur la vidéo (attente, erreur), toujours visible.
   final Widget? center;
+
+  /// Commandes centrées sur la vidéo, masquées avec les autres (−10 s,
+  /// Pause, +10 s du lecteur VOD mobile, MO-12). [center] passe devant.
+  final Widget? centerControls;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +144,10 @@ class VPlayerControls extends StatelessWidget {
                 decoration: BoxDecoration(gradient: VerreMetrics.playerShade),
               ),
             ),
-            if (center != null) Center(child: center),
+            if (center != null)
+              Center(child: center)
+            else if (centerControls != null)
+              Center(child: fade(FocusTraversalGroup(child: centerControls!))),
             Positioned(
               top: insets.top,
               left: insets.left,
@@ -226,7 +238,11 @@ class VPlayerControls extends StatelessWidget {
     final titleSize = desktop
         ? VerreMetrics.transportTitleFontSizeDesktop
         : VerreMetrics.transportTitleFontSize;
-    final controls = [...transportActions, ?primaryAction];
+    final controls = [
+      ...transportActions,
+      ?primaryAction,
+      ...trailingTransportActions,
+    ];
 
     return VGlass(
       borderRadius: BorderRadius.circular(verre.radius.xl),
@@ -387,6 +403,209 @@ class VLiveScrubber extends StatelessWidget {
             const SizedBox(width: VerreMetrics.scrubberGap),
             trailing!,
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Barre de progression d'un contenu à la demande (`.v-scrubber`, PC-12 et
+/// MO-12) : temps écoulé, piste avec la mémoire tampon, la part lue et le
+/// curseur, puis temps restant.
+///
+/// Un tap ou un glisser sur la piste déplace le curseur : [onChanged] suit
+/// le geste (pour mettre à jour le temps affiché), [onChangeEnd] donne la
+/// position choisie. Aux lecteurs d'écran, la barre est un curseur réglable
+/// ([onIncrease], [onDecrease] : ±10 s).
+class VVodScrubber extends StatefulWidget {
+  const VVodScrubber({
+    super.key,
+    required this.position,
+    required this.duration,
+    required this.elapsedLabel,
+    required this.remainingLabel,
+    this.buffered = Duration.zero,
+    this.onChanged,
+    this.onChangeEnd,
+    this.onIncrease,
+    this.onDecrease,
+    this.semanticLabel,
+    this.semanticValue,
+    this.semanticIncreasedValue,
+    this.semanticDecreasedValue,
+  });
+
+  final Duration position;
+
+  /// Durée du contenu ; nulle tant qu'elle est inconnue (curseur au début,
+  /// pas de déplacement).
+  final Duration duration;
+
+  /// Fin de la mémoire tampon.
+  final Duration buffered;
+
+  /// « 42:10 », « −1:01:50 ».
+  final String elapsedLabel;
+  final String remainingLabel;
+
+  final ValueChanged<Duration>? onChanged;
+  final ValueChanged<Duration>? onChangeEnd;
+  final VoidCallback? onIncrease;
+  final VoidCallback? onDecrease;
+
+  /// « Position de lecture » et « 42:10 sur 1:44:00 ».
+  final String? semanticLabel;
+  final String? semanticValue;
+
+  /// Valeurs annoncées après [onIncrease] et [onDecrease] (« 42:20 sur
+  /// 1:44:00 ») : un curseur qui a une valeur les donne aussi.
+  final String? semanticIncreasedValue;
+  final String? semanticDecreasedValue;
+
+  @override
+  State<VVodScrubber> createState() => _VVodScrubberState();
+}
+
+class _VVodScrubberState extends State<VVodScrubber> {
+  /// Part choisie pendant un geste ; `null` hors geste.
+  double? _drag;
+
+  double _fraction(Duration value) {
+    final total = widget.duration.inMilliseconds;
+    if (total <= 0) return 0;
+    return (value.inMilliseconds / total).clamp(0.0, 1.0);
+  }
+
+  Duration _at(double fraction) => Duration(
+    milliseconds: (widget.duration.inMilliseconds * fraction).round(),
+  );
+
+  bool get _enabled =>
+      widget.duration > Duration.zero &&
+      (widget.onChanged != null || widget.onChangeEnd != null);
+
+  void _update(double dx, double width) {
+    if (!_enabled || width <= 0) return;
+    final fraction = (dx / width).clamp(0.0, 1.0);
+    setState(() => _drag = fraction);
+    widget.onChanged?.call(_at(fraction));
+  }
+
+  void _end() {
+    final fraction = _drag;
+    if (fraction == null) return;
+    setState(() => _drag = null);
+    widget.onChangeEnd?.call(_at(fraction));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final radius = BorderRadius.circular(verre.radius.full);
+    final played = _drag ?? _fraction(widget.position);
+    final buffered = math.max(played, _fraction(widget.buffered));
+    return Semantics(
+      slider: true,
+      label: widget.semanticLabel,
+      value: widget.semanticValue,
+      increasedValue: widget.onIncrease == null
+          ? null
+          : widget.semanticIncreasedValue ?? widget.semanticValue,
+      decreasedValue: widget.onDecrease == null
+          ? null
+          : widget.semanticDecreasedValue ?? widget.semanticValue,
+      onIncrease: widget.onIncrease,
+      onDecrease: widget.onDecrease,
+      child: Row(
+        children: [
+          ExcludeSemantics(child: Text(widget.elapsedLabel)),
+          const SizedBox(width: VerreMetrics.scrubberGap),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (details) =>
+                      _update(details.localPosition.dx, width),
+                  onTapUp: (_) => _end(),
+                  onTapCancel: _end,
+                  onHorizontalDragStart: (details) =>
+                      _update(details.localPosition.dx, width),
+                  onHorizontalDragUpdate: (details) =>
+                      _update(details.localPosition.dx, width),
+                  onHorizontalDragEnd: (_) => _end(),
+                  onHorizontalDragCancel: _end,
+                  child: SizedBox(
+                    height: VerreMetrics.scrubberHitHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: AlignmentDirectional.centerStart,
+                      children: [
+                        Container(
+                          height: VerreMetrics.scrubberTrackHeight,
+                          decoration: BoxDecoration(
+                            color: colors.onMedia.withValues(
+                              alpha: VerreMetrics.scrubberTrackOpacity,
+                            ),
+                            borderRadius: radius,
+                          ),
+                        ),
+                        Container(
+                          width: width * buffered,
+                          height: VerreMetrics.scrubberTrackHeight,
+                          decoration: BoxDecoration(
+                            color: colors.onMedia.withValues(
+                              alpha: VerreMetrics.scrubberBufferOpacity,
+                            ),
+                            borderRadius: radius,
+                          ),
+                        ),
+                        Container(
+                          width: width * played,
+                          height: VerreMetrics.scrubberTrackHeight,
+                          decoration: BoxDecoration(
+                            color: colors.onMedia,
+                            borderRadius: radius,
+                          ),
+                        ),
+                        PositionedDirectional(
+                          start:
+                              width * played -
+                              VerreMetrics.scrubberKnobSize / 2,
+                          child: Container(
+                            width: VerreMetrics.scrubberKnobSize,
+                            height: VerreMetrics.scrubberKnobSize,
+                            decoration: BoxDecoration(
+                              color: colors.onMedia,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: colors.scrim.withValues(
+                                    alpha:
+                                        VerreMetrics.scrubberKnobShadowOpacity,
+                                  ),
+                                  blurRadius:
+                                      VerreMetrics.scrubberKnobShadowBlur,
+                                  offset: const Offset(
+                                    0,
+                                    VerreMetrics.scrubberKnobShadowOffset,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: VerreMetrics.scrubberGap),
+          ExcludeSemantics(child: Text(widget.remainingLabel)),
         ],
       ),
     );

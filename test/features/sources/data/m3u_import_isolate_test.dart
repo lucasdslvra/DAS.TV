@@ -271,13 +271,30 @@ void main() {
       expect(source.referer, 'http://portail.example.test/');
     });
 
-    test('films et séries masqués, comptés à part (RG7)', () async {
-      final report = await import(fixtureBytes('mixte.m3u'));
-      expect(report.channelCount, 3);
-      expect(report.hiddenVodCount, 6);
-      final names = await db.select(db.channels).map((r) => r.nom).get();
-      expect(names, ['Atlas Info', 'Horizon Sport', 'Kids Planète']);
-    });
+    test(
+      'films importés à part, épisodes masqués et comptés (RG7, US06)',
+      () async {
+        final report = await import(fixtureBytes('mixte.m3u'));
+        expect(report.channelCount, 3);
+        expect(report.movieCount, 4);
+        expect(report.hiddenEpisodeCount, 2);
+        final names = await db.select(db.channels).map((r) => r.nom).get();
+        expect(names, ['Atlas Info', 'Horizon Sport', 'Kids Planète']);
+        final movies = await db.select(db.vodItems).get();
+        expect(
+          [for (final movie in movies) (movie.titre, movie.categorie)],
+          [
+            ('Marée basse', 'Cinéma'),
+            ('Planète océan', 'Docs'),
+            ('Course de nuit', 'VOD Action'),
+            ('Docs de minuit', 'FILMS 2026'),
+          ],
+        );
+        expect(movies.every((m) => m.type == VodKind.movie), isTrue);
+        expect(movies[2].genres, ',action,');
+        expect(movies.first.extension, 'mp4');
+      },
+    );
 
     test(
       'doublons d\'URL : première occurrence gardée, doublons comptés',
@@ -355,9 +372,17 @@ void main() {
       expect(await sourceCount(), 0);
     });
 
-    test('films et séries seulement : refusée', () async {
+    test('films sans chaîne : acceptée (US06)', () async {
+      final report = await import(fixtureBytes('films_seulement.m3u'));
+      expect(report.channelCount, 0);
+      expect(report.movieCount, 1);
+      expect(report.hiddenEpisodeCount, 1);
+      expect(await sourceCount(), 1);
+    });
+
+    test('séries seulement : refusée jusqu\'à US07', () async {
       await expectLater(
-        import(fixtureBytes('films_seulement.m3u')),
+        import(fixtureBytes('series_seulement.m3u')),
         failsWith(PlaylistImportFailure.onlyVod),
       );
       expect(await sourceCount(), 0);

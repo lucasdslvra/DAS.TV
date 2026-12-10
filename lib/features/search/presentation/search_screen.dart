@@ -13,6 +13,7 @@ import '../../../core/design/widgets/v_channel_row.dart';
 import '../../../core/design/widgets/v_chips.dart';
 import '../../../core/design/widgets/v_empty_state.dart';
 import '../../../core/design/widgets/v_icon.dart';
+import '../../../core/design/widgets/v_poster.dart';
 import '../../../core/design/widgets/v_search_field.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/name_normalizer.dart';
@@ -24,6 +25,9 @@ import '../../epg/presentation/epg_providers.dart';
 import '../../epg/presentation/programme_labels.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../../sources/presentation/sources_providers.dart';
+import '../../vod/domain/vod_repository.dart';
+import '../../vod/presentation/movies_screen.dart';
+import '../../vod/presentation/vod_providers.dart';
 
 /// Attente après la dernière frappe avant de lancer la recherche, comme
 /// dans Direct (US03).
@@ -45,12 +49,13 @@ const double _desktopSectionGap = 36;
 /// actives. Quand plusieurs sources sont actives, chaque chaîne trouvée
 /// indique la sienne (RG2).
 ///
-/// Seuls les onglets disponibles s'affichent : sans guide des programmes,
-/// pas de chips et une seule section, « Chaînes ». Avec un guide (US04),
-/// chips Tout, Chaînes, Programmes ; la section « Programmes » liste les
+/// Seuls les onglets disponibles s'affichent : sans guide des programmes
+/// ni films, pas de chips et une seule section, « Chaînes ». Avec un guide
+/// (US04), chip Programmes ; la section « Programmes » liste les
 /// programmes en cours (DIRECT) ou à venir dont le titre correspond, et les
-/// chaînes trouvées montrent leur programme en cours. Films et Séries
-/// viendront avec la v1.2.
+/// chaînes trouvées montrent leur programme en cours. Avec des films
+/// (US06), chip Films ; la section « Films » montre leurs affiches, et une
+/// affiche ouvre la fiche du film. Séries viendra avec US07.
 ///
 /// - PC (PC-13) : barre du haut, grand champ centré, chips dessous ; sur
 ///   Tout, Programmes et Chaînes côte à côte.
@@ -66,6 +71,7 @@ class SearchScreen extends ConsumerStatefulWidget {
     required this.onOpenPlayer,
     required this.onCancel,
     required this.onOpenGuide,
+    required this.onOpenMovie,
     this.topBar,
   });
 
@@ -77,6 +83,9 @@ class SearchScreen extends ConsumerStatefulWidget {
 
   /// Guide des programmes : tap sur un programme à venir.
   final VoidCallback onOpenGuide;
+
+  /// Fiche du film d'id donné.
+  final ValueChanged<int> onOpenMovie;
 
   /// Barre de navigation PC, en tête de l'écran.
   final Widget? topBar;
@@ -137,21 +146,36 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       autofocus: true,
       size: mobile ? VSearchFieldSize.compact : VSearchFieldSize.large,
     );
-    // Sans guide, ni chips ni programmes : la recherche porte sur les
-    // chaînes seules (US16).
+    // Sans guide ni films, ni chips ni programmes : la recherche porte sur
+    // les chaînes seules (US16).
     final withGuide = ref.watch(hasGuideProvider).value ?? false;
-    final filter = withGuide ? _filter : SearchFilter.channels;
-    final chips = withGuide
+    final withMovies = ref.watch(hasMoviesProvider);
+    final filters = [
+      SearchFilter.all,
+      SearchFilter.channels,
+      if (withGuide) SearchFilter.programmes,
+      if (withMovies) SearchFilter.movies,
+    ];
+    final withChips = filters.length > 2;
+    final filter = !withChips
+        ? SearchFilter.channels
+        : filters.contains(_filter)
+        ? _filter
+        : SearchFilter.all;
+    final chips = withChips
         ? VChips(
             semanticLabel: l10n.actionSearch,
             labels: [
-              l10n.searchFilterAll,
-              l10n.searchFilterChannels,
-              l10n.searchFilterProgrammes,
+              for (final filter in filters)
+                switch (filter) {
+                  SearchFilter.all => l10n.searchFilterAll,
+                  SearchFilter.channels => l10n.searchFilterChannels,
+                  SearchFilter.programmes => l10n.searchFilterProgrammes,
+                  SearchFilter.movies => l10n.searchFilterMovies,
+                },
             ],
-            selectedIndex: _filter.index,
-            onSelected: (index) =>
-                setState(() => _filter = SearchFilter.values[index]),
+            selectedIndex: filters.indexOf(filter),
+            onSelected: (index) => setState(() => _filter = filters[index]),
             // Mobile : les chips défilent jusqu'au bord de l'écran.
             padding: mobile
                 ? EdgeInsets.symmetric(horizontal: verre.space.s5)
@@ -162,9 +186,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       search: SearchChannels(_query),
       filter: filter,
       withGuide: withGuide,
+      withMovies: withMovies,
       mobile: mobile,
       onPressed: _play,
       onOpenGuide: widget.onOpenGuide,
+      onOpenMovie: widget.onOpenMovie,
     );
 
     if (mobile) {
@@ -262,7 +288,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 /// Chips de la Recherche, dans l'ordre affiché (PC-13, MO-13).
-enum SearchFilter { all, channels, programmes }
+enum SearchFilter { all, channels, programmes, movies }
 
 /// Résultats d'une recherche : sections « Programmes » et « Chaînes » en
 /// listes paresseuses, selon [filter], ou état vide. Rien sous le 2e
@@ -275,9 +301,11 @@ class _SearchResults extends ConsumerStatefulWidget {
     required this.search,
     required this.filter,
     required this.withGuide,
+    required this.withMovies,
     required this.mobile,
     required this.onPressed,
     required this.onOpenGuide,
+    required this.onOpenMovie,
   });
 
   final SearchChannels search;
@@ -285,6 +313,9 @@ class _SearchResults extends ConsumerStatefulWidget {
 
   /// Une source au moins a un guide : programme en cours sous les chaînes.
   final bool withGuide;
+
+  /// Une source active au moins a des films : section Films.
+  final bool withMovies;
   final bool mobile;
 
   /// Tap ou clic sur `channels[index]`, la file de zapping.
@@ -292,6 +323,9 @@ class _SearchResults extends ConsumerStatefulWidget {
 
   /// Tap sur un programme à venir.
   final VoidCallback onOpenGuide;
+
+  /// Tap sur une affiche de film.
+  final ValueChanged<int> onOpenMovie;
 
   @override
   ConsumerState<_SearchResults> createState() => _SearchResultsState();
@@ -301,6 +335,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
   /// Derniers résultats reçus, avec leur recherche.
   (SearchChannels, List<Channel>)? _last;
   (SearchChannels, List<ProgrammeMatch>)? _lastProgrammes;
+  (SearchChannels, List<Movie>)? _lastMovies;
 
   @override
   Widget build(BuildContext context) {
@@ -316,10 +351,17 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     if (!search.isActive) {
       _last = null;
       _lastProgrammes = null;
+      _lastMovies = null;
       return const SizedBox.shrink();
     }
-    final showChannels = filter != SearchFilter.programmes;
-    final showProgrammes = filter != SearchFilter.channels;
+    final showChannels =
+        filter == SearchFilter.all || filter == SearchFilter.channels;
+    final showProgrammes =
+        widget.withGuide &&
+        (filter == SearchFilter.all || filter == SearchFilter.programmes);
+    final showMovies =
+        widget.withMovies &&
+        (filter == SearchFilter.all || filter == SearchFilter.movies);
     if (showChannels) {
       final loaded = ref.watch(channelsProvider(search)).value;
       if (loaded != null) _last = (search, loaded);
@@ -328,26 +370,41 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       final loaded = ref.watch(programmeSearchProvider(search.query)).value;
       if (loaded != null) _lastProgrammes = (search, loaded);
     }
+    if (showMovies) {
+      final loaded = ref.watch(movieSearchProvider(search.query)).value;
+      if (loaded != null) _lastMovies = (search, loaded);
+    }
     final last = _last;
     final lastProgrammes = _lastProgrammes;
+    final lastMovies = _lastMovies;
     if ((showChannels && last == null) ||
-        (showProgrammes && lastProgrammes == null)) {
+        (showProgrammes && lastProgrammes == null) ||
+        (showMovies && lastMovies == null)) {
       return const SizedBox.shrink();
     }
     final channels = showChannels ? last!.$2 : const <Channel>[];
     final programmes = showProgrammes
         ? lastProgrammes!.$2
         : const <ProgrammeMatch>[];
-    final shown = (showChannels ? last! : lastProgrammes!).$1;
+    final movies = showMovies ? lastMovies!.$2 : const <Movie>[];
+    final shown =
+        (showChannels
+                ? last!
+                : showProgrammes
+                ? lastProgrammes!
+                : lastMovies!)
+            .$1;
     final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
 
     // Nombre de résultats annoncé aux lecteurs d'écran.
     final announce = Semantics(
       liveRegion: true,
-      label: l10n.channelsSearchResults(channels.length + programmes.length),
+      label: l10n.channelsSearchResults(
+        channels.length + programmes.length + movies.length,
+      ),
       child: const SizedBox.shrink(),
     );
-    if (channels.isEmpty && programmes.isEmpty) {
+    if (channels.isEmpty && programmes.isEmpty && movies.isEmpty) {
       return Stack(
         children: [
           announce,
@@ -510,6 +567,9 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final bottom = verre.space.s8 + MediaQuery.paddingOf(context).bottom;
     Widget scroll(List<Widget> slivers) => FocusTraversalGroup(
       child: CustomScrollView(
+        // Un écran d'avance : les affiches suivantes se chargent avant
+        // d'y arriver.
+        scrollCacheExtent: const ScrollCacheExtent.viewport(1),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           ...slivers,
@@ -520,10 +580,68 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
 
     final hasProgrammes = programmes.isNotEmpty;
     final hasChannels = channels.isNotEmpty;
+    final hasMovies = movies.isNotEmpty;
+    const sectionGap = SliverToBoxAdapter(
+      child: SizedBox(height: VerreMetrics.searchSectionGapMobile),
+    );
+    final movieImage = ref.watch(movieImageProvider);
+    final prefetch = ref.watch(movieDetailsPrefetcherProvider);
+    VPoster poster(Movie movie, {required bool fluid}) {
+      final caption = [
+        l10n.movieKind,
+        if (movie.year case final year?) '$year',
+      ].join(' · ');
+      return VPoster(
+        title: movie.title,
+        image: movieImage(movie),
+        fluid: fluid,
+        size: mobile ? VPosterSize.small : VPosterSize.regular,
+        caption: !mobile,
+        subtitle: mobile ? null : caption,
+        semanticLabel: '${movie.title}, $caption',
+        onPressed: () => widget.onOpenMovie(movie.id),
+        onIntent: (intent) =>
+            prefetch.hint(movie, now: intent == VPosterIntent.press),
+      );
+    }
+
+    final movieSlivers = <Widget>[
+      if (hasMovies) heading(l10n.searchMoviesSection),
+      // Chip Films : grille ; Tout : une rangée sous les autres sections
+      // (PC-13, MO-13).
+      if (!hasMovies)
+        ...const <Widget>[]
+      else if (filter == SearchFilter.movies)
+        SliverGrid.builder(
+          gridDelegate: mobile
+              ? const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: VerreMetrics.posterGridColumnsMobile,
+                  mainAxisSpacing: VerreMetrics.posterGridRowGapMobile,
+                  crossAxisSpacing: VerreMetrics.posterGridColumnGapMobile,
+                  childAspectRatio: VerreMetrics.posterAspectRatio,
+                )
+              : MoviePosterGridDelegate(
+                  captionExtent: VPoster.captionExtent(context),
+                ),
+          itemCount: movies.length,
+          itemBuilder: (context, index) => poster(movies[index], fluid: true),
+        )
+      else
+        SliverToBoxAdapter(
+          child: _PosterRow(
+            prototype: poster(movies.first, fluid: false),
+            itemCount: movies.length,
+            itemBuilder: (context, index) =>
+                poster(movies[index], fluid: false),
+          ),
+        ),
+    ];
+
     final Widget body;
     if (hasProgrammes && hasChannels && !mobile) {
-      // PC, Tout : Programmes et Chaînes côte à côte (PC-13).
-      body = Row(
+      // PC, Tout : Programmes et Chaînes côte à côte (PC-13), les films
+      // dessous.
+      final columns = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: scroll(programmeSlivers)),
@@ -531,14 +649,30 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
           Expanded(child: scroll(channelSlivers)),
         ],
       );
+      body = !hasMovies
+          ? columns
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: columns),
+                CustomScrollView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  slivers: [
+                    sectionGap,
+                    ...movieSlivers,
+                    SliverPadding(padding: EdgeInsets.only(bottom: bottom)),
+                  ],
+                ),
+              ],
+            );
     } else {
       body = scroll([
         if (hasProgrammes) ...programmeSlivers,
-        if (hasProgrammes && hasChannels)
-          const SliverToBoxAdapter(
-            child: SizedBox(height: VerreMetrics.searchSectionGapMobile),
-          ),
+        if (hasProgrammes && hasChannels) sectionGap,
         if (hasChannels) ...channelSlivers,
+        if (hasMovies && (hasProgrammes || hasChannels)) sectionGap,
+        if (hasMovies) ...movieSlivers,
       ]);
     }
     return Stack(
@@ -546,6 +680,58 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         announce,
         Positioned.fill(child: body),
       ],
+    );
+  }
+}
+
+/// Rangée d'affiches de la section Films (`.v-rail`, PC-13), à la largeur
+/// des résultats ; [prototype] lui donne sa hauteur.
+class _PosterRow extends StatelessWidget {
+  const _PosterRow({
+    required this.prototype,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
+
+  final Widget prototype;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final gap = mobile ? context.verre.space.s3 : VerreMetrics.posterRailGap;
+    return FocusTraversalGroup(
+      child: Stack(
+        children: [
+          ExcludeFocus(
+            child: ExcludeSemantics(
+              child: Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: prototype,
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: itemCount,
+              separatorBuilder: (context, index) => SizedBox(width: gap),
+              itemBuilder: (context, index) => Align(
+                alignment: Alignment.topCenter,
+                child: itemBuilder(context, index),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

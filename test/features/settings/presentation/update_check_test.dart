@@ -23,7 +23,7 @@ const _title = 'Nouvelle version disponible';
 /// Version publiée fictive, toujours plus récente que l'app, quelle que soit
 /// la version de `pubspec.yaml`.
 const _newer = '99.0.0';
-const _text = 'dastv $_newer est disponible. Vous utilisez la $appVersion.';
+const _text = 'DAStv $_newer est disponible. Vous utilisez la $appVersion.';
 const _open = 'Voir la nouvelle version';
 const _later = 'Plus tard';
 const _row = 'Rechercher une mise à jour';
@@ -190,12 +190,12 @@ void main() {
       expect(version < row && row < licenses, isTrue);
     });
 
-    testWidgets('à jour : toast « dastv est à jour »', (tester) async {
+    testWidgets('à jour : toast « DAStv est à jour »', (tester) async {
       await h.pump(tester);
       await tapRow(tester);
       expect(h.settings.releases.calls, 2); // démarrage, puis Réglages
       expect(
-        find.text('dastv est à jour (version $appVersion).'),
+        find.text('DAStv est à jour (version $appVersion).'),
         findsOneWidget,
       );
       await expireToast(tester);
@@ -258,7 +258,7 @@ void main() {
       await tapRow(tester, label: 'Check for updates');
       expect(find.text('New version available'), findsOneWidget);
       expect(
-        find.text('dastv $_newer is available. You are using $appVersion.'),
+        find.text('DAStv $_newer is available. You are using $appVersion.'),
         findsOneWidget,
       );
     });

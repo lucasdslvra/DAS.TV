@@ -1,0 +1,5 @@
+[
+  {"num": 1, "name": "Le Dernier Phare (2024)", "stream_type": "movie", "stream_id": 501, "stream_icon": "http://images.example.test/phare.jpg", "rating": "7.4", "added": "1733097600", "category_id": "20", "container_extension": "mkv", "genre": "Drame"},
+  {"num": 2, "name": "Basse saison 4K", "stream_type": "movie", "stream_id": "502", "stream_icon": "", "rating": 0, "added": "1730419200", "category_id": "21", "container_extension": "mp4", "year": "2022"},
+  {"num": 3, "name": "Sans identifiant", "stream_type": "movie", "stream_id": "abc", "category_id": "20"}
+]

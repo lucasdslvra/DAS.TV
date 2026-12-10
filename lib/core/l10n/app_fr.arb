@@ -1,10 +1,10 @@
 {
   "@@locale": "fr",
-  "appTitle": "dastv",
+  "appTitle": "DAStv",
   "@appTitle": {
     "description": "Nom de l'application, affiché dans la barre de titre et le sélecteur de tâches."
   },
-  "welcomeTitle": "Bienvenue sur dastv",
+  "welcomeTitle": "Bienvenue sur DAStv",
   "@welcomeTitle": {
     "description": "Écran Bienvenue (premier lancement, US13) : titre."
   },
@@ -12,7 +12,7 @@
   "@welcomeText": {
     "description": "Écran Bienvenue : le principe de l'application en une phrase."
   },
-  "welcomeNoContent": "dastv ne fournit aucun contenu.",
+  "welcomeNoContent": "DAStv ne fournit aucun contenu.",
   "@welcomeNoContent": {
     "description": "Écran Bienvenue : rappel obligatoire que l'application ne fournit aucun contenu (spec, positionnement « lecteur vide »)."
   },
@@ -538,9 +538,9 @@
       }
     }
   },
-  "importDoneHidden": "{count, plural, =1{1 film ou série masqué} other{{count} films et séries masqués}}",
+  "importDoneHidden": "{count, plural, =1{1 épisode masqué} other{{count} épisodes masqués}}",
   "@importDoneHidden": {
-    "description": "Toast de fin d'import : films et séries masqués jusqu'à la v1.2.",
+    "description": "Toast de fin d'import : épisodes de séries masqués jusqu'à US07.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -630,9 +630,9 @@
   "@errorEmpty": {
     "description": "Erreur : aucune entrée exploitable."
   },
-  "errorOnlyVod": "Cette playlist ne contient que des films et séries, disponibles dans une prochaine version.",
+  "errorOnlyVod": "Cette playlist ne contient que des épisodes de séries, disponibles dans une prochaine version.",
   "@errorOnlyVod": {
-    "description": "Erreur : uniquement des films et séries (masqués jusqu'à la v1.2)."
+    "description": "Erreur : uniquement des épisodes de séries (masqués jusqu'à US07)."
   },
   "errorStorage": "L'import a échoué. Réessayez.",
   "@errorStorage": {
@@ -1121,9 +1121,9 @@
   "@sourceErrorEmpty": {
     "description": "Badge d'erreur : playlist sans chaîne."
   },
-  "sourceErrorOnlyVod": "Films et séries seulement",
+  "sourceErrorOnlyVod": "Séries seulement",
   "@sourceErrorOnlyVod": {
-    "description": "Badge d'erreur : playlist sans chaîne live."
+    "description": "Badge d'erreur : playlist sans chaîne ni film."
   },
   "sourceErrorStorage": "Échec de la mise à jour",
   "@sourceErrorStorage": {
@@ -1408,11 +1408,11 @@
   "@settingsLicenses": {
     "description": "Ouvre l'écran des licences."
   },
-  "settingsNoContent": "dastv ne fournit aucun contenu.",
+  "settingsNoContent": "DAStv ne fournit aucun contenu.",
   "@settingsNoContent": {
     "description": "Mention sous « À propos »."
   },
-  "settingsNoContentWithVersion": "dastv {version} · ne fournit aucun contenu.",
+  "settingsNoContentWithVersion": "DAStv {version} · ne fournit aucun contenu.",
   "@settingsNoContentWithVersion": {
     "description": "Mention sous « À propos » sur mobile, avec la version.",
     "placeholders": {
@@ -1477,7 +1477,7 @@
   "@updateAvailableTitle": {
     "description": "Titre du dialogue de mise à jour."
   },
-  "updateAvailableText": "dastv {latest} est disponible. Vous utilisez la {current}.",
+  "updateAvailableText": "DAStv {latest} est disponible. Vous utilisez la {current}.",
   "@updateAvailableText": {
     "description": "Texte du dialogue de mise à jour.",
     "placeholders": {
@@ -1499,7 +1499,7 @@
   "@updateLater": {
     "description": "Ferme le dialogue de mise à jour ; il revient le lendemain."
   },
-  "updateUpToDate": "dastv est à jour (version {version}).",
+  "updateUpToDate": "DAStv est à jour (version {version}).",
   "@updateUpToDate": {
     "description": "Toast après une vérification manuelle sans nouvelle version.",
     "placeholders": {
@@ -2038,5 +2038,339 @@
   "defaultGuideFailedStorage": "Échec : enregistrement impossible",
   "@defaultGuideFailedStorage": {
     "description": "Raison de l'échec du guide par défaut (ADR 0026)"
+  },
+  "importDoneMovies": "{count, plural, =1{1 film} other{{count} films}}",
+  "@importDoneMovies": {
+    "description": "Toast de fin d'import : nombre de films importés (US06).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moviesSearch": "Rechercher un film",
+  "@moviesSearch": {
+    "description": "Écran Films : champ de recherche."
+  },
+  "moviesRecent": "Ajoutés récemment",
+  "@moviesRecent": {
+    "description": "Écran Films : chip des films ajoutés par leur source depuis un mois au plus, les derniers d'abord ; absent s'il n'y en a aucun."
+  },
+  "moviesAll": "Tous",
+  "@moviesAll": {
+    "description": "Écran Films : chip de tout le catalogue, les derniers ajoutés d'abord (même ordre qu'« Ajoutés récemment », sans la limite d'un mois)."
+  },
+  "moviesFavorites": "Favoris",
+  "@moviesFavorites": {
+    "description": "Écran Films : chip des films favoris."
+  },
+  "moviesUncategorized": "Sans catégorie",
+  "@moviesUncategorized": {
+    "description": "Écran Films : chip des films sans catégorie."
+  },
+  "moviesCategories": "Catégories de films",
+  "@moviesCategories": {
+    "description": "Écran Films : nom du groupe de chips pour les lecteurs d'écran."
+  },
+  "moviesGenre": "Genre",
+  "@moviesGenre": {
+    "description": "Écran Films : titre du choix du genre."
+  },
+  "moviesYear": "Année",
+  "@moviesYear": {
+    "description": "Écran Films : titre du choix de l'année."
+  },
+  "moviesAllGenres": "Tous",
+  "@moviesAllGenres": {
+    "description": "Écran Films : aucun filtre de genre."
+  },
+  "moviesAllYears": "Toutes",
+  "@moviesAllYears": {
+    "description": "Écran Films : aucun filtre d'année."
+  },
+  "moviesGenreFilter": "Genre : {value}",
+  "@moviesGenreFilter": {
+    "description": "Écran Films : bouton du filtre de genre.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "moviesYearFilter": "Année : {value}",
+  "@moviesYearFilter": {
+    "description": "Écran Films : bouton du filtre d'année.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "moviesCount": "{count, plural, =0{Aucun titre} =1{1 titre} other{{count} titres}}",
+  "@moviesCount": {
+    "description": "Écran Films : compteur des films du chip et des filtres.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moviesNoResultsTitle": "Aucun film trouvé",
+  "@moviesNoResultsTitle": {
+    "description": "Écran Films : recherche sans résultat, titre."
+  },
+  "moviesNoResultsText": "Aucun titre ne contient « {query} ».",
+  "@moviesNoResultsText": {
+    "description": "Écran Films : recherche sans résultat, texte.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "moviesNoMatchTitle": "Aucun film",
+  "@moviesNoMatchTitle": {
+    "description": "Écran Films : aucun film pour ce chip ou ces filtres."
+  },
+  "moviesNoMatchText": "Essayez un autre genre ou une autre année.",
+  "@moviesNoMatchText": {
+    "description": "Écran Films : filtres sans résultat."
+  },
+  "moviesNoFavoritesTitle": "Aucun film favori",
+  "@moviesNoFavoritesTitle": {
+    "description": "Écran Films : chip Favoris vide, titre."
+  },
+  "moviesNoFavoritesText": "Ajoutez un film aux favoris depuis sa fiche.",
+  "@moviesNoFavoritesText": {
+    "description": "Écran Films : chip Favoris vide, texte."
+  },
+  "movieNew": "Nouveau",
+  "@movieNew": {
+    "description": "Badge d'un film sorti il y a un mois au plus."
+  },
+  "movieKind": "Film",
+  "@movieKind": {
+    "description": "Type de contenu : légende « Film · 2024 »."
+  },
+  "movieDurationMinutes": "{minutes} min",
+  "@movieDurationMinutes": {
+    "description": "Durée d'un film de moins d'une heure.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "movieDurationHours": "{hours} h {minutes}",
+  "@movieDurationHours": {
+    "description": "Durée d'un film : heures et minutes sur deux chiffres (« 1 h 48 »).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "movieRating": "Note {value}",
+  "@movieRating": {
+    "description": "Note du film sur 10.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "movieTrailer": "Bande-annonce",
+  "@movieTrailer": {
+    "description": "Fiche film : bouton de la bande-annonce."
+  },
+  "movieTrailerFailed": "Impossible d'ouvrir la bande-annonce.",
+  "@movieTrailerFailed": {
+    "description": "Fiche film : aucune application n'a pu ouvrir la bande-annonce."
+  },
+  "movieAbout": "À propos",
+  "@movieAbout": {
+    "description": "Fiche film : titre de la section du synopsis."
+  },
+  "movieDirector": "Réalisation",
+  "@movieDirector": {
+    "description": "Fiche film : réalisateur."
+  },
+  "movieCast": "Avec",
+  "@movieCast": {
+    "description": "Fiche film : acteurs."
+  },
+  "movieGenre": "Genre",
+  "@movieGenre": {
+    "description": "Fiche film : genre."
+  },
+  "movieSource": "Source",
+  "@movieSource": {
+    "description": "Fiche film : source du film."
+  },
+  "movieSameCategory": "Dans la même catégorie",
+  "@movieSameCategory": {
+    "description": "Fiche film : rangée des films de la même catégorie."
+  },
+  "genreAction": "Action",
+  "@genreAction": {
+    "description": "Genre de film."
+  },
+  "genreAdventure": "Aventure",
+  "@genreAdventure": {
+    "description": "Genre de film."
+  },
+  "genreAnimation": "Animation",
+  "@genreAnimation": {
+    "description": "Genre de film."
+  },
+  "genreComedy": "Comédie",
+  "@genreComedy": {
+    "description": "Genre de film."
+  },
+  "genreCrime": "Policier",
+  "@genreCrime": {
+    "description": "Genre de film."
+  },
+  "genreDocumentary": "Documentaire",
+  "@genreDocumentary": {
+    "description": "Genre de film."
+  },
+  "genreDrama": "Drame",
+  "@genreDrama": {
+    "description": "Genre de film."
+  },
+  "genreFamily": "Famille",
+  "@genreFamily": {
+    "description": "Genre de film."
+  },
+  "genreFantasy": "Fantastique",
+  "@genreFantasy": {
+    "description": "Genre de film."
+  },
+  "genreHistory": "Histoire",
+  "@genreHistory": {
+    "description": "Genre de film."
+  },
+  "genreHorror": "Horreur",
+  "@genreHorror": {
+    "description": "Genre de film."
+  },
+  "genreMusic": "Musique",
+  "@genreMusic": {
+    "description": "Genre de film."
+  },
+  "genreRomance": "Romance",
+  "@genreRomance": {
+    "description": "Genre de film."
+  },
+  "genreScienceFiction": "Science-fiction",
+  "@genreScienceFiction": {
+    "description": "Genre de film."
+  },
+  "genreThriller": "Thriller",
+  "@genreThriller": {
+    "description": "Genre de film."
+  },
+  "genreWar": "Guerre",
+  "@genreWar": {
+    "description": "Genre de film."
+  },
+  "genreWestern": "Western",
+  "@genreWestern": {
+    "description": "Genre de film."
+  },
+  "playerBack10": "Reculer de 10 secondes",
+  "@playerBack10": {
+    "description": "Lecteur VOD : bouton −10 s."
+  },
+  "playerForward10": "Avancer de 10 secondes",
+  "@playerForward10": {
+    "description": "Lecteur VOD : bouton +10 s."
+  },
+  "playerPosition": "Position de lecture",
+  "@playerPosition": {
+    "description": "Lecteur VOD : barre de temps, pour les lecteurs d'écran."
+  },
+  "playerPositionValue": "{elapsed} sur {total}",
+  "@playerPositionValue": {
+    "description": "Lecteur VOD : position lue par les lecteurs d'écran.",
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFilterMovies": "Films",
+  "@searchFilterMovies": {
+    "description": "Recherche : chip des films."
+  },
+  "searchMoviesSection": "Films",
+  "@searchMoviesSection": {
+    "description": "Recherche globale : titre de la section des films trouvés."
+  },
+  "settingsVodPrefixes": "Préfixes films et séries",
+  "@settingsVodPrefixes": {
+    "description": "Réglages : préfixes des groupes classés hors du direct (RG7)."
+  },
+  "settingsVodPrefixesSubtitle": "Groupes classés hors du direct",
+  "@settingsVodPrefixesSubtitle": {
+    "description": "Réglages : sous-titre des préfixes films et séries."
+  },
+  "settingsVodPrefixesText": "Les groupes d'une playlist M3U qui commencent par l'un de ces mots sont classés en films et séries. Pris en compte au prochain rafraîchissement des sources.",
+  "@settingsVodPrefixesText": {
+    "description": "Réglages : explication des préfixes."
+  },
+  "settingsVodPrefixesField": "Préfixes",
+  "@settingsVodPrefixesField": {
+    "description": "Réglages : champ des préfixes."
+  },
+  "settingsVodPrefixesHint": "Séparés par des virgules. Vide : les préfixes par défaut.",
+  "@settingsVodPrefixesHint": {
+    "description": "Réglages : aide du champ des préfixes."
+  },
+  "settingsImageCacheUsage": "{used} sur {limit}",
+  "@settingsImageCacheUsage": {
+    "description": "Réglages : taille du cache d'images sur sa limite (« 312 Mo sur 500 Mo »).",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsImageCacheLimit": "Limite du cache",
+  "@settingsImageCacheLimit": {
+    "description": "Réglages : plafond du cache d'images (RG11)."
+  },
+  "settingsImageCacheLimitText": "Au-delà, les images les moins récemment vues sont effacées.",
+  "@settingsImageCacheLimitText": {
+    "description": "Réglages : explication de la limite du cache."
+  },
+  "settingsSizeGb": "{value} Go",
+  "@settingsSizeGb": {
+    "description": "Taille en gigaoctets.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySectionPoster": "Affiche",
+  "gallerySectionVodScrubber": "Barre de temps VOD",
+  "@gallerySectionPoster": {
+    "description": "Galerie : section des affiches (US06)."
+  },
+  "@gallerySectionVodScrubber": {
+    "description": "Galerie : section de la barre de temps du lecteur VOD (US06)."
   }
 }

@@ -51,6 +51,11 @@ class EnginePlayerService implements PlayerService {
       engine.errors.listen(_onError),
       engine.fatalErrors.listen(_onFatalError),
       engine.position.listen(_onPosition),
+      engine.buffer.listen((value) {
+        if (_disposed) return;
+        _buffered = value;
+        _bufferedPositions.add(value);
+      }),
       engine.duration.listen((value) {
         _duration = value;
         _durations.add(value);
@@ -88,11 +93,13 @@ class EnginePlayerService implements PlayerService {
   final _states = StreamController<PlaybackState>.broadcast();
   final _failures = StreamController<PlayerFailure>.broadcast();
   final _positions = StreamController<Duration>.broadcast();
+  final _bufferedPositions = StreamController<Duration>.broadcast();
   final _durations = StreamController<Duration?>.broadcast();
   final _trackChanges = StreamController<MediaTracks>.broadcast();
 
   PlaybackState _state = PlaybackState.idle;
   Duration _position = Duration.zero;
+  Duration _buffered = Duration.zero;
   Duration? _duration;
   MediaTracks _tracks = MediaTracks.empty;
 
@@ -137,6 +144,10 @@ class EnginePlayerService implements PlayerService {
   Duration get position => _position;
   @override
   Stream<Duration> get positions => _positions.stream;
+  @override
+  Duration get buffered => _buffered;
+  @override
+  Stream<Duration> get bufferedPositions => _bufferedPositions.stream;
   @override
   Duration? get duration => _duration;
   @override
@@ -241,6 +252,7 @@ class EnginePlayerService implements PlayerService {
       _states.close(),
       _failures.close(),
       _positions.close(),
+      _bufferedPositions.close(),
       _durations.close(),
       _trackChanges.close(),
     ]);

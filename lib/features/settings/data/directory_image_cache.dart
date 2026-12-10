@@ -3,9 +3,9 @@ import 'dart:io';
 import '../domain/image_cache_store.dart';
 
 /// [ImageCacheStore] sur des dossiers du cache de l'app (`<cache>/logos`,
-/// plus tard les affiches).
+/// `<cache>/posters`).
 ///
-/// Vider supprime les fichiers mais garde les dossiers, que `LogoCache`
+/// Vider supprime les fichiers mais garde les dossiers, que `ImageDiskCache`
 /// garde ouverts. Un fichier impossible à supprimer (ouvert ailleurs sous
 /// Windows) reste et n'est pas compté. [onCleared] oublie ensuite les
 /// images gardées en mémoire, pour qu'elles soient relues sur le réseau.

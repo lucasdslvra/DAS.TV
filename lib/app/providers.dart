@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/painting.dart' show PaintingBinding;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -35,6 +36,11 @@ import '../features/sources/data/network_playlist_loader.dart';
 import '../features/sources/data/source_stream_locator.dart';
 import '../features/sources/data/xtream_api.dart';
 import '../features/sources/presentation/sources_providers.dart';
+import '../features/vod/data/drift_vod_details_repository.dart';
+import '../features/vod/data/drift_vod_repository.dart';
+import '../features/vod/data/xtream_m3u_movie_enricher.dart';
+import '../features/vod/data/xtream_vod_info_fetcher.dart';
+import '../features/vod/presentation/vod_providers.dart';
 
 /// Implémentations des dépôts du domaine (drift, réseau, sélecteur de
 /// fichiers), branchées sur les providers de la présentation : celle-ci ne
@@ -61,6 +67,28 @@ final List<Override> appProviderOverrides = [
     (ref) => DriftPlaylistImporter(
       ref.watch(appDatabaseProvider),
       epg: ref.watch(epgImporterProvider),
+      // Playlist d'un serveur Xtream : dates d'ajout, notes, années (US06).
+      enrichMovies: XtreamM3uMovieEnricher(
+        ref.watch(appDatabaseProvider),
+        XtreamApi(ref.watch(networkClientProvider)),
+      ).call,
+      // Préfixes des films et séries (RG7, Réglages › Contenu, US06).
+      vodGroupPrefixes: ref.watch(
+        settingsControllerProvider.select((s) => s.vodGroupPrefixes),
+      ),
+    ),
+  ),
+  vodRepositoryProvider.overrideWith(
+    (ref) => DriftVodRepository(ref.watch(appDatabaseProvider)),
+  ),
+  vodDetailsRepositoryProvider.overrideWith(
+    (ref) => DriftVodDetailsRepository(
+      ref.watch(appDatabaseProvider),
+      fetchInfo: XtreamVodInfoFetcher(
+        ref.watch(appDatabaseProvider),
+        XtreamApi(ref.watch(networkClientProvider)),
+        ref.watch(secureVaultProvider),
+      ).call,
     ),
   ),
   xtreamImporterProvider.overrideWith(
@@ -97,15 +125,19 @@ final List<Override> appProviderOverrides = [
     (ref) => DriftSettingsRepository(ref.watch(appDatabaseProvider)),
   ),
   defaultHeadersFromSettings,
+  imageCacheLimitFromSettings,
   imageCacheStoreProvider.overrideWith(
     (ref) => DirectoryImageCache(
-      directories: () async => [await logoCacheDirectory()],
-      // Images en mémoire et logos en échec oubliés : relus sur le réseau.
+      directories: imageCacheDirectories,
+      // Images en mémoire et images en échec oubliées : relues sur le
+      // réseau ; place du cache mesurée de nouveau.
       onCleared: () {
         PaintingBinding.instance.imageCache
           ..clear()
           ..clearLiveImages();
         ref.read(logoCacheProvider).forgetFailures();
+        ref.read(posterCacheProvider).forgetFailures();
+        ref.read(imageCacheBudgetProvider).reset();
       },
     ),
   ),

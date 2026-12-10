@@ -1,4 +1,5 @@
 import '../../../core/utils/app_version.dart';
+import '../../sources/domain/m3u_classifier.dart';
 
 /// Thème choisi dans Réglages › Affichage (US15). Sombre par défaut ; sur
 /// TV, seul le sombre existe et le réglage est masqué.
@@ -20,6 +21,8 @@ final class AppSettings {
     this.language = LanguagePreference.system,
     this.audioLanguage,
     this.crashReports = false,
+    this.imageCacheLimitMb = defaultImageCacheLimitMb,
+    this.vodGroupPrefixes = defaultVodGroupPrefixes,
   });
 
   /// Valeurs par défaut, avant toute modification.
@@ -28,6 +31,10 @@ final class AppSettings {
   /// Mémoire tampon proposée, en secondes.
   static const List<int> bufferChoices = [1, 3, 5, 10];
   static const int defaultBufferSeconds = 3;
+
+  /// Limites proposées pour le cache des images, en Mo (RG11, US06).
+  static const List<int> imageCacheLimitChoices = [250, 500, 1000, 2000];
+  static const int defaultImageCacheLimitMb = 500;
 
   /// User-Agent par défaut imposé par l'utilisateur ; `null` :
   /// [defaultUserAgent].
@@ -47,6 +54,16 @@ final class AppSettings {
   /// Rapports de plantage locaux (ADR 0005), désactivés par défaut.
   final bool crashReports;
 
+  /// Limite du cache des images (logos et affiches), en Mo, une des
+  /// [imageCacheLimitChoices].
+  final int imageCacheLimitMb;
+
+  /// Préfixes de `group-title` des films et séries (RG7), appliqués au
+  /// prochain import ou rafraîchissement d'une playlist M3U.
+  final List<String> vodGroupPrefixes;
+
+  int get imageCacheLimitBytes => imageCacheLimitMb * 1024 * 1024;
+
   /// User-Agent réellement envoyé quand ni la chaîne ni la source n'en
   /// imposent.
   String get effectiveUserAgent => userAgent ?? defaultUserAgent;
@@ -61,6 +78,8 @@ final class AppSettings {
     LanguagePreference? language,
     String? Function()? audioLanguage,
     bool? crashReports,
+    int? imageCacheLimitMb,
+    List<String>? vodGroupPrefixes,
   }) => AppSettings(
     userAgent: userAgent == null ? this.userAgent : userAgent(),
     referer: referer == null ? this.referer : referer(),
@@ -69,6 +88,8 @@ final class AppSettings {
     language: language ?? this.language,
     audioLanguage: audioLanguage == null ? this.audioLanguage : audioLanguage(),
     crashReports: crashReports ?? this.crashReports,
+    imageCacheLimitMb: imageCacheLimitMb ?? this.imageCacheLimitMb,
+    vodGroupPrefixes: vodGroupPrefixes ?? this.vodGroupPrefixes,
   );
 
   @override
@@ -80,7 +101,9 @@ final class AppSettings {
       other.theme == theme &&
       other.language == language &&
       other.audioLanguage == audioLanguage &&
-      other.crashReports == crashReports;
+      other.crashReports == crashReports &&
+      other.imageCacheLimitMb == imageCacheLimitMb &&
+      _sameList(other.vodGroupPrefixes, vodGroupPrefixes);
 
   @override
   int get hashCode => Object.hash(
@@ -91,13 +114,38 @@ final class AppSettings {
     language,
     audioLanguage,
     crashReports,
+    imageCacheLimitMb,
+    Object.hashAll(vodGroupPrefixes),
   );
 
   @override
   String toString() =>
       'AppSettings(buffer: $bufferSeconds s, theme: ${theme.name}, '
       'language: ${language.name}, audio: $audioLanguage, '
-      'crashReports: $crashReports)';
+      'crashReports: $crashReports, cache: $imageCacheLimitMb Mo, '
+      'prefixes: $vodGroupPrefixes)';
+}
+
+bool _sameList(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// Préfixes saisis (« VOD, Films , Séries ») : séparés par des virgules,
+/// sans espaces de bord ni doublon (casse et accents ignorés), dans
+/// l'ordre. Une saisie vide reprend [defaultVodGroupPrefixes].
+List<String> parseVodGroupPrefixes(String text) {
+  final seen = <String>{};
+  final prefixes = [
+    for (final part in text.split(','))
+      if (part.trim() case final prefix
+          when prefix.isNotEmpty && seen.add(prefix.toLowerCase()))
+        prefix,
+  ];
+  return prefixes.isEmpty ? defaultVodGroupPrefixes : prefixes;
 }
 
 /// Valeur d'un champ texte ramenée à `null` si elle est vide ou ne contient

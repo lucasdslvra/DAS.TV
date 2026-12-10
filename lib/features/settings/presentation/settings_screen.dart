@@ -12,6 +12,7 @@ import '../../../core/design/widgets/v_field.dart';
 import '../../../core/design/widgets/v_icon.dart';
 import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
+import '../../../core/design/widgets/v_progress.dart';
 import '../../../core/design/widgets/v_settings_group.dart';
 import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
@@ -20,6 +21,7 @@ import '../../../core/utils/app_version.dart';
 import '../../epg/presentation/default_guide_controller.dart';
 import '../../epg/presentation/default_guide_settings.dart';
 import '../../epg/presentation/epg_providers.dart';
+import '../../sources/domain/m3u_classifier.dart';
 import '../../sources/presentation/sources_providers.dart';
 import '../domain/app_settings.dart';
 import '../domain/update_checker.dart';
@@ -144,7 +146,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         display,
         VSettingsGroup(
           title: l10n.settingsGroupStoragePrivacy,
-          children: [_clearCacheRow(l10n, withSize: true), ...privacy],
+          children: [
+            _clearCacheRow(l10n, withSize: true),
+            _cacheLimitRow(l10n, settings),
+            ...privacy,
+          ],
         ),
         VSettingsGroup(
           title: l10n.settingsGroupAbout,
@@ -196,7 +202,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       display,
       VSettingsGroup(
         title: l10n.settingsGroupStorage,
-        children: [_cacheSizeRow(l10n), _clearCacheRow(l10n, withSize: false)],
+        children: [
+          _cacheSizeRow(l10n, settings),
+          _cacheLimitRow(l10n, settings),
+          _clearCacheRow(l10n, withSize: false),
+        ],
       ),
       VSettingsGroup(title: l10n.settingsGroupPrivacy, children: privacy),
       VSettingsGroup(
@@ -308,6 +318,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               : l10n.settingsGuideOff,
           onPressed: () => showDefaultGuideSettings(context),
         ),
+        // Groupes classés hors du direct (RG7, US06 ; PC-14).
+        VSettingsRow.link(
+          label: l10n.settingsVodPrefixes,
+          subtitle: mobile ? null : l10n.settingsVodPrefixesSubtitle,
+          icon: VIcons.film,
+          value: ref
+              .watch(settingsControllerProvider)
+              .vodGroupPrefixes
+              .join(', '),
+          onPressed: () => _editVodPrefixes(l10n),
+        ),
       ],
     );
   }
@@ -389,13 +410,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _cacheSizeRow(AppLocalizations l10n) {
+  /// « 312 Mo sur 500 Mo » et jauge (PC-14).
+  Widget _cacheSizeRow(AppLocalizations l10n, AppSettings settings) {
     final size = ref.watch(imageCacheSizeProvider).value;
-    return VSettingsRow.value(
+    final limit = settings.imageCacheLimitBytes;
+    return VSettingsRow.custom(
       label: l10n.settingsImageCache,
-      value: size == null ? '…' : formatBytes(size, l10n),
+      value: size == null
+          ? '…'
+          : l10n.settingsImageCacheUsage(
+              formatBytes(size, l10n),
+              _limitLabel(l10n, settings.imageCacheLimitMb),
+            ),
+      below: size == null
+          ? null
+          : VProgress(
+              value: (size / limit).clamp(0, 1).toDouble(),
+              size: VProgressSize.medium,
+              semanticLabel: l10n.settingsImageCache,
+            ),
     );
   }
+
+  /// Plafond du cache d'images (RG11).
+  Widget _cacheLimitRow(AppLocalizations l10n, AppSettings settings) =>
+      VSettingsRow.link(
+        label: l10n.settingsImageCacheLimit,
+        value: _limitLabel(l10n, settings.imageCacheLimitMb),
+        onPressed: () => _chooseCacheLimit(l10n, settings),
+      );
+
+  /// « 500 Mo », « 1 Go ».
+  static String _limitLabel(AppLocalizations l10n, int megabytes) =>
+      megabytes >= 1000
+      ? l10n.settingsSizeGb(megabytes ~/ 1000)
+      : l10n.settingsSizeMb('$megabytes');
 
   Widget _clearCacheRow(AppLocalizations l10n, {required bool withSize}) {
     final size = withSize ? ref.watch(imageCacheSizeProvider).value : null;
@@ -512,6 +561,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       current: settings.bufferSeconds,
     );
     if (seconds != null) await _controller.setBufferSeconds(seconds.$1);
+  }
+
+  Future<void> _chooseCacheLimit(
+    AppLocalizations l10n,
+    AppSettings settings,
+  ) async {
+    final megabytes = await _choose<int>(
+      title: l10n.settingsImageCacheLimit,
+      text: l10n.settingsImageCacheLimitText,
+      options: [
+        for (final megabytes in AppSettings.imageCacheLimitChoices)
+          (megabytes, _limitLabel(l10n, megabytes)),
+      ],
+      current: settings.imageCacheLimitMb,
+    );
+    if (megabytes == null) return;
+    await _controller.setImageCacheLimitMb(megabytes.$1);
+    ref.invalidate(imageCacheSizeProvider);
+  }
+
+  /// Préfixes des groupes de films et séries (RG7), séparés par des
+  /// virgules ; vide : les préfixes par défaut. Pris en compte au prochain
+  /// rafraîchissement des sources.
+  Future<void> _editVodPrefixes(AppLocalizations l10n) async {
+    final settings = ref.read(settingsControllerProvider);
+    final draft = _PrefixesDraft(settings.vodGroupPrefixes.join(', '));
+    final save = await showVDialog<bool>(
+      context,
+      title: l10n.settingsVodPrefixes,
+      text: l10n.settingsVodPrefixesText,
+      content: (dialogContext) => _PrefixesField(
+        draft: draft,
+        onSubmitted: () => Navigator.of(dialogContext).pop(true),
+      ),
+      actions: [
+        VDialogAction(
+          label: l10n.editSourceSave,
+          value: true,
+          variant: VButtonVariant.primary,
+        ),
+        VDialogAction(label: l10n.actionCancel, value: false),
+      ],
+    );
+    if (save == true) await _controller.setVodGroupPrefixes(draft.text);
   }
 
   Future<void> _chooseAudioLanguage(
@@ -711,6 +804,50 @@ class _HeadersFieldsState extends State<_HeadersFields> {
           onSubmitted: (_) => widget.onSubmitted(),
         ),
       ],
+    );
+  }
+}
+
+/// Champ de la clé TMDB, masqué ; vide : la clé enregistrée reste.
+final class _PrefixesDraft {
+  _PrefixesDraft(this.text);
+
+  String text;
+}
+
+/// Champ des préfixes. Il possède son contrôleur, libéré avec lui, après
+/// l'animation de fermeture.
+class _PrefixesField extends StatefulWidget {
+  const _PrefixesField({required this.draft, required this.onSubmitted});
+
+  final _PrefixesDraft draft;
+  final VoidCallback onSubmitted;
+
+  @override
+  State<_PrefixesField> createState() => _PrefixesFieldState();
+}
+
+class _PrefixesFieldState extends State<_PrefixesField> {
+  late final _text = TextEditingController(text: widget.draft.text);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return VField(
+      label: l10n.settingsVodPrefixesField,
+      controller: _text,
+      placeholder: defaultVodGroupPrefixes.join(', '),
+      hint: l10n.settingsVodPrefixesHint,
+      autocorrect: false,
+      autofocus: true,
+      onChanged: (value) => widget.draft.text = value,
+      onSubmitted: (_) => widget.onSubmitted(),
     );
   }
 }

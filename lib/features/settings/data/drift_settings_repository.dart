@@ -13,6 +13,8 @@ abstract final class SettingKeys {
   static const String locale = 'locale';
   static const String audioLanguage = 'audio_language';
   static const String crashReports = 'crash_reports';
+  static const String imageCacheLimitMb = 'image_cache_limit_mb';
+  static const String vodGroupPrefixes = 'vod_group_prefixes';
 
   /// Dernière vérification des mises à jour (US17), hors [AppSettings] :
   /// ce n'est pas un réglage.
@@ -52,6 +54,18 @@ final class DriftSettingsRepository implements SettingsRepository {
           defaults.language,
       audioLanguage: _text(values[SettingKeys.audioLanguage]),
       crashReports: values[SettingKeys.crashReports] == true,
+      imageCacheLimitMb: switch (values[SettingKeys.imageCacheLimitMb]) {
+        final int limit
+            when AppSettings.imageCacheLimitChoices.contains(limit) =>
+          limit,
+        _ => defaults.imageCacheLimitMb,
+      },
+      vodGroupPrefixes: switch (values[SettingKeys.vodGroupPrefixes]) {
+        final List<Object?> list when list.isNotEmpty => parseVodGroupPrefixes(
+          list.whereType<String>().join(','),
+        ),
+        _ => defaults.vodGroupPrefixes,
+      },
     );
   }
 
@@ -74,6 +88,15 @@ final class DriftSettingsRepository implements SettingsRepository {
           : settings.language.name,
       SettingKeys.audioLanguage: normalizedSetting(settings.audioLanguage),
       SettingKeys.crashReports: settings.crashReports ? true : null,
+      SettingKeys.imageCacheLimitMb:
+          settings.imageCacheLimitMb == defaults.imageCacheLimitMb
+          ? null
+          : settings.imageCacheLimitMb,
+      SettingKeys.vodGroupPrefixes:
+          settings.vodGroupPrefixes.join(',') ==
+              defaults.vodGroupPrefixes.join(',')
+          ? null
+          : settings.vodGroupPrefixes,
     };
     final now = _clock().toUtc();
     return _db.transaction(() async {

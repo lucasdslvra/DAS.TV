@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,27 +12,32 @@ import '../core/design/widgets/v_icon_button.dart';
 import '../core/design/widgets/v_nav_pill.dart';
 import '../core/design/widgets/v_tab_bar.dart';
 import '../core/l10n/generated/app_localizations.dart';
+import '../features/vod/presentation/vod_providers.dart';
 import 'router.dart';
 
 /// Sections de la navigation principale disponibles (US14).
 ///
-/// Seules les sections qui existent sont listées : Films et Séries
-/// (Vidéothèque sur mobile) arrivent avec la v1.2. Rechercher (US16) et
-/// Réglages (US15) sont des boutons icône de la barre ([mainActions]).
+/// Films (Vidéothèque sur mobile, US06) n'apparaît que si une source
+/// active a des films ([availableSections]) ; Séries arrive avec US07.
+/// Rechercher (US16) et Réglages (US15) sont des boutons icône de la barre
+/// ([mainActions]).
 enum MainSection {
   home(AppRoutes.home, VIcons.home),
   live(AppRoutes.live, VIcons.live),
-  guide(AppRoutes.guide, VIcons.guide);
+  guide(AppRoutes.guide, VIcons.guide),
+  movies(AppRoutes.movies, VIcons.film);
 
   const MainSection(this.route, this.icon);
 
   final String route;
   final VIcons icon;
 
-  String label(AppLocalizations l10n) => switch (this) {
+  /// [mobile] : la section Films s'appelle Vidéothèque (MO-07).
+  String label(AppLocalizations l10n, {bool mobile = false}) => switch (this) {
     home => l10n.navHome,
     live => l10n.navLive,
     guide => l10n.navGuide,
+    movies => mobile ? l10n.navLibrary : l10n.navMovies,
   };
 
   /// Section d'un chemin, `null` hors navigation principale.
@@ -42,6 +48,20 @@ enum MainSection {
     return null;
   }
 }
+
+/// Sections affichées : Films seulement si une source active a des films
+/// (décision US06), ou si on y est déjà (dernier film supprimé pendant la
+/// visite).
+List<MainSection> availableSections({
+  required bool hasMovies,
+  MainSection? current,
+}) => [
+  for (final section in MainSection.values)
+    if (section != MainSection.movies ||
+        hasMovies ||
+        current == MainSection.movies)
+      section,
+];
 
 /// Boutons icône de la navigation (barre PC, en-têtes mobiles).
 ///
@@ -101,34 +121,49 @@ enum _TopBarPage { search, settings }
 /// Barre du haut PC et TV (fiche Navigation PC) : logo, pilule des sections
 /// disponibles, boutons icône. Posée sur le hero de l'Accueil, au-dessus de
 /// la liste dans Direct, en tête de l'écran Recherche.
-class MainTopBar extends StatelessWidget {
-  const MainTopBar({super.key, required MainSection this.current})
+class MainTopBar extends ConsumerWidget {
+  const MainTopBar({super.key, required MainSection this.current, this.onBack})
     : _page = null;
 
   /// Barre de l'écran Recherche : aucune section choisie, bouton Rechercher
   /// en blanc inversé (PC-13).
   const MainTopBar.search({super.key})
     : current = null,
+      onBack = null,
       _page = _TopBarPage.search;
 
   /// Barre des écrans Réglages, Sources et Rapports de plantage : aucune
   /// section choisie, bouton Réglages en blanc inversé (PC-14, PC-03).
   const MainTopBar.settings({super.key})
     : current = null,
+      onBack = null,
       _page = _TopBarPage.settings;
 
   /// Section courante ; `null` dans les écrans Recherche et Réglages.
   final MainSection? current;
   final _TopBarPage? _page;
 
+  /// Bouton retour rond à la place du logo (fiche d'un film, PC-09).
+  final VoidCallback? onBack;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    const sections = MainSection.values;
+    final sections = availableSections(
+      hasMovies: ref.watch(hasMoviesProvider),
+      current: current,
+    );
+    final onBack = this.onBack;
     return SafeArea(
       bottom: false,
       child: VTopBar(
-        brand: VBrand(name: l10n.appTitle),
+        brand: onBack == null
+            ? VBrand(name: l10n.appTitle)
+            : VIconButton(
+                icon: VIcons.left,
+                semanticLabel: l10n.actionBack,
+                onPressed: onBack,
+              ),
         navigation: VNavPill(
           semanticLabel: l10n.navMain,
           items: [for (final section in sections) section.label(l10n)],
@@ -146,7 +181,8 @@ class MainTopBar extends StatelessWidget {
   }
 }
 
-/// Cadre des écrans de la navigation principale (Accueil, Direct, Guide).
+/// Cadre des écrans de la navigation principale (Accueil, Direct, Guide,
+/// Films).
 ///
 /// - Mobile : barre d'onglets flottante en bas ; la marge du bas transmise
 ///   aux écrans (`MediaQuery.padding`) inclut sa hauteur, pour que les
@@ -155,19 +191,22 @@ class MainTopBar extends StatelessWidget {
 ///   au-dessus de son contenu).
 ///
 /// Retour (Android) depuis une autre section : revient à l'Accueil.
-class MainShell extends StatelessWidget {
+class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.current, required this.child});
 
   final MainSection current;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final mobile = FormFactor.of(context) == FormFactor.mobile;
     Widget content = child;
     if (mobile) {
-      const sections = MainSection.values;
+      final sections = availableSections(
+        hasMovies: ref.watch(hasMoviesProvider),
+        current: current,
+      );
       final media = MediaQuery.of(context);
       final bottom = math.max(VTabBar.bottomInset, media.padding.bottom);
       final reserved =
@@ -194,7 +233,10 @@ class MainShell extends StatelessWidget {
                 semanticLabel: l10n.navMain,
                 items: [
                   for (final section in sections)
-                    VTabItem(icon: section.icon, label: section.label(l10n)),
+                    VTabItem(
+                      icon: section.icon,
+                      label: section.label(l10n, mobile: true),
+                    ),
                 ],
                 selectedIndex: sections.indexOf(current),
                 onSelected: (index) => context.go(sections[index].route),

@@ -15,6 +15,7 @@ final class PlaylistEntry {
     this.catchupDays,
     this.userAgent,
     this.referer,
+    this.durationSeconds,
   });
 
   /// Nom affiché : texte après la virgule de `#EXTINF`, ou `tvg-name`, ou
@@ -23,7 +24,7 @@ final class PlaylistEntry {
   final String name;
   final String url;
 
-  /// Classement RG7.
+  /// Classement RG7 et RG8.
   final PlaylistEntryKind kind;
   final String? tvgId;
   final String? logo;
@@ -38,4 +39,8 @@ final class PlaylistEntry {
   /// `http-referrer=`).
   final String? userAgent;
   final String? referer;
+
+  /// Durée de `#EXTINF:<durée>` quand elle est positive (films) ; `null`
+  /// pour `-1` (direct) ou une valeur illisible.
+  final int? durationSeconds;
 }

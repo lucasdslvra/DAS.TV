@@ -162,7 +162,6 @@ void main() {
         const ImportReport(
           sourceId: 1,
           channelCount: 3,
-          hiddenVodCount: 0,
           ignoredCount: 0,
           duplicateCount: 0,
         ),
