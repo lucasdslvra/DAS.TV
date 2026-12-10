@@ -36,6 +36,7 @@ import '../features/sources/data/network_playlist_loader.dart';
 import '../features/sources/data/source_stream_locator.dart';
 import '../features/sources/data/xtream_api.dart';
 import '../features/sources/presentation/sources_providers.dart';
+import '../features/vod/data/drift_playback_progress_repository.dart';
 import '../features/vod/data/drift_series_details_repository.dart';
 import '../features/vod/data/drift_series_repository.dart';
 import '../features/vod/data/drift_vod_details_repository.dart';

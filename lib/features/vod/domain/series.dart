@@ -1,6 +1,7 @@
 import '../../../core/utils/name_normalizer.dart';
 import '../../channels/domain/channel.dart';
 import 'movie.dart';
+import 'playback_position.dart';
 
 export 'movie.dart';
 
@@ -101,6 +102,7 @@ final class Episode implements VodPlayable {
     this.duration,
     this.synopsis,
     this.seen = false,
+    this.progress,
     this.userAgent,
     this.referer,
   });
@@ -129,6 +131,12 @@ final class Episode implements VodPlayable {
 
   /// Vu à plus de 90 % (RG9).
   final bool seen;
+
+  /// Position enregistrée ; `null` si l'épisode n'a jamais été lancé.
+  final PlaybackPosition? progress;
+
+  /// Entamé : la fiche propose « Reprendre » (US08).
+  bool get isResumable => progress?.isResumable ?? false;
   @override
   final String? userAgent;
   @override
@@ -169,6 +177,22 @@ extension EpisodeOrder on List<Episode> {
       if (!episode.seen) return episode;
     }
     return isEmpty ? null : first;
+  }
+
+  /// Épisode du bouton principal de la fiche (US08) : le dernier regardé
+  /// s'il est entamé (« Reprendre S1 · É4 »), sinon [firstUnseen]
+  /// (« Lecture S1 · É5 »).
+  Episode? get resumeTarget {
+    Episode? last;
+    for (final episode in this) {
+      final updated = episode.progress?.updatedAt;
+      if (updated == null) continue;
+      if (last == null || updated.isAfter(last.progress!.updatedAt)) {
+        last = episode;
+      }
+    }
+    if (last != null && last.isResumable) return last;
+    return firstUnseen;
   }
 }
 

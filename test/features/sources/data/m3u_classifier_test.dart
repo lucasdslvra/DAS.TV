@@ -1,5 +1,14 @@
+import 'package:dastv/core/database/app_database.dart';
+import 'package:dastv/features/channels/data/drift_channel_repository.dart';
+import 'package:dastv/features/channels/domain/channel.dart';
+import 'package:dastv/features/sources/data/drift_playlist_importer.dart';
 import 'package:dastv/features/sources/data/m3u_parser.dart';
 import 'package:dastv/features/sources/domain/m3u_classifier.dart';
+import 'package:dastv/features/sources/domain/playlist_importer.dart';
+import 'package:dastv/features/vod/data/drift_series_repository.dart';
+import 'package:dastv/features/vod/data/drift_vod_repository.dart';
+import 'package:dastv/features/vod/domain/series.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'm3u_fixtures.dart';
@@ -166,6 +175,65 @@ void main() {
             .where((e) => e.kind == PlaylistEntryKind.live)
             .map((e) => e.name),
         ['Atlas Info', 'Horizon Sport', 'Kids Planète'],
+      );
+    });
+  });
+
+  group('Playlist mixte importée (US08, RG7)', () {
+    test('sans aucune configuration : chaînes dans Direct, films dans Films, '
+        'épisodes dans Séries', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      // Préfixes par défaut (« VOD », « Films », « Séries ») : aucun
+      // réglage n'est touché.
+      await DriftPlaylistImporter(db).importNewSource(
+        draft: const M3uSourceDraft(
+          name: 'Maison',
+          url: 'http://playlist.example.test/mixte.m3u',
+        ),
+        bytes: fixtureBytes('mixte.m3u'),
+        untitledName: 'Chaîne {n}',
+      );
+
+      final channels = await DriftChannelRepository(db)
+          .watchChannels(const AllChannels())
+          .first;
+      expect(channels.map((c) => c.name), [
+        'Atlas Info',
+        'Horizon Sport',
+        'Kids Planète',
+      ]);
+
+      final movies = await DriftVodRepository(db)
+          .moviesPage(const MovieQuery(), offset: 0, limit: 50);
+      expect(
+        movies.map((m) => m.title),
+        unorderedEquals([
+          'Marée basse',
+          'Planète océan',
+          'Course de nuit',
+          'Docs de minuit',
+        ]),
+      );
+
+      final seriesRepository = DriftSeriesRepository(db);
+      final series = await seriesRepository.seriesPage(
+        const SeriesQuery(),
+        offset: 0,
+        limit: 50,
+      );
+      // Épisode sans motif : rangé dans la série de son groupe, préfixe
+      // retiré (ADR 0028).
+      final episodes = [
+        for (final s in series)
+          ...await seriesRepository.watchEpisodes(s.id).first,
+      ];
+      expect(
+        episodes.map((e) => (e.seriesTitle, e.title)),
+        unorderedEquals([
+          ('Les Sommets du monde', ''),
+          ('jeunesse', "Les P'tits Explorateurs"),
+        ]),
       );
     });
   });

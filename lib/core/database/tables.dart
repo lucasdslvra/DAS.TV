@@ -263,7 +263,7 @@ class VodDetails extends Table {
 /// lignes sont mises à jour en place à chaque import : leur id ne change
 /// pas, les épisodes (`vod_items.series_id`) restent rattachés.
 ///
-/// Écarts à la spec (ADR 0029) : `id_xtream`, `titre_normalise`, `fond`,
+/// Écarts à la spec (ADR 0028) : `id_xtream`, `titre_normalise`, `fond`,
 /// `annee`, `note`, `genres`, `casting`, `ajoute_le` et `position`, comme
 /// pour les films.
 @DataClassName('SeriesRow')
@@ -313,7 +313,9 @@ const String seriesLatestIndex =
 
 /// Progression de lecture des films et épisodes (RG9, US07), sur la clé
 /// stable source + URL : elle survit au rafraîchissement de la source et
-/// part avec elle. Écrite toutes les 10 s et à la sortie du lecteur.
+/// part avec elle. Écrite toutes les 10 s et à la sortie du lecteur ; lue
+/// par la rangée « Reprendre » et le choix de reprise (US08, ADR 0029).
+/// L'index `maj_le` donne l'ordre de la rangée.
 @DataClassName('PlaybackProgressRow')
 @TableIndex(name: 'playback_progress_maj_le', columns: {#majLe})
 class PlaybackProgress extends Table {
