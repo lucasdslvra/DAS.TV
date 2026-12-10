@@ -33,6 +33,10 @@ abstract interface class PlayerService {
   Duration get position;
   Stream<Duration> get positions;
 
+  /// Fin de la mémoire tampon (barre de temps d'un contenu à la demande).
+  Duration get buffered;
+  Stream<Duration> get bufferedPositions;
+
   /// Durée du média, `null` pour un direct ou tant qu'elle est inconnue.
   Duration? get duration;
   Stream<Duration?> get durations;

@@ -85,6 +85,9 @@ final class MediaKitEngine implements PlayerEngine {
   Stream<Duration> get position => _player.stream.position;
 
   @override
+  Stream<Duration> get buffer => _player.stream.buffer;
+
+  @override
   Stream<Duration?> get duration => _player.stream.duration.map(
     (value) => value == Duration.zero ? null : value,
   );

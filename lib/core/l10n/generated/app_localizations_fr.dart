@@ -10,17 +10,17 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'dastv';
+  String get appTitle => 'DAStv';
 
   @override
-  String get welcomeTitle => 'Bienvenue sur dastv';
+  String get welcomeTitle => 'Bienvenue sur DAStv';
 
   @override
   String get welcomeText =>
       'Ajoutez la playlist ou le compte fourni par votre opérateur pour retrouver vos chaînes et le guide des programmes.';
 
   @override
-  String get welcomeNoContent => 'dastv ne fournit aucun contenu.';
+  String get welcomeNoContent => 'DAStv ne fournit aucun contenu.';
 
   @override
   String get welcomeChoiceM3u => 'Playlist M3U';
@@ -442,8 +442,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString films et séries masqués',
-      one: '1 film ou série masqué',
+      other: '$countString épisodes masqués',
+      one: '1 épisode masqué',
     );
     return '$_temp0';
   }
@@ -519,7 +519,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorOnlyVod =>
-      'Cette playlist ne contient que des films et séries, disponibles dans une prochaine version.';
+      'Cette playlist ne contient que des épisodes de séries, disponibles dans une prochaine version.';
 
   @override
   String get errorStorage => 'L\'import a échoué. Réessayez.';
@@ -922,7 +922,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sourceErrorEmpty => 'Aucune chaîne';
 
   @override
-  String get sourceErrorOnlyVod => 'Films et séries seulement';
+  String get sourceErrorOnlyVod => 'Séries seulement';
 
   @override
   String get sourceErrorStorage => 'Échec de la mise à jour';
@@ -1160,11 +1160,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLicenses => 'Licences open source';
 
   @override
-  String get settingsNoContent => 'dastv ne fournit aucun contenu.';
+  String get settingsNoContent => 'DAStv ne fournit aucun contenu.';
 
   @override
   String settingsNoContentWithVersion(String version) {
-    return 'dastv $version · ne fournit aucun contenu.';
+    return 'DAStv $version · ne fournit aucun contenu.';
   }
 
   @override
@@ -1214,7 +1214,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String updateAvailableText(String latest, String current) {
-    return 'dastv $latest est disponible. Vous utilisez la $current.';
+    return 'DAStv $latest est disponible. Vous utilisez la $current.';
   }
 
   @override
@@ -1225,7 +1225,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String updateUpToDate(String version) {
-    return 'dastv est à jour (version $version).';
+    return 'DAStv est à jour (version $version).';
   }
 
   @override
@@ -1632,4 +1632,252 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get defaultGuideFailedStorage => 'Échec : enregistrement impossible';
+
+  @override
+  String importDoneMovies(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString films',
+      one: '1 film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moviesSearch => 'Rechercher un film';
+
+  @override
+  String get moviesRecent => 'Ajoutés récemment';
+
+  @override
+  String get moviesAll => 'Tous';
+
+  @override
+  String get moviesFavorites => 'Favoris';
+
+  @override
+  String get moviesUncategorized => 'Sans catégorie';
+
+  @override
+  String get moviesCategories => 'Catégories de films';
+
+  @override
+  String get moviesGenre => 'Genre';
+
+  @override
+  String get moviesYear => 'Année';
+
+  @override
+  String get moviesAllGenres => 'Tous';
+
+  @override
+  String get moviesAllYears => 'Toutes';
+
+  @override
+  String moviesGenreFilter(String value) {
+    return 'Genre : $value';
+  }
+
+  @override
+  String moviesYearFilter(String value) {
+    return 'Année : $value';
+  }
+
+  @override
+  String moviesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titres',
+      one: '1 titre',
+      zero: 'Aucun titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moviesNoResultsTitle => 'Aucun film trouvé';
+
+  @override
+  String moviesNoResultsText(String query) {
+    return 'Aucun titre ne contient « $query ».';
+  }
+
+  @override
+  String get moviesNoMatchTitle => 'Aucun film';
+
+  @override
+  String get moviesNoMatchText => 'Essayez un autre genre ou une autre année.';
+
+  @override
+  String get moviesNoFavoritesTitle => 'Aucun film favori';
+
+  @override
+  String get moviesNoFavoritesText =>
+      'Ajoutez un film aux favoris depuis sa fiche.';
+
+  @override
+  String get movieNew => 'Nouveau';
+
+  @override
+  String get movieKind => 'Film';
+
+  @override
+  String movieDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String movieDurationHours(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String movieRating(String value) {
+    return 'Note $value';
+  }
+
+  @override
+  String get movieTrailer => 'Bande-annonce';
+
+  @override
+  String get movieTrailerFailed => 'Impossible d\'ouvrir la bande-annonce.';
+
+  @override
+  String get movieAbout => 'À propos';
+
+  @override
+  String get movieDirector => 'Réalisation';
+
+  @override
+  String get movieCast => 'Avec';
+
+  @override
+  String get movieGenre => 'Genre';
+
+  @override
+  String get movieSource => 'Source';
+
+  @override
+  String get movieSameCategory => 'Dans la même catégorie';
+
+  @override
+  String get genreAction => 'Action';
+
+  @override
+  String get genreAdventure => 'Aventure';
+
+  @override
+  String get genreAnimation => 'Animation';
+
+  @override
+  String get genreComedy => 'Comédie';
+
+  @override
+  String get genreCrime => 'Policier';
+
+  @override
+  String get genreDocumentary => 'Documentaire';
+
+  @override
+  String get genreDrama => 'Drame';
+
+  @override
+  String get genreFamily => 'Famille';
+
+  @override
+  String get genreFantasy => 'Fantastique';
+
+  @override
+  String get genreHistory => 'Histoire';
+
+  @override
+  String get genreHorror => 'Horreur';
+
+  @override
+  String get genreMusic => 'Musique';
+
+  @override
+  String get genreRomance => 'Romance';
+
+  @override
+  String get genreScienceFiction => 'Science-fiction';
+
+  @override
+  String get genreThriller => 'Thriller';
+
+  @override
+  String get genreWar => 'Guerre';
+
+  @override
+  String get genreWestern => 'Western';
+
+  @override
+  String get playerBack10 => 'Reculer de 10 secondes';
+
+  @override
+  String get playerForward10 => 'Avancer de 10 secondes';
+
+  @override
+  String get playerPosition => 'Position de lecture';
+
+  @override
+  String playerPositionValue(String elapsed, String total) {
+    return '$elapsed sur $total';
+  }
+
+  @override
+  String get searchFilterMovies => 'Films';
+
+  @override
+  String get searchMoviesSection => 'Films';
+
+  @override
+  String get settingsVodPrefixes => 'Préfixes films et séries';
+
+  @override
+  String get settingsVodPrefixesSubtitle => 'Groupes classés hors du direct';
+
+  @override
+  String get settingsVodPrefixesText =>
+      'Les groupes d\'une playlist M3U qui commencent par l\'un de ces mots sont classés en films et séries. Pris en compte au prochain rafraîchissement des sources.';
+
+  @override
+  String get settingsVodPrefixesField => 'Préfixes';
+
+  @override
+  String get settingsVodPrefixesHint =>
+      'Séparés par des virgules. Vide : les préfixes par défaut.';
+
+  @override
+  String settingsImageCacheUsage(String used, String limit) {
+    return '$used sur $limit';
+  }
+
+  @override
+  String get settingsImageCacheLimit => 'Limite du cache';
+
+  @override
+  String get settingsImageCacheLimitText =>
+      'Au-delà, les images les moins récemment vues sont effacées.';
+
+  @override
+  String settingsSizeGb(int value) {
+    return '$value Go';
+  }
+
+  @override
+  String get gallerySectionPoster => 'Affiche';
+
+  @override
+  String get gallerySectionVodScrubber => 'Barre de temps VOD';
 }

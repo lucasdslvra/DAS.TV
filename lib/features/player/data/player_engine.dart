@@ -25,6 +25,9 @@ abstract interface class PlayerEngine {
 
   Stream<Duration> get position;
 
+  /// Fin de la mémoire tampon.
+  Stream<Duration> get buffer;
+
   /// Durée, `null` pour un direct.
   Stream<Duration?> get duration;
 

@@ -12,13 +12,14 @@ import 'live_player_harness.dart';
 /// reconstruite (ici, un préfixe de test).
 final class _FakeLocator implements StreamLocator {
   @override
-  Future<LocatedStream> locate(Channel channel) async {
-    if (channel.sourceId == 2) {
+  Future<LocatedStream> locate(ChannelKey key) async {
+    if (key.sourceId == 2) {
       throw const StreamLocateException(StreamLocateFailure.credentialsMissing);
     }
     return LocatedStream(
       Uri.parse(
-        'http://fournisseur.example.test/reconstruite/${channel.position}',
+        'http://fournisseur.example.test/reconstruite/'
+        '${Uri.parse(key.streamUrl).pathSegments.last.split('.').first}',
       ),
     );
   }

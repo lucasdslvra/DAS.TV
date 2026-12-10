@@ -154,7 +154,19 @@ http://stream.example.test/4.ts
     test('classe chaque entrée selon RG7', () {
       final kinds = parseM3u(fixture('mixte.m3u')).entries.map((e) => e.kind);
       expect(kinds.where((k) => k == PlaylistEntryKind.live), hasLength(3));
-      expect(kinds.where((k) => k == PlaylistEntryKind.vod), hasLength(6));
+      expect(kinds.where((k) => k.isVod), hasLength(6));
+    });
+
+    test('lit la durée de #EXTINF quand elle est positive', () {
+      final entries = parseM3u(
+        '#EXTM3U\n'
+        '#EXTINF:6240 group-title="VOD",Le Dernier Phare\n'
+        'http://stream.example.test/a.mkv\n'
+        '#EXTINF:-1,Atlas Info\n'
+        'http://stream.example.test/1.ts\n',
+      ).entries;
+      expect(entries.first.durationSeconds, 6240);
+      expect(entries.last.durationSeconds, isNull);
     });
   });
 }

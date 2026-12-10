@@ -59,7 +59,8 @@ final class ImportReport {
   const ImportReport({
     required this.sourceId,
     required this.channelCount,
-    this.hiddenVodCount = 0,
+    this.movieCount = 0,
+    this.hiddenEpisodeCount = 0,
     this.ignoredCount = 0,
     this.duplicateCount = 0,
     this.epgUrl,
@@ -73,8 +74,11 @@ final class ImportReport {
   /// Chaînes live importées.
   final int channelCount;
 
-  /// Films et épisodes (RG7) non importés au MVP.
-  final int hiddenVodCount;
+  /// Films importés (US06).
+  final int movieCount;
+
+  /// Épisodes de série (RG8) non importés avant US07.
+  final int hiddenEpisodeCount;
 
   /// Entrées sans URL valide.
   final int ignoredCount;
@@ -101,7 +105,8 @@ final class ImportReport {
   ImportReport withGuide(GuideOutcome guide) => ImportReport(
     sourceId: sourceId,
     channelCount: channelCount,
-    hiddenVodCount: hiddenVodCount,
+    movieCount: movieCount,
+    hiddenEpisodeCount: hiddenEpisodeCount,
     ignoredCount: ignoredCount,
     duplicateCount: duplicateCount,
     epgUrl: epgUrl,
@@ -156,7 +161,7 @@ enum PlaylistImportFailure {
   /// Aucune entrée exploitable.
   empty,
 
-  /// Seulement des films et séries, masqués jusqu'à la v1.2.
+  /// Seulement des épisodes de séries, masqués jusqu'à US07.
   onlyVod,
 
   /// Nom de source déjà pris (RG1).
@@ -214,8 +219,8 @@ final class PlaylistImportException implements Exception {
 /// Importe une playlist M3U dans une nouvelle source, ou rafraîchit une
 /// source existante.
 abstract interface class PlaylistImporter {
-  /// Crée la source [draft] et y insère les chaînes live de [bytes], tout ou
-  /// rien. [untitledName] nomme une entrée sans titre ni `tvg-name` ni
+  /// Crée la source [draft] et y insère les chaînes live et les films de
+  /// [bytes] (US06), tout ou rien. [untitledName] nomme une entrée sans titre ni `tvg-name` ni
   /// `tvg-id` : `{n}` y est remplacé par sa position (« Chaîne {n} »).
   ///
   /// Le guide de la source (URL saisie, sinon `url-tvg`) est importé

@@ -19,6 +19,10 @@ import 'v_progress.dart';
 ///
 /// Hauteur 640 px sur PC, tout l'écran sur TV ; le hero s'allonge si le
 /// texte agrandi l'exige. [topBar] se pose en haut, sur l'image.
+///
+/// Fiche d'un film (PC-09, US06) : [meta] remplace le sur-titre par la
+/// ligne `.v-detail-meta` (année, durée, genre, badges 4K…), et
+/// [contentMaxWidth] élargit le texte (620 px).
 class VHero extends StatelessWidget {
   const VHero({
     super.key,
@@ -32,6 +36,8 @@ class VHero extends StatelessWidget {
     this.art,
     this.placeholder,
     this.topBar,
+    this.meta = const [],
+    this.contentMaxWidth = VerreMetrics.heroContentMaxWidth,
   });
 
   /// Titre `display`, sur deux lignes au plus.
@@ -63,6 +69,12 @@ class VHero extends StatelessWidget {
   /// Barre de navigation posée sur le hero.
   final Widget? topBar;
 
+  /// Ligne au-dessus du titre (`.v-detail-meta`) : textes et badges.
+  final List<Widget> meta;
+
+  /// Largeur maximale du texte : 580 px, 620 px pour une fiche.
+  final double contentMaxWidth;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
@@ -82,13 +94,26 @@ class VHero extends StatelessWidget {
     final eyebrow = this.eyebrow;
     final description = this.description;
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(
-        maxWidth: VerreMetrics.heroContentMaxWidth,
-      ),
+      constraints: BoxConstraints(maxWidth: contentMaxWidth),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (meta.isNotEmpty) ...[
+            DefaultTextStyle.merge(
+              style: verre.text.callout.copyWith(
+                fontSize: VerreMetrics.detailMetaFontSize,
+                color: secondary,
+              ),
+              child: Wrap(
+                spacing: VerreMetrics.detailMetaGap,
+                runSpacing: VerreMetrics.detailMetaRunGap,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: meta,
+              ),
+            ),
+            const SizedBox(height: VerreMetrics.heroContentGap),
+          ],
           if (badge != null || eyebrow != null) ...[
             Wrap(
               spacing: VerreMetrics.heroEyebrowGap,
@@ -186,8 +211,7 @@ class VHero extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final logoStart =
-            margin + VerreMetrics.heroContentMaxWidth + verre.space.s10;
+        final logoStart = margin + contentMaxWidth + verre.space.s10;
         final showPlaceholder =
             !onMedia &&
             placeholder != null &&

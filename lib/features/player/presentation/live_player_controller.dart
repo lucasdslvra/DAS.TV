@@ -175,7 +175,7 @@ class LivePlayerController extends Notifier<LivePlayerState> {
     final LocatedStream located;
     try {
       // URL Xtream reconstruite avec les identifiants du coffre (US05).
-      located = await ref.read(streamLocatorProvider).locate(channel);
+      located = await ref.read(streamLocatorProvider).locate(channel.key);
     } on StreamLocateException catch (error) {
       if (generation != _generation || !ref.mounted) return;
       // URL illisible ou identifiants manquants : échec affiché, sans

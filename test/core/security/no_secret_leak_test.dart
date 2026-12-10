@@ -171,7 +171,7 @@ void main() {
       name: row.nom,
       position: row.position,
     );
-    final located = await SourceStreamLocator(db, vault).locate(channel);
+    final located = await SourceStreamLocator(db, vault).locate(channel.key);
     expect(located.url.toString(), contains(newPassword));
     expect(located.secrets, containsAll([fakeUsername, newPassword]));
     expectNoSecret('$located $channel', where: 'toString');

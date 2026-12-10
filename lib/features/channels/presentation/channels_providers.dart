@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/network/logo_cache.dart';
+import '../../../core/network/image_disk_cache.dart';
 import '../../../core/network/network_provider.dart';
 import '../../../core/utils/app_log.dart';
 import '../domain/channel.dart';
@@ -105,5 +105,5 @@ typedef ChannelLogoImage = ImageProvider? Function(String? url);
 final channelLogoImageProvider = Provider<ChannelLogoImage>((ref) {
   final cache = ref.watch(logoCacheProvider);
   return (url) =>
-      url == null || url.isEmpty ? null : CachedLogoImage(url, cache);
+      url == null || url.isEmpty ? null : CachedDiskImage(url, cache);
 });

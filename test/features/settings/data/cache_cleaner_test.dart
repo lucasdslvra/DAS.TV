@@ -67,7 +67,8 @@ void main() {
       final h = SettingsAppHarness();
       await h.pump(tester);
       expect(find.text('Cache des images'), findsOneWidget);
-      expect(find.text('312 Mo'), findsOneWidget);
+      // Taille sur la limite (RG11, PC-14).
+      expect(find.text('312 Mo sur 500 Mo'), findsOneWidget);
       await tester.tap(find.text('Vider le cache'));
       await tester.pump();
       await tester.pump();
@@ -75,7 +76,7 @@ void main() {
       expect(h.settings.cache.clears, 1);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(find.text('0 Ko'), findsOneWidget);
+      expect(find.text('0 Ko sur 500 Mo'), findsOneWidget);
     });
 
     testWidgets('mobile : la taille figure sur la ligne « Vider le cache »', (

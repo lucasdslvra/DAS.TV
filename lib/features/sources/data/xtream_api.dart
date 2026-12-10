@@ -79,6 +79,62 @@ final class XtreamApi {
     'chaînes',
   );
 
+  /// Réponse brute de `get_vod_categories` (US06).
+  Future<Uint8List> vodCategories(
+    Uri server,
+    SourceCredentials credentials, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+  }) => _guard(
+    () => _client.getBytes(
+      _api(server, credentials, 'get_vod_categories'),
+      headers: headers,
+      cancelToken: cancelToken,
+    ),
+    'catégories de films',
+  );
+
+  /// Réponse brute de `get_vod_streams` (US06) : souvent plusieurs Mo,
+  /// parsée hors de l'isolate principal.
+  Future<Uint8List> vodStreams(
+    Uri server,
+    SourceCredentials credentials, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+    void Function(int received, int? total)? onReceiveProgress,
+  }) => _guard(
+    () => _client.getBytes(
+      _api(server, credentials, 'get_vod_streams'),
+      headers: headers,
+      cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress,
+    ),
+    'films',
+  );
+
+  /// Réponse de `get_vod_info&vod_id=…` (RG10).
+  Future<String> vodInfo(
+    Uri server,
+    SourceCredentials credentials,
+    String vodId, {
+    SourceHeaders? headers,
+  }) => _guard(
+    () => _client.getText(
+      xtreamEndpoint(
+        server,
+        const ['player_api.php'],
+        {
+          'username': credentials.username,
+          'password': credentials.password,
+          'action': 'get_vod_info',
+          'vod_id': vodId,
+        },
+      ),
+      headers: headers,
+    ),
+    'détails du film',
+  );
+
   Future<T> _guard<T>(Future<T> Function() call, String what) async {
     try {
       return await call();
@@ -110,9 +166,9 @@ Uri xtreamXmltvUrl(Uri server, SourceCredentials credentials) => xtreamEndpoint(
   {'username': credentials.username, 'password': credentials.password},
 );
 
-/// URL de lecture d'un flux stocké sans identifiants (`/live/{id}.ts`) :
-/// `serveur/live/{user}/{pass}/{id}.ts` (ADR 0002). `null` si [storedPath]
-/// n'a pas cette forme.
+/// URL de lecture d'un flux stocké sans identifiants (`/live/{id}.ts`,
+/// `/movie/{id}.mkv`) : `serveur/live/{user}/{pass}/{id}.ts` (ADR 0002).
+/// `null` si [storedPath] n'a pas cette forme.
 Uri? xtreamStreamUrl(
   Uri server,
   SourceCredentials credentials,

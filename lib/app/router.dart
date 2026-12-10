@@ -14,6 +14,7 @@ import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/presentation/live_player_screen.dart';
 import '../features/player/presentation/player_prototype_screen.dart';
+import '../features/player/presentation/vod_player_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/crash_reports_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -24,6 +25,8 @@ import '../features/sources/presentation/edit_source_screen.dart';
 import '../features/sources/presentation/import_prototype_screen.dart';
 import '../features/sources/presentation/sources_providers.dart';
 import '../features/sources/presentation/sources_screen.dart';
+import '../features/vod/presentation/movie_detail_screen.dart';
+import '../features/vod/presentation/movies_screen.dart';
 import 'dev_tools_screen.dart';
 import 'main_shell.dart';
 
@@ -69,6 +72,16 @@ abstract final class AppRoutes {
 
   /// Guide des programmes (US04).
   static const String guide = '/guide';
+
+  /// Films (US06) : Vidéothèque sur mobile.
+  static const String movies = '/movies';
+
+  /// Fiche d'un film (US06), hors du cadre de la navigation (pas de barre
+  /// d'onglets sur mobile, MO-09).
+  static String movie(int id) => '/movies/$id';
+
+  /// Lecteur d'un film (US06).
+  static String moviePlayer(int id) => '/movies/$id/play';
 
   /// Recherche globale (US16), ouverte par le bouton Rechercher de la
   /// navigation ; hors du cadre de la navigation (pas de barre d'onglets
@@ -293,6 +306,48 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
               ),
             ),
           ),
+          GoRoute(
+            path: AppRoutes.movies,
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: MoviesScreen(
+                topBar: const MainTopBar(current: MainSection.movies),
+                headerActions: mainActions(context, mobile: true),
+                onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
+              ),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '${AppRoutes.movies}/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+          void close() =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.movies);
+          return MovieDetailScreen(
+            // Une fiche par film : « Dans la même catégorie » en empile une
+            // autre.
+            key: ValueKey(id),
+            movieId: id,
+            topBar: MainTopBar(current: MainSection.movies, onBack: close),
+            onPlay: (id) => context.push(AppRoutes.moviePlayer(id)),
+            onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
+            onClose: close,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: 'play',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return VodPlayerScreen(
+                movieId: id,
+                onClose: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.movie(id)),
+              );
+            },
+          ),
         ],
       ),
       GoRoute(
@@ -303,6 +358,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
           onCancel: () =>
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
           onOpenGuide: () => context.go(AppRoutes.guide),
+          onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
         ),
       ),
       GoRoute(

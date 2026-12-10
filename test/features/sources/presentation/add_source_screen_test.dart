@@ -157,7 +157,8 @@ void main() {
         const ImportReport(
           sourceId: 1,
           channelCount: 3,
-          hiddenVodCount: 6,
+          movieCount: 4,
+          hiddenEpisodeCount: 2,
           ignoredCount: 1,
           duplicateCount: 1,
         ),
@@ -168,7 +169,7 @@ void main() {
       expect(
         find.text(
           'playlist.example.test : 3 chaînes importées · '
-          '6 films et séries masqués · 2 entrées ignorées',
+          '4 films · 2 épisodes masqués · 2 entrées ignorées',
         ),
         findsOneWidget,
       );

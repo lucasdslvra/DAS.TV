@@ -145,15 +145,20 @@ PlaylistEntry _entry(
 
   final tvgId = attribute('tvg-id');
   final group = attribute('group-title') ?? _nonEmpty(extgrp);
+  // Jamais l'URL comme nom : elle peut contenir des identifiants.
+  final name = title.isNotEmpty
+      ? title
+      : (attribute('tvg-name') ?? tvgId ?? '');
   return PlaylistEntry(
-    // Jamais l'URL comme nom : elle peut contenir des identifiants.
-    name: title.isNotEmpty ? title : (attribute('tvg-name') ?? tvgId ?? ''),
+    name: name,
     url: url,
     kind: classifyM3uEntry(
       url: url,
       group: group,
+      name: name,
       vodGroupPrefixes: vodGroupPrefixes,
     ),
+    durationSeconds: _duration(head),
     tvgId: tvgId,
     logo: attribute('tvg-logo'),
     group: group,
@@ -162,6 +167,19 @@ PlaylistEntry _entry(
     referer: _nonEmpty(referer),
   );
 }
+
+/// Durée de `#EXTINF:<durée> …` si elle est positive.
+int? _duration(String head) {
+  final match = _extinfDuration.firstMatch(head);
+  final value = match == null ? null : double.tryParse(match.group(1)!);
+  if (value == null || value <= 0) return null;
+  return value.round();
+}
+
+final RegExp _extinfDuration = RegExp(
+  r'^#EXTINF:\s*(-?[\d.]+)',
+  caseSensitive: false,
+);
 
 Map<String, String> _attributes(String text) => {
   for (final match in _attribute.allMatches(text))

@@ -101,13 +101,13 @@ abstract class AppLocalizations {
   /// Nom de l'application, affiché dans la barre de titre et le sélecteur de tâches.
   ///
   /// In fr, this message translates to:
-  /// **'dastv'**
+  /// **'DAStv'**
   String get appTitle;
 
   /// Écran Bienvenue (premier lancement, US13) : titre.
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue sur dastv'**
+  /// **'Bienvenue sur DAStv'**
   String get welcomeTitle;
 
   /// Écran Bienvenue : le principe de l'application en une phrase.
@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// Écran Bienvenue : rappel obligatoire que l'application ne fournit aucun contenu (spec, positionnement « lecteur vide »).
   ///
   /// In fr, this message translates to:
-  /// **'dastv ne fournit aucun contenu.'**
+  /// **'DAStv ne fournit aucun contenu.'**
   String get welcomeNoContent;
 
   /// Écran Bienvenue PC : carte de choix, ajout d'une playlist par URL.
@@ -782,10 +782,10 @@ abstract class AppLocalizations {
   /// **'{name} : {count, plural, =1{1 chaîne importée} other{{count} chaînes importées}}'**
   String importDoneChannels(String name, int count);
 
-  /// Toast de fin d'import : films et séries masqués jusqu'à la v1.2.
+  /// Toast de fin d'import : épisodes de séries masqués jusqu'à US07.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 film ou série masqué} other{{count} films et séries masqués}}'**
+  /// **'{count, plural, =1{1 épisode masqué} other{{count} épisodes masqués}}'**
   String importDoneHidden(int count);
 
   /// Toast de fin d'import : entrées sans URL et doublons.
@@ -872,10 +872,10 @@ abstract class AppLocalizations {
   /// **'Cette playlist ne contient aucune chaîne.'**
   String get errorEmpty;
 
-  /// Erreur : uniquement des films et séries (masqués jusqu'à la v1.2).
+  /// Erreur : uniquement des épisodes de séries (masqués jusqu'à US07).
   ///
   /// In fr, this message translates to:
-  /// **'Cette playlist ne contient que des films et séries, disponibles dans une prochaine version.'**
+  /// **'Cette playlist ne contient que des épisodes de séries, disponibles dans une prochaine version.'**
   String get errorOnlyVod;
 
   /// Erreur inattendue pendant l'import ; le détail est dans le journal.
@@ -1466,10 +1466,10 @@ abstract class AppLocalizations {
   /// **'Aucune chaîne'**
   String get sourceErrorEmpty;
 
-  /// Badge d'erreur : playlist sans chaîne live.
+  /// Badge d'erreur : playlist sans chaîne ni film.
   ///
   /// In fr, this message translates to:
-  /// **'Films et séries seulement'**
+  /// **'Séries seulement'**
   String get sourceErrorOnlyVod;
 
   /// Badge d'erreur : erreur inattendue.
@@ -1811,13 +1811,13 @@ abstract class AppLocalizations {
   /// Mention sous « À propos ».
   ///
   /// In fr, this message translates to:
-  /// **'dastv ne fournit aucun contenu.'**
+  /// **'DAStv ne fournit aucun contenu.'**
   String get settingsNoContent;
 
   /// Mention sous « À propos » sur mobile, avec la version.
   ///
   /// In fr, this message translates to:
-  /// **'dastv {version} · ne fournit aucun contenu.'**
+  /// **'DAStv {version} · ne fournit aucun contenu.'**
   String settingsNoContentWithVersion(String version);
 
   /// Titre de l'écran des rapports de plantage.
@@ -1907,7 +1907,7 @@ abstract class AppLocalizations {
   /// Texte du dialogue de mise à jour.
   ///
   /// In fr, this message translates to:
-  /// **'dastv {latest} est disponible. Vous utilisez la {current}.'**
+  /// **'DAStv {latest} est disponible. Vous utilisez la {current}.'**
   String updateAvailableText(String latest, String current);
 
   /// Ouvre la page de la release dans le navigateur.
@@ -1925,7 +1925,7 @@ abstract class AppLocalizations {
   /// Toast après une vérification manuelle sans nouvelle version.
   ///
   /// In fr, this message translates to:
-  /// **'dastv est à jour (version {version}).'**
+  /// **'DAStv est à jour (version {version}).'**
   String updateUpToDate(String version);
 
   /// Toast d'erreur après une vérification manuelle.
@@ -2569,6 +2569,408 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Échec : enregistrement impossible'**
   String get defaultGuideFailedStorage;
+
+  /// Toast de fin d'import : nombre de films importés (US06).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 film} other{{count} films}}'**
+  String importDoneMovies(int count);
+
+  /// Écran Films : champ de recherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un film'**
+  String get moviesSearch;
+
+  /// Écran Films : chip des films ajoutés par leur source depuis un mois au plus, les derniers d'abord ; absent s'il n'y en a aucun.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutés récemment'**
+  String get moviesRecent;
+
+  /// Écran Films : chip de tout le catalogue, les derniers ajoutés d'abord (même ordre qu'« Ajoutés récemment », sans la limite d'un mois).
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get moviesAll;
+
+  /// Écran Films : chip des films favoris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get moviesFavorites;
+
+  /// Écran Films : chip des films sans catégorie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans catégorie'**
+  String get moviesUncategorized;
+
+  /// Écran Films : nom du groupe de chips pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories de films'**
+  String get moviesCategories;
+
+  /// Écran Films : titre du choix du genre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genre'**
+  String get moviesGenre;
+
+  /// Écran Films : titre du choix de l'année.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année'**
+  String get moviesYear;
+
+  /// Écran Films : aucun filtre de genre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get moviesAllGenres;
+
+  /// Écran Films : aucun filtre d'année.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get moviesAllYears;
+
+  /// Écran Films : bouton du filtre de genre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genre : {value}'**
+  String moviesGenreFilter(String value);
+
+  /// Écran Films : bouton du filtre d'année.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année : {value}'**
+  String moviesYearFilter(String value);
+
+  /// Écran Films : compteur des films du chip et des filtres.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun titre} =1{1 titre} other{{count} titres}}'**
+  String moviesCount(int count);
+
+  /// Écran Films : recherche sans résultat, titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun film trouvé'**
+  String get moviesNoResultsTitle;
+
+  /// Écran Films : recherche sans résultat, texte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun titre ne contient « {query} ».'**
+  String moviesNoResultsText(String query);
+
+  /// Écran Films : aucun film pour ce chip ou ces filtres.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun film'**
+  String get moviesNoMatchTitle;
+
+  /// Écran Films : filtres sans résultat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez un autre genre ou une autre année.'**
+  String get moviesNoMatchText;
+
+  /// Écran Films : chip Favoris vide, titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun film favori'**
+  String get moviesNoFavoritesTitle;
+
+  /// Écran Films : chip Favoris vide, texte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un film aux favoris depuis sa fiche.'**
+  String get moviesNoFavoritesText;
+
+  /// Badge d'un film sorti il y a un mois au plus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau'**
+  String get movieNew;
+
+  /// Type de contenu : légende « Film · 2024 ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Film'**
+  String get movieKind;
+
+  /// Durée d'un film de moins d'une heure.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String movieDurationMinutes(int minutes);
+
+  /// Durée d'un film : heures et minutes sur deux chiffres (« 1 h 48 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes}'**
+  String movieDurationHours(int hours, String minutes);
+
+  /// Note du film sur 10.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note {value}'**
+  String movieRating(String value);
+
+  /// Fiche film : bouton de la bande-annonce.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bande-annonce'**
+  String get movieTrailer;
+
+  /// Fiche film : aucune application n'a pu ouvrir la bande-annonce.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir la bande-annonce.'**
+  String get movieTrailerFailed;
+
+  /// Fiche film : titre de la section du synopsis.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get movieAbout;
+
+  /// Fiche film : réalisateur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réalisation'**
+  String get movieDirector;
+
+  /// Fiche film : acteurs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec'**
+  String get movieCast;
+
+  /// Fiche film : genre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Genre'**
+  String get movieGenre;
+
+  /// Fiche film : source du film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source'**
+  String get movieSource;
+
+  /// Fiche film : rangée des films de la même catégorie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans la même catégorie'**
+  String get movieSameCategory;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action'**
+  String get genreAction;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aventure'**
+  String get genreAdventure;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Animation'**
+  String get genreAnimation;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comédie'**
+  String get genreComedy;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Policier'**
+  String get genreCrime;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documentaire'**
+  String get genreDocumentary;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Drame'**
+  String get genreDrama;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille'**
+  String get genreFamily;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fantastique'**
+  String get genreFantasy;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Histoire'**
+  String get genreHistory;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horreur'**
+  String get genreHorror;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Musique'**
+  String get genreMusic;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Romance'**
+  String get genreRomance;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Science-fiction'**
+  String get genreScienceFiction;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thriller'**
+  String get genreThriller;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guerre'**
+  String get genreWar;
+
+  /// Genre de film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Western'**
+  String get genreWestern;
+
+  /// Lecteur VOD : bouton −10 s.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reculer de 10 secondes'**
+  String get playerBack10;
+
+  /// Lecteur VOD : bouton +10 s.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer de 10 secondes'**
+  String get playerForward10;
+
+  /// Lecteur VOD : barre de temps, pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position de lecture'**
+  String get playerPosition;
+
+  /// Lecteur VOD : position lue par les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'{elapsed} sur {total}'**
+  String playerPositionValue(String elapsed, String total);
+
+  /// Recherche : chip des films.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films'**
+  String get searchFilterMovies;
+
+  /// Recherche globale : titre de la section des films trouvés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films'**
+  String get searchMoviesSection;
+
+  /// Réglages : préfixes des groupes classés hors du direct (RG7).
+  ///
+  /// In fr, this message translates to:
+  /// **'Préfixes films et séries'**
+  String get settingsVodPrefixes;
+
+  /// Réglages : sous-titre des préfixes films et séries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupes classés hors du direct'**
+  String get settingsVodPrefixesSubtitle;
+
+  /// Réglages : explication des préfixes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les groupes d\'une playlist M3U qui commencent par l\'un de ces mots sont classés en films et séries. Pris en compte au prochain rafraîchissement des sources.'**
+  String get settingsVodPrefixesText;
+
+  /// Réglages : champ des préfixes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préfixes'**
+  String get settingsVodPrefixesField;
+
+  /// Réglages : aide du champ des préfixes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séparés par des virgules. Vide : les préfixes par défaut.'**
+  String get settingsVodPrefixesHint;
+
+  /// Réglages : taille du cache d'images sur sa limite (« 312 Mo sur 500 Mo »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{used} sur {limit}'**
+  String settingsImageCacheUsage(String used, String limit);
+
+  /// Réglages : plafond du cache d'images (RG11).
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite du cache'**
+  String get settingsImageCacheLimit;
+
+  /// Réglages : explication de la limite du cache.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au-delà, les images les moins récemment vues sont effacées.'**
+  String get settingsImageCacheLimitText;
+
+  /// Taille en gigaoctets.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} Go'**
+  String settingsSizeGb(int value);
+
+  /// Galerie : section des affiches (US06).
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche'**
+  String get gallerySectionPoster;
+
+  /// Galerie : section de la barre de temps du lecteur VOD (US06).
+  ///
+  /// In fr, this message translates to:
+  /// **'Barre de temps VOD'**
+  String get gallerySectionVodScrubber;
 }
 
 class _AppLocalizationsDelegate

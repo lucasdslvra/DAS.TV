@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dastv/core/network/image_cache_budget.dart';
+import 'package:dastv/core/network/network_provider.dart';
 import 'package:dastv/features/settings/data/github_release_source.dart';
 import 'package:dastv/features/settings/domain/crash_report.dart';
 import 'package:dastv/features/settings/domain/image_cache_store.dart';
@@ -84,15 +86,29 @@ final class FakeReleaseSource implements ReleaseSource {
   }
 }
 
+/// Limite du cache sans dossier réel ; compte les applications de la
+/// limite (RG11).
+final class FakeImageCacheBudget extends ImageCacheBudget {
+  FakeImageCacheBudget()
+    : super(directories: () async => const [], maxBytes: () => 0);
+
+  int enforced = 0;
+
+  @override
+  Future<void> enforce() async => enforced++;
+}
+
 /// Doublures des dépendances de l'écran Réglages.
 final class SettingsTestBed {
   final cache = FakeImageCache(312 * 1024 * 1024);
+  final budget = FakeImageCacheBudget();
   final crashReports = FakeCrashReports();
   final urls = FakeUrlOpener();
   final releases = FakeReleaseSource();
 
   List<Override> get overrides => [
     imageCacheStoreProvider.overrideWithValue(cache),
+    imageCacheBudgetProvider.overrideWithValue(budget),
     crashReportRepositoryProvider.overrideWithValue(crashReports),
     urlOpenerProvider.overrideWithValue(urls.call),
     releaseSourceProvider.overrideWithValue(releases),

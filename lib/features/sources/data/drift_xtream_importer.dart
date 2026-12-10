@@ -13,14 +13,19 @@ import '../domain/xtream_server.dart';
 import 'drift_playlist_importer.dart';
 import 'xtream_api.dart';
 
-/// Parts de la barre de progression : compte jusqu'à 5 %, catalogue
-/// jusqu'à 30 %, insertion jusqu'à 80 %, guide jusqu'à 100 %.
+/// Parts de la barre de progression : compte jusqu'à 5 %, chaînes jusqu'à
+/// 20 %, films jusqu'à 30 %, insertion jusqu'à 80 %, guide jusqu'à 100 %.
 const double _accountEnd = 0.05;
+const double _liveEnd = 0.2;
 const double _catalogEnd = 0.3;
 const double _insertEnd = 0.8;
 
-/// Connexion Xtream (US05) : compte, chaînes live dans drift, identifiants
-/// dans le coffre (RG6), guide `xmltv.php` par [EpgImporter].
+/// Connexion Xtream (US05) : compte, chaînes live et films (US06) dans
+/// drift, identifiants dans le coffre (RG6), guide `xmltv.php` par
+/// [EpgImporter].
+///
+/// Un échec de la lecture des films ne fait pas échouer l'import : les
+/// films déjà en base restent (décision US06).
 ///
 /// Les chaînes passent par le même import que les M3U
 /// ([DriftPlaylistImporter.run] : transaction unique, lots de 500, isolate
@@ -203,10 +208,23 @@ final class DriftXtreamImporter implements XtreamImporter {
           XtreamImportProgress(
             XtreamImportStep.catalog,
             _accountEnd +
-                (_catalogEnd - _accountEnd) * (received / total).clamp(0, 1),
+                (_liveEnd - _accountEnd) * (received / total).clamp(0, 1),
           ),
         );
       },
+    );
+    if (cancellation?.isCancelled ?? false) {
+      throw const PlaylistImportException(PlaylistImportFailure.cancelled);
+    }
+    onProgress?.call(
+      const XtreamImportProgress(XtreamImportStep.catalog, _liveEnd),
+    );
+    final (vodCategories, vodStreams) = await _movies(
+      server,
+      credentials,
+      headers: headers,
+      token: token,
+      onProgress: onProgress,
     );
     if (cancellation?.isCancelled ?? false) {
       throw const PlaylistImportException(PlaylistImportFailure.cancelled);
@@ -218,6 +236,8 @@ final class DriftXtreamImporter implements XtreamImporter {
           categories: categories,
           extension: account.liveExtension,
           account: account,
+          vodCategories: vodCategories,
+          vodStreams: vodStreams,
         ),
       ),
       streams,
@@ -241,6 +261,46 @@ final class DriftXtreamImporter implements XtreamImporter {
         );
       },
     );
+  }
+
+  /// Catalogue des films (`get_vod_categories`, `get_vod_streams`) ;
+  /// `(null, null)` en cas d'échec, sauf annulation, qui est relevée.
+  Future<(Uint8List?, Uint8List?)> _movies(
+    Uri server,
+    SourceCredentials credentials, {
+    required SourceHeaders headers,
+    required CancelToken token,
+    XtreamProgressListener? onProgress,
+  }) async {
+    try {
+      final categories = await _api.vodCategories(
+        server,
+        credentials,
+        headers: headers,
+        cancelToken: token,
+      );
+      final streams = await _api.vodStreams(
+        server,
+        credentials,
+        headers: headers,
+        cancelToken: token,
+        onReceiveProgress: (received, total) {
+          if (total == null || total == 0) return;
+          onProgress?.call(
+            XtreamImportProgress(
+              XtreamImportStep.catalog,
+              _liveEnd +
+                  (_catalogEnd - _liveEnd) * (received / total).clamp(0, 1),
+            ),
+          );
+        },
+      );
+      return (categories, streams);
+    } on PlaylistImportException catch (error) {
+      if (error.failure == PlaylistImportFailure.cancelled) rethrow;
+      AppLog.warning('Films Xtream indisponibles (${error.failure.name})');
+      return (null, null);
+    }
   }
 
   /// Importe le guide de la source : URL saisie, sinon `xmltv.php` ; rien

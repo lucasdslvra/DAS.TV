@@ -43,6 +43,7 @@ class VButton extends StatelessWidget {
     this.variant = VButtonVariant.primary,
     this.size = VButtonSize.regular,
     this.icon,
+    this.trailingIcon,
     this.block = false,
     this.focusNode,
     this.autofocus = false,
@@ -57,6 +58,9 @@ class VButton extends StatelessWidget {
 
   /// Icône optionnelle avant le libellé.
   final VIcons? icon;
+
+  /// Icône optionnelle après le libellé (chevron d'un filtre, PC-07).
+  final VIcons? trailingIcon;
 
   /// Pleine largeur (`v-btn--block`, formulaires mobiles).
   final bool block;
@@ -99,6 +103,10 @@ class VButton extends StatelessWidget {
       children: [
         if (icon != null) ...[VIcon(icon!), SizedBox(width: gap)],
         Flexible(child: Text(label, textAlign: TextAlign.center)),
+        if (trailingIcon != null) ...[
+          SizedBox(width: gap),
+          VIcon(trailingIcon!, size: small ? VIcon.sm : VIcon.md),
+        ],
       ],
     );
 

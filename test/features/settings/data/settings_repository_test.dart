@@ -88,6 +88,22 @@ void main() {
       expect(await repository.load(), AppSettings.defaults);
     });
 
+    test('limite du cache et préfixes films et séries (US06)', () async {
+      const changed = AppSettings(
+        imageCacheLimitMb: 1000,
+        vodGroupPrefixes: ['Cinéma', 'VOD'],
+      );
+      await repository.save(changed);
+      expect(await repository.load(), changed);
+      await repository.save(AppSettings.defaults);
+      expect(await rows(), isEmpty);
+    });
+
+    test('limite du cache hors liste : 500 Mo', () async {
+      await store(SettingKeys.imageCacheLimitMb, '300');
+      expect((await repository.load()).imageCacheLimitMb, 500);
+    });
+
     test('valeurs illisibles ou hors liste : défaut', () async {
       await store(SettingKeys.bufferSeconds, '7');
       await store(SettingKeys.theme, jsonEncode('sepia'));

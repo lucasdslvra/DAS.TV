@@ -26,6 +26,7 @@ import '../widgets/v_icon_button.dart';
 import '../widgets/v_mobile_header.dart';
 import '../widgets/v_options_panel.dart';
 import '../widgets/v_player_controls.dart';
+import '../widgets/v_poster.dart';
 import '../widgets/v_progress.dart';
 import '../widgets/v_rail.dart';
 import '../widgets/v_search_field.dart';
@@ -35,6 +36,14 @@ import '../widgets/v_toast.dart';
 import '../widgets/v_toggle.dart';
 
 /// Noms fictifs de la charte : aucun nom de chaîne réel.
+/// Titres de films fictifs (charte).
+const List<String> _sampleMovies = [
+  'Le Dernier Phare',
+  'Basse saison',
+  'Marée basse',
+  'Quai Ouest',
+];
+
 const List<String> _sampleChannels = [
   'Canal Nord',
   'Atlas Info',
@@ -1214,6 +1223,111 @@ class _GalleryEpgSamplesState extends State<GalleryEpgSamples> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Affiches (fiche Affiche, US06) : légende, badge « Nouveau », reprise,
+/// petite taille, une focalisée.
+class GalleryPosterSamples extends StatelessWidget {
+  const GalleryPosterSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    return Wrap(
+      spacing: VerreMetrics.posterRailGap,
+      runSpacing: verre.space.s5,
+      crossAxisAlignment: WrapCrossAlignment.start,
+      children: [
+        VPoster(
+          title: _sampleMovies[0],
+          caption: true,
+          subtitle: '2024 · 1 h 44',
+          badge: l10n.movieNew,
+          onPressed: () {},
+        ),
+        VFocusPreview(
+          child: VPoster(
+            title: _sampleMovies[1],
+            caption: true,
+            subtitle: '2022',
+            onPressed: () {},
+          ),
+        ),
+        VPoster(title: _sampleMovies[2], progress: 0.4, onPressed: () {}),
+        VPoster(
+          title: _sampleMovies[3],
+          size: VPosterSize.small,
+          onPressed: () {},
+        ),
+      ],
+    );
+  }
+}
+
+/// Barre de temps du lecteur VOD (PC-12, MO-12) : toucher ou glisser pour
+/// se déplacer, mémoire tampon en clair.
+class GalleryVodScrubberSamples extends StatefulWidget {
+  const GalleryVodScrubberSamples({super.key});
+
+  @override
+  State<GalleryVodScrubberSamples> createState() =>
+      _GalleryVodScrubberSamplesState();
+}
+
+class _GalleryVodScrubberSamplesState extends State<GalleryVodScrubberSamples> {
+  static const _duration = Duration(minutes: 104);
+  Duration _position = const Duration(minutes: 42, seconds: 10);
+
+  String _time(Duration value) {
+    final seconds = value.inSeconds;
+    final h = seconds ~/ 3600;
+    final m = ((seconds % 3600) ~/ 60).toString().padLeft(h > 0 ? 2 : 1, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:$m:$s' : '$m:$s';
+  }
+
+  void _seek(Duration value) => setState(
+    () => _position = Duration(
+      milliseconds: value.inMilliseconds.clamp(0, _duration.inMilliseconds),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Theme(
+      data: buildVerreTheme(Brightness.dark),
+      child: Builder(
+        builder: (context) => ColoredBox(
+          color: context.verre.colors.bg,
+          child: Padding(
+            padding: EdgeInsets.all(context.verre.space.s5),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: context.verre.colors.onMedia),
+              child: VVodScrubber(
+                position: _position,
+                duration: _duration,
+                buffered: _position + const Duration(minutes: 6),
+                elapsedLabel: _time(_position),
+                remainingLabel: '\u2212${_time(_duration - _position)}',
+                semanticLabel: l10n.playerPosition,
+                semanticValue: l10n.playerPositionValue(
+                  _time(_position),
+                  _time(_duration),
+                ),
+                onChangeEnd: _seek,
+                onIncrease: () =>
+                    _seek(_position + const Duration(seconds: 10)),
+                onDecrease: () =>
+                    _seek(_position - const Duration(seconds: 10)),
+              ),
+            ),
+          ),
         ),
       ),
     );

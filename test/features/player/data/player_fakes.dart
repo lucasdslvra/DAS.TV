@@ -40,6 +40,8 @@ final class FakePlayerEngine implements PlayerEngine {
   @override
   Stream<Duration?> get duration => _duration.stream;
   @override
+  Stream<Duration> get buffer => const Stream.empty();
+  @override
   Stream<MediaTracks> get tracks => _tracks.stream;
 
   /// Simule un flux qui démarre : lecture, données reçues, image qui avance.

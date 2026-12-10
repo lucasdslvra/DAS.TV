@@ -62,12 +62,9 @@ void main() {
 
     testWidgets('réglages d\'autres US absents', (tester) async {
       await h.pump(tester);
-      // « Guide des programmes » : guide par défaut depuis US04.
-      for (final hidden in [
-        'Préfixes films et séries',
-        'Épisode suivant automatique',
-        'Limite du cache',
-      ]) {
+      // « Guide des programmes » : guide par défaut depuis US04 ;
+      // préfixes et limite du cache depuis US06.
+      for (final hidden in ['Épisode suivant automatique']) {
         expect(find.text(hidden), findsNothing, reason: hidden);
       }
     });
@@ -87,6 +84,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('5 s'), findsOneWidget);
       expect(h.screen.settings.saved.last.bufferSeconds, 5);
+    });
+
+    testWidgets('cache des images : place sur la limite, limite réglable '
+        '(RG11)', (tester) async {
+      await h.pump(tester);
+      expect(find.text('312 Mo sur 500 Mo'), findsOneWidget);
+      expect(find.text('Limite du cache'), findsOneWidget);
+      await tester.tap(find.text('Limite du cache'));
+      await tester.pumpAndSettle();
+      for (final label in ['250 Mo', '1 Go', '2 Go']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      await tester.tap(find.text('250 Mo'));
+      await tester.pumpAndSettle();
+      expect(h.screen.settings.saved.last.imageCacheLimitMb, 250);
+      // La limite abaissée s'applique tout de suite.
+      expect(h.settings.budget.enforced, 1);
+      expect(find.text('312 Mo sur 250 Mo'), findsOneWidget);
+    });
+
+    testWidgets('préfixes films et séries (RG7) : saisis, enregistrés', (
+      tester,
+    ) async {
+      await h.pump(tester);
+      expect(find.text('VOD, Films, Séries'), findsOneWidget);
+      await tester.tap(find.text('Préfixes films et séries'));
+      await tester.pumpAndSettle();
+      // Vides et doublons (casse ignorée) retirés.
+      await tester.enterText(find.byType(VField), 'Cinéma,  VOD,, Docs, vod');
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(h.screen.settings.saved.last.vodGroupPrefixes, [
+        'Cinéma',
+        'VOD',
+        'Docs',
+      ]);
+      expect(find.text('Cinéma, VOD, Docs'), findsOneWidget);
     });
 
     testWidgets('« Annuler » ferme le choix sans rien changer', (tester) async {

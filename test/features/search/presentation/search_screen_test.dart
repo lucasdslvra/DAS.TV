@@ -4,6 +4,7 @@ import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/widgets/v_channel_row.dart';
 import 'package:dastv/core/design/widgets/v_chips.dart';
 import 'package:dastv/core/design/widgets/v_empty_state.dart';
+import 'package:dastv/core/design/widgets/v_poster.dart';
 import 'package:dastv/core/design/widgets/v_search_field.dart';
 import 'package:dastv/core/design/widgets/v_tab_bar.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
@@ -20,6 +21,7 @@ import '../../channels/presentation/channels_harness.dart';
 import '../../epg/epg_fakes.dart';
 import '../../player/presentation/live_player_fakes.dart';
 import '../../sources/presentation/sources_fakes.dart';
+import '../../vod/vod_fakes.dart';
 
 Channel _channel(
   int source,
@@ -55,6 +57,9 @@ final class _Harness {
   int cancelRequests = 0;
   int guideRequests = 0;
 
+  /// Fiches de films ouvertes (US06).
+  final List<int> openedMovies = [];
+
   /// Ouvertures du lecteur plein écran ; le compléter le ferme.
   final List<Completer<void>> playerRoutes = [];
 
@@ -86,6 +91,7 @@ final class _Harness {
           SearchScreen(
             onCancel: () => cancelRequests++,
             onOpenGuide: () => guideRequests++,
+            onOpenMovie: openedMovies.add,
             onOpenPlayer: () {
               final route = Completer<void>();
               playerRoutes.add(route);
@@ -424,6 +430,61 @@ void main() {
       await tester.pump();
       expect(h.playerRoutes, hasLength(1));
       expect(h.player(tester).channel?.name, 'Découverte HD');
+    });
+  });
+
+  group('Films (US06)', () {
+    Finder chip(String label) =>
+        find.descendant(of: find.byType(VChips), matching: find.text(label));
+
+    void withMovies() => h.bed.vod.movies = [
+      testMovie(1, 'Le Dernier Phare', year: 2024),
+      testMovie(2, "L'Été du canal", year: 2019),
+      testMovie(3, 'Basse saison', year: 2022),
+    ];
+
+    for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
+      testWidgets('chip Films et section Films sous les chaînes '
+          '(${formFactor.name})', (tester) async {
+        withMovies();
+        await h.pump(tester, formFactor: formFactor);
+        await tester.pump();
+        final chips = tester.widget<VChips>(find.byType(VChips));
+        expect(chips.labels, ['Tout', 'Chaînes', 'Films']);
+
+        await typeSearch(tester, 'CANAL');
+        await tester.pump();
+        expect(_rows(tester).map((row) => row.name), contains('Canal Été'));
+        final posters = tester
+            .widgetList<VPoster>(find.byType(VPoster))
+            .where((p) => p.title.isNotEmpty);
+        expect(posters.map((p) => p.title).toSet(), {"L'Été du canal"});
+        if (formFactor == FormFactor.desktop) {
+          expect(posters.first.subtitle, 'Film · 2019');
+        }
+      });
+    }
+
+    testWidgets('chip Films : les films seuls ; une affiche ouvre la fiche', (
+      tester,
+    ) async {
+      withMovies();
+      await h.pump(tester, formFactor: FormFactor.desktop);
+      await tester.pump();
+      await tester.tap(chip('Films'));
+      await typeSearch(tester, 'phare');
+      await tester.pump();
+      expect(find.byType(VChannelRow), findsNothing);
+      await tester.tap(find.text('Le Dernier Phare').first);
+      expect(h.openedMovies, [1]);
+    });
+
+    testWidgets('sans film : ni chip ni section Films', (tester) async {
+      await h.pump(tester);
+      await tester.pump();
+      expect(find.byType(VChips), findsNothing);
+      await typeSearch(tester, 'canal');
+      expect(find.byType(VPoster), findsNothing);
     });
   });
 }
