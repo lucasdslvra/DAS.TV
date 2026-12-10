@@ -1114,11 +1114,731 @@ i1.GeneratedColumn<String> _column_39(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema6 extends i0.VersionedSchema {
+  Schema6({required super.database}) : super(version: 6);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    sources,
+    channels,
+    favorites,
+    history,
+    settings,
+    epgChannels,
+    programmes,
+    vodItems,
+    vodDetails,
+    sourcesNomUnique,
+    channelsTvgId,
+    favoritesAjouteLe,
+    historyVuLe,
+    epgChannelsSourceTvg,
+    epgChannelsSourceCle,
+    programmesChaineDebut,
+    vodItemsSourceCategorie,
+    vodItemsSeries,
+  ];
+  late final Shape6 sources = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'sources',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_23,
+        _column_24,
+        _column_25,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 channels = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'channels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(source_id, stream_url)'],
+      columns: [
+        _column_1,
+        _column_10,
+        _column_11,
+        _column_2,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_6,
+        _column_7,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 favorites = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'favorites',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [_column_10, _column_11, _column_18],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 history = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'history',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [_column_10, _column_11, _column_19],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 settings = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(cle)'],
+      columns: [_column_20, _column_21, _column_22],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 epgChannels = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'epg_channels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_14,
+        _column_38,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 programmes = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'programmes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_39,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 vodItems = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'vod_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(source_id, stream_url)'],
+      columns: [
+        _column_1,
+        _column_10,
+        _column_3,
+        _column_11,
+        _column_32,
+        _column_40,
+        _column_41,
+        _column_34,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_16,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 vodDetails = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'vod_details',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [
+        _column_10,
+        _column_11,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_43,
+        _column_42,
+        _column_44,
+        _column_58,
+        _column_50,
+        _column_51,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index sourcesNomUnique = i1.Index(
+    'sources_nom_unique',
+    'CREATE UNIQUE INDEX sources_nom_unique ON sources (nom COLLATE NOCASE)',
+  );
+  final i1.Index channelsTvgId = i1.Index(
+    'channels_tvg_id',
+    'CREATE INDEX channels_tvg_id ON channels (tvg_id)',
+  );
+  final i1.Index favoritesAjouteLe = i1.Index(
+    'favorites_ajoute_le',
+    'CREATE INDEX favorites_ajoute_le ON favorites (ajoute_le)',
+  );
+  final i1.Index historyVuLe = i1.Index(
+    'history_vu_le',
+    'CREATE INDEX history_vu_le ON history (vu_le)',
+  );
+  final i1.Index epgChannelsSourceTvg = i1.Index(
+    'epg_channels_source_tvg',
+    'CREATE UNIQUE INDEX epg_channels_source_tvg ON epg_channels (ifnull(source_id, 0), tvg_id)',
+  );
+  final i1.Index epgChannelsSourceCle = i1.Index(
+    'epg_channels_source_cle',
+    'CREATE INDEX epg_channels_source_cle ON epg_channels (source_id, cle)',
+  );
+  final i1.Index programmesChaineDebut = i1.Index(
+    'programmes_chaine_debut',
+    'CREATE INDEX programmes_chaine_debut ON programmes (epg_channel_id, debut_utc)',
+  );
+  final i1.Index vodItemsSourceCategorie = i1.Index(
+    'vod_items_source_categorie',
+    'CREATE INDEX vod_items_source_categorie ON vod_items (source_id, categorie)',
+  );
+  final i1.Index vodItemsSeries = i1.Index(
+    'vod_items_series',
+    'CREATE INDEX vod_items_series ON vod_items (series_id)',
+  );
+}
+
+class Shape12 extends i0.VersionedTable {
+  Shape12({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get sourceId =>
+      columnsByName['source_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get type =>
+      columnsByName['type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get streamUrl =>
+      columnsByName['stream_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get titre =>
+      columnsByName['titre']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get titreNormalise =>
+      columnsByName['titre_normalise']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get affiche =>
+      columnsByName['affiche']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get categorie =>
+      columnsByName['categorie']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get annee =>
+      columnsByName['annee']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get dureeS =>
+      columnsByName['duree_s']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get note =>
+      columnsByName['note']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get extension =>
+      columnsByName['extension']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get seriesId =>
+      columnsByName['series_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get saison =>
+      columnsByName['saison']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get episode =>
+      columnsByName['episode']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get genres =>
+      columnsByName['genres']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get qualite =>
+      columnsByName['qualite']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get sortieLe =>
+      columnsByName['sortie_le']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get ajouteLe =>
+      columnsByName['ajoute_le']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get position =>
+      columnsByName['position']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_40(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'titre_normalise',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_41(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'affiche',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_42(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'annee',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_43(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'duree_s',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<double> _column_44(String aliasedName) =>
+    i1.GeneratedColumn<double>(
+      'note',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.double,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_45(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'extension',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_46(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'series_id',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_47(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'saison',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_48(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'episode',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_49(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'genres',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_50(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'qualite',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_51(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'sortie_le',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_52(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'ajoute_le',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape13 extends i0.VersionedTable {
+  Shape13({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get sourceId =>
+      columnsByName['source_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get streamUrl =>
+      columnsByName['stream_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get synopsis =>
+      columnsByName['synopsis']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get casting =>
+      columnsByName['casting']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get realisateur =>
+      columnsByName['realisateur']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get genre =>
+      columnsByName['genre']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get bandeAnnonce =>
+      columnsByName['bande_annonce']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get dureeS =>
+      columnsByName['duree_s']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get annee =>
+      columnsByName['annee']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get note =>
+      columnsByName['note']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get fond =>
+      columnsByName['fond']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get qualite =>
+      columnsByName['qualite']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get sortieLe =>
+      columnsByName['sortie_le']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get majLe =>
+      columnsByName['maj_le']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_53(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'synopsis',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_54(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'casting',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_55(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'realisateur',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_56(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'genre',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_57(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'bande_annonce',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_58(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'fond',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+final class Schema7 extends i0.VersionedSchema {
+  Schema7({required super.database}) : super(version: 7);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    sources,
+    channels,
+    favorites,
+    history,
+    settings,
+    epgChannels,
+    programmes,
+    vodItems,
+    vodDetails,
+    sourcesNomUnique,
+    channelsTvgId,
+    favoritesAjouteLe,
+    historyVuLe,
+    epgChannelsSourceTvg,
+    epgChannelsSourceCle,
+    programmesChaineDebut,
+    vodItemsSourceCategorie,
+    vodItemsSeries,
+    vodItemsLatest,
+  ];
+  late final Shape6 sources = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'sources',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_23,
+        _column_24,
+        _column_25,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 channels = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'channels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(source_id, stream_url)'],
+      columns: [
+        _column_1,
+        _column_10,
+        _column_11,
+        _column_2,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_6,
+        _column_7,
+        _column_36,
+        _column_37,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 favorites = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'favorites',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [_column_10, _column_11, _column_18],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 history = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'history',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [_column_10, _column_11, _column_19],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 settings = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(cle)'],
+      columns: [_column_20, _column_21, _column_22],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 epgChannels = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'epg_channels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_14,
+        _column_38,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 programmes = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'programmes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_1,
+        _column_29,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_39,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 vodItems = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'vod_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(source_id, stream_url)'],
+      columns: [
+        _column_1,
+        _column_10,
+        _column_3,
+        _column_11,
+        _column_32,
+        _column_40,
+        _column_41,
+        _column_34,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_16,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 vodDetails = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'vod_details',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(source_id, stream_url)'],
+      columns: [
+        _column_10,
+        _column_11,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_43,
+        _column_42,
+        _column_44,
+        _column_58,
+        _column_50,
+        _column_51,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index sourcesNomUnique = i1.Index(
+    'sources_nom_unique',
+    'CREATE UNIQUE INDEX sources_nom_unique ON sources (nom COLLATE NOCASE)',
+  );
+  final i1.Index channelsTvgId = i1.Index(
+    'channels_tvg_id',
+    'CREATE INDEX channels_tvg_id ON channels (tvg_id)',
+  );
+  final i1.Index favoritesAjouteLe = i1.Index(
+    'favorites_ajoute_le',
+    'CREATE INDEX favorites_ajoute_le ON favorites (ajoute_le)',
+  );
+  final i1.Index historyVuLe = i1.Index(
+    'history_vu_le',
+    'CREATE INDEX history_vu_le ON history (vu_le)',
+  );
+  final i1.Index epgChannelsSourceTvg = i1.Index(
+    'epg_channels_source_tvg',
+    'CREATE UNIQUE INDEX epg_channels_source_tvg ON epg_channels (ifnull(source_id, 0), tvg_id)',
+  );
+  final i1.Index epgChannelsSourceCle = i1.Index(
+    'epg_channels_source_cle',
+    'CREATE INDEX epg_channels_source_cle ON epg_channels (source_id, cle)',
+  );
+  final i1.Index programmesChaineDebut = i1.Index(
+    'programmes_chaine_debut',
+    'CREATE INDEX programmes_chaine_debut ON programmes (epg_channel_id, debut_utc)',
+  );
+  final i1.Index vodItemsSourceCategorie = i1.Index(
+    'vod_items_source_categorie',
+    'CREATE INDEX vod_items_source_categorie ON vod_items (source_id, categorie)',
+  );
+  final i1.Index vodItemsSeries = i1.Index(
+    'vod_items_series',
+    'CREATE INDEX vod_items_series ON vod_items (series_id)',
+  );
+  final i1.Index vodItemsLatest = i1.Index(
+    'vod_items_latest',
+    'CREATE INDEX vod_items_latest ON vod_items (type, ajoute_le DESC,(CASE WHEN ajoute_le IS NULL THEN 0 ELSE CAST(substr(stream_url, length(rtrim(stream_url, \'0123456789.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\')) + 1) AS INTEGER) END)DESC, source_id, position)',
+  );
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1142,6 +1862,16 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from4To5(migrator, schema);
         return 5;
+      case 5:
+        final schema = Schema6(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from5To6(migrator, schema);
+        return 6;
+      case 6:
+        final schema = Schema7(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from6To7(migrator, schema);
+        return 7;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1153,11 +1883,15 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
+  required Future<void> Function(i1.Migrator m, Schema7 schema) from6To7,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
     from4To5: from4To5,
+    from5To6: from5To6,
+    from6To7: from6To7,
   ),
 );

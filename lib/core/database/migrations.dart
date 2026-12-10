@@ -19,7 +19,7 @@ typedef MigrationStep = Future<void> Function(Migrator m);
 /// L'app ne s'en sert pas, mais le fichier reste versionné : la CI relance
 /// la génération et refuse toute différence.
 ///
-/// Les nouvelles tables (EPG en US04, films et séries en US06–US08) et
+/// Les nouvelles tables (EPG en US05, films en US06, séries en US07) et
 /// colonnes (compte Xtream en US05) arrivent ainsi, jamais par `createAll`.
 final Map<int, MigrationStep> appMigrationSteps = {
   // US03 : `normalizeName` couvre plus de lettres latines et les accents
@@ -33,7 +33,79 @@ final Map<int, MigrationStep> appMigrationSteps = {
   // US04 : clés de rapprochement RG3, chaîne du guide rapprochée, titre
   // normalisé pour la recherche (ADR 0025).
   4: addEpgMatching,
+  // US06 : films et épisodes, détails gardés 7 jours (ADR 0027).
+  5: addVodTables,
+  // US06 : index de l'ordre « derniers ajoutés d'abord » des films.
+  6: addVodLatestIndex,
 };
+
+/// Index de l'ordre de « Ajoutés récemment » et « Tous » : une page de
+/// films se lit dans l'index au lieu de trier tout le catalogue (100 ms et
+/// plus sur 24 000 films, 5 ms avec l'index).
+///
+/// SQL figé, comme [addXtreamAccountAndEpg].
+Future<void> addVodLatestIndex(Migrator m) => m.database.customStatement(
+  'CREATE INDEX IF NOT EXISTS vod_items_latest ON vod_items (type, '
+  'ajoute_le DESC, (CASE WHEN ajoute_le IS NULL THEN 0 ELSE '
+  "CAST(substr(stream_url, length(rtrim(stream_url, '0123456789."
+  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')) + 1) AS INTEGER) "
+  'END) DESC, source_id, position)',
+);
+
+/// Crée les tables des films et épisodes (`vod_items`) et de leurs détails
+/// (`vod_details`), vides : l'import suivant de chaque source les remplit.
+///
+/// SQL figé, comme [addXtreamAccountAndEpg].
+Future<void> addVodTables(Migrator m) async {
+  final db = m.database;
+  for (final statement in const [
+    'CREATE TABLE IF NOT EXISTS "vod_items" ('
+        '"id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+        '"source_id" INTEGER NOT NULL REFERENCES sources (id) '
+        'ON DELETE CASCADE, '
+        '"type" TEXT NOT NULL, '
+        '"stream_url" TEXT NOT NULL, '
+        '"titre" TEXT NOT NULL, '
+        '"titre_normalise" TEXT NOT NULL, '
+        '"affiche" TEXT NULL, '
+        '"categorie" TEXT NULL, '
+        '"annee" INTEGER NULL, '
+        '"duree_s" INTEGER NULL, '
+        '"note" REAL NULL, '
+        '"extension" TEXT NULL, '
+        '"series_id" INTEGER NULL, '
+        '"saison" INTEGER NULL, '
+        '"episode" INTEGER NULL, '
+        '"genres" TEXT NULL, '
+        '"qualite" TEXT NULL, '
+        '"sortie_le" INTEGER NULL, '
+        '"ajoute_le" INTEGER NULL, '
+        '"position" INTEGER NOT NULL, '
+        'UNIQUE ("source_id", "stream_url"))',
+    'CREATE INDEX IF NOT EXISTS vod_items_source_categorie '
+        'ON vod_items (source_id, categorie)',
+    'CREATE INDEX IF NOT EXISTS vod_items_series ON vod_items (series_id)',
+    'CREATE TABLE IF NOT EXISTS "vod_details" ('
+        '"source_id" INTEGER NOT NULL REFERENCES sources (id) '
+        'ON DELETE CASCADE, '
+        '"stream_url" TEXT NOT NULL, '
+        '"synopsis" TEXT NULL, '
+        '"casting" TEXT NULL, '
+        '"realisateur" TEXT NULL, '
+        '"genre" TEXT NULL, '
+        '"bande_annonce" TEXT NULL, '
+        '"duree_s" INTEGER NULL, '
+        '"annee" INTEGER NULL, '
+        '"note" REAL NULL, '
+        '"fond" TEXT NULL, '
+        '"qualite" TEXT NULL, '
+        '"sortie_le" INTEGER NULL, '
+        '"maj_le" INTEGER NOT NULL, '
+        'PRIMARY KEY ("source_id", "stream_url"))',
+  ]) {
+    await db.customStatement(statement);
+  }
+}
 
 /// Ajoute les colonnes du rapprochement avec le guide et de la recherche
 /// dans les programmes, puis les remplit pour les données déjà en base.

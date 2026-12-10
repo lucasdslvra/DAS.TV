@@ -11,6 +11,8 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -306,6 +308,91 @@ void main() {
         final programmes = await newDb.select(newDb.programmes).get();
         expect(programmes.single.titreNormalise, 'journal du soir elargi');
         expect(programmes.single.titre, 'Journal du soir élargi');
+      },
+    );
+  });
+  test('v5 → v6 garde sources, chaînes et favoris ; tables des films '
+      'vides (US06)', () async {
+    const source = v5.SourcesData(
+      id: 1,
+      nom: 'Salon',
+      type: 'm3u',
+      url: 'http://playlist.example.test/salon.m3u',
+      active: 1,
+    );
+    const channel = v5.ChannelsData(
+      id: 1,
+      sourceId: 1,
+      streamUrl: 'http://stream.example.test/1.m3u8',
+      nom: 'Canal Nord',
+      nomNormalise: 'canal nord',
+      position: 0,
+    );
+    const favorite = v5.FavoritesData(
+      sourceId: 1,
+      streamUrl: 'http://stream.example.test/1.m3u8',
+      ajouteLe: 1764950400,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: (executor) => _AppDatabaseAt(executor, 6),
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(oldDb.sources, source)
+          ..insert(oldDb.channels, channel)
+          ..insert(oldDb.favorites, favorite);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.sources).get(), hasLength(1));
+        expect(await newDb.select(newDb.channels).get(), hasLength(1));
+        expect(await newDb.select(newDb.favorites).get(), hasLength(1));
+        expect(await newDb.select(newDb.vodItems).get(), isEmpty);
+        expect(await newDb.select(newDb.vodDetails).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v6 → v7 garde les films ; index de l\'ordre « derniers ajoutés '
+      'd\'abord » (US06)', () async {
+    const source = v6.SourcesData(
+      id: 1,
+      nom: 'Salon',
+      type: 'm3u',
+      url: 'http://playlist.example.test/salon.m3u',
+      active: 1,
+    );
+    const movie = v6.VodItemsData(
+      id: 1,
+      sourceId: 1,
+      type: 'movie',
+      streamUrl: 'http://vod.example.test/movie/1.mkv',
+      titre: 'Le Dernier Phare',
+      titreNormalise: 'le dernier phare',
+      position: 0,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: (executor) => _AppDatabaseAt(executor, 7),
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(oldDb.sources, source)
+          ..insert(oldDb.vodItems, movie);
+      },
+      validateItems: (newDb) async {
+        final movies = await newDb.select(newDb.vodItems).get();
+        expect(movies.single.titre, 'Le Dernier Phare');
+        final index = await newDb
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE name = 'vod_items_latest'",
+            )
+            .get();
+        expect(index, hasLength(1));
       },
     );
   });
