@@ -24,6 +24,7 @@ import '../widgets/v_focusable.dart';
 import '../widgets/v_hero.dart';
 import '../widgets/v_icon.dart';
 import '../widgets/v_icon_button.dart';
+import '../widgets/v_media_card.dart';
 import '../widgets/v_mobile_header.dart';
 import '../widgets/v_options_panel.dart';
 import '../widgets/v_player_controls.dart';
@@ -1332,6 +1333,38 @@ class _GalleryVodScrubberSamplesState extends State<GalleryVodScrubberSamples> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Cartes média (fiche MediaCard, US08) : épisode et film entamés, sans
+/// méta (MO-07).
+class GalleryMediaCardSamples extends StatelessWidget {
+  const GalleryMediaCardSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: context.verre.space.s6,
+      runSpacing: context.verre.space.s6,
+      children: [
+        VMediaCard(
+          title: 'Kilomètre 0',
+          meta: 'S1 · É4 — La frontière',
+          trailing: l10n.programmeRemainingMinutes(18),
+          progress: 0.64,
+          onPressed: () {},
+        ),
+        VMediaCard(
+          title: _sampleMovies[0],
+          meta: l10n.resumeAt('42:10'),
+          trailing: l10n.programmeRemainingHours(1, '02'),
+          progress: 0.41,
+          onPressed: () {},
+        ),
+        VMediaCard(title: _sampleMovies[1], progress: 0.8, onPressed: () {}),
+      ],
     );
   }
 }

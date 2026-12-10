@@ -772,7 +772,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sourcesNote =>
-      'Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre historique sont conservés.';
+      'Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre progression sont conservés.';
 
   @override
   String get sourcesSwipeHint =>
@@ -2009,4 +2009,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionUpNext => 'Épisode suivant';
+
+  @override
+  String get resumeTitle => 'Reprendre';
+
+  @override
+  String resumeAt(String time) {
+    return 'Reprendre à $time';
+  }
+
+  @override
+  String get resumeFromStart => 'Depuis le début';
+
+  @override
+  String get resumePromptTitle => 'Reprendre la lecture ?';
+
+  @override
+  String resumePromptText(String time, String duration) {
+    return 'Vous vous êtes arrêté à $time sur $duration.';
+  }
+
+  @override
+  String resumePromptTextNoDuration(String time) {
+    return 'Vous vous êtes arrêté à $time.';
+  }
+
+  @override
+  String resumeProgress(String time, String duration) {
+    return '$time sur $duration';
+  }
+
+  @override
+  String seriesResumeEpisode(String code) {
+    return 'Reprendre $code';
+  }
+
+  @override
+  String get resumeKindMovie => 'Film';
+
+  @override
+  String get gallerySectionMediaCard => 'Carte média';
 }

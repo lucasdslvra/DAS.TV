@@ -754,6 +754,32 @@ abstract final class VerreMetrics {
   /// Barre de reprise (`__bar`) : 4 px en bas.
   static const double posterBarHeight = 4;
 
+  // ---- Carte média (.v-media-card, fiche MediaCard, US08)
+  /// Largeur : `FormFactor.mediaCardWidth` (320, 240 en `--sm`, 420 sur
+  /// TV). 12 px entre l'image et la méta.
+  static const double mediaCardGap = 12;
+
+  /// Titre posé sur l'image : 22 px en 800, -0.02em, interligne 1.05, à
+  /// 16 px des bords et 14 px du bas ; 18 px sur mobile (MO-04).
+  static const double mediaCardTitleFontSize = 22;
+  static const double mediaCardTitleFontSizeSm = 18;
+  static const FontWeight mediaCardTitleWeight = FontWeight.w800;
+  static const double mediaCardTitleLineHeight = 1.05;
+  static const double mediaCardTitleLetterSpacingEm = -0.02;
+  static const double mediaCardTitleInsetX = 16;
+  static const double mediaCardTitleInsetBottom = 14;
+
+  /// Barre de reprise (`__bar`) : 4 px en bas de l'image.
+  static const double mediaCardBarHeight = 4;
+
+  /// Méta : 14/18 px, 13 px sur mobile (MO-04), 12 px entre les deux
+  /// textes ; le premier en 600.
+  static const double mediaCardMetaFontSize = 14;
+  static const double mediaCardMetaFontSizeSm = 13;
+  static const double mediaCardMetaLineHeight = 18 / 14;
+  static const double mediaCardMetaGap = 12;
+  static const FontWeight mediaCardMetaWeight = FontWeight.w600;
+
   // ---- Épisode (.v-episode, US07)
   /// Vignette 16:9 de 176 px (128 px en `--compact`), barre de 3 px.
   static const double episodeThumbWidth = 176;

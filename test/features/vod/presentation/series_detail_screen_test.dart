@@ -35,6 +35,9 @@ final _episodes = [
 final class _Harness {
   final bed = ScreenTestBed();
   final List<int> played = [];
+
+  /// Position de départ de chaque lancement (`null` : le début, US08).
+  final List<Duration?> starts = [];
   int closes = 0;
 
   Future<void> pump(
@@ -61,7 +64,10 @@ final class _Harness {
         child: verreHarness(
           SeriesDetailScreen(
             seriesId: 1,
-            onPlayEpisode: played.add,
+            onPlayEpisode: (id, {start}) {
+              played.add(id);
+              starts.add(start);
+            },
             onClose: () => closes++,
           ),
           formFactor: formFactor,

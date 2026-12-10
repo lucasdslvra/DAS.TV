@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,7 @@ import '../features/sources/presentation/edit_source_screen.dart';
 import '../features/sources/presentation/import_prototype_screen.dart';
 import '../features/sources/presentation/sources_providers.dart';
 import '../features/sources/presentation/sources_screen.dart';
+import '../features/vod/domain/playback_progress.dart';
 import '../features/vod/presentation/movie_detail_screen.dart';
 import '../features/vod/presentation/movies_screen.dart';
 import '../features/vod/presentation/series_detail_screen.dart';
@@ -82,8 +85,10 @@ abstract final class AppRoutes {
   /// d'onglets sur mobile, MO-09).
   static String movie(int id) => '/movies/$id';
 
-  /// Lecteur d'un film (US06).
-  static String moviePlayer(int id) => '/movies/$id/play';
+  /// Lecteur d'un film (US06), à [start] (« Reprendre », US08) ou depuis
+  /// le début.
+  static String moviePlayer(int id, {Duration? start}) =>
+      '/movies/$id/play${_startQuery(start)}';
 
   /// Séries (US07) : sous Vidéothèque sur mobile.
   static const String series = '/series';
@@ -91,9 +96,22 @@ abstract final class AppRoutes {
   /// Fiche d'une série (US07), hors du cadre de la navigation.
   static String seriesDetail(int id) => '/series/$id';
 
-  /// Lecteur d'un épisode de la série [seriesId] (US07).
-  static String episodePlayer(int seriesId, int episodeId) =>
-      '/series/$seriesId/episodes/$episodeId/play';
+  /// Lecteur d'un épisode de la série [seriesId] (US07), à [start]
+  /// (« Reprendre », US08) ou depuis le début.
+  static String episodePlayer(int seriesId, int episodeId, {Duration? start}) =>
+      '/series/$seriesId/episodes/$episodeId/play${_startQuery(start)}';
+
+  /// Paramètre `start` du lecteur, en secondes.
+  static String _startQuery(Duration? start) =>
+      start == null || start <= Duration.zero
+      ? ''
+      : '?start=${start.inSeconds}';
+
+  /// Position de départ lue dans le paramètre `start` ; `null` : le début.
+  static Duration? startOf(GoRouterState state) {
+    final seconds = int.tryParse(state.uri.queryParameters['start'] ?? '');
+    return seconds == null || seconds <= 0 ? null : Duration(seconds: seconds);
+  }
 
   /// Recherche globale (US16), ouverte par le bouton Rechercher de la
   /// navigation ; hors du cadre de la navigation (pas de barre d'onglets
@@ -165,6 +183,21 @@ bool? readHasSources(BuildContext context) {
   ).read(hasSourcesProvider);
   if (sources.hasValue) return sources.value;
   return sources.hasError ? false : null;
+}
+
+/// Reprend [entry] à sa position : carte de la rangée « Reprendre »
+/// (US08, ADR 0029), sans repasser par la fiche.
+void _resume(BuildContext context, ResumeEntry entry) {
+  final start = entry.progress.position;
+  final route = switch (entry) {
+    ResumeMovie(:final movie) => AppRoutes.moviePlayer(movie.id, start: start),
+    ResumeEpisode(:final episode) => AppRoutes.episodePlayer(
+      episode.seriesId,
+      episode.id,
+      start: start,
+    ),
+  };
+  unawaited(context.push<void>(route));
 }
 
 /// Routeur de l'application.
@@ -282,6 +315,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 onShowFavorites: () => context.go(AppRoutes.liveFavorites),
                 onShowChannels: () => context.go(AppRoutes.live),
                 onOpenGuide: () => context.go(AppRoutes.guide),
+                onResume: (entry) => _resume(context, entry),
               ),
             ),
           ),
@@ -326,6 +360,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 headerActions: mainActions(context, mobile: true),
                 librarySwitch: const LibrarySwitch(current: MainSection.movies),
                 onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
+                onResume: (entry) => _resume(context, entry),
               ),
             ),
           ),
@@ -337,6 +372,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 headerActions: mainActions(context, mobile: true),
                 librarySwitch: const LibrarySwitch(current: MainSection.series),
                 onOpenSeries: (id) => context.push(AppRoutes.seriesDetail(id)),
+                onResume: (entry) => _resume(context, entry),
               ),
             ),
           ),
@@ -354,7 +390,8 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
             key: ValueKey(id),
             movieId: id,
             topBar: MainTopBar(current: MainSection.movies, onBack: close),
-            onPlay: (id) => context.push(AppRoutes.moviePlayer(id)),
+            onPlay: (id, {start}) =>
+                context.push(AppRoutes.moviePlayer(id, start: start)),
             onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
             onClose: close,
           );
@@ -366,6 +403,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
               final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
               return VodPlayerScreen(
                 movieId: id,
+                start: AppRoutes.startOf(state),
                 onClose: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.movie(id)),
@@ -384,8 +422,9 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
             key: ValueKey(id),
             seriesId: id,
             topBar: MainTopBar(current: MainSection.series, onBack: close),
-            onPlayEpisode: (episodeId) =>
-                context.push(AppRoutes.episodePlayer(id, episodeId)),
+            onPlayEpisode: (episodeId, {start}) => context.push(
+              AppRoutes.episodePlayer(id, episodeId, start: start),
+            ),
             onClose: close,
           );
         },
@@ -399,6 +438,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
               return VodPlayerScreen.episode(
                 seriesId: id,
                 episodeId: episodeId,
+                start: AppRoutes.startOf(state),
                 onClose: () => context.canPop()
                     ? context.pop()
                     : context.go(AppRoutes.seriesDetail(id)),

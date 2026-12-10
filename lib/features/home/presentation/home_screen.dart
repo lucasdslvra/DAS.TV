@@ -26,6 +26,9 @@ import '../../epg/presentation/channel_schedule_builder.dart';
 import '../../epg/presentation/epg_providers.dart';
 import '../../epg/presentation/programme_labels.dart';
 import '../../player/presentation/live_player_controller.dart';
+import '../../vod/domain/playback_progress.dart';
+import '../../vod/presentation/resume_rail.dart';
+import '../../vod/presentation/vod_providers.dart';
 import 'home_providers.dart';
 
 /// Accueil (US14 ; maquettes PC-04 et MO-04).
@@ -35,6 +38,9 @@ import 'home_providers.dart';
 ///   Avec un guide (US04) : programme en cours, horaires, description,
 ///   avancement, temps restant et image du programme ; sans guide, le nom
 ///   et le logo de la chaîne.
+/// - Rangée « Reprendre » (US08) : films et épisodes entamés, du plus
+///   récent au plus ancien, masquée si vide ; une carte reprend la lecture
+///   à la position enregistrée.
 /// - Tuiles : programme en cours, avancement et heure de fin (US04).
 /// - Rangée « Chaînes favorites », masquée si vide ; « Tout voir » ouvre
 ///   Direct sur l'onglet Favoris.
@@ -54,6 +60,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onShowFavorites,
     required this.onShowChannels,
     required this.onOpenGuide,
+    required this.onResume,
     this.topBar,
     this.headerActions = const [],
   });
@@ -69,6 +76,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   /// Guide des programmes (bouton du hero PC).
   final VoidCallback onOpenGuide;
+
+  /// Reprend un film ou un épisode de la rangée « Reprendre » (US08).
+  final ValueChanged<ResumeEntry> onResume;
 
   /// Barre de navigation PC, posée sur le hero.
   final Widget? topBar;
@@ -115,21 +125,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       channelsProvider(const FavoriteChannels()),
     );
     final recentValue = ref.watch(recentChannelsProvider);
+    final resumeValue = ref.watch(resumeEntriesProvider(ResumeKind.all));
     final logoImage = ref.watch(channelLogoImageProvider);
     final withGuide = ref.watch(hasGuideProvider).value ?? false;
     // Un historique illisible compte comme vide, comme pour le hero.
     final loading =
         !heroValue.hasValue ||
         !favoritesValue.hasValue ||
-        (recentValue.isLoading && !recentValue.hasValue);
+        (recentValue.isLoading && !recentValue.hasValue) ||
+        (resumeValue.isLoading && !resumeValue.hasValue);
     final hero = heroValue.value;
     final favorites = favoritesValue.value ?? const <Channel>[];
     final recent = recentValue.value ?? const <Channel>[];
+    // Une progression illisible compte comme vide.
+    final resume = resumeValue.value ?? const <ResumeEntry>[];
     final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
     final current = ref.watch(channelScheduleProvider(hero?.guideId)).current;
 
     final empty =
-        !loading && hero == null && favorites.isEmpty && recent.isEmpty
+        !loading &&
+            hero == null &&
+            favorites.isEmpty &&
+            recent.isEmpty &&
+            resume.isEmpty
         ? VEmptyState(
             icon: VIcons.live,
             title: l10n.homeEmptyTitle,
@@ -191,6 +209,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
 
     final rails = [
+      if (resume.isNotEmpty)
+        ResumeRail(entries: resume, mixed: true, onResume: widget.onResume),
       if (favorites.isNotEmpty)
         channelRail(
           l10n.homeFavorites,

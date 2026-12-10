@@ -4,6 +4,7 @@ import 'package:dastv/core/design/widgets/v_chips.dart';
 import 'package:dastv/core/design/widgets/v_empty_state.dart';
 import 'package:dastv/core/design/widgets/v_poster.dart';
 import 'package:dastv/core/design/widgets/v_search_field.dart';
+import 'package:dastv/features/vod/domain/playback_progress.dart';
 import 'package:dastv/features/vod/domain/vod_repository.dart';
 import 'package:dastv/features/vod/presentation/movies_screen.dart';
 import 'package:flutter/rendering.dart';
@@ -49,6 +50,7 @@ final _movies = [
 final class _Harness {
   final bed = ScreenTestBed();
   final List<int> opened = [];
+  final List<ResumeEntry> resumed = [];
 
   Future<void> pump(
     WidgetTester tester, {
@@ -67,7 +69,7 @@ final class _Harness {
       ProviderScope(
         overrides: bed.overrides,
         child: verreHarness(
-          MoviesScreen(onOpenMovie: opened.add),
+          MoviesScreen(onOpenMovie: opened.add, onResume: resumed.add),
           formFactor: formFactor,
           textScale: textScale,
           center: false,

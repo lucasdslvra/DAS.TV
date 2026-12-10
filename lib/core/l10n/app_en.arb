@@ -199,7 +199,7 @@
   "gallerySectionRail": "Rail and channel tiles",
   "gallerySampleGroup": "General",
   "sourcesTitle": "Sources",
-  "sourcesNote": "Sources refresh at launch when their last update is more than 24 hours old. Your favourites and history are kept.",
+  "sourcesNote": "Sources refresh at launch when their last update is more than 24 hours old. Your favourites and progress are kept.",
   "sourcesSwipeHint": "Swipe a source to the left to refresh, edit or delete it.",
   "sourceTypeM3u": "M3U",
   "sourceTypeXtream": "Xtream",
@@ -507,5 +507,15 @@
   "searchFilterSeries": "Series",
   "searchMoviesAndSeriesSection": "Movies and series",
   "gallerySectionEpisode": "Episode",
-  "gallerySectionUpNext": "Up next"
+  "gallerySectionUpNext": "Up next",
+  "resumeTitle": "Continue watching",
+  "resumeAt": "Resume at {time}",
+  "resumeFromStart": "From the beginning",
+  "resumePromptTitle": "Resume playback?",
+  "resumePromptText": "You stopped at {time} of {duration}.",
+  "resumePromptTextNoDuration": "You stopped at {time}.",
+  "resumeProgress": "{time} of {duration}",
+  "seriesResumeEpisode": "Resume {code}",
+  "resumeKindMovie": "Movie",
+  "gallerySectionMediaCard": "Media card"
 }

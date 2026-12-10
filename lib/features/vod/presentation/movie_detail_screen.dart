@@ -17,8 +17,11 @@ import '../../../core/design/widgets/v_toast.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../channels/presentation/favorite_button.dart';
 import '../../settings/presentation/settings_providers.dart';
+import '../domain/playback_progress.dart';
 import '../domain/vod_repository.dart';
 import 'movie_labels.dart';
+import 'resume_labels.dart';
+import 'resume_prompt.dart';
 import 'vod_providers.dart';
 
 /// Fiche d'un film (US06 ; maquettes PC-09 et MO-09).
@@ -29,8 +32,11 @@ import 'vod_providers.dart';
 /// réalisation) viennent de `get_vod_info` pour Xtream, gardés 7 jours
 /// (RG10) ; pour M3U, la fiche montre ce que la playlist donne.
 ///
-/// Reprendre / Depuis le début arrive avec US08. Un film disparu (source
-/// supprimée ou désactivée, rafraîchissement) ferme la fiche.
+/// Film entamé (US08) : sur PC, l'avancement sous la description, puis
+/// « Reprendre à 42:10 » et « Depuis le début » (PC-09) ; sur mobile,
+/// Lecture ouvre la feuille « Reprendre la lecture ? » (MO-09). Un film
+/// disparu (source supprimée ou désactivée, rafraîchissement) ferme la
+/// fiche.
 class MovieDetailScreen extends ConsumerStatefulWidget {
   const MovieDetailScreen({
     super.key,
@@ -43,8 +49,8 @@ class MovieDetailScreen extends ConsumerStatefulWidget {
 
   final int movieId;
 
-  /// Lance le film d'id donné.
-  final ValueChanged<int> onPlay;
+  /// Lance le film d'id donné, à [start] ou depuis le début.
+  final void Function(int id, {Duration? start}) onPlay;
 
   /// Ouvre la fiche d'un autre film (« Dans la même catégorie »).
   final ValueChanged<int> onOpenMovie;
@@ -66,6 +72,17 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onClose();
     });
+  }
+
+  /// Lecture sur mobile : un film entamé demande d'abord où reprendre.
+  Future<void> _playOrAsk(Movie movie, PlaybackPosition? progress) async {
+    if (progress == null || !progress.isResumable) {
+      widget.onPlay(movie.id);
+      return;
+    }
+    final choice = await showResumePrompt(context, progress);
+    if (choice == null || !mounted) return;
+    widget.onPlay(movie.id, start: startOf(choice, progress));
   }
 
   Future<void> _openTrailer(Uri url) async {
@@ -125,6 +142,10 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
             ],
           );
     final related = ref.watch(sameCategoryProvider(widget.movieId)).value;
+    final progress = ref.watch(playbackPositionProvider(movie.key)).value;
+    final resumable = progress != null && progress.isResumable
+        ? progress
+        : null;
     return mobile
         ? _MobileDetail(
             movie: movie,
@@ -132,7 +153,7 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
             art: art,
             trailer: trailer,
             related: related ?? const [],
-            onPlay: () => widget.onPlay(movie.id),
+            onPlay: () => unawaited(_playOrAsk(movie, progress)),
             onTrailer: (url) => unawaited(_openTrailer(url)),
             onOpenMovie: widget.onOpenMovie,
             onClose: widget.onClose,
@@ -144,7 +165,9 @@ class _MovieDetailScreenState extends ConsumerState<MovieDetailScreen> {
             trailer: trailer,
             related: related ?? const [],
             topBar: widget.topBar,
+            progress: resumable,
             onPlay: () => widget.onPlay(movie.id),
+            onResume: (start) => widget.onPlay(movie.id, start: start),
             onTrailer: (url) => unawaited(_openTrailer(url)),
             onOpenMovie: widget.onOpenMovie,
           );
@@ -234,7 +257,9 @@ class _DesktopDetail extends StatelessWidget {
     required this.trailer,
     required this.related,
     required this.topBar,
+    required this.progress,
     required this.onPlay,
+    required this.onResume,
     required this.onTrailer,
     required this.onOpenMovie,
   });
@@ -245,7 +270,11 @@ class _DesktopDetail extends StatelessWidget {
   final Uri? trailer;
   final List<Movie> related;
   final Widget? topBar;
+
+  /// Position d'un film entamé ; `null` : Lecture seule.
+  final PlaybackPosition? progress;
   final VoidCallback onPlay;
+  final ValueChanged<Duration> onResume;
   final ValueChanged<Uri> onTrailer;
   final ValueChanged<int> onOpenMovie;
 
@@ -255,20 +284,39 @@ class _DesktopDetail extends StatelessWidget {
     final verre = context.verre;
     final margin = FormFactor.of(context).pageMargin(verre.space);
     final trailer = this.trailer;
+    final progress = this.progress;
     final hero = VHero(
       title: movie.title,
       meta: _metaWidgets(l10n, info),
       description: info.synopsis,
+      progress: progress?.fraction,
+      progressLabel: progress == null
+          ? null
+          : resumeProgressLabel(l10n, progress),
       art: art,
       topBar: topBar,
       contentMaxWidth: VerreMetrics.detailHeroMaxWidth,
       actions: [
-        VButton(
-          label: l10n.actionPlay,
-          icon: VIcons.play,
-          autofocus: true,
-          onPressed: onPlay,
-        ),
+        if (progress == null)
+          VButton(
+            label: l10n.actionPlay,
+            icon: VIcons.play,
+            autofocus: true,
+            onPressed: onPlay,
+          )
+        else ...[
+          VButton(
+            label: resumeAtLabel(l10n, progress),
+            icon: VIcons.play,
+            autofocus: true,
+            onPressed: () => onResume(progress.position),
+          ),
+          VButton(
+            label: l10n.resumeFromStart,
+            variant: VButtonVariant.glass,
+            onPressed: onPlay,
+          ),
+        ],
         if (trailer != null)
           VButton(
             label: l10n.movieTrailer,
