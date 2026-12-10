@@ -30,6 +30,8 @@ const databaseFileName = 'dastv.sqlite';
     Programmes,
     VodItems,
     VodDetails,
+    Series,
+    PlaybackProgress,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -51,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   final Map<int, MigrationStep> _migrationSteps;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

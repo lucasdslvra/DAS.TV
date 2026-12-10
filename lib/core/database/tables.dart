@@ -205,7 +205,9 @@ class VodItems extends Table {
   /// Extension du conteneur (`mkv`, `mp4`…).
   TextColumn get extension => text().nullable()();
 
-  /// Série de l'épisode (US07), sans clé étrangère avant US07.
+  /// Série de l'épisode (`series.id`, US07). Pas de clé étrangère : la
+  /// colonne date du schéma v6 ; la série et ses épisodes partent ensemble
+  /// à l'import (`DriftPlaylistImporter`).
   IntColumn get seriesId => integer().nullable()();
   IntColumn get saison => integer().nullable()();
   IntColumn get episode => integer().nullable()();
@@ -247,6 +249,82 @@ class VodDetails extends Table {
   TextColumn get fond => text().nullable()();
   TextColumn get qualite => text().nullable()();
   DateTimeColumn get sortieLe => dateTime().nullable()();
+  DateTimeColumn get majLe => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {sourceId, streamUrl};
+}
+
+/// Séries (US07) : catalogue `get_series` d'un compte Xtream, ou épisodes
+/// d'une playlist M3U regroupés par nom (RG8).
+///
+/// [idFournisseur] est stable d'un rafraîchissement à l'autre :
+/// `series_id` Xtream, ou `m3u:` suivi du nom normalisé de la série. Les
+/// lignes sont mises à jour en place à chaque import : leur id ne change
+/// pas, les épisodes (`vod_items.series_id`) restent rattachés.
+///
+/// Écarts à la spec (ADR 0029) : `id_xtream`, `titre_normalise`, `fond`,
+/// `annee`, `note`, `genres`, `casting`, `ajoute_le` et `position`, comme
+/// pour les films.
+@DataClassName('SeriesRow')
+@TableIndex.sql(seriesLatestIndex)
+class Series extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sourceId =>
+      integer().references(Sources, #id, onDelete: KeyAction.cascade)();
+  TextColumn get idFournisseur => text()();
+
+  /// `series_id` Xtream : celui de la source Xtream, ou celui trouvé dans
+  /// `get_series` pour une playlist M3U générée par un serveur Xtream
+  /// (rapprochement par nom). `null` : pas de `get_series_info`.
+  TextColumn get idXtream => text().nullable()();
+  TextColumn get titre => text()();
+  TextColumn get titreNormalise => text()();
+  TextColumn get affiche => text().nullable()();
+  TextColumn get fond => text().nullable()();
+  TextColumn get categorie => text().nullable()();
+  TextColumn get synopsis => text().nullable()();
+  TextColumn get casting => text().nullable()();
+  IntColumn get annee => integer().nullable()();
+
+  /// Note sur 10.
+  RealColumn get note => real().nullable()();
+
+  /// Genre tel que le fournisseur l'écrit (« Drame, Aventure »).
+  TextColumn get genres => text().nullable()();
+  DateTimeColumn get ajouteLe => dateTime().nullable()();
+  IntColumn get position => integer()();
+
+  /// Dernier chargement de `get_series_info` (RG10), en UTC ; `null` :
+  /// jamais chargé.
+  DateTimeColumn get detailsMajLe => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {sourceId, idFournisseur},
+  ];
+}
+
+/// Index de l'ordre « derniers ajoutés d'abord » des séries (US07, schéma
+/// v8). SQL figé : aussi créé par la migration `addSeriesAndProgress`.
+const String seriesLatestIndex =
+    'CREATE INDEX series_latest ON series '
+    '(ajoute_le DESC, source_id, position)';
+
+/// Progression de lecture des films et épisodes (RG9, US07), sur la clé
+/// stable source + URL : elle survit au rafraîchissement de la source et
+/// part avec elle. Écrite toutes les 10 s et à la sortie du lecteur.
+@DataClassName('PlaybackProgressRow')
+@TableIndex(name: 'playback_progress_maj_le', columns: {#majLe})
+class PlaybackProgress extends Table {
+  IntColumn get sourceId =>
+      integer().references(Sources, #id, onDelete: KeyAction.cascade)();
+  TextColumn get streamUrl => text()();
+  IntColumn get positionS => integer()();
+  IntColumn get dureeS => integer().nullable()();
+
+  /// Vu à plus de 90 % (RG9).
+  BoolColumn get vu => boolean().withDefault(const Constant(false))();
   DateTimeColumn get majLe => dateTime()();
 
   @override

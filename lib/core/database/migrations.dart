@@ -37,7 +37,55 @@ final Map<int, MigrationStep> appMigrationSteps = {
   5: addVodTables,
   // US06 : index de l'ordre « derniers ajoutés d'abord » des films.
   6: addVodLatestIndex,
+  // US07 : séries, progression de lecture (ADR 0029).
+  7: addSeriesAndProgress,
 };
+
+/// Crée les tables des séries (`series`) et de la progression de lecture
+/// (`playback_progress`), vides : l'import suivant de chaque source remplit
+/// les séries.
+///
+/// SQL figé, comme [addXtreamAccountAndEpg].
+Future<void> addSeriesAndProgress(Migrator m) async {
+  final db = m.database;
+  for (final statement in const [
+    'CREATE TABLE IF NOT EXISTS "series" ('
+        '"id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+        '"source_id" INTEGER NOT NULL REFERENCES sources (id) '
+        'ON DELETE CASCADE, '
+        '"id_fournisseur" TEXT NOT NULL, '
+        '"id_xtream" TEXT NULL, '
+        '"titre" TEXT NOT NULL, '
+        '"titre_normalise" TEXT NOT NULL, '
+        '"affiche" TEXT NULL, '
+        '"fond" TEXT NULL, '
+        '"categorie" TEXT NULL, '
+        '"synopsis" TEXT NULL, '
+        '"casting" TEXT NULL, '
+        '"annee" INTEGER NULL, '
+        '"note" REAL NULL, '
+        '"genres" TEXT NULL, '
+        '"ajoute_le" INTEGER NULL, '
+        '"position" INTEGER NOT NULL, '
+        '"details_maj_le" INTEGER NULL, '
+        'UNIQUE ("source_id", "id_fournisseur"))',
+    'CREATE INDEX IF NOT EXISTS series_latest ON series '
+        '(ajoute_le DESC, source_id, position)',
+    'CREATE TABLE IF NOT EXISTS "playback_progress" ('
+        '"source_id" INTEGER NOT NULL REFERENCES sources (id) '
+        'ON DELETE CASCADE, '
+        '"stream_url" TEXT NOT NULL, '
+        '"position_s" INTEGER NOT NULL, '
+        '"duree_s" INTEGER NULL, '
+        '"vu" INTEGER NOT NULL DEFAULT 0 CHECK ("vu" IN (0, 1)), '
+        '"maj_le" INTEGER NOT NULL, '
+        'PRIMARY KEY ("source_id", "stream_url"))',
+    'CREATE INDEX IF NOT EXISTS playback_progress_maj_le '
+        'ON playback_progress (maj_le)',
+  ]) {
+    await db.customStatement(statement);
+  }
+}
 
 /// Index de l'ordre de « Ajoutés récemment » et « Tous » : une page de
 /// films se lit dans l'index au lieu de trier tout le catalogue (100 ms et
