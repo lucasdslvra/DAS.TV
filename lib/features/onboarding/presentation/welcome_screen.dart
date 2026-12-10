@@ -15,7 +15,7 @@ import '../../../core/l10n/generated/app_localizations.dart';
 ///
 /// Le principe en une phrase, trois façons d'ajouter une source (playlist
 /// M3U par URL, compte Xtream Codes depuis US05, fichier local) et le
-/// rappel « dastv ne fournit aucun contenu. ».
+/// rappel « DAStv ne fournit aucun contenu. ».
 ///
 /// - PC : barre réduite au logo, état vide, cartes de choix, note.
 /// - Mobile : état vide centré, bouton principal, lien et note en bas.
@@ -71,7 +71,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Rappel « dastv ne fournit aucun contenu. » (`.v-note`).
+/// Rappel « DAStv ne fournit aucun contenu. » (`.v-note`).
 class _NoContentNote extends StatelessWidget {
   const _NoContentNote();
 

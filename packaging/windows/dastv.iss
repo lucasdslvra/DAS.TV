@@ -1,4 +1,4 @@
-; Installeur Windows de dastv (T05, ADR 0022). Inno Setup 6.3 ou plus.
+; Installeur Windows de DAStv (T05, ADR 0022). Inno Setup 6.3 ou plus.
 ;
 ; iscc /DAppVersion=1.0.0-rc1 /DAppNumVersion=1.0.0 /DSourceDir=<dossier de l'app>
 ;      /DOutputDir=<dossier de sortie> packaging\windows\dastv.iss
@@ -25,11 +25,11 @@
 ; Identifiant fixe : ne jamais le changer, il relie les mises à jour à
 ; l'installation existante.
 AppId={{23000097-3933-45FD-B408-17698C4EDB44}
-AppName=dastv
+AppName=DAStv
 AppVersion={#AppVersion}
-AppVerName=dastv {#AppVersion}
+AppVerName=DAStv {#AppVersion}
 VersionInfoVersion={#AppNumVersion}
-AppPublisher=dastv
+AppPublisher=DAStv
 AppPublisherURL=https://github.com/lucasdslvra/DAS.TV
 AppSupportURL=https://github.com/lucasdslvra/DAS.TV/issues
 AppUpdatesURL=https://github.com/lucasdslvra/DAS.TV/releases
@@ -61,8 +61,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\dastv"; Filename: "{app}\dastv.exe"
-Name: "{autodesktop}\dastv"; Filename: "{app}\dastv.exe"; Tasks: desktopicon
+Name: "{autoprograms}\DAStv"; Filename: "{app}\dastv.exe"
+Name: "{autodesktop}\DAStv"; Filename: "{app}\dastv.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\dastv.exe"; Description: "{cm:LaunchProgram,dastv}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\dastv.exe"; Description: "{cm:LaunchProgram,DAStv}"; Flags: nowait postinstall skipifsilent

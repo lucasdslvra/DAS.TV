@@ -67,7 +67,7 @@ final class FileCrashReportStore implements CrashReportRepository {
       file = _fileFor(folder, ++micros);
     }
     var text = [
-      'dastv $appVersion',
+      'DAStv $appVersion',
       'Date: ${now.toIso8601String()}',
       'System: $_system',
       '$_errorPrefix${maskSecrets('$error').trim()}',

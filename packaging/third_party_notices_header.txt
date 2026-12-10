@@ -1,12 +1,12 @@
-dastv - third-party notices
+DAStv - third-party notices
 ===========================
 
-dastv is free software under the MIT licence (LICENSE file, also at
+DAStv is free software under the MIT licence (LICENSE file, also at
 https://github.com/lucasdslvra/DAS.TV). It provides no content.
 
-dastv plays video with libmpv and FFmpeg. They stay separate shared
+DAStv plays video with libmpv and FFmpeg. They stay separate shared
 libraries that can be replaced: libmpv and FFmpeg are never linked
-statically into the dastv executable. The dastv source code is public:
+statically into the DAStv executable. The DAStv source code is public:
 anyone can rebuild the app against another libmpv.
 
 The licences of the Dart packages and of the Flutter engine are shown in
@@ -38,7 +38,7 @@ the Visual Studio licence terms.
 Linux
 -----
 
-- tar.gz: nothing is bundled. dastv uses the libmpv of the system, under
+- tar.gz: nothing is bundled. DAStv uses the libmpv of the system, under
   the licence of the distribution package.
 - AppImage (not published yet): it will copy libmpv, FFmpeg and their
   dependencies from Ubuntu 22.04. Ubuntu builds mpv and FFmpeg with their

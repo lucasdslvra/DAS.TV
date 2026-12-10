@@ -1,7 +1,7 @@
-dastv @VERSION@ - Linux x86_64 (tar.gz)
+DAStv @VERSION@ - Linux x86_64 (tar.gz)
 =======================================
 
-dastv provides no content: add your own M3U playlist.
+DAStv provides no content: add your own M3U playlist.
 
 This archive uses the libmpv of your system. It needs libmpv 2
 (libmpv.so.2) and libsecret:
@@ -19,7 +19,7 @@ Licence: MIT (LICENSE). Third-party notices: THIRD_PARTY_NOTICES.txt.
 
 --------------------------------------------------------------------------
 
-dastv ne fournit aucun contenu : ajoutez votre propre playlist M3U.
+DAStv ne fournit aucun contenu : ajoutez votre propre playlist M3U.
 
 Cette archive utilise la libmpv du système. Il faut libmpv 2
 (libmpv.so.2) et libsecret (commandes ci-dessus). Sur Ubuntu 22.04, ou
