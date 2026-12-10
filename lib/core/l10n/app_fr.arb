@@ -538,16 +538,6 @@
       }
     }
   },
-  "importDoneHidden": "{count, plural, =1{1 épisode masqué} other{{count} épisodes masqués}}",
-  "@importDoneHidden": {
-    "description": "Toast de fin d'import : épisodes de séries masqués jusqu'à US07.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "importDoneSkipped": "{count, plural, =1{1 entrée ignorée} other{{count} entrées ignorées}}",
   "@importDoneSkipped": {
     "description": "Toast de fin d'import : entrées sans URL et doublons.",
@@ -629,10 +619,6 @@
   "errorEmpty": "Cette playlist ne contient aucune chaîne.",
   "@errorEmpty": {
     "description": "Erreur : aucune entrée exploitable."
-  },
-  "errorOnlyVod": "Cette playlist ne contient que des épisodes de séries, disponibles dans une prochaine version.",
-  "@errorOnlyVod": {
-    "description": "Erreur : uniquement des épisodes de séries (masqués jusqu'à US07)."
   },
   "errorStorage": "L'import a échoué. Réessayez.",
   "@errorStorage": {
@@ -1120,10 +1106,6 @@
   "sourceErrorEmpty": "Aucune chaîne",
   "@sourceErrorEmpty": {
     "description": "Badge d'erreur : playlist sans chaîne."
-  },
-  "sourceErrorOnlyVod": "Séries seulement",
-  "@sourceErrorOnlyVod": {
-    "description": "Badge d'erreur : playlist sans chaîne ni film."
   },
   "sourceErrorStorage": "Échec de la mise à jour",
   "@sourceErrorStorage": {
@@ -2372,5 +2354,194 @@
   },
   "@gallerySectionVodScrubber": {
     "description": "Galerie : section de la barre de temps du lecteur VOD (US06)."
+  },
+  "importDoneSeries": "{count, plural, =1{1 série} other{{count} séries}}",
+  "@importDoneSeries": {
+    "description": "Toast de fin d'import : séries importées (US07).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAutoNextEpisode": "Épisode suivant automatique",
+  "@settingsAutoNextEpisode": {
+    "description": "Réglages › Lecture : enchaîner les épisodes (US07)."
+  },
+  "libraryCatalog": "Catalogue",
+  "@libraryCatalog": {
+    "description": "Vidéothèque mobile : nom du segment Films / Séries (MO-08)."
+  },
+  "seriesSearch": "Rechercher une série",
+  "@seriesSearch": {
+    "description": "Écran Séries : champ de recherche."
+  },
+  "seriesCount": "{count, plural, =0{Aucune série} =1{1 série} other{{count} séries}}",
+  "@seriesCount": {
+    "description": "Écran Séries : nombre de séries affichées.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesAll": "Toutes",
+  "@seriesAll": {
+    "description": "Écran Séries : chip de toutes les séries."
+  },
+  "seriesWatched": "Vues récemment",
+  "@seriesWatched": {
+    "description": "Écran Séries : chip des séries dont un épisode a été regardé, les dernières regardées d'abord."
+  },
+  "seriesCategories": "Catégories de séries",
+  "@seriesCategories": {
+    "description": "Écran Séries : nom des chips, pour les lecteurs d'écran."
+  },
+  "seriesNoResultsTitle": "Aucune série trouvée",
+  "@seriesNoResultsTitle": {
+    "description": "Écran Séries : recherche sans résultat."
+  },
+  "seriesNoFavoritesTitle": "Aucune série favorite",
+  "@seriesNoFavoritesTitle": {
+    "description": "Écran Séries : chip Favoris vide."
+  },
+  "seriesNoFavoritesText": "Ajoutez une série aux favoris depuis sa fiche.",
+  "@seriesNoFavoritesText": {
+    "description": "Écran Séries : chip Favoris vide, explication."
+  },
+  "seriesNoMatchTitle": "Aucune série",
+  "@seriesNoMatchTitle": {
+    "description": "Écran Séries : chip sans série."
+  },
+  "seriesKind": "Série",
+  "@seriesKind": {
+    "description": "Recherche : légende d'une affiche de série."
+  },
+  "seriesSeasons": "{count, plural, =1{1 saison} other{{count} saisons}}",
+  "@seriesSeasons": {
+    "description": "Nombre de saisons d'une série.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesEpisodes": "{count, plural, =0{Aucun épisode} =1{1 épisode} other{{count} épisodes}}",
+  "@seriesEpisodes": {
+    "description": "Nombre d'épisodes d'une série ou d'une saison.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesSeenCount": "{count, plural, =1{1 vu} other{{count} vus}}",
+  "@seriesSeenCount": {
+    "description": "Fiche série : épisodes vus de la saison (« 3 vus »).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesSeason": "Saison {season}",
+  "@seriesSeason": {
+    "description": "Saison d'une série.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesSeasonPicker": "Saison",
+  "@seriesSeasonPicker": {
+    "description": "Fiche série : nom du choix de la saison, pour les lecteurs d'écran."
+  },
+  "seriesPlayEpisode": "Lecture {code}",
+  "@seriesPlayEpisode": {
+    "description": "Fiche série : lancer le prochain épisode (« Lecture S1 · É5 »).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "seriesLoadingEpisodes": "Chargement des épisodes…",
+  "@seriesLoadingEpisodes": {
+    "description": "Fiche série : épisodes demandés au fournisseur."
+  },
+  "seriesNoEpisodes": "Aucun épisode pour l'instant.",
+  "@seriesNoEpisodes": {
+    "description": "Fiche série : aucun épisode connu."
+  },
+  "episodeNumber": "Épisode {number}",
+  "@episodeNumber": {
+    "description": "Épisode sans titre, ou numéro dans le lecteur.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeListTitle": "{number}. {title}",
+  "@episodeListTitle": {
+    "description": "Ligne d'épisode : numéro et titre (« 4. La frontière »).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeCode": "S{season} · É{number}",
+  "@episodeCode": {
+    "description": "Saison et épisode abrégés (« S1 · É5 »).",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeSeen": "Vu",
+  "@episodeSeen": {
+    "description": "Épisode vu à plus de 90 % (RG9)."
+  },
+  "playerEpisodes": "Épisodes",
+  "@playerEpisodes": {
+    "description": "Lecteur : liste des épisodes de la saison (PC-12)."
+  },
+  "upNextCountdown": "Épisode suivant dans {seconds} s",
+  "@upNextCountdown": {
+    "description": "Carte « Épisode suivant » : compte à rebours.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "upNextPlayNow": "Lire maintenant",
+  "@upNextPlayNow": {
+    "description": "Carte « Épisode suivant » : lancer tout de suite."
+  },
+  "searchFilterSeries": "Séries",
+  "@searchFilterSeries": {
+    "description": "Recherche : chip des séries."
+  },
+  "searchMoviesAndSeriesSection": "Films et séries",
+  "@searchMoviesAndSeriesSection": {
+    "description": "Recherche globale : titre de la section des films et séries trouvés."
+  },
+  "gallerySectionEpisode": "Épisode",
+  "@gallerySectionEpisode": {
+    "description": "Galerie : section des épisodes."
+  },
+  "gallerySectionUpNext": "Épisode suivant",
+  "@gallerySectionUpNext": {
+    "description": "Galerie : section de la carte « Épisode suivant »."
   }
 }

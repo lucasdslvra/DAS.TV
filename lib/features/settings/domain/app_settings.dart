@@ -23,6 +23,7 @@ final class AppSettings {
     this.crashReports = false,
     this.imageCacheLimitMb = defaultImageCacheLimitMb,
     this.vodGroupPrefixes = defaultVodGroupPrefixes,
+    this.autoNextEpisode = true,
   });
 
   /// Valeurs par défaut, avant toute modification.
@@ -62,6 +63,10 @@ final class AppSettings {
   /// prochain import ou rafraîchissement d'une playlist M3U.
   final List<String> vodGroupPrefixes;
 
+  /// À la fin d'un épisode, le suivant démarre après un compte à rebours
+  /// (US07) ; activé par défaut (maquettes PC-14, MO-14).
+  final bool autoNextEpisode;
+
   int get imageCacheLimitBytes => imageCacheLimitMb * 1024 * 1024;
 
   /// User-Agent réellement envoyé quand ni la chaîne ni la source n'en
@@ -80,6 +85,7 @@ final class AppSettings {
     bool? crashReports,
     int? imageCacheLimitMb,
     List<String>? vodGroupPrefixes,
+    bool? autoNextEpisode,
   }) => AppSettings(
     userAgent: userAgent == null ? this.userAgent : userAgent(),
     referer: referer == null ? this.referer : referer(),
@@ -90,6 +96,7 @@ final class AppSettings {
     crashReports: crashReports ?? this.crashReports,
     imageCacheLimitMb: imageCacheLimitMb ?? this.imageCacheLimitMb,
     vodGroupPrefixes: vodGroupPrefixes ?? this.vodGroupPrefixes,
+    autoNextEpisode: autoNextEpisode ?? this.autoNextEpisode,
   );
 
   @override
@@ -103,6 +110,7 @@ final class AppSettings {
       other.audioLanguage == audioLanguage &&
       other.crashReports == crashReports &&
       other.imageCacheLimitMb == imageCacheLimitMb &&
+      other.autoNextEpisode == autoNextEpisode &&
       _sameList(other.vodGroupPrefixes, vodGroupPrefixes);
 
   @override
@@ -116,6 +124,7 @@ final class AppSettings {
     crashReports,
     imageCacheLimitMb,
     Object.hashAll(vodGroupPrefixes),
+    autoNextEpisode,
   );
 
   @override
@@ -123,7 +132,7 @@ final class AppSettings {
       'AppSettings(buffer: $bufferSeconds s, theme: ${theme.name}, '
       'language: ${language.name}, audio: $audioLanguage, '
       'crashReports: $crashReports, cache: $imageCacheLimitMb Mo, '
-      'prefixes: $vodGroupPrefixes)';
+      'prefixes: $vodGroupPrefixes, autoNext: $autoNextEpisode)';
 }
 
 bool _sameList(List<String> a, List<String> b) {

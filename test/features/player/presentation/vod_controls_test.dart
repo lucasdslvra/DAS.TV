@@ -241,7 +241,7 @@ void main() {
       expect(container.read(livePlayerProvider).queue, isNull);
       expect(h.service.stops, 1);
       expect(h.service.opens.map((m) => m.isLive), [true, false]);
-      expect(container.read(vodPlayerProvider).movie?.id, 1);
+      expect(container.read(vodPlayerProvider).item?.id, 1);
     });
 
     testWidgets('mobile : −10 s, Pause et +10 s au centre', (tester) async {
@@ -266,7 +266,7 @@ void main() {
         await h.pump(tester, formFactor: formFactor, textScale: 2);
         await h.playAt(tester, const Duration(minutes: 10));
         expect(tester.takeException(), isNull);
-        expect(h.container(tester).read(vodPlayerProvider).movie, isNotNull);
+        expect(h.container(tester).read(vodPlayerProvider).item, isNotNull);
       });
     }
   });

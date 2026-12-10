@@ -1,8 +1,10 @@
 import '../../../core/utils/name_normalizer.dart';
 import '../../channels/domain/channel.dart';
 import 'movie_metadata.dart';
+import 'vod_playable.dart';
 
 export 'movie_metadata.dart';
+export 'vod_playable.dart';
 
 /// Un badge « Nouveau » s'affiche sur un film sorti depuis au plus 31
 /// jours (décision US06).
@@ -18,7 +20,7 @@ const Duration recentlyAddedWindow = Duration(days: 31);
 ///
 /// [streamUrl] peut contenir des identifiants (M3U, ADR 0002) : jamais
 /// affichée ni journalisée ; [toString] ne la montre pas.
-final class Movie {
+final class Movie implements VodPlayable {
   const Movie({
     required this.id,
     required this.sourceId,
@@ -40,9 +42,13 @@ final class Movie {
   });
 
   /// Id interne, valable jusqu'au prochain rafraîchissement de la source.
+  @override
   final int id;
+  @override
   final int sourceId;
+  @override
   final String streamUrl;
+  @override
   final String title;
 
   /// URL de l'affiche, chargée à l'affichage (RG11).
@@ -51,6 +57,7 @@ final class Movie {
   /// `group-title` M3U ou catégorie Xtream.
   final String? category;
   final int? year;
+  @override
   final Duration? duration;
 
   /// Note sur 10.
@@ -72,9 +79,12 @@ final class Movie {
   final bool fromXtream;
 
   /// En-têtes de la source.
+  @override
   final String? userAgent;
+  @override
   final String? referer;
 
+  @override
   ChannelKey get key => ChannelKey(sourceId, streamUrl);
 
   /// Sorti depuis au plus [newMovieWindow] à [now].
@@ -130,7 +140,8 @@ final class MovieDetails {
 /// Durée de conservation des détails (RG10).
 const Duration movieDetailsTtl = Duration(days: 7);
 
-/// Rubrique de l'écran Films, choisie par les chips (US06).
+/// Rubrique de l'écran Films (US06) ou Séries (US07), choisie par les
+/// chips.
 enum MovieSection {
   /// Films ajoutés par leur source depuis au plus [recentlyAddedWindow],
   /// les derniers d'abord (« Ajoutés récemment »).
@@ -144,6 +155,11 @@ enum MovieSection {
 
   /// Une catégorie du fournisseur.
   category,
+
+  /// Contenus dont la lecture a commencé, les derniers regardés d'abord
+  /// (« Vues récemment » de l'écran Séries ; demande du 10/12/2026). Pas de
+  /// chip côté Films : la rangée « Reprendre » arrive avec US08.
+  watched,
 }
 
 /// Plus petite recherche prise en compte, comme pour les chaînes.

@@ -9,7 +9,7 @@ enum PlaylistEntryKind {
   /// Film : importé depuis la v1.2 (US06).
   movie,
 
-  /// Épisode de série : masqué jusqu'à US07.
+  /// Épisode de série : importé depuis la v1.2 (US07).
   episode;
 
   /// Film ou épisode (RG7).

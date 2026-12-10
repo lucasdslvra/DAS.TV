@@ -363,6 +363,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onPressed: () => _editHeaders(l10n, settings, focusReferer: true),
         ),
       ],
+      VSettingsRow.toggle(
+        label: l10n.settingsAutoNextEpisode,
+        toggled: settings.autoNextEpisode,
+        onChanged: _controller.setAutoNextEpisode,
+      ),
       VSettingsRow.link(
         label: l10n.settingsAudioLanguage,
         value: _audioLanguageLabel(l10n, settings.audioLanguage),

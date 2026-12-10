@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dastv/core/utils/name_normalizer.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
+import 'package:dastv/features/vod/domain/playback_progress.dart';
+import 'package:dastv/features/vod/domain/series_repository.dart';
 import 'package:dastv/features/vod/domain/vod_repository.dart';
 
 /// Films en mémoire, filtrés comme le dépôt drift (US06) : rubrique, genre,
@@ -88,6 +90,8 @@ final class FakeVodRepository implements VodRepository {
             if (!favorites.contains(movie.key)) return false;
           case MovieSection.category:
             if (movie.category != query.category) return false;
+          case MovieSection.watched:
+            return false;
         }
       }
       if (query.genre case final genre? when !movie.genres.contains(genre)) {
@@ -178,4 +182,198 @@ Movie testMovie(
   rating: rating,
   sourceName: 'Maison',
   fromXtream: fromXtream,
+);
+
+/// Séries et épisodes en mémoire (US07), filtrés comme le dépôt drift.
+///
+/// [series] et [episodes] se remplacent en cours de test ; chaque
+/// remplacement réémet catalogue, compteurs, séries et épisodes. Les
+/// épisodes portent la mention « vu » de [seenKeys].
+final class FakeSeriesRepository implements SeriesRepository {
+  FakeSeriesRepository({Set<ChannelKey> Function()? favoriteKeys})
+    : _favoriteKeys = favoriteKeys ?? (() => const {});
+
+  final Set<ChannelKey> Function() _favoriteKeys;
+  final _changes = StreamController<void>.broadcast();
+  List<TvSeries> _series = const [];
+  Map<int, List<Episode>> _episodes = const {};
+
+  /// Épisodes vus (RG9).
+  final Set<ChannelKey> seenKeys = {};
+
+  /// Séries regardées, la dernière d'abord (« Vues récemment »).
+  List<int> watchedIds = [];
+
+  List<TvSeries> get series => _series;
+  set series(List<TvSeries> value) {
+    _series = value;
+    _changes.add(null);
+  }
+
+  Map<int, List<Episode>> get episodes => _episodes;
+  set episodes(Map<int, List<Episode>> value) {
+    _episodes = value;
+    _changes.add(null);
+  }
+
+  /// Signale un changement (favoris, progression).
+  void changed() => _changes.add(null);
+
+  Stream<T> _watch<T>(T Function() read) async* {
+    yield read();
+    await for (final _ in _changes.stream) {
+      yield read();
+    }
+  }
+
+  List<TvSeries> _select(SeriesQuery query) {
+    final search = normalizeName(query.search.trim());
+    return _series.where((series) {
+      if (query.isSearching) {
+        return normalizeName(series.title).contains(search);
+      }
+      return switch (query.section) {
+        MovieSection.recent => series.addedAt != null,
+        MovieSection.all => true,
+        MovieSection.favorites => _favoriteKeys().contains(series.favoriteKey),
+        MovieSection.category => series.category == query.category,
+        MovieSection.watched => watchedIds.contains(series.id),
+      };
+    }).toList();
+  }
+
+  List<TvSeries> _ordered(SeriesQuery query) {
+    final result = _select(query);
+    if (query.section != MovieSection.watched || query.isSearching) {
+      return result;
+    }
+    return [for (final id in watchedIds) ...result.where((s) => s.id == id)];
+  }
+
+  @override
+  Stream<SeriesCatalog> watchCatalog() => _watch(
+    () => SeriesCatalog(
+      count: _series.length,
+      categories: [
+        for (final category in {for (final s in _series) s.category}) category,
+      ],
+      recentCount: _series.where((s) => s.addedAt != null).length,
+      watchedCount: _series.where((s) => watchedIds.contains(s.id)).length,
+    ),
+  );
+
+  @override
+  Stream<int> watchCount(SeriesQuery query) =>
+      _watch(() => _select(query).length);
+
+  @override
+  Future<List<TvSeries>> seriesPage(
+    SeriesQuery query, {
+    required int offset,
+    required int limit,
+  }) async => _ordered(query).skip(offset).take(limit).toList();
+
+  @override
+  Stream<TvSeries?> watchSeries(int id) =>
+      _watch(() => _series.where((s) => s.id == id).firstOrNull);
+
+  @override
+  Stream<List<Episode>> watchEpisodes(int seriesId) => _watch(
+    () => [
+      for (final episode in _episodes[seriesId] ?? const <Episode>[])
+        seenKeys.contains(episode.key) ? episode.copySeen() : episode,
+    ],
+  );
+}
+
+extension on Episode {
+  Episode copySeen() => Episode(
+    id: id,
+    sourceId: sourceId,
+    streamUrl: streamUrl,
+    seriesId: seriesId,
+    seriesTitle: seriesTitle,
+    season: season,
+    number: number,
+    title: title,
+    thumbnail: thumbnail,
+    duration: duration,
+    synopsis: synopsis,
+    seen: true,
+  );
+}
+
+/// Rechargements de détails demandés (série), comptés.
+final class FakeSeriesDetails implements SeriesDetailsRepository {
+  final List<int> requests = [];
+
+  @override
+  Future<void> refresh(TvSeries series) async => requests.add(series.id);
+}
+
+/// Progression enregistrée (RG9), en mémoire.
+final class FakeProgress implements PlaybackProgressRepository {
+  final List<(ChannelKey, Duration, Duration?)> saves = [];
+
+  @override
+  Future<void> save(
+    ChannelKey key, {
+    required Duration position,
+    Duration? duration,
+  }) async => saves.add((key, position, duration));
+}
+
+/// Série fictive (noms de la charte), source 1 par défaut.
+TvSeries testSeries(
+  int id,
+  String title, {
+  int sourceId = 1,
+  String? category,
+  int? year,
+  int seasonCount = 0,
+  int episodeCount = 0,
+  String? synopsis,
+  String? genre,
+  String? xtreamId,
+  DateTime? addedAt,
+}) => TvSeries(
+  id: id,
+  sourceId: sourceId,
+  providerId: 'm3u:${normalizeName(title)}',
+  title: title,
+  category: category,
+  year: year,
+  seasonCount: seasonCount,
+  episodeCount: episodeCount,
+  synopsis: synopsis,
+  genre: genre,
+  xtreamId: xtreamId,
+  addedAt: addedAt,
+  sourceName: 'Maison',
+);
+
+/// Épisode fictif de la série [seriesId].
+Episode testEpisode(
+  int id, {
+  required int seriesId,
+  String seriesTitle = 'Kilomètre 0',
+  int season = 1,
+  required int number,
+  String title = '',
+  Duration? duration,
+  String? synopsis,
+  bool seen = false,
+  int sourceId = 1,
+}) => Episode(
+  id: id,
+  sourceId: sourceId,
+  streamUrl: 'http://vod.example.test/series/$id.mkv',
+  seriesId: seriesId,
+  seriesTitle: seriesTitle,
+  season: season,
+  number: number,
+  title: title,
+  duration: duration,
+  synopsis: synopsis,
+  seen: seen,
 );

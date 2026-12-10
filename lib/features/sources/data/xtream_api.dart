@@ -135,6 +135,62 @@ final class XtreamApi {
     'détails du film',
   );
 
+  /// Réponse brute de `get_series_categories` (US07).
+  Future<Uint8List> seriesCategories(
+    Uri server,
+    SourceCredentials credentials, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+  }) => _guard(
+    () => _client.getBytes(
+      _api(server, credentials, 'get_series_categories'),
+      headers: headers,
+      cancelToken: cancelToken,
+    ),
+    'catégories de séries',
+  );
+
+  /// Réponse brute de `get_series` (US07), parsée hors de l'isolate
+  /// principal.
+  Future<Uint8List> series(
+    Uri server,
+    SourceCredentials credentials, {
+    SourceHeaders? headers,
+    CancelToken? cancelToken,
+    void Function(int received, int? total)? onReceiveProgress,
+  }) => _guard(
+    () => _client.getBytes(
+      _api(server, credentials, 'get_series'),
+      headers: headers,
+      cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress,
+    ),
+    'séries',
+  );
+
+  /// Réponse de `get_series_info&series_id=…` (RG10).
+  Future<String> seriesInfo(
+    Uri server,
+    SourceCredentials credentials,
+    String seriesId, {
+    SourceHeaders? headers,
+  }) => _guard(
+    () => _client.getText(
+      xtreamEndpoint(
+        server,
+        const ['player_api.php'],
+        {
+          'username': credentials.username,
+          'password': credentials.password,
+          'action': 'get_series_info',
+          'series_id': seriesId,
+        },
+      ),
+      headers: headers,
+    ),
+    'détails de la série',
+  );
+
   Future<T> _guard<T>(Future<T> Function() call, String what) async {
     try {
       return await call();

@@ -145,6 +145,10 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setVodGroupPrefixes(String text) =>
       _update(state.copyWith(vodGroupPrefixes: parseVodGroupPrefixes(text)));
 
+  /// Épisode suivant automatique (US07).
+  Future<void> setAutoNextEpisode(bool enabled) =>
+      _update(state.copyWith(autoNextEpisode: enabled));
+
   /// Désactiver efface les rapports déjà enregistrés.
   Future<void> setCrashReports(bool enabled) async {
     await _update(state.copyWith(crashReports: enabled));

@@ -92,6 +92,7 @@ final class _Harness {
             onCancel: () => cancelRequests++,
             onOpenGuide: () => guideRequests++,
             onOpenMovie: openedMovies.add,
+            onOpenSeries: (_) {},
             onOpenPlayer: () {
               final route = Completer<void>();
               playerRoutes.add(route);

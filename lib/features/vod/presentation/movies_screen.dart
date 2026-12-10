@@ -46,14 +46,16 @@ const double _desktopSearchWidth = 280;
 /// [moviePageSize] et chaque affiche ne se charge qu'à l'affichage (RG11).
 /// La rangée « Reprendre » arrive avec US08.
 ///
-/// Mobile : onglet Vidéothèque (MO-07), grille de 3 colonnes ; le segment
-/// Films / Séries arrive avec US07.
+/// Mobile : onglet Vidéothèque (MO-07), grille de 3 colonnes, sous le
+/// segment Films / Séries ([librarySwitch]) quand les sources ont aussi
+/// des séries (US07).
 class MoviesScreen extends ConsumerStatefulWidget {
   const MoviesScreen({
     super.key,
     required this.onOpenMovie,
     this.topBar,
     this.headerActions = const [],
+    this.librarySwitch,
   });
 
   /// Ouvre la fiche du film d'id donné.
@@ -64,6 +66,10 @@ class MoviesScreen extends ConsumerStatefulWidget {
 
   /// Boutons icône de l'en-tête mobile.
   final List<Widget> headerActions;
+
+  /// Segment Films / Séries de l'en-tête mobile, affiché s'il y a des films
+  /// et des séries.
+  final Widget? librarySwitch;
 
   @override
   ConsumerState<MoviesScreen> createState() => _MoviesScreenState();
@@ -264,6 +270,7 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
               title: l10n.navLibrary,
               actions: widget.headerActions,
               bottom: [
+                if (ref.watch(hasSeriesProvider)) ?widget.librarySwitch,
                 searchField,
                 FocusTraversalGroup(
                   child: Wrap(

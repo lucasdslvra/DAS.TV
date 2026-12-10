@@ -60,13 +60,17 @@ void main() {
       expect(display.dy, greaterThan(content.dy));
     });
 
-    testWidgets('réglages d\'autres US absents', (tester) async {
+    testWidgets('épisode suivant automatique : activé par défaut, '
+        'enregistré (US07)', (tester) async {
       await h.pump(tester);
-      // « Guide des programmes » : guide par défaut depuis US04 ;
-      // préfixes et limite du cache depuis US06.
-      for (final hidden in ['Épisode suivant automatique']) {
-        expect(find.text(hidden), findsNothing, reason: hidden);
-      }
+      final row = find.ancestor(
+        of: find.text('Épisode suivant automatique'),
+        matching: find.byType(VSettingsRow),
+      );
+      expect(tester.widget<VSettingsRow>(row).toggled, isTrue);
+      await tester.tap(find.text('Épisode suivant automatique'));
+      await tester.pumpAndSettle();
+      expect(h.screen.settings.saved.last.autoNextEpisode, isFalse);
     });
 
     testWidgets('mémoire tampon : 1, 3, 5 ou 10 s, enregistrée', (

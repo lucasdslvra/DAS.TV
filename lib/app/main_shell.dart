@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/design/layout/form_factor.dart';
 import '../core/design/theme/verre_context.dart';
 import '../core/design/theme/verre_metrics.dart';
+import '../core/design/widgets/v_chips.dart';
 import '../core/design/widgets/v_icon.dart';
 import '../core/design/widgets/v_icon_button.dart';
 import '../core/design/widgets/v_nav_pill.dart';
@@ -17,28 +18,35 @@ import 'router.dart';
 
 /// Sections de la navigation principale disponibles (US14).
 ///
-/// Films (Vidéothèque sur mobile, US06) n'apparaît que si une source
-/// active a des films ([availableSections]) ; Séries arrive avec US07.
+/// Films (US06) et Séries (US07) n'apparaissent que si une source active
+/// en a ([availableSections]). Sur mobile, les deux forment l'onglet
+/// Vidéothèque, avec un segment Films / Séries ([LibrarySwitch]).
 /// Rechercher (US16) et Réglages (US15) sont des boutons icône de la barre
 /// ([mainActions]).
 enum MainSection {
   home(AppRoutes.home, VIcons.home),
   live(AppRoutes.live, VIcons.live),
   guide(AppRoutes.guide, VIcons.guide),
-  movies(AppRoutes.movies, VIcons.film);
+  movies(AppRoutes.movies, VIcons.film),
+  series(AppRoutes.series, VIcons.series);
 
   const MainSection(this.route, this.icon);
 
   final String route;
   final VIcons icon;
 
-  /// [mobile] : la section Films s'appelle Vidéothèque (MO-07).
+  /// [mobile] : Films et Séries forment l'onglet Vidéothèque (MO-07).
   String label(AppLocalizations l10n, {bool mobile = false}) => switch (this) {
     home => l10n.navHome,
     live => l10n.navLive,
     guide => l10n.navGuide,
-    movies => mobile ? l10n.navLibrary : l10n.navMovies,
+    movies || series when mobile => l10n.navLibrary,
+    movies => l10n.navMovies,
+    series => l10n.navSeries,
   };
+
+  /// Films ou Séries.
+  bool get isLibrary => this == movies || this == series;
 
   /// Section d'un chemin, `null` hors navigation principale.
   static MainSection? fromPath(String path) {
@@ -50,18 +58,48 @@ enum MainSection {
 }
 
 /// Sections affichées : Films seulement si une source active a des films
-/// (décision US06), ou si on y est déjà (dernier film supprimé pendant la
-/// visite).
+/// (décision US06), Séries seulement si elle a des séries (US07), ou si on
+/// y est déjà (dernier film supprimé pendant la visite).
+///
+/// [mobile] : un seul onglet Vidéothèque ([MainSection.movies]) pour les
+/// films et les séries.
 List<MainSection> availableSections({
   required bool hasMovies,
+  bool hasSeries = false,
   MainSection? current,
+  bool mobile = false,
 }) => [
   for (final section in MainSection.values)
-    if (section != MainSection.movies ||
-        hasMovies ||
-        current == MainSection.movies)
+    if (switch (section) {
+      MainSection.movies when mobile =>
+        hasMovies || hasSeries || (current?.isLibrary ?? false),
+      MainSection.series when mobile => false,
+      MainSection.movies => hasMovies || current == MainSection.movies,
+      MainSection.series => hasSeries || current == MainSection.series,
+      _ => true,
+    })
       section,
 ];
+
+/// Segment Films / Séries de l'onglet Vidéothèque (MO-07, MO-08) ; rien si
+/// une seule des deux sections a du contenu.
+class LibrarySwitch extends ConsumerWidget {
+  const LibrarySwitch({super.key, required this.current});
+
+  final MainSection current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return VSegmented(
+      semanticLabel: l10n.libraryCatalog,
+      labels: [l10n.navMovies, l10n.navSeries],
+      selectedIndex: current == MainSection.series ? 1 : 0,
+      onSelected: (index) =>
+          context.go(index == 0 ? AppRoutes.movies : AppRoutes.series),
+    );
+  }
+}
 
 /// Boutons icône de la navigation (barre PC, en-têtes mobiles).
 ///
@@ -151,6 +189,7 @@ class MainTopBar extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final sections = availableSections(
       hasMovies: ref.watch(hasMoviesProvider),
+      hasSeries: ref.watch(hasSeriesProvider),
       current: current,
     );
     final onBack = this.onBack;
@@ -182,7 +221,7 @@ class MainTopBar extends ConsumerWidget {
 }
 
 /// Cadre des écrans de la navigation principale (Accueil, Direct, Guide,
-/// Films).
+/// Films, Séries).
 ///
 /// - Mobile : barre d'onglets flottante en bas ; la marge du bas transmise
 ///   aux écrans (`MediaQuery.padding`) inclut sa hauteur, pour que les
@@ -203,10 +242,14 @@ class MainShell extends ConsumerWidget {
     final mobile = FormFactor.of(context) == FormFactor.mobile;
     Widget content = child;
     if (mobile) {
+      final hasMovies = ref.watch(hasMoviesProvider);
       final sections = availableSections(
-        hasMovies: ref.watch(hasMoviesProvider),
+        hasMovies: hasMovies,
+        hasSeries: ref.watch(hasSeriesProvider),
         current: current,
+        mobile: true,
       );
+      final selected = current.isLibrary ? MainSection.movies : current;
       final media = MediaQuery.of(context);
       final bottom = math.max(VTabBar.bottomInset, media.padding.bottom);
       final reserved =
@@ -238,8 +281,13 @@ class MainShell extends ConsumerWidget {
                       label: section.label(l10n, mobile: true),
                     ),
                 ],
-                selectedIndex: sections.indexOf(current),
-                onSelected: (index) => context.go(sections[index].route),
+                selectedIndex: sections.indexOf(selected),
+                // Vidéothèque sans film : directement les séries.
+                onSelected: (index) => context.go(
+                  sections[index] == MainSection.movies && !hasMovies
+                      ? AppRoutes.series
+                      : sections[index].route,
+                ),
               ),
             ),
           ),

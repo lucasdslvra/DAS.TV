@@ -926,7 +926,7 @@ class _ImportProgressPanel extends StatelessWidget {
 }
 
 /// Résumé du toast de fin d'import (maquette PC-03) : « Maison : 1 284
-/// chaînes importées · 212 films · 40 épisodes masqués · 3 entrées
+/// chaînes importées · 212 films · 40 séries · 3 entrées
 /// ignorées »,
 /// et pour Xtream le guide (« guide : 12 400 programmes » ou « guide
 /// indisponible »).
@@ -935,8 +935,7 @@ String importSummary(AppLocalizations l10n, String name, ImportReport report) {
   return [
     l10n.importDoneChannels(name, report.channelCount),
     if (report.movieCount > 0) l10n.importDoneMovies(report.movieCount),
-    if (report.hiddenEpisodeCount > 0)
-      l10n.importDoneHidden(report.hiddenEpisodeCount),
+    if (report.seriesCount > 0) l10n.importDoneSeries(report.seriesCount),
     if (report.skippedCount > 0) l10n.importDoneSkipped(report.skippedCount),
     if (guide != null)
       switch (guide.programmeCount) {
@@ -969,7 +968,6 @@ String importErrorMessage(
       fromFile ? l10n.errorNotM3uFile : l10n.errorNotM3uUrl,
     PlaylistImportFailure.empty =>
       mode == AddSourceMode.xtream ? l10n.errorXtreamEmpty : l10n.errorEmpty,
-    PlaylistImportFailure.onlyVod => l10n.errorOnlyVod,
     PlaylistImportFailure.nameTaken => l10n.errorNameTaken,
     PlaylistImportFailure.rejected =>
       error.serverMessage ?? l10n.errorXtreamRejected,

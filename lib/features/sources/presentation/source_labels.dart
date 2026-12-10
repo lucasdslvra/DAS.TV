@@ -57,7 +57,6 @@ String sourceErrorLabel(AppLocalizations l10n, PlaylistImportException error) {
     PlaylistImportFailure.unreadableFile => l10n.sourceErrorUnreadableFile,
     PlaylistImportFailure.notM3u => l10n.sourceErrorNotM3u,
     PlaylistImportFailure.empty => l10n.sourceErrorEmpty,
-    PlaylistImportFailure.onlyVod => l10n.sourceErrorOnlyVod,
     PlaylistImportFailure.rejected => l10n.sourceErrorRejected,
     PlaylistImportFailure.notXtream => l10n.sourceErrorNotXtream,
     PlaylistImportFailure.credentialsMissing =>

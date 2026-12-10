@@ -158,7 +158,7 @@ void main() {
           sourceId: 1,
           channelCount: 3,
           movieCount: 4,
-          hiddenEpisodeCount: 2,
+          seriesCount: 2,
           ignoredCount: 1,
           duplicateCount: 1,
         ),
@@ -169,7 +169,7 @@ void main() {
       expect(
         find.text(
           'playlist.example.test : 3 chaînes importées · '
-          '4 films · 2 épisodes masqués · 2 entrées ignorées',
+          '4 films · 2 séries · 2 entrées ignorées',
         ),
         findsOneWidget,
       );

@@ -136,6 +136,15 @@ final class PlayerTestBed {
   );
   final vodDetails = FakeVodDetails();
 
+  /// Séries (US07), aucune par défaut ; favoris partagés avec les chaînes.
+  late final series = FakeSeriesRepository(
+    favoriteKeys: () => {...favorites.keys},
+  );
+  final seriesDetails = FakeSeriesDetails();
+
+  /// Progression enregistrée par le lecteur VOD (RG9).
+  final progress = FakeProgress();
+
   /// Affiches demandées (URL) ; aucune image par défaut.
   final List<String?> posterRequests = [];
 
@@ -161,6 +170,10 @@ final class PlayerTestBed {
     channelLogoImageProvider.overrideWithValue((_) => null),
     vodRepositoryProvider.overrideWithValue(vod),
     vodDetailsRepositoryProvider.overrideWithValue(vodDetails),
+    seriesRepositoryProvider.overrideWithValue(series),
+    seriesDetailsRepositoryProvider.overrideWithValue(seriesDetails),
+    playbackProgressRepositoryProvider.overrideWithValue(progress),
+    seriesImageProvider.overrideWithValue((_) => null),
     posterImageProvider.overrideWithValue((url, {full = false}) {
       posterRequests.add(url);
       if (full) fullPosterRequests.add(url);
@@ -371,6 +384,15 @@ final class ScreenTestBed {
   );
   final vodDetails = FakeVodDetails();
 
+  /// Séries (US07), aucune par défaut ; favoris partagés avec les chaînes.
+  late final series = FakeSeriesRepository(
+    favoriteKeys: () => {...favorites.keys},
+  );
+  final seriesDetails = FakeSeriesDetails();
+
+  /// Progression enregistrée par le lecteur VOD (RG9).
+  final progress = FakeProgress();
+
   /// Affiches demandées (URL) ; aucune image par défaut.
   final List<String?> posterRequests = [];
 
@@ -398,6 +420,10 @@ final class ScreenTestBed {
     channelLogoImageProvider.overrideWithValue((_) => null),
     vodRepositoryProvider.overrideWithValue(vod),
     vodDetailsRepositoryProvider.overrideWithValue(vodDetails),
+    seriesRepositoryProvider.overrideWithValue(series),
+    seriesDetailsRepositoryProvider.overrideWithValue(seriesDetails),
+    playbackProgressRepositoryProvider.overrideWithValue(progress),
+    seriesImageProvider.overrideWithValue((_) => null),
     posterImageProvider.overrideWithValue((url, {full = false}) {
       posterRequests.add(url);
       if (full) fullPosterRequests.add(url);

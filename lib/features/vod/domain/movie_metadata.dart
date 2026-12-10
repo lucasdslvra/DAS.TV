@@ -145,6 +145,30 @@ final RegExp _titleYear = RegExp(r'[(\[\-–]\s*((?:19|20)\d{2})\s*[)\]]?$');
   return (int.parse(match.group(1)!), int.parse(match.group(2)!));
 }
 
+/// Nom d'épisode découpé autour de son motif RG8 : « Kilomètre 0 S01E04 -
+/// La frontière » → série « Kilomètre 0 », saison 1, épisode 4, titre « La
+/// frontière ». [series] et [title] sont vides si le nom n'a rien avant ou
+/// après le motif. `null` si le nom ne porte pas de motif.
+({String series, int season, int episode, String title})? splitEpisodeName(
+  String name,
+) {
+  final match =
+      _seasonEpisode.firstMatch(name) ?? _crossEpisode.firstMatch(name);
+  if (match == null) return null;
+  return (
+    series: trimEpisodeSeparators(name.substring(0, match.start)),
+    season: int.parse(match.group(1)!),
+    episode: int.parse(match.group(2)!),
+    title: trimEpisodeSeparators(name.substring(match.end)),
+  );
+}
+
+/// [text] sans espaces ni séparateurs (« - », « | », « : », « . ») en bord.
+String trimEpisodeSeparators(String text) =>
+    text.replaceAll(_edgeSeparators, '');
+
+final RegExp _edgeSeparators = RegExp(r'^[\s\-–—|:.·_]+|[\s\-–—|:.·_]+$');
+
 final RegExp _seasonEpisode = RegExp(
   r'(?<![A-Za-z0-9])S(\d{1,2})\s*[ .\-]?\s*E(\d{1,3})(?![0-9])',
   caseSensitive: false,

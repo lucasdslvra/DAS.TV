@@ -27,6 +27,8 @@ import '../features/sources/presentation/sources_providers.dart';
 import '../features/sources/presentation/sources_screen.dart';
 import '../features/vod/presentation/movie_detail_screen.dart';
 import '../features/vod/presentation/movies_screen.dart';
+import '../features/vod/presentation/series_detail_screen.dart';
+import '../features/vod/presentation/series_screen.dart';
 import 'dev_tools_screen.dart';
 import 'main_shell.dart';
 
@@ -82,6 +84,16 @@ abstract final class AppRoutes {
 
   /// Lecteur d'un film (US06).
   static String moviePlayer(int id) => '/movies/$id/play';
+
+  /// Séries (US07) : sous Vidéothèque sur mobile.
+  static const String series = '/series';
+
+  /// Fiche d'une série (US07), hors du cadre de la navigation.
+  static String seriesDetail(int id) => '/series/$id';
+
+  /// Lecteur d'un épisode de la série [seriesId] (US07).
+  static String episodePlayer(int seriesId, int episodeId) =>
+      '/series/$seriesId/episodes/$episodeId/play';
 
   /// Recherche globale (US16), ouverte par le bouton Rechercher de la
   /// navigation ; hors du cadre de la navigation (pas de barre d'onglets
@@ -312,7 +324,19 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
               child: MoviesScreen(
                 topBar: const MainTopBar(current: MainSection.movies),
                 headerActions: mainActions(context, mobile: true),
+                librarySwitch: const LibrarySwitch(current: MainSection.movies),
                 onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.series,
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: SeriesScreen(
+                topBar: const MainTopBar(current: MainSection.series),
+                headerActions: mainActions(context, mobile: true),
+                librarySwitch: const LibrarySwitch(current: MainSection.series),
+                onOpenSeries: (id) => context.push(AppRoutes.seriesDetail(id)),
               ),
             ),
           ),
@@ -351,6 +375,39 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
         ],
       ),
       GoRoute(
+        path: '${AppRoutes.series}/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+          void close() =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.series);
+          return SeriesDetailScreen(
+            key: ValueKey(id),
+            seriesId: id,
+            topBar: MainTopBar(current: MainSection.series, onBack: close),
+            onPlayEpisode: (episodeId) =>
+                context.push(AppRoutes.episodePlayer(id, episodeId)),
+            onClose: close,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: 'episodes/:episodeId/play',
+            builder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              final episodeId =
+                  int.tryParse(state.pathParameters['episodeId'] ?? '') ?? -1;
+              return VodPlayerScreen.episode(
+                seriesId: id,
+                episodeId: episodeId,
+                onClose: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.seriesDetail(id)),
+              );
+            },
+          ),
+        ],
+      ),
+      GoRoute(
         path: AppRoutes.search,
         builder: (context, state) => SearchScreen(
           topBar: const MainTopBar.search(),
@@ -359,6 +416,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
               context.canPop() ? context.pop() : context.go(AppRoutes.home),
           onOpenGuide: () => context.go(AppRoutes.guide),
           onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
+          onOpenSeries: (id) => context.push(AppRoutes.seriesDetail(id)),
         ),
       ),
       GoRoute(
