@@ -48,7 +48,7 @@ void main() {
         );
         final [report] = await store.list();
         expect(report.createdAt, now);
-        expect(report.text, contains('dastv $appVersion'));
+        expect(report.text, contains('DAStv $appVersion'));
         expect(report.text, contains('Date: 2026-12-06T10:00:00.000Z'));
         expect(report.text, contains('System: linux test'));
         expect(report.text, contains('Stack trace:'));

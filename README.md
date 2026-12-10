@@ -1,4 +1,4 @@
-# dastv
+# DAStv
 
 Lecteur IPTV gratuit et open source pour Android, iOS, Windows et Linux. Vous y ajoutez votre propre playlist M3U ou votre compte Xtream Codes et vous regardez vos chaînes. Une version Android TV / Fire TV est prévue.
 
@@ -36,12 +36,12 @@ L'avancement détaillé est suivi dans [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Vie privée
 
-- Aucun compte, aucun serveur dastv, aucune télémétrie.
+- Aucun compte, aucun serveur DAStv, aucune télémétrie.
 - L'application ne contacte que votre fournisseur et GitHub (Releases et Pages). Pour signaler une nouvelle version, elle interroge GitHub au plus une fois par jour, sans aucune donnée vous concernant.
 - Seule exception, le guide par défaut : il n'est téléchargé que si vous l'activez, depuis l'adresse affichée dans Réglages (epgshare01 par défaut, modifiable). Chaque mise à jour, une fois par jour au plus, transmet l'adresse IP de l'appareil à ce site. Sur téléphone, il attend le Wi-Fi, sauf si vous autorisez les données mobiles.
 - Vos données restent sur votre appareil, dans une base SQLite locale.
 - Les identifiants Xtream sont rangés dans le coffre sécurisé du système (Keystore, Keychain, Credential Manager, libsecret), jamais dans la base ni dans les journaux.
-- Les URL de flux contiennent souvent vos identifiants : dastv ne les écrit jamais en entier dans ses journaux ni dans ses messages d'erreur.
+- Les URL de flux contiennent souvent vos identifiants : DAStv ne les écrit jamais en entier dans ses journaux ni dans ses messages d'erreur.
 
 ## Installation
 
@@ -113,9 +113,9 @@ Les playlists volumineuses sont analysées dans un isolate et enregistrées par 
 
 ## Licence
 
-Le code de dastv est sous [licence MIT](LICENSE).
+Le code de DAStv est sous [licence MIT](LICENSE).
 
-dastv s'appuie sur libmpv et FFmpeg. Les binaires embarqués sur Android, iOS et Windows sont sous LGPL (mpv : LGPL-2.1, FFmpeg : LGPL-3.0) et restent des bibliothèques séparées, remplaçables. Sous Linux, le tar.gz utilise la libmpv du système. L'AppImage prévue embarquera la libmpv et le FFmpeg d'Ubuntu, compilés en GPL : ils y seront sous GPL-2.0, avec leurs sources jointes à la release. Le code de dastv reste sous MIT. Le détail est dans l'[ADR 0010](docs/adr/0010-licence-du-projet.md) et l'[ADR 0022](docs/adr/0022-publication-des-releases.md).
+DAStv s'appuie sur libmpv et FFmpeg. Les binaires embarqués sur Android, iOS et Windows sont sous LGPL (mpv : LGPL-2.1, FFmpeg : LGPL-3.0) et restent des bibliothèques séparées, remplaçables. Sous Linux, le tar.gz utilise la libmpv du système. L'AppImage prévue embarquera la libmpv et le FFmpeg d'Ubuntu, compilés en GPL : ils y seront sous GPL-2.0, avec leurs sources jointes à la release. Le code de DAStv reste sous MIT. Le détail est dans l'[ADR 0010](docs/adr/0010-licence-du-projet.md) et l'[ADR 0022](docs/adr/0022-publication-des-releases.md).
 
 Chaque release joint `THIRD_PARTY_NOTICES.txt` : textes des licences tierces et liens vers les sources exactes des binaires libmpv.
 

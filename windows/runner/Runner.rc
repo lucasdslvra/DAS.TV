@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "io.github.lucasdslvra" "\0"
-            VALUE "FileDescription", "dastv" "\0"
+            VALUE "FileDescription", "DAStv" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "dastv" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 io.github.lucasdslvra. All rights reserved." "\0"
             VALUE "OriginalFilename", "dastv.exe" "\0"
-            VALUE "ProductName", "dastv" "\0"
+            VALUE "ProductName", "DAStv" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

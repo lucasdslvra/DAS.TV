@@ -11,7 +11,7 @@ import 'v_toggle.dart';
 /// capitales, puis des [VSettingsRow] sur une carte `surface-1` séparées
 /// d'un filet. Réglages (US15), options d'une source.
 ///
-/// [footer] : note sous le groupe (« dastv ne fournit aucun contenu. »).
+/// [footer] : note sous le groupe (« DAStv ne fournit aucun contenu. »).
 class VSettingsGroup extends StatelessWidget {
   const VSettingsGroup({
     super.key,
