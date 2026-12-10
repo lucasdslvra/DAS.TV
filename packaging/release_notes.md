@@ -1,5 +1,7 @@
 > **DAStv ne fournit aucun contenu.** Ajoutez votre propre playlist M3U ou votre compte Xtream. · *DAStv provides no content: bring your own M3U playlist or Xtream account.*
 
+Nouveau dans la v1.2 : films, séries (épisode suivant automatique) et reprise de la lecture. · *New in v1.2: movies, series (autoplay next episode) and resume playback.*
+
 | Plateforme | Fichier | Installation |
 | --- | --- | --- |
 | Android 7+ | `dastv-@VERSION@-android-arm64-v8a.apk` (la plupart des téléphones), `-armeabi-v7a` (anciens), `-x86_64` (émulateurs, Chromebook) | Autoriser l'installation depuis cette source. [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions. |

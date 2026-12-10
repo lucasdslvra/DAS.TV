@@ -1,6 +1,6 @@
 # US06 — Parcourir et lancer un film
 
-**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : En revue
+**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : Terminé
 
 ## Récit
 

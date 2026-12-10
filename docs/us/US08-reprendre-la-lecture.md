@@ -1,6 +1,6 @@
 # US08 — Reprendre là où je me suis arrêté
 
-**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : En revue
+**Jalon** : J3 · **Version** : v1.2 · **Priorité** : P1 · **Statut** : Terminé
 
 ## Récit
 
