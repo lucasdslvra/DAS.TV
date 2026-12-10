@@ -16,19 +16,25 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../channels/presentation/favorite_button.dart';
 import '../domain/series_repository.dart';
 import 'movie_labels.dart';
+import 'resume_labels.dart';
+import 'resume_prompt.dart';
 import 'series_labels.dart';
 import 'vod_providers.dart';
 
 /// Fiche d'une série (US07 ; maquettes PC-10 et MO-10).
 ///
-/// Image de fond, année, nombre de saisons, genre, synopsis ; Lecture du
-/// premier épisode pas encore vu (« Lecture S1 · É5 ») et favori. Saisons
-/// en contrôle segmenté (PC) ou en chips (mobile), puis les épisodes de la
-/// saison, dans l'ordre, avec la mention « Vu » (RG9).
+/// Image de fond, année, nombre de saisons, genre, synopsis ; bouton
+/// principal et favori. Saisons en contrôle segmenté (PC) ou en chips
+/// (mobile), puis les épisodes de la saison, dans l'ordre, avec la mention
+/// « Vu » (RG9) et la barre de progression des épisodes entamés (US08).
+///
+/// Bouton principal (US08) : « Reprendre S1 · É4 » reprend le dernier
+/// épisode regardé s'il est entamé ; sinon « Lecture S1 · É5 » lance le
+/// premier épisode pas encore vu. Toucher un épisode entamé de la liste
+/// demande où reprendre (« Reprendre à 42:10 » ou « Depuis le début »).
 ///
 /// Série Xtream : détails et épisodes viennent de `get_series_info` à
-/// l'ouverture, gardés 7 jours (RG10). « Reprendre S1 · É4 » et les barres
-/// de progression arrivent avec US08. Une série disparue ferme la fiche.
+/// l'ouverture, gardés 7 jours (RG10). Une série disparue ferme la fiche.
 class SeriesDetailScreen extends ConsumerStatefulWidget {
   const SeriesDetailScreen({
     super.key,
@@ -40,8 +46,8 @@ class SeriesDetailScreen extends ConsumerStatefulWidget {
 
   final int seriesId;
 
-  /// Lance l'épisode d'id donné.
-  final ValueChanged<int> onPlayEpisode;
+  /// Lance l'épisode d'id donné, à [start] ou depuis le début.
+  final void Function(int episodeId, {Duration? start}) onPlayEpisode;
   final VoidCallback onClose;
 
   /// Barre de navigation PC, avec le bouton retour.
@@ -65,6 +71,18 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onClose();
     });
+  }
+
+  /// Épisode de la liste : un épisode entamé demande d'abord où reprendre.
+  Future<void> _playOrAsk(Episode episode) async {
+    final progress = episode.progress;
+    if (progress == null || !progress.isResumable) {
+      widget.onPlayEpisode(episode.id);
+      return;
+    }
+    final choice = await showResumePrompt(context, progress);
+    if (choice == null || !mounted) return;
+    widget.onPlayEpisode(episode.id, start: startOf(choice, progress));
   }
 
   /// Détails et épisodes chez le fournisseur, une fois par ouverture
@@ -92,7 +110,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
     final episodes =
         ref.watch(episodesProvider(widget.seriesId)).value ?? const [];
     final seasons = episodes.seasons;
-    final next = episodes.firstUnseen;
+    final next = episodes.resumeTarget;
     final season = seasons.contains(_season)
         ? _season!
         : next?.season ?? (seasons.isEmpty ? 1 : seasons.first);
@@ -132,14 +150,22 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
       if (seasonCount > 0) l10n.seriesSeasons(seasonCount),
       if (series.genre?.trim() case final genre? when genre.isNotEmpty) genre,
     ];
+    final resume = next?.progress;
     final play = VButton(
       label: next == null
           ? l10n.actionPlay
+          : next.isResumable
+          ? l10n.seriesResumeEpisode(episodeCode(l10n, next))
           : l10n.seriesPlayEpisode(episodeCode(l10n, next)),
       icon: VIcons.play,
       autofocus: !mobile,
       block: mobile,
-      onPressed: next == null ? null : () => widget.onPlayEpisode(next.id),
+      onPressed: next == null
+          ? null
+          : () => widget.onPlayEpisode(
+              next.id,
+              start: next.isResumable ? resume?.position : null,
+            ),
     );
     final seasonEpisodes = episodes.ofSeason(season);
     final seen = seasonEpisodes.where((e) => e.seen).length;
@@ -164,7 +190,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
       episodes: seasonEpisodes,
       compact: mobile,
       loading: _refreshing && episodes.isEmpty,
-      onPlay: widget.onPlayEpisode,
+      onPlay: (episode) => unawaited(_playOrAsk(episode)),
     );
     final summary = seasonEpisodes.isEmpty
         ? null
@@ -436,7 +462,7 @@ class _EpisodeList extends ConsumerWidget {
 
   /// `get_series_info` en cours, aucun épisode encore connu.
   final bool loading;
-  final ValueChanged<int> onPlay;
+  final ValueChanged<Episode> onPlay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -457,20 +483,34 @@ class _EpisodeList extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, episode) in episodes.indexed)
-            VEpisode(
-              title: episodeLabel(l10n, episode),
-              meta: switch (episode.duration) {
-                final duration? => movieDuration(l10n, duration),
-                null => null,
-              },
-              description: episode.synopsis,
-              image: posterImage(episode.thumbnail),
-              progress: episode.seen ? 1 : null,
-              seenLabel: episode.seen ? l10n.episodeSeen : null,
-              compact: compact,
-              divider: index < episodes.length - 1,
-              onPressed: () => onPlay(episode.id),
-            ),
+            if (episode.isResumable ? episode.progress : null case final resume)
+              VEpisode(
+                title: episodeLabel(l10n, episode),
+                meta: switch (episode.duration) {
+                  final duration? => movieDuration(l10n, duration),
+                  null => null,
+                },
+                description: episode.synopsis,
+                image: posterImage(episode.thumbnail),
+                // Entamé : son avancement (US08) ; vu : barre pleine.
+                progress: resume != null
+                    ? resume.fraction
+                    : episode.seen
+                    ? 1
+                    : null,
+                seenLabel: episode.seen ? l10n.episodeSeen : null,
+                semanticLabel: resume == null
+                    ? null
+                    : [
+                        episodeLabel(l10n, episode),
+                        if (episode.duration case final duration?)
+                          movieDuration(l10n, duration),
+                        resumeAtLabel(l10n, resume),
+                      ].join(', '),
+                compact: compact,
+                divider: index < episodes.length - 1,
+                onPressed: () => onPlay(episode),
+              ),
         ],
       ),
     );

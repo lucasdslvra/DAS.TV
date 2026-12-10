@@ -2,6 +2,7 @@ import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/widgets/v_chips.dart';
 import 'package:dastv/core/design/widgets/v_poster.dart';
 import 'package:dastv/core/design/widgets/v_search_field.dart';
+import 'package:dastv/features/vod/domain/playback_progress.dart';
 import 'package:dastv/features/vod/presentation/series_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,7 @@ final _series = [
 final class _Harness {
   final bed = ScreenTestBed();
   final List<int> opened = [];
+  final List<ResumeEntry> resumed = [];
 
   Future<void> pump(
     WidgetTester tester, {
@@ -50,7 +52,7 @@ final class _Harness {
       ProviderScope(
         overrides: bed.overrides,
         child: verreHarness(
-          SeriesScreen(onOpenSeries: opened.add),
+          SeriesScreen(onOpenSeries: opened.add, onResume: resumed.add),
           formFactor: formFactor,
           textScale: textScale,
           center: false,

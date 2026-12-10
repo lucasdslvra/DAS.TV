@@ -768,7 +768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourcesNote =>
-      'Sources refresh at launch when their last update is more than 24 hours old. Your favourites and history are kept.';
+      'Sources refresh at launch when their last update is more than 24 hours old. Your favourites and progress are kept.';
 
   @override
   String get sourcesSwipeHint =>
@@ -1988,4 +1988,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySectionUpNext => 'Up next';
+
+  @override
+  String get resumeTitle => 'Continue watching';
+
+  @override
+  String resumeAt(String time) {
+    return 'Resume at $time';
+  }
+
+  @override
+  String get resumeFromStart => 'From the beginning';
+
+  @override
+  String get resumePromptTitle => 'Resume playback?';
+
+  @override
+  String resumePromptText(String time, String duration) {
+    return 'You stopped at $time of $duration.';
+  }
+
+  @override
+  String resumePromptTextNoDuration(String time) {
+    return 'You stopped at $time.';
+  }
+
+  @override
+  String resumeProgress(String time, String duration) {
+    return '$time of $duration';
+  }
+
+  @override
+  String seriesResumeEpisode(String code) {
+    return 'Resume $code';
+  }
+
+  @override
+  String get resumeKindMovie => 'Movie';
+
+  @override
+  String get gallerySectionMediaCard => 'Media card';
 }

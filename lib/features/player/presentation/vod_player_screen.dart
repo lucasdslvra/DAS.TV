@@ -58,6 +58,7 @@ class VodPlayerScreen extends ConsumerStatefulWidget {
     super.key,
     required int this.movieId,
     required this.onClose,
+    this.start,
   }) : seriesId = null,
        episodeId = null;
 
@@ -67,11 +68,15 @@ class VodPlayerScreen extends ConsumerStatefulWidget {
     required int this.seriesId,
     required int this.episodeId,
     required this.onClose,
+    this.start,
   }) : movieId = null;
 
   final int? movieId;
   final int? seriesId;
   final int? episodeId;
+
+  /// Position de départ (« Reprendre à 42:10 », US08) ; `null` : le début.
+  final Duration? start;
 
   /// Ferme la route (retour à la fiche).
   final VoidCallback onClose;
@@ -135,7 +140,12 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
       return;
     }
     final appLanguage = Localizations.localeOf(context).languageCode;
-    await _controller.start(item, appLanguage: appLanguage, episodes: episodes);
+    await _controller.start(
+      item,
+      appLanguage: appLanguage,
+      episodes: episodes,
+      start: widget.start,
+    );
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/image_disk_cache.dart';
 import '../../../core/network/network_provider.dart';
+import '../../channels/domain/channel.dart';
 import '../domain/playback_progress.dart';
 import '../domain/poster_url.dart';
 import '../domain/series_repository.dart';
@@ -207,3 +208,18 @@ final seriesImageProvider = Provider<SeriesImage>((ref) {
   final posterImage = ref.watch(posterImageProvider);
   return (series) => posterImage(series.poster);
 });
+
+/// Position enregistrée d'un film ou d'un épisode (US08) ; `null` s'il n'a
+/// jamais été lancé.
+final playbackPositionProvider = StreamProvider.autoDispose
+    .family<PlaybackPosition?, ChannelKey>(
+      (ref, key) => ref.watch(playbackProgressRepositoryProvider).watch(key),
+    );
+
+/// Rangée « Reprendre » (US08) : contenus entamés, du plus récent au plus
+/// ancien.
+final resumeEntriesProvider = StreamProvider.autoDispose
+    .family<List<ResumeEntry>, ResumeKind>(
+      (ref, kind) =>
+          ref.watch(playbackProgressRepositoryProvider).watchResume(kind: kind),
+    );

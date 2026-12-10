@@ -945,7 +945,7 @@
   "@sourcesTitle": {
     "description": "Titre de l'écran Sources (US11)."
   },
-  "sourcesNote": "Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre historique sont conservés.",
+  "sourcesNote": "Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre progression sont conservés.",
   "@sourcesNote": {
     "description": "Note sous la liste des sources (PC-03)."
   },
@@ -2543,5 +2543,76 @@
   "gallerySectionUpNext": "Épisode suivant",
   "@gallerySectionUpNext": {
     "description": "Galerie : section de la carte « Épisode suivant »."
+  },
+  "resumeTitle": "Reprendre",
+  "@resumeTitle": {
+    "description": "Rangée des films et épisodes entamés (US08)."
+  },
+  "resumeAt": "Reprendre à {time}",
+  "@resumeAt": {
+    "description": "Reprendre un contenu entamé à sa position (« Reprendre à 42:10 »).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeFromStart": "Depuis le début",
+  "@resumeFromStart": {
+    "description": "Relancer un contenu entamé depuis le début."
+  },
+  "resumePromptTitle": "Reprendre la lecture ?",
+  "@resumePromptTitle": {
+    "description": "Choix de reprise d'un contenu entamé (MO-09)."
+  },
+  "resumePromptText": "Vous vous êtes arrêté à {time} sur {duration}.",
+  "@resumePromptText": {
+    "description": "Choix de reprise : position et durée (« 42:10 sur 1 h 44 »).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "resumePromptTextNoDuration": "Vous vous êtes arrêté à {time}.",
+  "@resumePromptTextNoDuration": {
+    "description": "Choix de reprise, durée inconnue.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeProgress": "{time} sur {duration}",
+  "@resumeProgress": {
+    "description": "Fiche film : avancement sous la description (« 42:10 sur 1 h 44 »).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "seriesResumeEpisode": "Reprendre {code}",
+  "@seriesResumeEpisode": {
+    "description": "Fiche série : reprendre l'épisode entamé (« Reprendre S1 · É4 »).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeKindMovie": "Film",
+  "@resumeKindMovie": {
+    "description": "Rangée « Reprendre » de l'Accueil : carte d'un film."
+  },
+  "gallerySectionMediaCard": "Carte média",
+  "@gallerySectionMediaCard": {
+    "description": "Galerie : section des cartes média."
   }
 }

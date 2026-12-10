@@ -37,6 +37,9 @@ final _details = MovieDetails(
 final class _Harness {
   final bed = ScreenTestBed();
   final List<int> played = [];
+
+  /// Position de départ de chaque lancement (`null` : le début, US08).
+  final List<Duration?> starts = [];
   final List<int> opened = [];
   final List<Uri> urls = [];
   bool urlOpens = true;
@@ -76,7 +79,10 @@ final class _Harness {
         child: verreHarness(
           MovieDetailScreen(
             movieId: movieId,
-            onPlay: played.add,
+            onPlay: (id, {start}) {
+              played.add(id);
+              starts.add(start);
+            },
             onOpenMovie: opened.add,
             onClose: () => closes++,
           ),

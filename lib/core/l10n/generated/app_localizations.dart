@@ -1295,7 +1295,7 @@ abstract class AppLocalizations {
   /// Note sous la liste des sources (PC-03).
   ///
   /// In fr, this message translates to:
-  /// **'Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre historique sont conservés.'**
+  /// **'Les sources se rafraîchissent au lancement si leur dernière mise à jour date de plus de 24 h. Vos favoris et votre progression sont conservés.'**
   String get sourcesNote;
 
   /// Note sous la liste des sources sur mobile (MO-03).
@@ -3145,6 +3145,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Épisode suivant'**
   String get gallerySectionUpNext;
+
+  /// Rangée des films et épisodes entamés (US08).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get resumeTitle;
+
+  /// Reprendre un contenu entamé à sa position (« Reprendre à 42:10 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre à {time}'**
+  String resumeAt(String time);
+
+  /// Relancer un contenu entamé depuis le début.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis le début'**
+  String get resumeFromStart;
+
+  /// Choix de reprise d'un contenu entamé (MO-09).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre la lecture ?'**
+  String get resumePromptTitle;
+
+  /// Choix de reprise : position et durée (« 42:10 sur 1 h 44 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vous êtes arrêté à {time} sur {duration}.'**
+  String resumePromptText(String time, String duration);
+
+  /// Choix de reprise, durée inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vous êtes arrêté à {time}.'**
+  String resumePromptTextNoDuration(String time);
+
+  /// Fiche film : avancement sous la description (« 42:10 sur 1 h 44 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{time} sur {duration}'**
+  String resumeProgress(String time, String duration);
+
+  /// Fiche série : reprendre l'épisode entamé (« Reprendre S1 · É4 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre {code}'**
+  String seriesResumeEpisode(String code);
+
+  /// Rangée « Reprendre » de l'Accueil : carte d'un film.
+  ///
+  /// In fr, this message translates to:
+  /// **'Film'**
+  String get resumeKindMovie;
+
+  /// Galerie : section des cartes média.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte média'**
+  String get gallerySectionMediaCard;
 }
 
 class _AppLocalizationsDelegate

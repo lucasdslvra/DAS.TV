@@ -19,8 +19,11 @@ import '../../../core/design/widgets/v_search_field.dart';
 import '../../../core/design/widgets/v_settings_group.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/app_log.dart';
+import '../domain/playback_progress.dart';
 import '../domain/vod_repository.dart';
 import 'movie_labels.dart';
+import 'resume_labels.dart';
+import 'resume_rail.dart';
 import 'vod_providers.dart';
 
 /// Attente après la dernière frappe avant de lancer la recherche, comme
@@ -44,7 +47,11 @@ const double _desktopSearchWidth = 280;
 ///
 /// La grille d'affiches est paresseuse : les films sont lus par pages de
 /// [moviePageSize] et chaque affiche ne se charge qu'à l'affichage (RG11).
-/// La rangée « Reprendre » arrive avec US08.
+/// Un film entamé porte sa barre de reprise.
+///
+/// Rangée « Reprendre » (US08) au-dessus des chips sur PC (PC-07), sous
+/// l'en-tête sur mobile (MO-07), masquée pendant une recherche et sans film
+/// entamé. Elle défile avec la grille, comme les chips sur PC.
 ///
 /// Mobile : onglet Vidéothèque (MO-07), grille de 3 colonnes, sous le
 /// segment Films / Séries ([librarySwitch]) quand les sources ont aussi
@@ -53,6 +60,7 @@ class MoviesScreen extends ConsumerStatefulWidget {
   const MoviesScreen({
     super.key,
     required this.onOpenMovie,
+    required this.onResume,
     this.topBar,
     this.headerActions = const [],
     this.librarySwitch,
@@ -60,6 +68,9 @@ class MoviesScreen extends ConsumerStatefulWidget {
 
   /// Ouvre la fiche du film d'id donné.
   final ValueChanged<int> onOpenMovie;
+
+  /// Reprend un film de la rangée « Reprendre » (US08).
+  final ValueChanged<ResumeEntry> onResume;
 
   /// Barre de navigation PC.
   final Widget? topBar;
@@ -259,6 +270,13 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
       label: count == null ? null : l10n.moviesCount(count),
       child: ExcludeSemantics(child: countLabel),
     );
+    final resume = query.isSearching
+        ? const <ResumeEntry>[]
+        : ref.watch(resumeEntriesProvider(ResumeKind.movies)).value ??
+              const <ResumeEntry>[];
+    final resumeRail = resume.isEmpty
+        ? null
+        : ResumeRail(entries: resume, onResume: widget.onResume);
 
     if (mobile) {
       final bottom = MediaQuery.paddingOf(context).bottom;
@@ -293,6 +311,12 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
                   verre.space.s5,
                   verre.space.s8 + bottom,
                 ),
+                leading: resumeRail == null
+                    ? null
+                    : Padding(
+                        padding: EdgeInsets.only(top: verre.space.s4),
+                        child: resumeRail,
+                      ),
                 header: countAnnounce,
                 onOpenMovie: widget.onOpenMovie,
               ),
@@ -346,15 +370,26 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
         children: [
           SizedBox(height: verre.space.s10),
           header,
-          SizedBox(height: verre.space.s8),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: margin),
-            child: chips,
-          ),
           Expanded(
             child: _MovieGrid(
               query: query,
               mobile: false,
+              // Rangée « Reprendre » puis chips, au-dessus de la grille
+              // (PC-07) : ils défilent avec elle.
+              leading: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: verre.space.s8),
+                  if (resumeRail != null) ...[
+                    resumeRail,
+                    SizedBox(height: verre.space.s8),
+                  ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    child: chips,
+                  ),
+                ],
+              ),
               padding: EdgeInsets.fromLTRB(
                 margin,
                 verre.space.s5,
@@ -389,6 +424,7 @@ class _MovieGrid extends ConsumerStatefulWidget {
     required this.mobile,
     required this.padding,
     required this.onOpenMovie,
+    this.leading,
     this.header,
   });
 
@@ -396,6 +432,11 @@ class _MovieGrid extends ConsumerStatefulWidget {
   final bool mobile;
   final EdgeInsets padding;
   final ValueChanged<int> onOpenMovie;
+
+  /// En tête de la liste, sur toute la largeur et hors de [padding] :
+  /// rangée « Reprendre » (US08), et chips sur PC. Il reste affiché quand la
+  /// grille est vide.
+  final Widget? leading;
 
   /// Au-dessus de la grille (compteur mobile).
   final Widget? header;
@@ -483,8 +524,17 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
       if (previous?.value != null) setState(_invalidate);
     });
     final count = ref.watch(movieCountProvider(widget.query)).value;
-    if (count == null) return const SizedBox.shrink();
-    if (count == 0) return _empty(l10n);
+    final leading = widget.leading;
+    if (count == null || count == 0) {
+      return CustomScrollView(
+        controller: _scroll,
+        slivers: [
+          if (leading != null) SliverToBoxAdapter(child: leading),
+          if (count == 0)
+            SliverFillRemaining(hasScrollBody: false, child: _empty(l10n)),
+        ],
+      );
+    }
     final now = ref.watch(movieClockProvider)();
     final mobile = widget.mobile;
     final gridDelegate = mobile
@@ -507,6 +557,7 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
         controller: _scroll,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
+          if (leading != null) SliverToBoxAdapter(child: leading),
           SliverPadding(
             padding: widget.padding,
             sliver: SliverMainAxisGroup(
@@ -527,6 +578,7 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
                       return const _PosterPlaceholder();
                     }
                     final isNew = movie.isNewAt(now);
+                    final progress = movie.progress;
                     return VPoster(
                       title: movie.title,
                       image: movieImage(movie),
@@ -535,10 +587,16 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
                       caption: !mobile,
                       subtitle: mobile ? null : movieCaption(l10n, movie),
                       badge: isNew ? l10n.movieNew : null,
+                      // Barre de reprise d'un film entamé (PC-07, US08).
+                      progress: progress != null && progress.isResumable
+                          ? progress.fraction
+                          : null,
                       semanticLabel: [
                         movie.title,
                         ?movieCaption(l10n, movie),
                         if (isNew) l10n.movieNew,
+                        if (progress != null && progress.isResumable)
+                          resumeAtLabel(l10n, progress),
                       ].join(', '),
                       onPressed: () => widget.onOpenMovie(movie.id),
                       onIntent: (intent) => prefetch.hint(

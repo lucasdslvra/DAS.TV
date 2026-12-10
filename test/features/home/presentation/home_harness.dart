@@ -7,6 +7,7 @@ import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/home/presentation/home_screen.dart';
 import 'package:dastv/features/player/presentation/live_player_controller.dart';
+import 'package:dastv/features/vod/domain/playback_progress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,9 @@ final class HomeScreenHarness {
   int favoritesRequests = 0;
   int channelsRequests = 0;
   int guideRequests = 0;
+
+  /// Cartes « Reprendre » touchées (US08).
+  final List<ResumeEntry> resumed = [];
 
   /// Ouvertures du lecteur plein écran ; le compléter le ferme.
   final List<Completer<void>> playerRoutes = [];
@@ -63,6 +67,7 @@ final class HomeScreenHarness {
             onShowFavorites: () => favoritesRequests++,
             onShowChannels: () => channelsRequests++,
             onOpenGuide: () => guideRequests++,
+            onResume: resumed.add,
           ),
           formFactor: formFactor,
           textScale: textScale,

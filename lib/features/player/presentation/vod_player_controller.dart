@@ -91,7 +91,8 @@ final vodPlayerProvider = NotifierProvider<VodPlayerController, VodPlayerState>(
 /// chaîne en cours (aperçu PC compris).
 ///
 /// La position est enregistrée toutes les 10 s, à la fin de la lecture et à
-/// la fermeture (RG9) ; « Reprendre » arrive avec US08.
+/// la fermeture (RG9). [start] reprend un contenu entamé à sa position
+/// (US08).
 class VodPlayerController extends Notifier<VodPlayerState> {
   late PlayerService _service;
 
@@ -137,8 +138,8 @@ class VodPlayerController extends Notifier<VodPlayerState> {
   /// partagé le concernent.
   bool get _owns => ref.mounted && state.item != null;
 
-  /// Lance [item] depuis le début. [episodes] : épisodes de sa série, dans
-  /// l'ordre (épisode suivant, liste « Épisodes »).
+  /// Lance [item] à [start], ou depuis le début. [episodes] : épisodes de
+  /// sa série, dans l'ordre (épisode suivant, liste « Épisodes »).
   ///
   /// [appLanguage] : langue de l'app, langue audio préférée par défaut
   /// (US15).
@@ -146,6 +147,7 @@ class VodPlayerController extends Notifier<VodPlayerState> {
     VodPlayable item, {
     required String appLanguage,
     List<Episode> episodes = const [],
+    Duration? start,
   }) async {
     _preferredLanguage =
         ref.read(settingsControllerProvider).audioLanguage ?? appLanguage;
@@ -154,7 +156,11 @@ class VodPlayerController extends Notifier<VodPlayerState> {
       await ref.read(livePlayerProvider.notifier).close();
     }
     if (!ref.mounted) return;
-    await _open(item, episodes: episodes);
+    await _open(
+      item,
+      episodes: episodes,
+      start: start != null && start > Duration.zero ? start : null,
+    );
   }
 
   /// Passe à [episode] de la même série (épisode suivant, liste

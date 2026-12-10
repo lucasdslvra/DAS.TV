@@ -14,8 +14,10 @@ import '../../../core/design/widgets/v_poster.dart';
 import '../../../core/design/widgets/v_search_field.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/app_log.dart';
+import '../domain/playback_progress.dart';
 import '../domain/series_repository.dart';
 import 'movies_screen.dart';
+import 'resume_rail.dart';
 import 'series_labels.dart';
 import 'vod_providers.dart';
 
@@ -34,8 +36,12 @@ const double _desktopSearchWidth = 280;
 /// Chips « Ajoutés récemment » (s'il y en a), « Toutes », « Favoris », puis
 /// une par catégorie, dans l'ordre du fournisseur ; compteur de séries.
 /// Recherche dans le titre dès le 2e caractère, sur toutes les séries.
-/// Grille d'affiches paresseuse, lue par pages de [seriesPageSize]. La
-/// rangée « Reprendre » arrive avec US08.
+/// Grille d'affiches paresseuse, lue par pages de [seriesPageSize].
+///
+/// Rangée « Reprendre » (US08) : l'épisode entamé le plus récent de chaque
+/// série, au-dessus des chips sur PC (PC-08), sous l'en-tête sur mobile
+/// (MO-08) ; masquée pendant une recherche et sans épisode entamé. Elle
+/// défile avec la grille, comme les chips sur PC.
 ///
 /// Mobile : onglet Vidéothèque, sous le segment Films / Séries
 /// ([librarySwitch]).
@@ -43,6 +49,7 @@ class SeriesScreen extends ConsumerStatefulWidget {
   const SeriesScreen({
     super.key,
     required this.onOpenSeries,
+    required this.onResume,
     this.topBar,
     this.headerActions = const [],
     this.librarySwitch,
@@ -50,6 +57,9 @@ class SeriesScreen extends ConsumerStatefulWidget {
 
   /// Ouvre la fiche de la série d'id donné.
   final ValueChanged<int> onOpenSeries;
+
+  /// Reprend un épisode de la rangée « Reprendre » (US08).
+  final ValueChanged<ResumeEntry> onResume;
 
   /// Barre de navigation PC.
   final Widget? topBar;
@@ -164,6 +174,13 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
         ),
       ),
     );
+    final resume = query.isSearching
+        ? const <ResumeEntry>[]
+        : ref.watch(resumeEntriesProvider(ResumeKind.series)).value ??
+              const <ResumeEntry>[];
+    final resumeRail = resume.isEmpty
+        ? null
+        : ResumeRail(entries: resume, onResume: widget.onResume);
 
     if (mobile) {
       final bottom = MediaQuery.paddingOf(context).bottom;
@@ -191,6 +208,12 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
                   verre.space.s5,
                   verre.space.s8 + bottom,
                 ),
+                leading: resumeRail == null
+                    ? null
+                    : Padding(
+                        padding: EdgeInsets.only(top: verre.space.s4),
+                        child: resumeRail,
+                      ),
                 header: countAnnounce,
                 onOpenSeries: widget.onOpenSeries,
               ),
@@ -242,15 +265,26 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
                 children: [
                   SizedBox(height: verre.space.s10),
                   header,
-                  SizedBox(height: verre.space.s8),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: margin),
-                    child: chips,
-                  ),
                   Expanded(
                     child: _SeriesGrid(
                       query: query,
                       mobile: false,
+                      // Rangée « Reprendre » puis chips, au-dessus de la
+                      // grille (PC-08) : ils défilent avec elle.
+                      leading: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(height: verre.space.s8),
+                          if (resumeRail != null) ...[
+                            resumeRail,
+                            SizedBox(height: verre.space.s8),
+                          ],
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: margin),
+                            child: chips,
+                          ),
+                        ],
+                      ),
                       padding: EdgeInsets.fromLTRB(
                         margin,
                         verre.space.s5,
@@ -278,6 +312,7 @@ class _SeriesGrid extends ConsumerStatefulWidget {
     required this.mobile,
     required this.padding,
     required this.onOpenSeries,
+    this.leading,
     this.header,
   });
 
@@ -285,6 +320,11 @@ class _SeriesGrid extends ConsumerStatefulWidget {
   final bool mobile;
   final EdgeInsets padding;
   final ValueChanged<int> onOpenSeries;
+
+  /// En tête de la liste, sur toute la largeur et hors de [padding] :
+  /// rangée « Reprendre » (US08), et chips sur PC. Il reste affiché quand la
+  /// grille est vide.
+  final Widget? leading;
   final Widget? header;
 
   @override
@@ -364,8 +404,17 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
       if (previous?.value != null) setState(_invalidate);
     });
     final count = ref.watch(seriesCountProvider(widget.query)).value;
-    if (count == null) return const SizedBox.shrink();
-    if (count == 0) return _empty(l10n);
+    final leading = widget.leading;
+    if (count == null || count == 0) {
+      return CustomScrollView(
+        controller: _scroll,
+        slivers: [
+          if (leading != null) SliverToBoxAdapter(child: leading),
+          if (count == 0)
+            SliverFillRemaining(hasScrollBody: false, child: _empty(l10n)),
+        ],
+      );
+    }
     final mobile = widget.mobile;
     final seriesImage = ref.watch(seriesImageProvider);
     return FocusTraversalGroup(
@@ -374,6 +423,7 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
         controller: _scroll,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
+          if (leading != null) SliverToBoxAdapter(child: leading),
           SliverPadding(
             padding: widget.padding,
             sliver: SliverMainAxisGroup(
