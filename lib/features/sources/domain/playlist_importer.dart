@@ -60,7 +60,7 @@ final class ImportReport {
     required this.sourceId,
     required this.channelCount,
     this.movieCount = 0,
-    this.hiddenEpisodeCount = 0,
+    this.seriesCount = 0,
     this.ignoredCount = 0,
     this.duplicateCount = 0,
     this.epgUrl,
@@ -77,8 +77,8 @@ final class ImportReport {
   /// Films importés (US06).
   final int movieCount;
 
-  /// Épisodes de série (RG8) non importés avant US07.
-  final int hiddenEpisodeCount;
+  /// Séries importées (US07).
+  final int seriesCount;
 
   /// Entrées sans URL valide.
   final int ignoredCount;
@@ -106,7 +106,7 @@ final class ImportReport {
     sourceId: sourceId,
     channelCount: channelCount,
     movieCount: movieCount,
-    hiddenEpisodeCount: hiddenEpisodeCount,
+    seriesCount: seriesCount,
     ignoredCount: ignoredCount,
     duplicateCount: duplicateCount,
     epgUrl: epgUrl,
@@ -160,9 +160,6 @@ enum PlaylistImportFailure {
 
   /// Aucune entrée exploitable.
   empty,
-
-  /// Seulement des épisodes de séries, masqués jusqu'à US07.
-  onlyVod,
 
   /// Nom de source déjà pris (RG1).
   nameTaken,

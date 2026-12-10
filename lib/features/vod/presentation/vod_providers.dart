@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/image_disk_cache.dart';
 import '../../../core/network/network_provider.dart';
+import '../domain/playback_progress.dart';
 import '../domain/poster_url.dart';
+import '../domain/series_repository.dart';
 import '../domain/vod_repository.dart';
 
 Never _notWired(String name) => throw UnimplementedError(
@@ -141,3 +143,67 @@ final class MovieDetailsPrefetcher {
 
   void dispose() => _timer?.cancel();
 }
+
+/// Séries (US07) : fournies par `app/providers.dart` (drift), ou par une
+/// doublure en test.
+final seriesRepositoryProvider = Provider<SeriesRepository>(
+  (ref) => _notWired('seriesRepositoryProvider'),
+);
+
+/// Détails et épisodes des séries (`get_series_info`, RG10).
+final seriesDetailsRepositoryProvider = Provider<SeriesDetailsRepository>(
+  (ref) => _notWired('seriesDetailsRepositoryProvider'),
+);
+
+/// Progression de lecture des films et épisodes (RG9).
+final playbackProgressRepositoryProvider = Provider<PlaybackProgressRepository>(
+  (ref) => _notWired('playbackProgressRepositoryProvider'),
+);
+
+/// Catégories et nombre de séries des sources actives.
+final seriesCatalogProvider = StreamProvider.autoDispose<SeriesCatalog>(
+  (ref) => ref.watch(seriesRepositoryProvider).watchCatalog(),
+);
+
+/// Au moins une série dans une source active : la section Séries apparaît
+/// dans la navigation (comme Films, décision US06).
+final hasSeriesProvider = Provider.autoDispose<bool>(
+  (ref) => (ref.watch(seriesCatalogProvider).value?.count ?? 0) > 0,
+);
+
+/// Nombre de séries d'une requête (compteur de l'écran Séries).
+final seriesCountProvider = StreamProvider.autoDispose.family<int, SeriesQuery>(
+  (ref, query) => ref.watch(seriesRepositoryProvider).watchCount(query),
+);
+
+/// Séries trouvées par la Recherche globale (US07) : les [searchMovieLimit]
+/// premières, dans l'ordre du fournisseur.
+final seriesSearchProvider = FutureProvider.autoDispose
+    .family<List<TvSeries>, String>(
+      (ref, query) => ref
+          .watch(seriesRepositoryProvider)
+          .seriesPage(
+            SeriesQuery(search: query),
+            offset: 0,
+            limit: searchMovieLimit,
+          ),
+    );
+
+/// Série d'id donné ; `null` si elle a disparu.
+final seriesProvider = StreamProvider.autoDispose.family<TvSeries?, int>(
+  (ref, id) => ref.watch(seriesRepositoryProvider).watchSeries(id),
+);
+
+/// Épisodes de la série d'id donné, dans l'ordre, avec la mention « vu ».
+final episodesProvider = StreamProvider.autoDispose.family<List<Episode>, int>(
+  (ref, id) => ref.watch(seriesRepositoryProvider).watchEpisodes(id),
+);
+
+/// Affiche d'une série dans une grille ou une rangée ; `null` sans
+/// affiche.
+typedef SeriesImage = ImageProvider? Function(TvSeries series);
+
+final seriesImageProvider = Provider<SeriesImage>((ref) {
+  final posterImage = ref.watch(posterImageProvider);
+  return (series) => posterImage(series.poster);
+});

@@ -134,7 +134,10 @@ class VSegmented extends StatelessWidget {
     this.semanticLabel,
     this.expand = true,
     this.inGroup = false,
-  }) : assert(labels.length >= 2 && labels.length <= 4);
+  }) : assert(labels.length >= 2 && labels.length <= maxSegments);
+
+  /// Au-delà, des [VChips] prennent le relais (saisons d'une série).
+  static const int maxSegments = 4;
 
   final List<String> labels;
   final int selectedIndex;

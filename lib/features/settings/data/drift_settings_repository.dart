@@ -15,6 +15,7 @@ abstract final class SettingKeys {
   static const String crashReports = 'crash_reports';
   static const String imageCacheLimitMb = 'image_cache_limit_mb';
   static const String vodGroupPrefixes = 'vod_group_prefixes';
+  static const String autoNextEpisode = 'auto_next_episode';
 
   /// Dernière vérification des mises à jour (US17), hors [AppSettings] :
   /// ce n'est pas un réglage.
@@ -66,6 +67,7 @@ final class DriftSettingsRepository implements SettingsRepository {
         ),
         _ => defaults.vodGroupPrefixes,
       },
+      autoNextEpisode: values[SettingKeys.autoNextEpisode] != false,
     );
   }
 
@@ -97,6 +99,7 @@ final class DriftSettingsRepository implements SettingsRepository {
               defaults.vodGroupPrefixes.join(',')
           ? null
           : settings.vodGroupPrefixes,
+      SettingKeys.autoNextEpisode: settings.autoNextEpisode ? null : false,
     };
     final now = _clock().toUtc();
     return _db.transaction(() async {

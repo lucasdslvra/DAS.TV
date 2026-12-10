@@ -157,6 +157,13 @@ final class DriftVodRepository implements VodRepository {
               favorites.streamUrl.equalsExp(items.streamUrl),
           useColumns: false,
         ),
+      if (!query.isSearching && query.section == MovieSection.watched)
+        innerJoin(
+          _db.playbackProgress,
+          _db.playbackProgress.sourceId.equalsExp(items.sourceId) &
+              _db.playbackProgress.streamUrl.equalsExp(items.streamUrl),
+          useColumns: false,
+        ),
     ];
   }
 
@@ -218,6 +225,10 @@ final class DriftVodRepository implements VodRepository {
       MovieSection.recent || MovieSection.all => latestFirst,
       MovieSection.favorites => [
         OrderingTerm.desc(_db.favorites.ajouteLe),
+        ...providerOrder,
+      ],
+      MovieSection.watched => [
+        OrderingTerm.desc(_db.playbackProgress.majLe),
         ...providerOrder,
       ],
       MovieSection.category => providerOrder,

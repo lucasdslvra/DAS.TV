@@ -271,30 +271,31 @@ void main() {
       expect(source.referer, 'http://portail.example.test/');
     });
 
-    test(
-      'films importés à part, épisodes masqués et comptés (RG7, US06)',
-      () async {
-        final report = await import(fixtureBytes('mixte.m3u'));
-        expect(report.channelCount, 3);
-        expect(report.movieCount, 4);
-        expect(report.hiddenEpisodeCount, 2);
-        final names = await db.select(db.channels).map((r) => r.nom).get();
-        expect(names, ['Atlas Info', 'Horizon Sport', 'Kids Planète']);
-        final movies = await db.select(db.vodItems).get();
-        expect(
-          [for (final movie in movies) (movie.titre, movie.categorie)],
-          [
-            ('Marée basse', 'Cinéma'),
-            ('Planète océan', 'Docs'),
-            ('Course de nuit', 'VOD Action'),
-            ('Docs de minuit', 'FILMS 2026'),
-          ],
-        );
-        expect(movies.every((m) => m.type == VodKind.movie), isTrue);
-        expect(movies[2].genres, ',action,');
-        expect(movies.first.extension, 'mp4');
-      },
-    );
+    test('films et séries importés à part (RG7, RG8, US06, US07)', () async {
+      final report = await import(fixtureBytes('mixte.m3u'));
+      expect(report.channelCount, 3);
+      expect(report.movieCount, 4);
+      expect(report.seriesCount, 2);
+      final names = await db.select(db.channels).map((r) => r.nom).get();
+      expect(names, ['Atlas Info', 'Horizon Sport', 'Kids Planète']);
+      final series = await db.select(db.series).map((r) => r.titre).get();
+      expect(series, ['Les Sommets du monde', 'jeunesse']);
+      final movies = await (db.select(
+        db.vodItems,
+      )..where((v) => v.type.equalsValue(VodKind.movie))).get();
+      expect(
+        [for (final movie in movies) (movie.titre, movie.categorie)],
+        [
+          ('Marée basse', 'Cinéma'),
+          ('Planète océan', 'Docs'),
+          ('Course de nuit', 'VOD Action'),
+          ('Docs de minuit', 'FILMS 2026'),
+        ],
+      );
+      expect(movies.every((m) => m.type == VodKind.movie), isTrue);
+      expect(movies[2].genres, ',action,');
+      expect(movies.first.extension, 'mp4');
+    });
 
     test(
       'doublons d\'URL : première occurrence gardée, doublons comptés',
@@ -376,16 +377,20 @@ void main() {
       final report = await import(fixtureBytes('films_seulement.m3u'));
       expect(report.channelCount, 0);
       expect(report.movieCount, 1);
-      expect(report.hiddenEpisodeCount, 1);
+      expect(report.seriesCount, 1);
       expect(await sourceCount(), 1);
     });
 
-    test('séries seulement : refusée jusqu\'à US07', () async {
-      await expectLater(
-        import(fixtureBytes('series_seulement.m3u')),
-        failsWith(PlaylistImportFailure.onlyVod),
+    test('séries seulement : acceptée (US07)', () async {
+      final report = await import(fixtureBytes('series_seulement.m3u'));
+      expect(report.channelCount, 0);
+      expect(report.seriesCount, 1);
+      expect(await sourceCount(), 1);
+      final episodes = await db.select(db.vodItems).get();
+      expect(
+        [for (final e in episodes) (e.saison, e.episode)],
+        [(1, 1), (1, 2)],
       );
-      expect(await sourceCount(), 0);
     });
 
     test('nom déjà pris, sans tenir compte de la casse (RG1)', () async {

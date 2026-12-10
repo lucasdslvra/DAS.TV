@@ -328,6 +328,10 @@ abstract final class VerreMetrics {
   static const double playerPanelTop = 62;
   static const double playerPanelWidth = 250;
 
+  /// Liste « Épisodes » du lecteur (US07) : 60 % de la hauteur au plus,
+  /// elle défile au-delà.
+  static const double playerEpisodesMaxHeightFraction = 0.6;
+
   static const EdgeInsets transportPaddingMobile = EdgeInsets.symmetric(
     horizontal: 18,
     vertical: 16,
@@ -749,6 +753,55 @@ abstract final class VerreMetrics {
 
   /// Barre de reprise (`__bar`) : 4 px en bas.
   static const double posterBarHeight = 4;
+
+  // ---- Épisode (.v-episode, US07)
+  /// Vignette 16:9 de 176 px (128 px en `--compact`), barre de 3 px.
+  static const double episodeThumbWidth = 176;
+  static const double episodeThumbWidthCompact = 128;
+  static const double episodeThumbAspectRatio = 16 / 9;
+  static const double episodeBarHeight = 3;
+
+  /// 14 px au-dessus et en dessous, 16 px entre vignette et texte, 4 px
+  /// entre les lignes, 12 px entre titre et durée.
+  static const double episodePaddingY = 14;
+  static const double episodeGap = 16;
+  static const double episodeLineGap = 4;
+  static const double episodeTitleGap = 12;
+
+  /// Titre 16 px (15 px en `--compact`), résumé 14/20 px (13/18 px),
+  /// « Vu » 13 px.
+  static const double episodeTitleFontSize = 16;
+  static const double episodeTitleFontSizeCompact = 15;
+  static const FontWeight episodeTitleWeight = FontWeight.w600;
+  static const double episodeDescFontSize = 14;
+  static const double episodeDescLineHeight = 20 / 14;
+  static const double episodeDescFontSizeCompact = 13;
+  static const double episodeDescLineHeightCompact = 18 / 13;
+  static const double episodeSeenFontSize = 13;
+  static const FontWeight episodeSeenWeight = FontWeight.w600;
+  static const double episodeSeenGap = 4;
+
+  /// Liste des épisodes de la fiche série (PC-10) : 980 px au plus.
+  static const double episodeListMaxWidth = 980;
+
+  // ---- Épisode suivant (.v-upnext, US07)
+  /// Carte de 440 px (PC-12), 12 px de marge intérieure, 14 px entre
+  /// vignette et texte ; vignette 16:9 de 132 px, coins de 12 px.
+  static const double upNextWidth = 440;
+  static const double upNextPadding = 12;
+  static const double upNextGap = 14;
+  static const double upNextThumbWidth = 132;
+  static const double upNextThumbRadius = 12;
+  static const double upNextLineGap = 4;
+  static const double upNextActionsTop = 6;
+  static const double upNextActionsGap = 8;
+
+  /// « Épisode suivant dans 8 s » : texte `on-media` à 72 %.
+  static const double upNextCaptionOpacity = 0.72;
+
+  /// Au-dessus des commandes du lecteur (PC-12 : 196 px du bas).
+  static const double upNextBottomDesktop = 196;
+  static const double upNextBottomMobile = 120;
 
   /// Badge (`__badge`) : 10 px du haut et de la droite.
   static const double posterBadgeInset = 10;

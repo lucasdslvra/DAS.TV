@@ -68,14 +68,16 @@ final class XtreamVodInfoFetcher {
 final class XtreamMovieLink {
   const XtreamMovieLink._(this.server, this.credentials, this.vodId);
 
-  /// Le lien, ou `null` si [url] n'a pas cette forme.
-  static XtreamMovieLink? parse(String url) {
+  /// Le lien, ou `null` si [url] n'a pas cette forme. [kind] : `series`
+  /// pour un épisode (`/series/{utilisateur}/{mot de passe}/{id}.{ext}`,
+  /// US07).
+  static XtreamMovieLink? parse(String url, {String kind = 'movie'}) {
     final uri = Uri.tryParse(url.trim());
     if (uri == null || uri.host.isEmpty) return null;
     if (uri.scheme != 'http' && uri.scheme != 'https') return null;
     final segments = uri.pathSegments;
     final at = segments.length - 4;
-    if (at < 0 || segments[at].toLowerCase() != 'movie') return null;
+    if (at < 0 || segments[at].toLowerCase() != kind) return null;
     final username = segments[at + 1];
     final password = segments[at + 2];
     final id = xtreamStreamId(segments[at + 3]);

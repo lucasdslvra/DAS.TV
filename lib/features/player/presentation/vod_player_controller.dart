@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/network_provider.dart';
 import '../../../core/network/source_headers.dart';
+import '../../../core/utils/app_log.dart';
 import '../../channels/domain/stream_locator.dart';
 import '../../channels/presentation/channels_providers.dart';
 import '../../settings/presentation/settings_providers.dart';
-import '../../vod/domain/movie.dart';
+import '../../vod/domain/playback_progress.dart';
+import '../../vod/domain/series.dart';
+import '../../vod/presentation/vod_providers.dart';
 import '../domain/audio_language.dart';
 import '../domain/player_service.dart';
 import 'live_player_controller.dart';
@@ -16,10 +19,11 @@ import 'player_providers.dart';
 /// Saut des boutons −10 s / +10 s et des flèches ← → (PC-12, MO-12).
 const Duration vodSeekStep = Duration(seconds: 10);
 
-/// État du lecteur des films (US06).
+/// État du lecteur des films (US06) et des épisodes (US07).
 final class VodPlayerState {
   const VodPlayerState({
-    this.movie,
+    this.item,
+    this.episodes = const [],
     this.playback = PlaybackState.idle,
     this.tracks = MediaTracks.empty,
     this.muted = false,
@@ -28,8 +32,12 @@ final class VodPlayerState {
     this.buffered = Duration.zero,
   });
 
-  /// Film en lecture ; `null` : rien en lecture.
-  final Movie? movie;
+  /// Film ou épisode en lecture ; `null` : rien en lecture.
+  final VodPlayable? item;
+
+  /// Épisodes de la série de l'épisode en lecture, dans l'ordre ; vide pour
+  /// un film.
+  final List<Episode> episodes;
   final PlaybackState playback;
   final MediaTracks tracks;
   final bool muted;
@@ -39,6 +47,19 @@ final class VodPlayerState {
   final Duration? duration;
   final Duration buffered;
 
+  /// Épisode en lecture ; `null` pour un film.
+  Episode? get episode => switch (item) {
+    final Episode episode => episode,
+    _ => null,
+  };
+
+  /// Épisode qui suit celui en lecture ; `null` pour un film ou après le
+  /// dernier épisode.
+  Episode? get nextEpisode {
+    final current = episode;
+    return current == null ? null : episodes.after(current);
+  }
+
   VodPlayerState copyWith({
     PlaybackState? playback,
     MediaTracks? tracks,
@@ -47,7 +68,8 @@ final class VodPlayerState {
     Duration? Function()? duration,
     Duration? buffered,
   }) => VodPlayerState(
-    movie: movie,
+    item: item,
+    episodes: episodes,
     playback: playback ?? this.playback,
     tracks: tracks ?? this.tracks,
     muted: muted ?? this.muted,
@@ -62,12 +84,14 @@ final vodPlayerProvider = NotifierProvider<VodPlayerController, VodPlayerState>(
   VodPlayerController.new,
 );
 
-/// Lance un film, avance, recule et applique la langue audio préférée
-/// (US06).
+/// Lance un film ou un épisode, avance, recule et applique la langue audio
+/// préférée (US06, US07).
 ///
 /// Le lecteur est partagé avec le direct : lancer un film arrête d'abord la
-/// chaîne en cours (aperçu PC compris). La progression (« Reprendre »)
-/// arrive avec US08.
+/// chaîne en cours (aperçu PC compris).
+///
+/// La position est enregistrée toutes les 10 s, à la fin de la lecture et à
+/// la fermeture (RG9) ; « Reprendre » arrive avec US08.
 class VodPlayerController extends Notifier<VodPlayerState> {
   late PlayerService _service;
 
@@ -79,6 +103,10 @@ class VodPlayerController extends Notifier<VodPlayerState> {
   bool _localFailure = false;
   String? _preferredLanguage;
   int _generation = 0;
+  Timer? _progressTimer;
+
+  /// Dernière position enregistrée, pour ne pas réécrire la même.
+  Duration? _savedPosition;
 
   @override
   VodPlayerState build() {
@@ -97,6 +125,7 @@ class VodPlayerController extends Notifier<VodPlayerState> {
       }),
     ];
     ref.onDispose(() {
+      _progressTimer?.cancel();
       for (final subscription in subscriptions) {
         unawaited(subscription.cancel());
       }
@@ -104,15 +133,20 @@ class VodPlayerController extends Notifier<VodPlayerState> {
     return VodPlayerState(muted: _service.muted);
   }
 
-  /// Un film est en lecture : les événements du lecteur partagé le
-  /// concernent.
-  bool get _owns => ref.mounted && state.movie != null;
+  /// Un film ou un épisode est en lecture : les événements du lecteur
+  /// partagé le concernent.
+  bool get _owns => ref.mounted && state.item != null;
 
-  /// Lance [movie] depuis le début.
+  /// Lance [item] depuis le début. [episodes] : épisodes de sa série, dans
+  /// l'ordre (épisode suivant, liste « Épisodes »).
   ///
   /// [appLanguage] : langue de l'app, langue audio préférée par défaut
   /// (US15).
-  Future<void> start(Movie movie, {required String appLanguage}) async {
+  Future<void> start(
+    VodPlayable item, {
+    required String appLanguage,
+    List<Episode> episodes = const [],
+  }) async {
     _preferredLanguage =
         ref.read(settingsControllerProvider).audioLanguage ?? appLanguage;
     // Le direct cède le lecteur.
@@ -120,7 +154,16 @@ class VodPlayerController extends Notifier<VodPlayerState> {
       await ref.read(livePlayerProvider.notifier).close();
     }
     if (!ref.mounted) return;
-    await _open(movie);
+    await _open(item, episodes: episodes);
+  }
+
+  /// Passe à [episode] de la même série (épisode suivant, liste
+  /// « Épisodes ») ; la position de l'épisode quitté est enregistrée.
+  Future<void> playEpisode(Episode episode) async {
+    if (state.item == null) return;
+    await _saveProgress();
+    if (!ref.mounted) return;
+    await _open(episode, episodes: state.episodes);
   }
 
   /// Pause pendant la lecture, sinon reprise (ou relance après un échec).
@@ -130,18 +173,22 @@ class VodPlayerController extends Notifier<VodPlayerState> {
     return playback.isActive ? _service.pause() : _service.play();
   }
 
-  /// Relance le film courant (bouton « Réessayer »), à la dernière
-  /// position.
+  /// Relance le film ou l'épisode courant (bouton « Réessayer »), à la
+  /// dernière position.
   Future<void> retry() async {
-    final movie = state.movie;
-    if (movie == null) return;
+    final item = state.item;
+    if (item == null) return;
     final position = state.position;
-    await _open(movie, start: position > Duration.zero ? position : null);
+    await _open(
+      item,
+      episodes: state.episodes,
+      start: position > Duration.zero ? position : null,
+    );
   }
 
   /// Va à [position], bornée au film.
   Future<void> seekTo(Duration position) async {
-    if (state.movie == null) return;
+    if (state.item == null) return;
     final duration = state.duration;
     var target = position < Duration.zero ? Duration.zero : position;
     if (duration != null && target > duration) target = duration;
@@ -167,33 +214,69 @@ class VodPlayerController extends Notifier<VodPlayerState> {
     await _service.setMuted(muted);
   }
 
-  /// Arrête la lecture et oublie le film. Sans effet si le conteneur est
-  /// déjà libéré (fermeture de l'app).
+  /// Enregistre la position, arrête la lecture et oublie le film ou
+  /// l'épisode. Sans effet si le conteneur est déjà libéré (fermeture de
+  /// l'app).
   Future<void> close() async {
+    if (!ref.mounted) return;
+    await _saveProgress();
     if (!ref.mounted) return;
     _generation++;
     _audioPending = false;
     _localFailure = false;
-    final hadMovie = state.movie != null;
+    _progressTimer?.cancel();
+    _progressTimer = null;
+    final hadItem = state.item != null;
     state = VodPlayerState(muted: state.muted);
-    if (hadMovie) await _service.stop();
+    if (hadItem) await _service.stop();
   }
 
-  Future<void> _open(Movie movie, {Duration? start}) async {
+  /// Enregistre la position courante (RG9), si elle a changé depuis le
+  /// dernier enregistrement. Une fin de lecture compte comme vue jusqu'au
+  /// bout. Un échec est journalisé, sans gêner la lecture.
+  Future<void> _saveProgress() async {
+    final item = state.item;
+    if (item == null || _localFailure) return;
+    final duration = state.duration;
+    final ended = state.playback.status == PlaybackStatus.ended;
+    final position = ended && duration != null ? duration : state.position;
+    if (position <= Duration.zero || position == _savedPosition) return;
+    _savedPosition = position;
+    try {
+      await ref
+          .read(playbackProgressRepositoryProvider)
+          .save(item.key, position: position, duration: duration);
+    } on Object catch (error) {
+      AppLog.warning('Progression non enregistrée', error: error);
+    }
+  }
+
+  Future<void> _open(
+    VodPlayable item, {
+    List<Episode> episodes = const [],
+    Duration? start,
+  }) async {
     _audioPending = true;
     _localFailure = false;
+    _savedPosition = null;
+    _progressTimer?.cancel();
+    _progressTimer = Timer.periodic(
+      progressSaveInterval,
+      (_) => unawaited(_saveProgress()),
+    );
     state = VodPlayerState(
-      movie: movie,
+      item: item,
+      episodes: episodes,
       playback: const PlaybackState(status: PlaybackStatus.opening),
       muted: state.muted,
       position: start ?? Duration.zero,
-      duration: movie.duration,
+      duration: item.duration,
     );
     final generation = ++_generation;
     final LocatedStream located;
     try {
       // URL Xtream reconstruite avec les identifiants du coffre (US05).
-      located = await ref.read(streamLocatorProvider).locate(movie.key);
+      located = await ref.read(streamLocatorProvider).locate(item.key);
     } on StreamLocateException catch (error) {
       if (generation != _generation || !ref.mounted) return;
       _localFailure = true;
@@ -214,7 +297,7 @@ class VodPlayerController extends Notifier<VodPlayerState> {
     final headers = ref
         .read(defaultHeadersProvider)
         .overriddenBy(
-          SourceHeaders(userAgent: movie.userAgent, referer: movie.referer),
+          SourceHeaders(userAgent: item.userAgent, referer: item.referer),
         );
     final bufferSeconds = ref.read(settingsControllerProvider).bufferSeconds;
     await _service.open(
@@ -232,6 +315,8 @@ class VodPlayerController extends Notifier<VodPlayerState> {
   void _onPlayback(PlaybackState playback) {
     if (!_owns || _localFailure) return;
     state = state.copyWith(playback: playback);
+    // Fin de lecture : vue jusqu'au bout (RG9).
+    if (playback.status == PlaybackStatus.ended) unawaited(_saveProgress());
   }
 
   Future<void> _onTracks(MediaTracks tracks) async {

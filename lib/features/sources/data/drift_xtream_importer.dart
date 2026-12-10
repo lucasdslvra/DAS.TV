@@ -14,18 +14,20 @@ import 'drift_playlist_importer.dart';
 import 'xtream_api.dart';
 
 /// Parts de la barre de progression : compte jusqu'à 5 %, chaînes jusqu'à
-/// 20 %, films jusqu'à 30 %, insertion jusqu'à 80 %, guide jusqu'à 100 %.
+/// 20 %, films jusqu'à 27 %, séries jusqu'à 30 %, insertion jusqu'à 80 %,
+/// guide jusqu'à 100 %.
 const double _accountEnd = 0.05;
 const double _liveEnd = 0.2;
+const double _moviesEnd = 0.27;
 const double _catalogEnd = 0.3;
 const double _insertEnd = 0.8;
 
-/// Connexion Xtream (US05) : compte, chaînes live et films (US06) dans
-/// drift, identifiants dans le coffre (RG6), guide `xmltv.php` par
-/// [EpgImporter].
+/// Connexion Xtream (US05) : compte, chaînes live, films (US06) et séries
+/// (US07) dans drift, identifiants dans le coffre (RG6), guide `xmltv.php`
+/// par [EpgImporter].
 ///
-/// Un échec de la lecture des films ne fait pas échouer l'import : les
-/// films déjà en base restent (décision US06).
+/// Un échec de la lecture des films ou des séries ne fait pas échouer
+/// l'import : ceux déjà en base restent (décisions US06, US07).
 ///
 /// Les chaînes passent par le même import que les M3U
 /// ([DriftPlaylistImporter.run] : transaction unique, lots de 500, isolate
@@ -229,6 +231,16 @@ final class DriftXtreamImporter implements XtreamImporter {
     if (cancellation?.isCancelled ?? false) {
       throw const PlaylistImportException(PlaylistImportFailure.cancelled);
     }
+    final (seriesCategories, seriesStreams) = await _series(
+      server,
+      credentials,
+      headers: headers,
+      token: token,
+      onProgress: onProgress,
+    );
+    if (cancellation?.isCancelled ?? false) {
+      throw const PlaylistImportException(PlaylistImportFailure.cancelled);
+    }
 
     return _playlists.run(
       job(
@@ -238,6 +250,8 @@ final class DriftXtreamImporter implements XtreamImporter {
           account: account,
           vodCategories: vodCategories,
           vodStreams: vodStreams,
+          seriesCategories: seriesCategories,
+          seriesStreams: seriesStreams,
         ),
       ),
       streams,
@@ -290,7 +304,7 @@ final class DriftXtreamImporter implements XtreamImporter {
             XtreamImportProgress(
               XtreamImportStep.catalog,
               _liveEnd +
-                  (_catalogEnd - _liveEnd) * (received / total).clamp(0, 1),
+                  (_moviesEnd - _liveEnd) * (received / total).clamp(0, 1),
             ),
           );
         },
@@ -299,6 +313,46 @@ final class DriftXtreamImporter implements XtreamImporter {
     } on PlaylistImportException catch (error) {
       if (error.failure == PlaylistImportFailure.cancelled) rethrow;
       AppLog.warning('Films Xtream indisponibles (${error.failure.name})');
+      return (null, null);
+    }
+  }
+
+  /// Catalogue des séries (`get_series_categories`, `get_series`, US07) ;
+  /// `(null, null)` en cas d'échec, sauf annulation, qui est relevée.
+  Future<(Uint8List?, Uint8List?)> _series(
+    Uri server,
+    SourceCredentials credentials, {
+    required SourceHeaders headers,
+    required CancelToken token,
+    XtreamProgressListener? onProgress,
+  }) async {
+    try {
+      final categories = await _api.seriesCategories(
+        server,
+        credentials,
+        headers: headers,
+        cancelToken: token,
+      );
+      final streams = await _api.series(
+        server,
+        credentials,
+        headers: headers,
+        cancelToken: token,
+        onReceiveProgress: (received, total) {
+          if (total == null || total == 0) return;
+          onProgress?.call(
+            XtreamImportProgress(
+              XtreamImportStep.catalog,
+              _moviesEnd +
+                  (_catalogEnd - _moviesEnd) * (received / total).clamp(0, 1),
+            ),
+          );
+        },
+      );
+      return (categories, streams);
+    } on PlaylistImportException catch (error) {
+      if (error.failure == PlaylistImportFailure.cancelled) rethrow;
+      AppLog.warning('Séries Xtream indisponibles (${error.failure.name})');
       return (null, null);
     }
   }

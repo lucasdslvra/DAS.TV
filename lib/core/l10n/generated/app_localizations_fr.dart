@@ -434,21 +434,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String importDoneHidden(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString épisodes masqués',
-      one: '1 épisode masqué',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String importDoneSkipped(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -516,10 +501,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorEmpty => 'Cette playlist ne contient aucune chaîne.';
-
-  @override
-  String get errorOnlyVod =>
-      'Cette playlist ne contient que des épisodes de séries, disponibles dans une prochaine version.';
 
   @override
   String get errorStorage => 'L\'import a échoué. Réessayez.';
@@ -920,9 +901,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sourceErrorEmpty => 'Aucune chaîne';
-
-  @override
-  String get sourceErrorOnlyVod => 'Séries seulement';
 
   @override
   String get sourceErrorStorage => 'Échec de la mise à jour';
@@ -1880,4 +1858,155 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionVodScrubber => 'Barre de temps VOD';
+
+  @override
+  String importDoneSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count séries',
+      one: '1 série',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAutoNextEpisode => 'Épisode suivant automatique';
+
+  @override
+  String get libraryCatalog => 'Catalogue';
+
+  @override
+  String get seriesSearch => 'Rechercher une série';
+
+  @override
+  String seriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count séries',
+      one: '1 série',
+      zero: 'Aucune série',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seriesAll => 'Toutes';
+
+  @override
+  String get seriesWatched => 'Vues récemment';
+
+  @override
+  String get seriesCategories => 'Catégories de séries';
+
+  @override
+  String get seriesNoResultsTitle => 'Aucune série trouvée';
+
+  @override
+  String get seriesNoFavoritesTitle => 'Aucune série favorite';
+
+  @override
+  String get seriesNoFavoritesText =>
+      'Ajoutez une série aux favoris depuis sa fiche.';
+
+  @override
+  String get seriesNoMatchTitle => 'Aucune série';
+
+  @override
+  String get seriesKind => 'Série';
+
+  @override
+  String seriesSeasons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saisons',
+      one: '1 saison',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count épisodes',
+      one: '1 épisode',
+      zero: 'Aucun épisode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesSeenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vus',
+      one: '1 vu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesSeason(int season) {
+    return 'Saison $season';
+  }
+
+  @override
+  String get seriesSeasonPicker => 'Saison';
+
+  @override
+  String seriesPlayEpisode(String code) {
+    return 'Lecture $code';
+  }
+
+  @override
+  String get seriesLoadingEpisodes => 'Chargement des épisodes…';
+
+  @override
+  String get seriesNoEpisodes => 'Aucun épisode pour l\'instant.';
+
+  @override
+  String episodeNumber(int number) {
+    return 'Épisode $number';
+  }
+
+  @override
+  String episodeListTitle(int number, String title) {
+    return '$number. $title';
+  }
+
+  @override
+  String episodeCode(int season, int number) {
+    return 'S$season · É$number';
+  }
+
+  @override
+  String get episodeSeen => 'Vu';
+
+  @override
+  String get playerEpisodes => 'Épisodes';
+
+  @override
+  String upNextCountdown(int seconds) {
+    return 'Épisode suivant dans $seconds s';
+  }
+
+  @override
+  String get upNextPlayNow => 'Lire maintenant';
+
+  @override
+  String get searchFilterSeries => 'Séries';
+
+  @override
+  String get searchMoviesAndSeriesSection => 'Films et séries';
+
+  @override
+  String get gallerySectionEpisode => 'Épisode';
+
+  @override
+  String get gallerySectionUpNext => 'Épisode suivant';
 }

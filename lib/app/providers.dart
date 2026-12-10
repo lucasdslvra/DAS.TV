@@ -36,6 +36,8 @@ import '../features/sources/data/network_playlist_loader.dart';
 import '../features/sources/data/source_stream_locator.dart';
 import '../features/sources/data/xtream_api.dart';
 import '../features/sources/presentation/sources_providers.dart';
+import '../features/vod/data/drift_series_details_repository.dart';
+import '../features/vod/data/drift_series_repository.dart';
 import '../features/vod/data/drift_vod_details_repository.dart';
 import '../features/vod/data/drift_vod_repository.dart';
 import '../features/vod/data/xtream_m3u_movie_enricher.dart';
@@ -72,6 +74,12 @@ final List<Override> appProviderOverrides = [
         ref.watch(appDatabaseProvider),
         XtreamApi(ref.watch(networkClientProvider)),
       ).call,
+      // Playlist d'un serveur Xtream : affiches, synopsis et `series_id`
+      // des séries (US07).
+      enrichSeries: XtreamM3uSeriesEnricher(
+        ref.watch(appDatabaseProvider),
+        XtreamApi(ref.watch(networkClientProvider)),
+      ).call,
       // Préfixes des films et séries (RG7, Réglages › Contenu, US06).
       vodGroupPrefixes: ref.watch(
         settingsControllerProvider.select((s) => s.vodGroupPrefixes),
@@ -90,6 +98,22 @@ final List<Override> appProviderOverrides = [
         ref.watch(secureVaultProvider),
       ).call,
     ),
+  ),
+  seriesRepositoryProvider.overrideWith(
+    (ref) => DriftSeriesRepository(ref.watch(appDatabaseProvider)),
+  ),
+  seriesDetailsRepositoryProvider.overrideWith(
+    (ref) => DriftSeriesDetailsRepository(
+      ref.watch(appDatabaseProvider),
+      fetchInfo: XtreamSeriesInfoFetcher(
+        ref.watch(appDatabaseProvider),
+        XtreamApi(ref.watch(networkClientProvider)),
+        ref.watch(secureVaultProvider),
+      ).call,
+    ),
+  ),
+  playbackProgressRepositoryProvider.overrideWith(
+    (ref) => DriftPlaybackProgressRepository(ref.watch(appDatabaseProvider)),
   ),
   xtreamImporterProvider.overrideWith(
     (ref) => DriftXtreamImporter(

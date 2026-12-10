@@ -25,7 +25,7 @@ import '../../epg/presentation/epg_providers.dart';
 import '../../epg/presentation/programme_labels.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../../sources/presentation/sources_providers.dart';
-import '../../vod/domain/vod_repository.dart';
+import '../../vod/domain/series_repository.dart';
 import '../../vod/presentation/movies_screen.dart';
 import '../../vod/presentation/vod_providers.dart';
 
@@ -54,8 +54,9 @@ const double _desktopSectionGap = 36;
 /// (US04), chip Programmes ; la section « Programmes » liste les
 /// programmes en cours (DIRECT) ou à venir dont le titre correspond, et les
 /// chaînes trouvées montrent leur programme en cours. Avec des films
-/// (US06), chip Films ; la section « Films » montre leurs affiches, et une
-/// affiche ouvre la fiche du film. Séries viendra avec US07.
+/// (US06), chip Films ; avec des séries (US07), chip Séries. La section
+/// « Films et séries » montre leurs affiches ; une affiche ouvre la fiche
+/// du film ou de la série.
 ///
 /// - PC (PC-13) : barre du haut, grand champ centré, chips dessous ; sur
 ///   Tout, Programmes et Chaînes côte à côte.
@@ -72,6 +73,7 @@ class SearchScreen extends ConsumerStatefulWidget {
     required this.onCancel,
     required this.onOpenGuide,
     required this.onOpenMovie,
+    required this.onOpenSeries,
     this.topBar,
   });
 
@@ -86,6 +88,9 @@ class SearchScreen extends ConsumerStatefulWidget {
 
   /// Fiche du film d'id donné.
   final ValueChanged<int> onOpenMovie;
+
+  /// Fiche de la série d'id donné.
+  final ValueChanged<int> onOpenSeries;
 
   /// Barre de navigation PC, en tête de l'écran.
   final Widget? topBar;
@@ -150,11 +155,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     // les chaînes seules (US16).
     final withGuide = ref.watch(hasGuideProvider).value ?? false;
     final withMovies = ref.watch(hasMoviesProvider);
+    final withSeries = ref.watch(hasSeriesProvider);
     final filters = [
       SearchFilter.all,
       SearchFilter.channels,
       if (withGuide) SearchFilter.programmes,
       if (withMovies) SearchFilter.movies,
+      if (withSeries) SearchFilter.series,
     ];
     final withChips = filters.length > 2;
     final filter = !withChips
@@ -172,6 +179,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   SearchFilter.channels => l10n.searchFilterChannels,
                   SearchFilter.programmes => l10n.searchFilterProgrammes,
                   SearchFilter.movies => l10n.searchFilterMovies,
+                  SearchFilter.series => l10n.searchFilterSeries,
                 },
             ],
             selectedIndex: filters.indexOf(filter),
@@ -187,10 +195,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       filter: filter,
       withGuide: withGuide,
       withMovies: withMovies,
+      withSeries: withSeries,
       mobile: mobile,
       onPressed: _play,
       onOpenGuide: widget.onOpenGuide,
       onOpenMovie: widget.onOpenMovie,
+      onOpenSeries: widget.onOpenSeries,
     );
 
     if (mobile) {
@@ -288,7 +298,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 /// Chips de la Recherche, dans l'ordre affiché (PC-13, MO-13).
-enum SearchFilter { all, channels, programmes, movies }
+enum SearchFilter { all, channels, programmes, movies, series }
 
 /// Résultats d'une recherche : sections « Programmes » et « Chaînes » en
 /// listes paresseuses, selon [filter], ou état vide. Rien sous le 2e
@@ -302,10 +312,12 @@ class _SearchResults extends ConsumerStatefulWidget {
     required this.filter,
     required this.withGuide,
     required this.withMovies,
+    required this.withSeries,
     required this.mobile,
     required this.onPressed,
     required this.onOpenGuide,
     required this.onOpenMovie,
+    required this.onOpenSeries,
   });
 
   final SearchChannels search;
@@ -316,6 +328,9 @@ class _SearchResults extends ConsumerStatefulWidget {
 
   /// Une source active au moins a des films : section Films.
   final bool withMovies;
+
+  /// Une source active au moins a des séries (US07).
+  final bool withSeries;
   final bool mobile;
 
   /// Tap ou clic sur `channels[index]`, la file de zapping.
@@ -327,6 +342,9 @@ class _SearchResults extends ConsumerStatefulWidget {
   /// Tap sur une affiche de film.
   final ValueChanged<int> onOpenMovie;
 
+  /// Tap sur une affiche de série.
+  final ValueChanged<int> onOpenSeries;
+
   @override
   ConsumerState<_SearchResults> createState() => _SearchResultsState();
 }
@@ -336,6 +354,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
   (SearchChannels, List<Channel>)? _last;
   (SearchChannels, List<ProgrammeMatch>)? _lastProgrammes;
   (SearchChannels, List<Movie>)? _lastMovies;
+  (SearchChannels, List<TvSeries>)? _lastSeries;
 
   @override
   Widget build(BuildContext context) {
@@ -352,6 +371,7 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       _last = null;
       _lastProgrammes = null;
       _lastMovies = null;
+      _lastSeries = null;
       return const SizedBox.shrink();
     }
     final showChannels =
@@ -370,16 +390,25 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       final loaded = ref.watch(programmeSearchProvider(search.query)).value;
       if (loaded != null) _lastProgrammes = (search, loaded);
     }
+    final showSeries =
+        widget.withSeries &&
+        (filter == SearchFilter.all || filter == SearchFilter.series);
     if (showMovies) {
       final loaded = ref.watch(movieSearchProvider(search.query)).value;
       if (loaded != null) _lastMovies = (search, loaded);
     }
+    if (showSeries) {
+      final loaded = ref.watch(seriesSearchProvider(search.query)).value;
+      if (loaded != null) _lastSeries = (search, loaded);
+    }
     final last = _last;
     final lastProgrammes = _lastProgrammes;
     final lastMovies = _lastMovies;
+    final lastSeries = _lastSeries;
     if ((showChannels && last == null) ||
         (showProgrammes && lastProgrammes == null) ||
-        (showMovies && lastMovies == null)) {
+        (showMovies && lastMovies == null) ||
+        (showSeries && lastSeries == null)) {
       return const SizedBox.shrink();
     }
     final channels = showChannels ? last!.$2 : const <Channel>[];
@@ -387,24 +416,28 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         ? lastProgrammes!.$2
         : const <ProgrammeMatch>[];
     final movies = showMovies ? lastMovies!.$2 : const <Movie>[];
-    final shown =
-        (showChannels
-                ? last!
-                : showProgrammes
-                ? lastProgrammes!
-                : lastMovies!)
-            .$1;
+    final seriesList = showSeries ? lastSeries!.$2 : const <TvSeries>[];
+    final shown = showChannels
+        ? last!.$1
+        : showProgrammes
+        ? lastProgrammes!.$1
+        : showMovies
+        ? lastMovies!.$1
+        : lastSeries!.$1;
     final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
 
     // Nombre de résultats annoncé aux lecteurs d'écran.
     final announce = Semantics(
       liveRegion: true,
       label: l10n.channelsSearchResults(
-        channels.length + programmes.length + movies.length,
+        channels.length + programmes.length + movies.length + seriesList.length,
       ),
       child: const SizedBox.shrink(),
     );
-    if (channels.isEmpty && programmes.isEmpty && movies.isEmpty) {
+    if (channels.isEmpty &&
+        programmes.isEmpty &&
+        movies.isEmpty &&
+        seriesList.isEmpty) {
       return Stack(
         children: [
           announce,
@@ -580,13 +613,32 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
 
     final hasProgrammes = programmes.isNotEmpty;
     final hasChannels = channels.isNotEmpty;
-    final hasMovies = movies.isNotEmpty;
+    final posterCount = movies.length + seriesList.length;
+    final hasMovies = posterCount > 0;
     const sectionGap = SliverToBoxAdapter(
       child: SizedBox(height: VerreMetrics.searchSectionGapMobile),
     );
     final movieImage = ref.watch(movieImageProvider);
     final prefetch = ref.watch(movieDetailsPrefetcherProvider);
-    VPoster poster(Movie movie, {required bool fluid}) {
+    final seriesImage = ref.watch(seriesImageProvider);
+    VPoster seriesPoster(TvSeries series, {required bool fluid}) {
+      final caption = [
+        l10n.seriesKind,
+        if (series.year case final year?) '$year',
+      ].join(' · ');
+      return VPoster(
+        title: series.title,
+        image: seriesImage(series),
+        fluid: fluid,
+        size: mobile ? VPosterSize.small : VPosterSize.regular,
+        caption: !mobile,
+        subtitle: mobile ? null : caption,
+        semanticLabel: '${series.title}, $caption',
+        onPressed: () => widget.onOpenSeries(series.id),
+      );
+    }
+
+    VPoster moviePoster(Movie movie, {required bool fluid}) {
       final caption = [
         l10n.movieKind,
         if (movie.year case final year?) '$year',
@@ -605,13 +657,24 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       );
     }
 
+    VPoster poster(int index, {required bool fluid}) => index < movies.length
+        ? moviePoster(movies[index], fluid: fluid)
+        : seriesPoster(seriesList[index - movies.length], fluid: fluid);
+
     final movieSlivers = <Widget>[
-      if (hasMovies) heading(l10n.searchMoviesSection),
+      if (hasMovies)
+        heading(
+          movies.isEmpty
+              ? l10n.navSeries
+              : seriesList.isEmpty
+              ? l10n.searchMoviesSection
+              : l10n.searchMoviesAndSeriesSection,
+        ),
       // Chip Films : grille ; Tout : une rangée sous les autres sections
       // (PC-13, MO-13).
       if (!hasMovies)
         ...const <Widget>[]
-      else if (filter == SearchFilter.movies)
+      else if (filter == SearchFilter.movies || filter == SearchFilter.series)
         SliverGrid.builder(
           gridDelegate: mobile
               ? const SliverGridDelegateWithFixedCrossAxisCount(
@@ -623,16 +686,15 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               : MoviePosterGridDelegate(
                   captionExtent: VPoster.captionExtent(context),
                 ),
-          itemCount: movies.length,
-          itemBuilder: (context, index) => poster(movies[index], fluid: true),
+          itemCount: posterCount,
+          itemBuilder: (context, index) => poster(index, fluid: true),
         )
       else
         SliverToBoxAdapter(
           child: _PosterRow(
-            prototype: poster(movies.first, fluid: false),
-            itemCount: movies.length,
-            itemBuilder: (context, index) =>
-                poster(movies[index], fluid: false),
+            prototype: poster(0, fluid: false),
+            itemCount: posterCount,
+            itemBuilder: (context, index) => poster(index, fluid: false),
           ),
         ),
     ];

@@ -782,12 +782,6 @@ abstract class AppLocalizations {
   /// **'{name} : {count, plural, =1{1 chaîne importée} other{{count} chaînes importées}}'**
   String importDoneChannels(String name, int count);
 
-  /// Toast de fin d'import : épisodes de séries masqués jusqu'à US07.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 épisode masqué} other{{count} épisodes masqués}}'**
-  String importDoneHidden(int count);
-
   /// Toast de fin d'import : entrées sans URL et doublons.
   ///
   /// In fr, this message translates to:
@@ -871,12 +865,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette playlist ne contient aucune chaîne.'**
   String get errorEmpty;
-
-  /// Erreur : uniquement des épisodes de séries (masqués jusqu'à US07).
-  ///
-  /// In fr, this message translates to:
-  /// **'Cette playlist ne contient que des épisodes de séries, disponibles dans une prochaine version.'**
-  String get errorOnlyVod;
 
   /// Erreur inattendue pendant l'import ; le détail est dans le journal.
   ///
@@ -1465,12 +1453,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucune chaîne'**
   String get sourceErrorEmpty;
-
-  /// Badge d'erreur : playlist sans chaîne ni film.
-  ///
-  /// In fr, this message translates to:
-  /// **'Séries seulement'**
-  String get sourceErrorOnlyVod;
 
   /// Badge d'erreur : erreur inattendue.
   ///
@@ -2971,6 +2953,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Barre de temps VOD'**
   String get gallerySectionVodScrubber;
+
+  /// Toast de fin d'import : séries importées (US07).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 série} other{{count} séries}}'**
+  String importDoneSeries(int count);
+
+  /// Réglages › Lecture : enchaîner les épisodes (US07).
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode suivant automatique'**
+  String get settingsAutoNextEpisode;
+
+  /// Vidéothèque mobile : nom du segment Films / Séries (MO-08).
+  ///
+  /// In fr, this message translates to:
+  /// **'Catalogue'**
+  String get libraryCatalog;
+
+  /// Écran Séries : champ de recherche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une série'**
+  String get seriesSearch;
+
+  /// Écran Séries : nombre de séries affichées.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune série} =1{1 série} other{{count} séries}}'**
+  String seriesCount(int count);
+
+  /// Écran Séries : chip de toutes les séries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get seriesAll;
+
+  /// Écran Séries : chip des séries dont un épisode a été regardé, les dernières regardées d'abord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vues récemment'**
+  String get seriesWatched;
+
+  /// Écran Séries : nom des chips, pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories de séries'**
+  String get seriesCategories;
+
+  /// Écran Séries : recherche sans résultat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série trouvée'**
+  String get seriesNoResultsTitle;
+
+  /// Écran Séries : chip Favoris vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série favorite'**
+  String get seriesNoFavoritesTitle;
+
+  /// Écran Séries : chip Favoris vide, explication.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une série aux favoris depuis sa fiche.'**
+  String get seriesNoFavoritesText;
+
+  /// Écran Séries : chip sans série.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune série'**
+  String get seriesNoMatchTitle;
+
+  /// Recherche : légende d'une affiche de série.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get seriesKind;
+
+  /// Nombre de saisons d'une série.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 saison} other{{count} saisons}}'**
+  String seriesSeasons(int count);
+
+  /// Nombre d'épisodes d'une série ou d'une saison.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun épisode} =1{1 épisode} other{{count} épisodes}}'**
+  String seriesEpisodes(int count);
+
+  /// Fiche série : épisodes vus de la saison (« 3 vus »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 vu} other{{count} vus}}'**
+  String seriesSeenCount(int count);
+
+  /// Saison d'une série.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saison {season}'**
+  String seriesSeason(int season);
+
+  /// Fiche série : nom du choix de la saison, pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saison'**
+  String get seriesSeasonPicker;
+
+  /// Fiche série : lancer le prochain épisode (« Lecture S1 · É5 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture {code}'**
+  String seriesPlayEpisode(String code);
+
+  /// Fiche série : épisodes demandés au fournisseur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement des épisodes…'**
+  String get seriesLoadingEpisodes;
+
+  /// Fiche série : aucun épisode connu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun épisode pour l\'instant.'**
+  String get seriesNoEpisodes;
+
+  /// Épisode sans titre, ou numéro dans le lecteur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode {number}'**
+  String episodeNumber(int number);
+
+  /// Ligne d'épisode : numéro et titre (« 4. La frontière »).
+  ///
+  /// In fr, this message translates to:
+  /// **'{number}. {title}'**
+  String episodeListTitle(int number, String title);
+
+  /// Saison et épisode abrégés (« S1 · É5 »).
+  ///
+  /// In fr, this message translates to:
+  /// **'S{season} · É{number}'**
+  String episodeCode(int season, int number);
+
+  /// Épisode vu à plus de 90 % (RG9).
+  ///
+  /// In fr, this message translates to:
+  /// **'Vu'**
+  String get episodeSeen;
+
+  /// Lecteur : liste des épisodes de la saison (PC-12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisodes'**
+  String get playerEpisodes;
+
+  /// Carte « Épisode suivant » : compte à rebours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode suivant dans {seconds} s'**
+  String upNextCountdown(int seconds);
+
+  /// Carte « Épisode suivant » : lancer tout de suite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire maintenant'**
+  String get upNextPlayNow;
+
+  /// Recherche : chip des séries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries'**
+  String get searchFilterSeries;
+
+  /// Recherche globale : titre de la section des films et séries trouvés.
+  ///
+  /// In fr, this message translates to:
+  /// **'Films et séries'**
+  String get searchMoviesAndSeriesSection;
+
+  /// Galerie : section des épisodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode'**
+  String get gallerySectionEpisode;
+
+  /// Galerie : section de la carte « Épisode suivant ».
+  ///
+  /// In fr, this message translates to:
+  /// **'Épisode suivant'**
+  String get gallerySectionUpNext;
 }
 
 class _AppLocalizationsDelegate

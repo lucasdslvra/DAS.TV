@@ -169,6 +169,8 @@ void main() {
         'player_api.php get_live_streams',
         'player_api.php get_vod_categories',
         'player_api.php get_vod_streams',
+        'player_api.php get_series_categories',
+        'player_api.php get_series',
         'xmltv.php',
       ]);
       expect(

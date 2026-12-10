@@ -13,6 +13,7 @@ import '../../../core/utils/epg_key.dart';
 import '../../../core/utils/name_normalizer.dart';
 import '../../epg/domain/epg_importer.dart';
 import '../../vod/data/movie_entry.dart';
+import '../../vod/data/series_entry.dart';
 import '../../vod/data/xtream_vod_catalog.dart';
 import '../../vod/domain/movie_metadata.dart';
 import '../domain/m3u_classifier.dart';
@@ -63,6 +64,7 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     DateTime Function()? clock,
     this.epg,
     this.enrichMovies,
+    this.enrichSeries,
   }) : _compute = compute ?? _computeWithDatabase,
        _clock = clock ?? DateTime.now;
 
@@ -77,6 +79,11 @@ final class DriftPlaylistImporter implements PlaylistImporter {
   /// un serveur Xtream, ADR 0027) ; ne lève pas.
   final Future<void> Function(int sourceId, SourceHeaders headers)?
   enrichMovies;
+
+  /// Complète les séries de la source après l'import (playlist générée par
+  /// un serveur Xtream, US07) ; ne lève pas.
+  final Future<void> Function(int sourceId, SourceHeaders headers)?
+  enrichSeries;
 
   /// Préfixes de groupe des films et séries (RG7).
   final List<String> vodGroupPrefixes;
@@ -136,8 +143,12 @@ final class DriftPlaylistImporter implements PlaylistImporter {
   }
 
   Future<void> _enrich(ImportReport report, SourceHeaders headers) async {
-    if (report.movieCount == 0) return;
-    await enrichMovies?.call(report.sourceId, headers);
+    if (report.movieCount > 0) {
+      await enrichMovies?.call(report.sourceId, headers);
+    }
+    if (report.seriesCount > 0) {
+      await enrichSeries?.call(report.sourceId, headers);
+    }
   }
 
   /// Importe le guide de [report] (URL http ou https retenue pour la
@@ -178,7 +189,10 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     final heavy = switch (job.xtream) {
       null => exceedsLines(bytes, isolateLineThreshold),
       final xtream =>
-        bytes.length + (xtream.vodStreams?.length ?? 0) > xtreamIsolateBytes,
+        bytes.length +
+                (xtream.vodStreams?.length ?? 0) +
+                (xtream.seriesStreams?.length ?? 0) >
+            xtreamIsolateBytes,
     };
     final ImportOutcome outcome;
     if (!heavy) {
@@ -239,7 +253,7 @@ final class DriftPlaylistImporter implements PlaylistImporter {
     AppLog.info(
       '$label : ${report.channelCount} chaînes, '
       '${report.movieCount} films, '
-      '${report.hiddenEpisodeCount} épisodes masqués, '
+      '${report.seriesCount} séries, '
       '${report.ignoredCount} entrées ignorées, '
       '${report.duplicateCount} doublons, '
       'parsing ${report.parseDuration.inMilliseconds} ms, '
@@ -314,8 +328,8 @@ final class NewSourceRow {
   final String? referer;
 }
 
-/// Catalogue d'un compte Xtream à importer : chaînes (US05) et films
-/// (US06).
+/// Catalogue d'un compte Xtream à importer : chaînes (US05), films (US06)
+/// et séries (US07).
 final class XtreamCatalogJob {
   const XtreamCatalogJob({
     required this.categories,
@@ -323,6 +337,8 @@ final class XtreamCatalogJob {
     required this.account,
     this.vodStreams,
     this.vodCategories,
+    this.seriesStreams,
+    this.seriesCategories,
   });
 
   /// Réponse JSON de `get_live_categories`.
@@ -332,6 +348,12 @@ final class XtreamCatalogJob {
   /// si elles n'ont pas pu être lues : les films déjà en base restent.
   final Uint8List? vodStreams;
   final Uint8List? vodCategories;
+
+  /// Réponses JSON de `get_series` et `get_series_categories` (US07) ;
+  /// `null` si elles n'ont pas pu être lues : les séries déjà en base
+  /// restent.
+  final Uint8List? seriesStreams;
+  final Uint8List? seriesCategories;
 
   /// Extension des URL de flux (`ts` ou `m3u8`).
   final String extension;
@@ -429,11 +451,19 @@ Future<ImportOutcome> runImportJob(
               streams: vodStreams,
               categories: xtream.vodCategories ?? Uint8List(0),
             );
+      final seriesStreams = xtream.seriesStreams;
+      final series = seriesStreams == null
+          ? null
+          : prepareXtreamSeries(
+              series: seriesStreams,
+              categories: xtream.seriesCategories ?? Uint8List(0),
+            );
       prepared = preparePlaylist(
         catalog,
         untitledName: job.untitledName,
         xtream: true,
         xtreamMovies: movies,
+        xtreamSeries: series,
       );
     } else {
       final playlist = parseM3u(
@@ -443,7 +473,11 @@ Future<ImportOutcome> runImportJob(
       if (!playlist.isM3u) {
         return const ImportFailed(PlaylistImportFailure.notM3u);
       }
-      prepared = preparePlaylist(playlist, untitledName: job.untitledName);
+      prepared = preparePlaylist(
+        playlist,
+        untitledName: job.untitledName,
+        vodGroupPrefixes: job.vodGroupPrefixes,
+      );
     }
   } catch (error, stackTrace) {
     return ImportFailed(
@@ -451,16 +485,16 @@ Future<ImportOutcome> runImportJob(
       detail: maskSecrets('$error\n$stackTrace'),
     );
   }
-  if (prepared.channels.isEmpty && (prepared.movies?.isEmpty ?? true)) {
-    return ImportFailed(
-      prepared.hiddenEpisodeCount > 0
-          ? PlaylistImportFailure.onlyVod
-          : PlaylistImportFailure.empty,
-    );
+  if (prepared.channels.isEmpty &&
+      (prepared.movies?.isEmpty ?? true) &&
+      (prepared.series?.isEmpty ?? true)) {
+    return const ImportFailed(PlaylistImportFailure.empty);
   }
   final channelTotal = prepared.channels.length;
   final movies = prepared.movies;
-  final total = channelTotal + (movies?.length ?? 0);
+  final movieTotal = movies?.length ?? 0;
+  final episodes = prepared.episodes;
+  final total = channelTotal + movieTotal + (episodes?.length ?? 0);
   onProgress?.call(ImportParsed(total));
   final parseDuration = clock.elapsed;
 
@@ -527,6 +561,21 @@ Future<ImportOutcome> runImportJob(
         }
         await mergeMovieDetails(db, sourceId);
       }
+      // Séries (US07) : mises à jour en place, épisodes M3U remplacés en
+      // bloc. Sans catalogue lu (échec de `get_series`), ceux de la base
+      // restent.
+      if (prepared.series case final series?) {
+        await writeSeries(
+          db,
+          sourceId,
+          series,
+          episodes: episodes,
+          importedAt: job.importedAt,
+          onInserted: (inserted) => onProgress?.call(
+            ImportInserted(channelTotal + movieTotal + inserted, total),
+          ),
+        );
+      }
       // Guide déjà en base pour cette source : rapprochement RG3 des
       // nouvelles chaînes (ADR 0025).
       await db.customStatement(matchChannelsToGuideSql(forSource: true), [
@@ -538,8 +587,8 @@ Future<ImportOutcome> runImportJob(
       ImportReport(
         sourceId: sourceId,
         channelCount: channelTotal,
-        movieCount: movies?.length ?? 0,
-        hiddenEpisodeCount: prepared.hiddenEpisodeCount,
+        movieCount: movieTotal,
+        seriesCount: prepared.series?.length ?? 0,
         ignoredCount: prepared.ignoredCount,
         duplicateCount: prepared.duplicateCount,
         epgUrl: epgUrl,
@@ -754,12 +803,161 @@ Future<void> mergeMovieDetails(AppDatabase db, int sourceId) async {
   });
 }
 
+/// Écrit les séries [series] de [sourceId] (US07).
+///
+/// Les séries sont mises à jour en place, par identifiant du fournisseur :
+/// leur id ne change pas, épisodes Xtream déjà lus et favoris restent
+/// rattachés. Une valeur absente du catalogue (synopsis d'une série M3U)
+/// garde celle de la base, que `get_series_info` a pu remplir. Les séries
+/// disparues partent avec leurs épisodes.
+///
+/// Sans date d'ajout du fournisseur, une nouvelle série prend [importedAt],
+/// sauf au premier import de la source (catalogue de départ ; comme les
+/// films, ADR 0027).
+///
+/// [episodes] (M3U) remplacent en bloc ceux de la source, par lots de
+/// [insertBatchSize] ; `null` (Xtream) garde ceux des séries restantes.
+Future<void> writeSeries(
+  AppDatabase db,
+  int sourceId,
+  List<SeriesEntry> series, {
+  List<EpisodeEntry>? episodes,
+  required DateTime importedAt,
+  void Function(int inserted)? onInserted,
+}) async {
+  final table = db.series;
+  final existing = {
+    for (final row
+        in await (db.selectOnly(table)
+              ..addColumns([table.id, table.idFournisseur])
+              ..where(table.sourceId.equals(sourceId)))
+            .get())
+      row.read(table.idFournisseur)!: row.read(table.id)!,
+  };
+  final firstImport = existing.isEmpty;
+  final xtream = episodes == null;
+  for (var start = 0; start < series.length; start += insertBatchSize) {
+    final end = start + insertBatchSize < series.length
+        ? start + insertBatchSize
+        : series.length;
+    await db.batch((batch) {
+      for (var i = start; i < end; i++) {
+        final entry = series[i];
+        final id = existing[entry.providerId];
+        final row = SeriesCompanion(
+          titre: Value(entry.title),
+          titreNormalise: Value(normalizeName(entry.title)),
+          categorie: Value(entry.category),
+          position: Value(i),
+          idXtream: xtream ? Value(entry.providerId) : const Value.absent(),
+          affiche: _present(entry.poster),
+          fond: _present(entry.backdrop),
+          synopsis: _present(entry.synopsis),
+          casting: _present(entry.cast),
+          annee: _present(entry.year),
+          note: _present(entry.rating),
+          genres: _present(entry.genre),
+          ajouteLe: _present(entry.addedAt),
+        );
+        if (id != null) {
+          batch.update(table, row, where: (t) => t.id.equals(id));
+        } else {
+          batch.insert(
+            table,
+            row.copyWith(
+              sourceId: Value(sourceId),
+              idFournisseur: Value(entry.providerId),
+              ajouteLe: Value(
+                entry.addedAt ?? (firstImport ? null : importedAt),
+              ),
+            ),
+          );
+        }
+      }
+    });
+  }
+  final kept = {for (final entry in series) entry.providerId};
+  final gone = [
+    for (final MapEntry(:key, :value) in existing.entries)
+      if (!kept.contains(key)) value,
+  ];
+  for (var start = 0; start < gone.length; start += insertBatchSize) {
+    final ids = gone.sublist(
+      start,
+      start + insertBatchSize < gone.length
+          ? start + insertBatchSize
+          : gone.length,
+    );
+    await (db.delete(table)..where((t) => t.id.isIn(ids))).go();
+    await (db.delete(db.vodItems)..where(
+          (v) =>
+              v.sourceId.equals(sourceId) &
+              v.type.equalsValue(VodKind.episode) &
+              v.seriesId.isIn(ids),
+        ))
+        .go();
+  }
+  if (episodes == null) return;
+
+  await (db.delete(db.vodItems)..where(
+        (v) =>
+            v.sourceId.equals(sourceId) & v.type.equalsValue(VodKind.episode),
+      ))
+      .go();
+  final ids = {
+    for (final row
+        in await (db.selectOnly(table)
+              ..addColumns([table.id, table.idFournisseur])
+              ..where(table.sourceId.equals(sourceId)))
+            .get())
+      row.read(table.idFournisseur)!: row.read(table.id)!,
+  };
+  for (var start = 0; start < episodes.length; start += insertBatchSize) {
+    final end = start + insertBatchSize < episodes.length
+        ? start + insertBatchSize
+        : episodes.length;
+    final batch = [
+      for (var i = start; i < end; i++)
+        if (ids[episodes[i].seriesId] case final seriesId?)
+          episodeRow(sourceId, seriesId, i, episodes[i]),
+    ];
+    await db.batch((b) => b.insertAll(db.vodItems, batch));
+    onInserted?.call(end);
+  }
+}
+
+/// Ligne `vod_items` de l'épisode [episode] de la série [seriesId].
+VodItemsCompanion episodeRow(
+  int sourceId,
+  int seriesId,
+  int position,
+  EpisodeEntry episode,
+) => VodItemsCompanion.insert(
+  sourceId: sourceId,
+  type: VodKind.episode,
+  streamUrl: episode.url,
+  titre: episode.title,
+  titreNormalise: normalizeName(episode.title),
+  position: position,
+  affiche: Value(episode.thumbnail),
+  dureeS: Value(episode.durationSeconds),
+  note: Value(episode.rating),
+  extension: Value(episode.extension),
+  seriesId: Value(seriesId),
+  saison: Value(episode.season),
+  episode: Value(episode.number),
+);
+
+Value<T> _present<T>(T? value) =>
+    value == null ? const Value.absent() : Value(value);
+
 /// Chaînes et films d'une playlist prêts à insérer, et décompte du rapport.
 final class PreparedPlaylist {
   const PreparedPlaylist({
     required this.channels,
     this.movies,
-    this.hiddenEpisodeCount = 0,
+    this.series,
+    this.episodes,
     required this.ignoredCount,
     required this.duplicateCount,
     this.epgUrl,
@@ -772,39 +970,48 @@ final class PreparedPlaylist {
   /// de catalogue de films lu (échec Xtream), ceux de la base restent.
   final List<MovieEntry>? movies;
 
-  /// Épisodes de série (RG8), masqués jusqu'à US07.
-  final int hiddenEpisodeCount;
+  /// Séries (US07) ; `null` : pas de catalogue de séries lu (échec
+  /// Xtream), celles de la base restent.
+  final List<SeriesEntry>? series;
+
+  /// Épisodes des séries M3U (RG8), remplacés en bloc ; `null` pour Xtream,
+  /// dont les épisodes viennent de `get_series_info` à l'ouverture de la
+  /// fiche (RG10).
+  final List<EpisodeEntry>? episodes;
   final int ignoredCount;
   final int duplicateCount;
   final String? epgUrl;
 }
 
-/// Répartit les entrées de [playlist] (RG7) : chaînes live et films, sans
-/// doublon d'URL (RG2 : la première occurrence est gardée) ; les épisodes
-/// sont comptés et masqués jusqu'à US07. Nomme les entrées sans nom
-/// d'après [untitledName] (`{n}` = position dans la liste, à partir de 1).
+/// Répartit les entrées de [playlist] (RG7) : chaînes live, films et
+/// épisodes, sans doublon d'URL (RG2 : la première occurrence est gardée) ;
+/// les épisodes sont regroupés en séries (RG8, [groupPlaylistEpisodes]).
+/// Nomme les chaînes et films sans nom d'après [untitledName] (`{n}` =
+/// position dans la liste, à partir de 1).
 ///
 /// [xtream] : catalogue live d'un compte Xtream, dont les films viennent
-/// de [xtreamMovies] (`get_vod_streams`) ; `null` si ce catalogue n'a pas
-/// pu être lu.
+/// de [xtreamMovies] (`get_vod_streams`) et les séries de [xtreamSeries]
+/// (`get_series`) ; `null` si ce catalogue n'a pas pu être lu.
 PreparedPlaylist preparePlaylist(
   M3uPlaylist playlist, {
   required String untitledName,
+  List<String> vodGroupPrefixes = defaultVodGroupPrefixes,
   bool xtream = false,
   List<MovieEntry>? xtreamMovies,
+  List<SeriesEntry>? xtreamSeries,
 }) {
   final channels = <PlaylistEntry>[];
   final playlistMovies = <MovieEntry>[];
+  final playlistEpisodes = <PlaylistEntry>[];
   final seen = <String>{};
-  var hidden = 0;
   var duplicates = 0;
   for (final entry in playlist.entries) {
-    if (entry.kind == PlaylistEntryKind.episode) {
-      hidden++;
-      continue;
-    }
     if (!seen.add(entry.url)) {
       duplicates++;
+      continue;
+    }
+    if (entry.kind == PlaylistEntryKind.episode) {
+      playlistEpisodes.add(entry);
       continue;
     }
     if (entry.kind == PlaylistEntryKind.movie) {
@@ -839,10 +1046,30 @@ PreparedPlaylist preparePlaylist(
   } else {
     movies = xtream ? null : playlistMovies;
   }
+  // Compte Xtream : séries du catalogue, sans doublon d'identifiant.
+  List<SeriesEntry>? series;
+  List<EpisodeEntry>? episodes;
+  if (xtream) {
+    if (xtreamSeries != null) {
+      final ids = <String>{};
+      series = [
+        for (final entry in xtreamSeries)
+          if (ids.add(entry.providerId)) entry,
+      ];
+    }
+  } else {
+    final grouped = groupPlaylistEpisodes(
+      playlistEpisodes,
+      vodGroupPrefixes: vodGroupPrefixes,
+    );
+    series = grouped.series;
+    episodes = grouped.episodes;
+  }
   return PreparedPlaylist(
     channels: channels,
     movies: movies,
-    hiddenEpisodeCount: hidden,
+    series: series,
+    episodes: episodes,
     ignoredCount: playlist.ignoredCount,
     duplicateCount: duplicates,
     epgUrl: playlist.epgUrl,

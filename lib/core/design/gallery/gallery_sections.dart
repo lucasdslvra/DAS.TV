@@ -17,6 +17,7 @@ import '../widgets/v_chips.dart';
 import '../widgets/v_dialog.dart';
 import '../widgets/v_empty_state.dart';
 import '../widgets/v_epg_grid.dart';
+import '../widgets/v_episode.dart';
 import '../widgets/v_feature_card.dart';
 import '../widgets/v_field.dart';
 import '../widgets/v_focusable.dart';
@@ -34,6 +35,7 @@ import '../widgets/v_settings_group.dart';
 import '../widgets/v_source_card.dart';
 import '../widgets/v_toast.dart';
 import '../widgets/v_toggle.dart';
+import '../widgets/v_up_next.dart';
 
 /// Noms fictifs de la charte : aucun nom de chaîne réel.
 /// Titres de films fictifs (charte).
@@ -1325,6 +1327,87 @@ class _GalleryVodScrubberSamplesState extends State<GalleryVodScrubberSamples> {
                     _seek(_position + const Duration(seconds: 10)),
                 onDecrease: () =>
                     _seek(_position - const Duration(seconds: 10)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Épisodes (fiche Episode, US07) : vu, en cours, sans résumé, compact.
+class GalleryEpisodeSamples extends StatelessWidget {
+  const GalleryEpisodeSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: VerreMetrics.episodeListMaxWidth,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          VEpisode(
+            title: '3. Le col',
+            meta: '48 min',
+            description:
+                'Le convoi franchit la frontière de nuit, sans papiers ni '
+                'carburant de réserve.',
+            progress: 1,
+            seenLabel: l10n.episodeSeen,
+            onPressed: () {},
+          ),
+          VEpisode(
+            title: '4. La frontière',
+            meta: '51 min',
+            description: "Ana doit choisir entre le chargement et l'équipage.",
+            progress: 0.64,
+            onPressed: () {},
+          ),
+          VEpisode(title: '5. Le retour', meta: '52 min', onPressed: () {}),
+          VEpisode(
+            title: '6. La dette',
+            meta: '49 min',
+            description: "Ana rembourse ce qu'elle peut.",
+            compact: true,
+            divider: false,
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Carte « Épisode suivant » (fiche UpNext, US07), sur fond sombre.
+class GalleryUpNextSamples extends StatelessWidget {
+  const GalleryUpNextSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Theme(
+      data: buildVerreTheme(Brightness.dark),
+      child: Builder(
+        builder: (context) => ColoredBox(
+          color: context.verre.colors.bg,
+          child: Padding(
+            padding: EdgeInsets.all(context.verre.space.s5),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: VerreMetrics.upNextWidth,
+                child: VUpNext(
+                  countdownLabel: l10n.upNextCountdown(8),
+                  title: 'S1 · É5 — Le retour',
+                  playLabel: l10n.upNextPlayNow,
+                  cancelLabel: l10n.actionCancel,
+                  onPlay: () {},
+                  onCancel: () {},
+                ),
               ),
             ),
           ),
