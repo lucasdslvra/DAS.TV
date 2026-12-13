@@ -4,6 +4,7 @@ import 'package:dastv/core/design/widgets/v_badge.dart';
 import 'package:dastv/core/design/widgets/v_player_controls.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
 import 'package:dastv/features/player/presentation/live_player_controller.dart';
+import 'package:dastv/features/player/presentation/live_player_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,6 +153,51 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       expect(closes, 1);
+    });
+
+    testWidgets('télécommande : chaîne +/−, lecture/pause (T09)', (
+      tester,
+    ) async {
+      final bed = ScreenTestBed();
+      final container = await pumpLivePlayer(
+        tester,
+        bed,
+        formFactor: FormFactor.tv,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.channelDown);
+      await tester.pump();
+      expect(current(container), 'Atlas Info');
+      await tester.sendKeyEvent(LogicalKeyboardKey.channelUp);
+      await tester.pump();
+      expect(current(container), 'Canal Nord');
+
+      bed.service.emitStatus(PlaybackStatus.playing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.mediaPlayPause);
+      await tester.pump();
+      expect(bed.service.pauses, 1);
+    });
+
+    testWidgets('Retour ferme le panneau d\'options, puis le lecteur (T09)', (
+      tester,
+    ) async {
+      final bed = ScreenTestBed();
+      await pumpLivePlayer(tester, bed, formFactor: FormFactor.desktop);
+      await tester.tap(find.bySemanticsLabel('Audio et sous-titres'));
+      await tester.pump();
+      expect(find.text('Audio'), findsOneWidget);
+      PopScope<Object?> popScope() => tester.widget<PopScope<Object?>>(
+        find
+            .descendant(
+              of: find.byType(LivePlayerScreen),
+              matching: find.byWidgetPredicate((w) => w is PopScope),
+            )
+            .first,
+      );
+      expect(popScope().canPop, isFalse);
+      popScope().onPopInvokedWithResult?.call(false, null);
+      await tester.pump();
+      expect(find.text('Audio'), findsNothing);
+      expect(popScope().canPop, isTrue);
     });
   });
 
