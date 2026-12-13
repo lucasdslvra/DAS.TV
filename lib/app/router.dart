@@ -53,6 +53,9 @@ abstract final class AppRoutes {
   /// Formulaire d'ajout ouvert sur le compte Xtream (US05).
   static const String welcomeAddXtream = '/welcome/add?mode=xtream';
 
+  /// TV : ajout ouvert sur la saisie à la télécommande (TV-02, US09).
+  static const String welcomeAddRemote = '/welcome/add?view=remote';
+
   /// Accueil (US14).
   static const String home = '/home';
 
@@ -219,6 +222,10 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
           onAddUrl: () => context.go(AppRoutes.welcomeAddSource),
           onAddXtream: () => context.go(AppRoutes.welcomeAddXtream),
           onAddFile: () => context.go(AppRoutes.welcomeAddFile),
+          // TV (TV-01) : saisie à la télécommande, ou source reçue du
+          // téléphone, qui ouvre l'Accueil (US09).
+          onRemoteEntry: () => context.go(AppRoutes.welcomeAddRemote),
+          onImported: () => context.go(AppRoutes.home),
           // Sans source, rien à chercher : pas de bouton Rechercher, mais
           // les Réglages (PC-01).
           actions: mainActions(
@@ -236,6 +243,9 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 'xtream' => AddSourceMode.xtream,
                 _ => AddSourceMode.url,
               },
+              initialTvView: state.uri.queryParameters['view'] == 'remote'
+                  ? AddSourceTvView.remote
+                  : AddSourceTvView.pairing,
               // Première source : l'Accueil (US13).
               onImported: () => context.go(AppRoutes.home),
               onClose: () => context.go(AppRoutes.welcome),

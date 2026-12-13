@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 
+import '../features/tv_pairing/pairing_fakes.dart';
+
 /// Aucune source enregistrée.
 final class EmptySourceRepository implements SourceRepository {
   const EmptySourceRepository();
@@ -42,13 +44,16 @@ final class EmptySourceRepository implements SourceRepository {
 
 /// Enveloppe l'app (ou un écran) dans un `ProviderScope` sans base ni
 /// réseau : [sources] (aucune source par défaut), [overrides] en plus.
+/// Le jumelage TV (US09) passe par [pairingHost], en mémoire.
 Widget withProviders(
   Widget child, {
   SourceRepository sources = const EmptySourceRepository(),
   List<Override> overrides = const [],
+  FakePairingHost? pairingHost,
 }) => ProviderScope(
   overrides: [
     sourceRepositoryProvider.overrideWithValue(sources),
+    ...pairingOverrides(host: pairingHost),
     ...overrides,
   ],
   child: child,

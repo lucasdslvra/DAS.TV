@@ -9,6 +9,8 @@ import '../../../core/design/widgets/v_icon.dart';
 import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_source_card.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../sources/presentation/import_completion.dart';
+import '../../tv_pairing/presentation/pairing_panel.dart';
 
 /// Écran Bienvenue, ouvert tant qu'aucune source n'existe (US13 ; maquettes
 /// PC-01 et MO-01).
@@ -19,13 +21,17 @@ import '../../../core/l10n/generated/app_localizations.dart';
 ///
 /// - PC : barre réduite au logo, état vide, cartes de choix, note.
 /// - Mobile : état vide centré, bouton principal, lien et note en bas.
-/// - TV : mise en page PC en attendant l'écran de jumelage (US09).
+/// - TV (TV-01, US09) : titre, « Saisir avec la télécommande » et note à
+///   gauche ; jumelage par QR code à droite. Le serveur de jumelage tourne
+///   tant que l'écran est ouvert (RG12, écart validé du 30/11/2026).
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({
     super.key,
     required this.onAddUrl,
     required this.onAddXtream,
     required this.onAddFile,
+    this.onRemoteEntry,
+    this.onImported,
     this.actions = const [],
   });
 
@@ -37,6 +43,12 @@ class WelcomeScreen extends StatelessWidget {
 
   /// Formulaire d'ajout, sur le fichier local.
   final VoidCallback onAddFile;
+
+  /// TV : formulaire d'ajout à la télécommande ; [onAddUrl] par défaut.
+  final VoidCallback? onRemoteEntry;
+
+  /// TV : source ajoutée depuis le téléphone (Accueil).
+  final VoidCallback? onImported;
 
   /// Boutons icône de la barre (PC) ou du haut de l'écran (mobile).
   /// Réglages arrive avec US15.
@@ -51,8 +63,30 @@ class WelcomeScreen extends StatelessWidget {
       text: l10n.welcomeText,
       prominent: true,
     );
+    final formFactor = FormFactor.of(context);
+    if (formFactor == FormFactor.tv) {
+      return Scaffold(
+        body: AddSourceCompletion(
+          onImported: onImported ?? () {},
+          child: TvPairingLayout(
+            top: VBrand(name: l10n.appTitle),
+            title: l10n.welcomeTitle,
+            text: l10n.welcomeTvText,
+            actions: [
+              VButton(
+                label: l10n.tvRemoteEntry,
+                variant: VButtonVariant.plain,
+                autofocus: true,
+                onPressed: onRemoteEntry ?? onAddUrl,
+              ),
+            ],
+            note: l10n.welcomeNoContent,
+          ),
+        ),
+      );
+    }
     return Scaffold(
-      body: FormFactor.of(context) == FormFactor.mobile
+      body: formFactor == FormFactor.mobile
           ? _MobileLayout(
               intro: intro,
               onAddUrl: onAddUrl,
