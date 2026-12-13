@@ -161,6 +161,24 @@ void main() {
       expect(h.service.pauses, 1);
     });
 
+    testWidgets('télécommande : avance et retour rapides, lecture/pause '
+        '(T09)', (tester) async {
+      final h = _Harness();
+      await h.pump(tester, formFactor: FormFactor.tv);
+      await h.playAt(tester, const Duration(minutes: 10));
+      await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.mediaPlayPause);
+      await tester.pump();
+      expect(h.service.seeks, const [
+        Duration(minutes: 10, seconds: 10),
+        Duration(minutes: 10),
+      ]);
+      expect(h.service.pauses, 1);
+    });
+
     testWidgets('barre de temps : toucher va à la position choisie', (
       tester,
     ) async {

@@ -64,7 +64,12 @@ void main() {
 
     test('expose typographie, espacements, rayons, flous et durées', () {
       const verre = VerreTheme.dark;
-      expect(verre.text.byName, hasLength(15));
+      expect(verre.text.byName, hasLength(16));
+      // `tv-headline` (30/38, 600), ajouté par T09.
+      final headline = verre.text.byName['tv-headline']!;
+      expect(headline.fontSize, 30);
+      expect(headline.fontWeight, FontWeight.w600);
+      expect(headline.height! * headline.fontSize!, closeTo(38, 0.01));
       expect(verre.text.display.fontSize, 60);
       expect(verre.text.tvCaption.fontSize, 24);
       expect(verre.text.label.letterSpacing, closeTo(0.44, 0.001));

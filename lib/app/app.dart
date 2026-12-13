@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/design/layout/form_factor.dart';
+import '../core/design/layout/v_tv_focus_keeper.dart';
+import '../core/design/layout/v_tv_viewport.dart';
 import '../core/design/theme/verre_theme_data.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../features/settings/domain/app_settings.dart';
@@ -61,8 +63,20 @@ Locale? localeFor(LanguagePreference language) => switch (language) {
 /// redémarrage. Sur TV, seul le thème sombre existe. Au démarrage, les
 /// sources anciennes se rafraîchissent (RG4) et une nouvelle version est
 /// cherchée (US17).
+///
+/// Sur TV ([isTv], T09) : format [FormFactor.tv], surface 1920 × 1080 mise
+/// à l'échelle de l'écran et un élément toujours focalisé.
 class DastvApp extends ConsumerStatefulWidget {
-  const DastvApp({super.key, this.locale, this.themeMode, this.router});
+  const DastvApp({
+    super.key,
+    this.locale,
+    this.themeMode,
+    this.router,
+    this.isTv = false,
+  });
+
+  /// Appareil Android TV ou Fire TV (`detectTelevision`).
+  final bool isTv;
 
   /// Langue imposée (tests) ; `null` : celle des réglages.
   final Locale? locale;
@@ -129,7 +143,10 @@ class _DastvAppState extends ConsumerState<DastvApp> {
       localeListResolutionCallback: resolveAppLocale,
       theme: buildVerreTheme(Brightness.light),
       darkTheme: buildVerreTheme(Brightness.dark),
-      themeMode: widget.themeMode ?? themeModeFor(settings.theme),
+      // Sombre seul sur TV, quel que soit le réglage (charte).
+      themeMode: widget.isTv
+          ? ThemeMode.dark
+          : widget.themeMode ?? themeModeFor(settings.theme),
       routerConfig: _router,
       builder: (context, child) {
         // Sources de plus de 24 h rafraîchies en arrière-plan (RG4), puis
@@ -146,6 +163,12 @@ class _DastvAppState extends ConsumerState<DastvApp> {
         if (FormFactor.of(context) == FormFactor.tv &&
             Theme.of(context).brightness != Brightness.dark) {
           app = Theme(data: buildVerreTheme(Brightness.dark), child: app);
+        }
+        if (widget.isTv) {
+          app = VerreLayout(
+            formFactor: FormFactor.tv,
+            child: VTvViewport(child: VTvFocusKeeper(child: app)),
+          );
         }
         return app;
       },

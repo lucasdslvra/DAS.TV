@@ -247,6 +247,23 @@ void main() {
       expect(focusScaleOf(tester, row), closeTo(1.03, 0.001));
     });
 
+    testWidgets('TV : titre de 20 px, lignes de 84 px, texte de 26 px (T09)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        verreHarness(sample(), formFactor: FormFactor.tv),
+      );
+      expect(tester.widget<Text>(find.text('LECTURE')).style?.fontSize, 20);
+      expect(
+        tester.getSize(find.byType(VSettingsRow).first).height,
+        greaterThanOrEqualTo(84),
+      );
+      expect(
+        tester.widget<Text>(find.text('Mémoire tampon')).style?.fontSize,
+        26,
+      );
+    });
+
     for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
       testWidgets('texte à 200 % sans débordement (${formFactor.name})', (
         tester,

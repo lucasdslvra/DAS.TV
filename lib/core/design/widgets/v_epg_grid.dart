@@ -217,33 +217,52 @@ class _VEpgGridState extends State<VEpgGrid> {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final formFactor = FormFactor.of(context);
+    final mobile = formFactor == FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
     final scaler = MediaQuery.textScalerOf(context);
     double grown(double base, double text) =>
         base + math.max(0, scaler.scale(text) - text);
 
-    final channelWidth = mobile
+    // TV : `.v-tv .v-epg` (colonne de 320 px, lignes de 104 px).
+    final channelWidth = tv
+        ? VerreMetrics.epgChannelWidthTv
+        : mobile
         ? VerreMetrics.epgChannelWidthMobile
         : VerreMetrics.epgChannelWidthDesktop;
-    final timesFont = mobile
+    final timesFont = tv
+        ? VerreMetrics.epgTimesFontSizeTv
+        : mobile
         ? VerreMetrics.epgTimesFontSizeMobile
         : VerreMetrics.epgTimesFontSizeDesktop;
     final timesHeight = grown(
-      mobile
+      tv
+          ? VerreMetrics.epgTimesHeightTv
+          : mobile
           ? VerreMetrics.epgTimesHeightMobile
           : VerreMetrics.epgTimesHeightDesktop,
       timesFont,
     );
-    final textHeight =
-        VerreMetrics.epgCellTitleFontSize *
-            VerreMetrics.epgCellTitleLineHeight +
-        VerreMetrics.epgCellTimeFontSize * VerreMetrics.epgCellTimeLineHeight;
+    final textHeight = tv
+        ? VerreMetrics.epgCellTitleFontSizeTv *
+                  VerreMetrics.epgCellTitleLineHeightTv +
+              VerreMetrics.epgCellTimeFontSizeTv *
+                  VerreMetrics.epgCellTimeLineHeightTv
+        : VerreMetrics.epgCellTitleFontSize *
+                  VerreMetrics.epgCellTitleLineHeight +
+              VerreMetrics.epgCellTimeFontSize *
+                  VerreMetrics.epgCellTimeLineHeight;
     final rowHeight = grown(
-      mobile
+      tv
+          ? VerreMetrics.epgRowHeightTv
+          : mobile
           ? VerreMetrics.epgRowHeightMobile
           : VerreMetrics.epgRowHeightDesktop,
       textHeight,
     );
+    final nowLineWidth = tv
+        ? VerreMetrics.epgNowLineWidthTv
+        : VerreMetrics.epgNowLineWidth;
     final span = mobile
         ? VerreMetrics.epgVisibleSpanMobile
         : VerreMetrics.epgVisibleSpanDesktop;
@@ -295,8 +314,10 @@ class _VEpgGridState extends State<VEpgGrid> {
                           top: 0,
                           bottom: 0,
                           child: Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: VerreMetrics.epgTimesPaddingStart,
+                            padding: EdgeInsetsDirectional.only(
+                              start: tv
+                                  ? VerreMetrics.epgTimesPaddingStartTv
+                                  : VerreMetrics.epgTimesPaddingStart,
                             ),
                             child: Center(
                               child: Text(
@@ -390,10 +411,10 @@ class _VEpgGridState extends State<VEpgGrid> {
                 ),
                 if (nowX != null)
                   Positioned(
-                    left: nowX - VerreMetrics.epgNowLineWidth / 2,
+                    left: nowX - nowLineWidth / 2,
                     top: 0,
                     bottom: 0,
-                    width: VerreMetrics.epgNowLineWidth,
+                    width: nowLineWidth,
                     child: IgnorePointer(child: ColoredBox(color: colors.live)),
                   ),
               ],
@@ -463,8 +484,9 @@ class VEpgChannel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
-    if (mobile) {
+    final formFactor = FormFactor.of(context);
+    final tv = formFactor == FormFactor.tv;
+    if (formFactor == FormFactor.mobile) {
       return Semantics(
         label: name,
         child: Align(alignment: AlignmentDirectional.centerStart, child: logo),
@@ -477,14 +499,20 @@ class VEpgChannel extends StatelessWidget {
       child: Row(
         children: [
           logo,
-          const SizedBox(width: VerreMetrics.epgChannelGap),
+          SizedBox(
+            width: tv
+                ? VerreMetrics.epgChannelGapTv
+                : VerreMetrics.epgChannelGap,
+          ),
           Expanded(
             child: Text(
               name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: verre.text.headline.copyWith(
-                fontSize: VerreMetrics.epgChannelFontSize,
+                fontSize: tv
+                    ? VerreMetrics.epgChannelFontSizeTv
+                    : VerreMetrics.epgChannelFontSize,
                 fontWeight: FontWeight.w600,
                 color: verre.colors.textPrimary,
               ),
@@ -508,9 +536,13 @@ class VEpgRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layout = _EpgLayout.of(context);
-    final padding = const EdgeInsets.symmetric(
-      vertical: VerreMetrics.epgRowPaddingY,
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final padding = EdgeInsets.symmetric(
+      vertical: tv
+          ? VerreMetrics.epgRowPaddingYTv
+          : VerreMetrics.epgRowPaddingY,
     );
+    final gap = tv ? VerreMetrics.epgCellGapTv : VerreMetrics.epgCellGap;
     if (cells.isEmpty) {
       return Padding(
         padding: padding,
@@ -540,10 +572,10 @@ class VEpgRow extends StatelessWidget {
       child: Stack(
         children: [
           for (final cell in cells)
-            if (x(cell.end) - x(cell.start) > VerreMetrics.epgCellGap)
+            if (x(cell.end) - x(cell.start) > gap)
               Positioned(
                 left: x(cell.start),
-                width: x(cell.end) - x(cell.start) - VerreMetrics.epgCellGap,
+                width: x(cell.end) - x(cell.start) - gap,
                 top: 0,
                 bottom: 0,
                 child: _EpgCellView(cell: cell),
@@ -561,7 +593,10 @@ class _EpgCellView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(VerreMetrics.epgCellRadius);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final radius = BorderRadius.circular(
+      tv ? VerreMetrics.epgCellRadiusTv : VerreMetrics.epgCellRadius,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < VerreMetrics.epgCellCompactWidth;
@@ -570,15 +605,23 @@ class _EpgCellView extends StatelessWidget {
           onDoublePressed: cell.onDoublePressed,
           onSubmitted: cell.onSubmitted,
           borderRadius: radius,
-          focusScale: 1,
+          // TV : agrandie au focus (`.v-tv .v-epg__cell.is-focused`).
+          focusScale: tv ? VerreMetrics.epgCellFocusScaleTv : 1,
           selected: cell.selected,
           semanticLabel: cell.semanticLabel ?? cell.title,
           builder: (context, state) {
-            final selected = cell.selected || state.highlighted;
+            // TV : seul le focus passe en blanc inversé ; la cellule
+            // choisie mais non focalisée prend le voile à 20 % (fiche
+            // Focus TV).
+            final selected = state.tv
+                ? state.highlighted
+                : cell.selected || state.highlighted;
+            final veiled = state.tv && cell.selected && !state.highlighted;
             final past = cell.state == VEpgCellState.past;
             return _EpgCellBox(
               state: cell.state,
               selected: selected,
+              veiled: veiled,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -606,20 +649,30 @@ class _EpgCellBox extends StatelessWidget {
     required this.state,
     required this.selected,
     required this.child,
+    this.veiled = false,
   });
 
   final VEpgCellState state;
   final bool selected;
+
+  /// Choisie mais non focalisée, sur TV : voile blanc à 20 %.
+  final bool veiled;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
-    final radius = BorderRadius.circular(VerreMetrics.epgCellRadius);
+    final formFactor = FormFactor.of(context);
+    final mobile = formFactor == FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
+    final radius = BorderRadius.circular(
+      tv ? VerreMetrics.epgCellRadiusTv : VerreMetrics.epgCellRadius,
+    );
     final background = selected
         ? colors.inverseBg
+        : veiled
+        ? colors.onMedia.withValues(alpha: VerreMetrics.tvSelectedVeilOpacity)
         : switch (state) {
             VEpgCellState.past => null,
             VEpgCellState.now => colors.surface2,
@@ -627,7 +680,9 @@ class _EpgCellBox extends StatelessWidget {
           };
     return Container(
       clipBehavior: Clip.antiAlias,
-      padding: mobile
+      padding: tv
+          ? VerreMetrics.epgCellPaddingTv
+          : mobile
           ? VerreMetrics.epgCellPaddingMobile
           : VerreMetrics.epgCellPaddingDesktop,
       decoration: BoxDecoration(
@@ -637,7 +692,7 @@ class _EpgCellBox extends StatelessWidget {
       ),
       // Filet des programmes passés par-dessus : en décoration, il
       // s'ajouterait au padding et ferait déborder le texte.
-      foregroundDecoration: state == VEpgCellState.past && !selected
+      foregroundDecoration: state == VEpgCellState.past && !selected && !veiled
           ? BoxDecoration(
               borderRadius: radius,
               border: Border.all(
@@ -668,6 +723,7 @@ class _CellText extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final color = selected
         ? colors.inverseText.withValues(
             alpha: time ? VerreMetrics.epgSelectedTimeOpacity : 1,
@@ -684,13 +740,21 @@ class _CellText extends StatelessWidget {
       softWrap: false,
       style: time
           ? verre.text.caption.tabular.copyWith(
-              fontSize: VerreMetrics.epgCellTimeFontSize,
-              height: VerreMetrics.epgCellTimeLineHeight,
+              fontSize: tv
+                  ? VerreMetrics.epgCellTimeFontSizeTv
+                  : VerreMetrics.epgCellTimeFontSize,
+              height: tv
+                  ? VerreMetrics.epgCellTimeLineHeightTv
+                  : VerreMetrics.epgCellTimeLineHeight,
               color: color,
             )
           : verre.text.callout.copyWith(
-              fontSize: VerreMetrics.epgCellTitleFontSize,
-              height: VerreMetrics.epgCellTitleLineHeight,
+              fontSize: tv
+                  ? VerreMetrics.epgCellTitleFontSizeTv
+                  : VerreMetrics.epgCellTitleFontSize,
+              height: tv
+                  ? VerreMetrics.epgCellTitleLineHeightTv
+                  : VerreMetrics.epgCellTitleLineHeight,
               fontWeight: FontWeight.w600,
               color: color,
             ),

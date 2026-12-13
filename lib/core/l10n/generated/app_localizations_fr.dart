@@ -2049,4 +2049,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionMediaCard => 'Carte média';
+
+  @override
+  String get gallerySectionTvFocus => 'Focus TV';
+
+  @override
+  String get galleryStateRest => 'Au repos';
 }

@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_badge.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,22 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VBadge TV (T09, .v-tv .v-badge)', () {
+    testWidgets('32 px de haut, texte de 16 px', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(formFactor: FormFactor.tv, const VBadge(label: '4K')),
+      );
+      expect(
+        tester.getSize(find.byType(VBadge)).height,
+        VerreMetrics.badgeHeightTv,
+      );
+      expect(
+        tester.widget<Text>(find.text('4K')).style!.fontSize,
+        VerreMetrics.badgeFontSizeTv,
+      );
+    });
+  });
+
   setUpAll(loadInter);
   const colors = VerreTheme.dark;
 

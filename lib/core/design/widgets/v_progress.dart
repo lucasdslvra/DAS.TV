@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 
@@ -29,6 +30,8 @@ enum VProgressTone {
 
 /// Barre de progression (fiche Progression) : programme en cours, reprise,
 /// import d'une playlist.
+///
+/// Sur TV (`.v-tv .v-progress`) : 5 px, quelle que soit la taille.
 class VProgress extends StatelessWidget {
   const VProgress({
     super.key,
@@ -50,11 +53,13 @@ class VProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final height = switch (size) {
-      VProgressSize.small => VerreMetrics.progressHeight,
-      VProgressSize.medium => VerreMetrics.progressHeightMd,
-      VProgressSize.large => VerreMetrics.progressHeightLg,
-    };
+    final height = FormFactor.of(context) == FormFactor.tv
+        ? VerreMetrics.progressHeightTv
+        : switch (size) {
+            VProgressSize.small => VerreMetrics.progressHeight,
+            VProgressSize.medium => VerreMetrics.progressHeightMd,
+            VProgressSize.large => VerreMetrics.progressHeightLg,
+          };
     final (track, fill) = switch (tone) {
       VProgressTone.neutral => (colors.progressTrack, colors.progressFill),
       VProgressTone.accent => (colors.progressTrack, colors.accent),

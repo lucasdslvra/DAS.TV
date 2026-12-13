@@ -25,6 +25,7 @@ import '../domain/player_service.dart';
 import '../domain/screen_mode.dart';
 import 'playback_status_view.dart';
 import 'player_providers.dart';
+import 'remote_keys.dart';
 import 'track_labels.dart';
 import 'vod_player_controller.dart';
 
@@ -316,6 +317,18 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
     final key = event.logicalKey;
     // Une touche maintenue avance ou recule en continu ; les autres ne
     // répètent pas.
+    // Avance et retour rapides de la télécommande (T09), quel que soit le
+    // focus.
+    if (!_panelOpen) {
+      if (isMediaRewindKey(key)) {
+        _seekBy(forward: false);
+        return KeyEventResult.handled;
+      }
+      if (isMediaFastForwardKey(key)) {
+        _seekBy(forward: true);
+        return KeyEventResult.handled;
+      }
+    }
     if (!_panelOpen && FocusManager.instance.primaryFocus == _focus) {
       if (key == LogicalKeyboardKey.arrowLeft) {
         _seekBy(forward: false);
@@ -340,6 +353,10 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
     // Espace met en pause, sauf sur un bouton focalisé qu'elle active.
     if (key == LogicalKeyboardKey.space &&
         FocusManager.instance.primaryFocus == _focus) {
+      _togglePause();
+      return KeyEventResult.handled;
+    }
+    if (isMediaPauseKey(key)) {
       _togglePause();
       return KeyEventResult.handled;
     }
@@ -620,51 +637,64 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
       center: center,
     );
 
-    return Scaffold(
-      backgroundColor: verre.colors.bg,
-      body: Focus(
-        focusNode: _focus,
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: MouseRegion(
-          onHover: (_) => _showControls(),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _toggleControls,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Semantics(
-                  label: item.title,
-                  image: true,
-                  child: videoView(context, service),
-                ),
-                controls,
-                if (_upNext case final next?)
-                  PositionedDirectional(
-                    end: desktop
-                        ? VerreMetrics.playerInsetsDesktop.right
-                        : VerreMetrics.playerInsetsMobile.right,
-                    bottom: desktop
-                        ? VerreMetrics.upNextBottomDesktop
-                        : VerreMetrics.upNextBottomMobile,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: VerreMetrics.upNextWidth,
-                      ),
-                      child: VUpNext(
-                        countdownLabel: l10n.upNextCountdown(_countdown),
-                        title: upNextTitle(l10n, next),
-                        image: ref.watch(posterImageProvider)(next.thumbnail),
-                        playLabel: l10n.upNextPlayNow,
-                        cancelLabel: l10n.actionCancel,
-                        autofocus: true,
-                        onPlay: _playUpNext,
-                        onCancel: _cancelUpNext,
+    // Retour (télécommande, Android) ferme d'abord le panneau, puis la
+    // carte « Épisode suivant » (T09).
+    return PopScope(
+      canPop: !_panelOpen && _upNext == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_panelOpen) {
+          _togglePanel(_panel);
+        } else if (_upNext != null) {
+          _cancelUpNext();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: verre.colors.bg,
+        body: Focus(
+          focusNode: _focus,
+          autofocus: true,
+          onKeyEvent: _onKey,
+          child: MouseRegion(
+            onHover: (_) => _showControls(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggleControls,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Semantics(
+                    label: item.title,
+                    image: true,
+                    child: videoView(context, service),
+                  ),
+                  controls,
+                  if (_upNext case final next?)
+                    PositionedDirectional(
+                      end: desktop
+                          ? VerreMetrics.playerInsetsDesktop.right
+                          : VerreMetrics.playerInsetsMobile.right,
+                      bottom: desktop
+                          ? VerreMetrics.upNextBottomDesktop
+                          : VerreMetrics.upNextBottomMobile,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: VerreMetrics.upNextWidth,
+                        ),
+                        child: VUpNext(
+                          countdownLabel: l10n.upNextCountdown(_countdown),
+                          title: upNextTitle(l10n, next),
+                          image: ref.watch(posterImageProvider)(next.thumbnail),
+                          playLabel: l10n.upNextPlayNow,
+                          cancelLabel: l10n.actionCancel,
+                          autofocus: true,
+                          onPlay: _playUpNext,
+                          onCancel: _cancelUpNext,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -116,6 +116,8 @@ Porte : US6 à US8 validées, v1.2 publiée.
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
+| [T09](us/T09-socle-tv.md) | Socle TV : détection Android TV et Fire TV, lanceur, surface 1920×1080, navigation télécommande, tailles et focus `.v-tv` des widgets | En revue | `feat/t09-socle-tv` | 13/12/2026 : format, analyse et 1 422 tests verts, APK de debug compilé ; ADR 0030 ; canal `dastv/device` (leanback, mode TV, `amazon.hardware.fire_tv`), `--dart-define=DASTV_FORM_FACTOR=tv` sur PC ; `LEANBACK_LAUNCHER`, bannière vectorielle, leanback et tactile facultatifs ; `VTvViewport` (1920 × 1080 à l'échelle), sombre forcé ; `VTvFocusKeeper` (toujours un élément focalisé, voisin le plus proche, retour au dernier focalisé) ; `VTvTextKeys` (la croix sort des champs) ; rangées calées sur la carte focalisée ; Retour ferme les panneaux des lecteurs ; lecture/pause, chaîne +/−, avance et retour rapides ; tailles `.v-tv` et focus TV de 23 widgets (`VerreMetrics.*Tv`) ; `tv-headline` dans `tokens.json` ; section Focus TV de la galerie ; 14 écrans parcourus à la croix en test ; essais sur appareil en dette |
+| [T10](us/T10-ecrans-tv.md) | Écrans TV : mise en page TV de chaque écran (TV-03 à TV-14) ; Direct TV en catégories sur deux colonnes puis chaînes comme sur PC | À faire | | Après T09 ; écart Direct TV du 13/12/2026 |
 | [US09](us/US09-ajouter-source-depuis-telephone.md) | Ajouter une source depuis mon téléphone (QR code) | À faire | | Jumelage aussi sur l'écran Bienvenue, code à 6 chiffres |
 | [US10](us/US10-retrouver-ma-chaine-au-demarrage.md) | Retrouver ma chaîne en allumant la TV | À faire | | |
 
@@ -132,6 +134,7 @@ Décisions du 30/11/2026. La spec n'est pas modifiée ici : à reporter dans le 
 | Réglages | Pas de stockage prévu | Table `settings` dans drift | ADR 0003, T04 |
 | Modèle `channels` | Pas d'en-têtes par chaîne | Colonnes `user_agent`, `referer` (`#EXTVLCOPT`) | T04, US01 |
 | Films dans une M3U au MVP | RG7 en v1.2 | Masqués (non importés, comptés dans le rapport) | US01 |
+| Direct TV (13/12/2026) | Maquette TV-05 : chaînes en cartes 16:9 groupées par catégorie | Catégories sur deux colonnes, puis chaînes de la catégorie comme sur PC (liste et aperçu, PC-05) sans la rangée des catégories | T10 |
 | Jumelage TV | RG12 : seulement sur « Ajouter une source » | Aussi sur l'écran Bienvenue ; code à 6 chiffres pour la saisie de secours | US09 |
 | Réglages des maquettes | Absents de la spec | Thème Système, langue audio préférée, rapports de plantage locaux | US15, ADR 0005 |
 | Prototype iOS | Jalon 0 (plan) / jalon 1 (risques) | Jalon 0, vérifié sur simulateur iOS en CI | T03 |
@@ -259,7 +262,7 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - Chip « Récents » dans Direct (US12) : plus tard, aucune maquette.
 - **EPG public mis de côté le 06/12/2026** : T08 (pipeline public) attend votre reprise ; recherche et décisions dans la fiche T08. À la reprise : guide public en repli dans le rapprochement RG3 (`matchChannelsToGuideSql`) et dans `watchHasGuide`, méta « Guide : public » de Sources (ADR 0025).
 - Catch-up / replay : P1 v1.2, aucune US.
-- Navigation télécommande sur l'ensemble des écrans TV : jalon 4, à découper au début du jalon (seuls US09 et US10 existent).
+- Navigation télécommande sur l'ensemble des écrans TV : socle dans T09 (écrans actuels parcourables à la croix) ; mises en page TV propres à chaque écran (TV-03 à TV-14) : T10.
 - Guide d'installation iOS dans le README et source AltStore : jalon 3.
 - Écran Licences sous Linux (T05) : il indique « libmpv du système », faux dans l'AppImage (libmpv d'Ubuntu, GPL-2.0). Détecter l'AppImage (`APPIMAGE` dans l'environnement) et afficher la GPL-2.0 et le renvoi vers l'archive des sources ; le fichier de mentions joint suffit en attendant (ADR 0022).
 - `ci.yml` et `ios-prototype.yml` : passer aux versions actuelles des actions (`checkout@v7`, `setup-java@v6`, `upload-artifact@v7`) et à Java 21, comme `release.yml` (T05).
@@ -269,8 +272,12 @@ Ce qui a été repéré pendant une US mais sort de son périmètre, et ce que l
 - AppImage (T05) : essayer sur un Ubuntu 22.04 de bureau neuf (libjack, libva-wayland présentes ?) ; l'essai du 06/12/2026 couvre Fedora 43 (lancement et lecture) et la résolution des bibliothèques sur Debian 13 et Ubuntu 24.04 (ADR 0022).
 - Archive des sources de l'AppImage : environ 500 Mo par release (option A). À réduire si besoin en retirant des dépendances de FFmpeg inutiles à dastv, ce qui demanderait une libmpv compilée par nos soins (option B).
 - Picture-in-picture et synchronisation multi-appareils : P2, plus tard.
-- Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
-- Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) ; aujourd'hui injecté par `VerreLayout`.
+- Styles TV des widgets (jalon 4) : tailles `.v-tv` (bouton 68 px, bouton icône 68 px, pilule 24 px…), passage en blanc inversé au focus, voile blanc à 20 % sur l'onglet courant non focalisé : T09. T02 ne pose que le socle `VFocusable` (focus toujours visible, ×1.08).
+- Détection Android TV / Fire TV pour `FormFactor.tv` (jalon 4) : T09 ; aujourd'hui injecté par `VerreLayout`.
+- T09, essais à la main : émulateur Android TV (API 34, 1080p) et un Fire TV (lanceur, bannière, croix, OK, Retour, touches média) ; `flutter run -d linux --dart-define=DASTV_FORM_FACTOR=tv` pour un aperçu sur PC.
+- T09 : boutons de zapping du lecteur (« Chaîne précédente · ↑ ») sans règle `.v-tv` dans `bundle.css`, textes de 11 et 13 px sur TV ; à revoir avec TV-11 (T10).
+- T09 : le Guide TV garde une fenêtre de 3 h ; 2 h et 6 chaînes avec TV-06 (T10).
+- T09 : sur TV, un champ texte focalisé ouvre le clavier du système ; clavier à l'écran `VTvKeyboard` avec US09 et TV-13 (T10).
 - Coût de `BackdropFilter` (verre) sur Android milieu de gamme : à mesurer quand les premiers écrans existeront (ADR 0006).
 - Questions ouvertes de la spec : sources EPG publiques et droits de redistribution, `channelFilter` du pipeline (tranchées dans T08 le 06/12/2026) ; version minimale d'Android pour media_kit (T03 : media_kit demande l'API 16, l'app garde le minSdk 24 de Flutter, Android 7) ?
 - Réglages TV à deux volets (charte, TV-14) : jalon 4 ; US15 reprend la mise en page PC sans le thème.

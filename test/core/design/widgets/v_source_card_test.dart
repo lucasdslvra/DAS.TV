@@ -1,4 +1,5 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_badge.dart';
 import 'package:dastv/core/design/widgets/v_focusable.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../verre_harness.dart';
+import 'tv_test_helpers.dart';
 
 void main() {
   setUpAll(loadInter);
@@ -242,5 +244,63 @@ void main() {
         );
       });
     }
+  });
+
+  group('VSourceCard sur TV (T09, .v-tv .v-source)', () {
+    testWidgets('choix focalisé : surface-2, 1.03, liseré blanc', (
+      tester,
+    ) async {
+      await pumpTv(tester, SizedBox(width: 600, child: card()));
+      expect(hasTvFocusRing(tester, find.byType(VSourceCard)), isFalse);
+      expect(
+        tester.widget<Text>(find.text('Playlist M3U')).style!.fontSize,
+        VerreMetrics.sourceNameFontSizeTv,
+      );
+
+      await pumpTv(tester, SizedBox(width: 600, child: card()), focused: true);
+      expect(hasTvFocusRing(tester, find.byType(VSourceCard)), isTrue);
+      expect(
+        backgroundsOf(tester, find.byType(VSourceCard)),
+        contains(VerreTheme.dark.colors.surface2),
+      );
+      expect(
+        focusScaleOf(tester, find.byType(VSourceCard)),
+        closeTo(VerreMetrics.sourceFocusScaleTv, 1e-9),
+      );
+    });
+
+    testWidgets(
+      'ligne : icône de 64 px ; liseré quand une commande a le focus',
+      (tester) async {
+        await pumpTv(
+          tester,
+          SizedBox(
+            width: 1400,
+            child: VSourceCard.row(
+              icon: VIcons.link,
+              title: 'Maison',
+              meta: const ['M3U', '1 200 chaînes'],
+              active: true,
+              onActiveChanged: (_) {},
+            ),
+          ),
+        );
+        final iconBox = find.descendant(
+          of: find.byType(VSourceCard),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                w.constraints?.maxWidth == VerreMetrics.sourceIconSizeTv,
+          ),
+        );
+        expect(iconBox, findsOneWidget);
+        expect(hasTvFocusRing(tester, find.byType(VSourceCard)), isFalse);
+
+        // Tab : le focus va sur l'interrupteur, seule commande de la ligne.
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(hasTvFocusRing(tester, find.byType(VSourceCard)), isTrue);
+      },
+    );
   });
 }

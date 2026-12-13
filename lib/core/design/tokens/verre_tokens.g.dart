@@ -218,6 +218,7 @@ class VerreTextStyles {
     required this.tab,
     required this.tvDisplay,
     required this.tvTitle,
+    required this.tvHeadline,
     required this.tvBody,
     required this.tvCaption,
   });
@@ -263,6 +264,9 @@ class VerreTextStyles {
 
   /// Titre de rangée sur TV.
   final TextStyle tvTitle;
+
+  /// Sous-titre et titre de bloc sur TV (`.v-tv-headline`).
+  final TextStyle tvHeadline;
 
   /// Texte courant sur TV : jamais sous 24 px.
   final TextStyle tvBody;
@@ -356,6 +360,12 @@ class VerreTextStyles {
       fontWeight: FontWeight.w700,
       letterSpacing: -0.76,
     ),
+    tvHeadline: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 30.0,
+      height: 1.2667,
+      fontWeight: FontWeight.w600,
+    ),
     tvBody: TextStyle(
       fontFamily: 'Inter',
       fontSize: 28.0,
@@ -385,6 +395,7 @@ class VerreTextStyles {
     'tab': tab,
     'tv-display': tvDisplay,
     'tv-title': tvTitle,
+    'tv-headline': tvHeadline,
     'tv-body': tvBody,
     'tv-caption': tvCaption,
   };
@@ -404,6 +415,7 @@ class VerreTextStyles {
         tab: TextStyle.lerp(a.tab, b.tab, t)!,
         tvDisplay: TextStyle.lerp(a.tvDisplay, b.tvDisplay, t)!,
         tvTitle: TextStyle.lerp(a.tvTitle, b.tvTitle, t)!,
+        tvHeadline: TextStyle.lerp(a.tvHeadline, b.tvHeadline, t)!,
         tvBody: TextStyle.lerp(a.tvBody, b.tvBody, t)!,
         tvCaption: TextStyle.lerp(a.tvCaption, b.tvCaption, t)!,
       );

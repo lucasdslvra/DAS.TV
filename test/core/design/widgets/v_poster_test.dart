@@ -1,3 +1,6 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
+import 'package:dastv/core/design/widgets/v_focusable.dart';
 import 'package:dastv/core/design/widgets/v_poster.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../verre_harness.dart';
+import 'tv_test_helpers.dart';
 
 void main() {
   setUpAll(loadInter);
@@ -91,6 +95,37 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(intents, [VPosterIntent.focus]);
+    });
+  });
+
+  group('VPoster sur TV (T09, .v-tv .v-poster)', () {
+    Widget poster() => VPoster(title: 'Les Sommets', onPressed: () {});
+
+    testWidgets('220 px, titre de 26 px ; liseré blanc au focus seulement', (
+      tester,
+    ) async {
+      await pumpTv(tester, poster());
+      expect(tester.getSize(find.byType(VPoster)).width, 220);
+      expect(
+        tester.widget<Text>(find.text('Les Sommets')).style!.fontSize,
+        VerreMetrics.posterTitleFontSizeTv,
+      );
+      expect(hasTvFocusRing(tester, find.byType(VPoster)), isFalse);
+
+      await pumpTv(tester, poster(), focused: true);
+      expect(hasTvFocusRing(tester, find.byType(VPoster)), isTrue);
+      expect(focusScaleOf(tester, find.byType(VPoster)), closeTo(1.08, 1e-9));
+    });
+
+    testWidgets('pas de liseré au focus hors TV', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          VFocusPreview(child: poster()),
+          formFactor: FormFactor.desktop,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(hasTvFocusRing(tester, find.byType(VPoster)), isFalse);
     });
   });
 }

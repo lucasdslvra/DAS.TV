@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_field.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,43 @@ BoxDecoration _inputBox(WidgetTester tester) =>
         as BoxDecoration;
 
 void main() {
+  group('VField TV (T09, .v-tv .v-field)', () {
+    testWidgets('saisie de 76 px ; au focus, liseré text-primary et halo '
+        'blanc de 4 px', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          SizedBox(
+            width: 600,
+            child: VField(label: 'Adresse', focusNode: focus),
+          ),
+        ),
+      );
+      final input = find.descendant(
+        of: find.byType(VField),
+        matching: find.byType(AnimatedContainer),
+      );
+      expect(tester.getSize(input).height, VerreMetrics.fieldInputHeightTv);
+
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      final decoration =
+          tester.widget<AnimatedContainer>(input).decoration! as BoxDecoration;
+      expect(
+        (decoration.border! as Border).top.color,
+        VerreTheme.dark.colors.textPrimary,
+      );
+      expect(decoration.boxShadow, [
+        const BoxShadow(
+          color: VerreMetrics.fieldFocusRingColorTv,
+          spreadRadius: VerreMetrics.fieldFocusRingWidthTv,
+        ),
+      ]);
+    });
+  });
+
   const colors = VerreTheme.dark;
 
   group('VField (US01, fiche Champ)', () {

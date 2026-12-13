@@ -1,4 +1,5 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/src/v_glass.dart';
 import 'package:dastv/core/design/widgets/v_icon.dart';
@@ -13,6 +14,75 @@ import '../verre_harness.dart';
 const _items = ['Accueil', 'Direct', 'Guide', 'Films', 'Séries'];
 
 void main() {
+  group('VNavPill TV (T09, .v-tv .v-nav)', () {
+    testWidgets('entrée courante voilée à 20 %, entrée focalisée en blanc '
+        'inversé', (tester) async {
+      final pill = find.byType(VNavPill);
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          VNavPill(
+            items: const ['Accueil', 'Direct', 'Guide'],
+            selectedIndex: 0,
+            onSelected: (_) {},
+          ),
+        ),
+      );
+      final veil = VerreTheme.dark.colors.onMedia.withValues(
+        alpha: VerreMetrics.tvSelectedVeilOpacity,
+      );
+      expect(backgroundsOf(tester, pill), contains(veil));
+      expect(
+        backgroundsOf(tester, pill),
+        isNot(contains(VerreTheme.dark.colors.inverseBg)),
+      );
+      final current = tester.widget<Text>(find.text('Accueil'));
+      expect(current.style!.color, VerreTheme.dark.colors.textPrimary);
+      expect(current.style!.fontSize, VerreMetrics.navItemFontSizeTv);
+
+      Focus.of(tester.element(find.text('Direct'))).requestFocus();
+      await tester.pumpAndSettle();
+      expect(
+        backgroundsOf(tester, pill),
+        containsAll([veil, VerreTheme.dark.colors.inverseBg]),
+      );
+      expect(
+        tester.widget<Text>(find.text('Direct')).style!.color,
+        VerreTheme.dark.colors.inverseText,
+      );
+    });
+
+    testWidgets('logo de 40 px et marge haute de 48 px', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          center: false,
+          const Align(
+            alignment: Alignment.topLeft,
+            child: VTopBar(brand: VBrand(name: 'DAStv')),
+          ),
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.byType(VBrand)).dy,
+        VerreMetrics.topBarPaddingTopTv,
+      );
+      expect(
+        tester.widget<Text>(find.text('DAStv')).style!.fontSize,
+        VerreMetrics.brandFontSizeTv,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox &&
+              widget.width == VerreMetrics.brandMarkSizeTv &&
+              widget.height == VerreMetrics.brandMarkSizeTv,
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   const verre = VerreTheme.dark;
 
   Widget pill({int? selected = 0, ValueChanged<int>? onSelected}) => VNavPill(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_focusable.dart';
@@ -14,6 +15,9 @@ import 'v_icon.dart';
 ///
 /// [compact] (`--compact`, mobile) : vignette de 128 px, durée sous le
 /// titre. [divider] trace le filet du bas (tous sauf le dernier).
+///
+/// Sur TV (`.v-tv .v-episode`) : sans filet, tailles agrandies ; au focus,
+/// fond `surface-1`, agrandissement, ombre et liseré blanc de 4 px.
 class VEpisode extends StatelessWidget {
   const VEpisode({
     super.key,
@@ -55,9 +59,18 @@ class VEpisode extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final radius = BorderRadius.circular(verre.radius.sm);
+    final thumbRadius = tv
+        ? BorderRadius.circular(VerreMetrics.episodeThumbRadiusTv)
+        : radius;
+    final rowRadius = tv
+        ? BorderRadius.circular(VerreMetrics.episodeRadiusTv)
+        : radius;
     final titleStyle = verre.text.body.copyWith(
-      fontSize: compact
+      fontSize: tv
+          ? VerreMetrics.episodeTitleFontSizeTv
+          : compact
           ? VerreMetrics.episodeTitleFontSizeCompact
           : VerreMetrics.episodeTitleFontSize,
       fontWeight: VerreMetrics.episodeTitleWeight,
@@ -65,10 +78,14 @@ class VEpisode extends StatelessWidget {
     );
     final metaStyle = verre.text.footnote.copyWith(color: colors.textSecondary);
     final descStyle = verre.text.body.copyWith(
-      fontSize: compact
+      fontSize: tv
+          ? VerreMetrics.episodeDescFontSizeTv
+          : compact
           ? VerreMetrics.episodeDescFontSizeCompact
           : VerreMetrics.episodeDescFontSize,
-      height: compact
+      height: tv
+          ? VerreMetrics.episodeDescLineHeightTv
+          : compact
           ? VerreMetrics.episodeDescLineHeightCompact
           : VerreMetrics.episodeDescLineHeight,
       color: colors.textSecondary,
@@ -80,11 +97,13 @@ class VEpisode extends StatelessWidget {
     final label = semanticLabel ?? [title, ?meta, ?seenLabel].join(', ');
 
     final thumb = SizedBox(
-      width: compact
+      width: tv
+          ? VerreMetrics.episodeThumbWidthTv
+          : compact
           ? VerreMetrics.episodeThumbWidthCompact
           : VerreMetrics.episodeThumbWidth,
       child: ClipRRect(
-        borderRadius: radius,
+        borderRadius: thumbRadius,
         child: AspectRatio(
           aspectRatio: VerreMetrics.episodeThumbAspectRatio,
           child: Stack(
@@ -165,7 +184,9 @@ class VEpisode extends StatelessWidget {
               Text(
                 seenLabel,
                 style: verre.text.footnote.copyWith(
-                  fontSize: VerreMetrics.episodeSeenFontSize,
+                  fontSize: tv
+                      ? VerreMetrics.episodeSeenFontSizeTv
+                      : VerreMetrics.episodeSeenFontSize,
                   fontWeight: VerreMetrics.episodeSeenWeight,
                   color: colors.success,
                 ),
@@ -178,31 +199,47 @@ class VEpisode extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: divider
+        border: divider && !tv
             ? Border(bottom: BorderSide(color: colors.separator))
             : null,
       ),
       child: VFocusable(
         onPressed: onPressed,
-        borderRadius: radius,
+        borderRadius: rowRadius,
         semanticLabel: label,
-        showShadow: false,
-        focusScale: 1,
+        showShadow: tv,
+        focusScale: tv ? VerreMetrics.episodeFocusScaleTv : 1,
         builder: (context, state) => AnimatedContainer(
           duration: verre.effects.durationFocus,
           decoration: BoxDecoration(
-            borderRadius: radius,
+            borderRadius: rowRadius,
             color: state.highlighted ? colors.surface1 : null,
           ),
-          padding: const EdgeInsets.symmetric(
-            vertical: VerreMetrics.episodePaddingY,
-          ),
+          foregroundDecoration: tv && state.highlighted
+              ? BoxDecoration(
+                  borderRadius: rowRadius,
+                  border: Border.all(
+                    color: VerreMetrics.tvFocusRingColor,
+                    width: VerreMetrics.tvFocusRingWidth,
+                    strokeAlign: BorderSide.strokeAlignOutside,
+                  ),
+                )
+              : null,
+          padding: tv
+              ? VerreMetrics.episodePaddingTv
+              : const EdgeInsets.symmetric(
+                  vertical: VerreMetrics.episodePaddingY,
+                ),
           child: ExcludeSemantics(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 thumb,
-                const SizedBox(width: VerreMetrics.episodeGap),
+                SizedBox(
+                  width: tv
+                      ? VerreMetrics.episodeGapTv
+                      : VerreMetrics.episodeGap,
+                ),
                 Expanded(child: body),
               ],
             ),

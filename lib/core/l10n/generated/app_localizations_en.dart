@@ -2028,4 +2028,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySectionMediaCard => 'Media card';
+
+  @override
+  String get gallerySectionTvFocus => 'TV focus';
+
+  @override
+  String get galleryStateRest => 'At rest';
 }

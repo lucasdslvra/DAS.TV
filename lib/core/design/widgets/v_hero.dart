@@ -18,7 +18,9 @@ import 'v_progress.dart';
 ///   logo de la chaîne) à droite du texte, si la place le permet.
 ///
 /// Hauteur 640 px sur PC, tout l'écran sur TV ; le hero s'allonge si le
-/// texte agrandi l'exige. [topBar] se pose en haut, sur l'image.
+/// texte agrandi l'exige. [topBar] se pose en haut, sur l'image. Sur TV
+/// (`.v-tv .v-hero`), titre `tv-display`, marges `space-tv` et tailles
+/// agrandies ; le texte s'élargit à 900 px.
 ///
 /// Fiche d'un film (PC-09, US06) : [meta] remplace le sur-titre par la
 /// ligne `.v-detail-meta` (année, durée, genre, badges 4K…), et
@@ -80,7 +82,21 @@ class VHero extends StatelessWidget {
     final verre = context.verre;
     final colors = verre.colors;
     final formFactor = FormFactor.of(context);
+    final tv = formFactor == FormFactor.tv;
     final margin = formFactor.pageMargin(verre.space);
+    final maxWidth = tv ? VerreMetrics.heroContentMaxWidthTv : contentMaxWidth;
+    final gap = tv
+        ? VerreMetrics.heroContentGapTv
+        : VerreMetrics.heroContentGap;
+    final contentBottom = tv
+        ? VerreMetrics.heroContentBottomTv
+        : VerreMetrics.heroContentBottom;
+    final eyebrowSize = tv
+        ? VerreMetrics.heroEyebrowFontSizeTv
+        : VerreMetrics.heroEyebrowFontSize;
+    final actionsGap = tv
+        ? VerreMetrics.heroActionsGapTv
+        : VerreMetrics.heroActionsGap;
     final height = formFactor.heroHeight ?? MediaQuery.sizeOf(context).height;
     final art = this.art;
     final onMedia = art != null;
@@ -94,7 +110,7 @@ class VHero extends StatelessWidget {
     final eyebrow = this.eyebrow;
     final description = this.description;
     final content = ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: contentMaxWidth),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -102,21 +118,29 @@ class VHero extends StatelessWidget {
           if (meta.isNotEmpty) ...[
             DefaultTextStyle.merge(
               style: verre.text.callout.copyWith(
-                fontSize: VerreMetrics.detailMetaFontSize,
+                fontSize: tv
+                    ? VerreMetrics.detailMetaFontSizeTv
+                    : VerreMetrics.detailMetaFontSize,
                 color: secondary,
               ),
               child: Wrap(
-                spacing: VerreMetrics.detailMetaGap,
-                runSpacing: VerreMetrics.detailMetaRunGap,
+                spacing: tv
+                    ? VerreMetrics.detailMetaGapTv
+                    : VerreMetrics.detailMetaGap,
+                runSpacing: tv
+                    ? VerreMetrics.detailMetaRunGapTv
+                    : VerreMetrics.detailMetaRunGap,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: meta,
               ),
             ),
-            const SizedBox(height: VerreMetrics.heroContentGap),
+            SizedBox(height: gap),
           ],
           if (badge != null || eyebrow != null) ...[
             Wrap(
-              spacing: VerreMetrics.heroEyebrowGap,
+              spacing: tv
+                  ? VerreMetrics.heroEyebrowGapTv
+                  : VerreMetrics.heroEyebrowGap,
               runSpacing: verre.space.s1,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -125,17 +149,16 @@ class VHero extends StatelessWidget {
                   Text(
                     eyebrow.toUpperCase(),
                     style: verre.text.footnote.copyWith(
-                      fontSize: VerreMetrics.heroEyebrowFontSize,
+                      fontSize: eyebrowSize,
                       fontWeight: VerreMetrics.heroEyebrowWeight,
                       letterSpacing:
-                          VerreMetrics.heroEyebrowFontSize *
-                          VerreMetrics.heroEyebrowLetterSpacingEm,
+                          eyebrowSize * VerreMetrics.heroEyebrowLetterSpacingEm,
                       color: secondary,
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: VerreMetrics.heroContentGap),
+            SizedBox(height: gap),
           ],
           Semantics(
             header: true,
@@ -143,29 +166,37 @@ class VHero extends StatelessWidget {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: verre.text.display.copyWith(color: primary),
+              style: (tv ? verre.text.tvDisplay : verre.text.display).copyWith(
+                color: primary,
+              ),
             ),
           ),
           if (description != null) ...[
-            const SizedBox(height: VerreMetrics.heroContentGap),
+            SizedBox(height: gap),
             Text(
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: verre.text.body.copyWith(
-                fontSize: VerreMetrics.heroDescFontSize,
-                height: VerreMetrics.heroDescLineHeight,
+                fontSize: tv
+                    ? VerreMetrics.heroDescFontSizeTv
+                    : VerreMetrics.heroDescFontSize,
+                height: tv
+                    ? VerreMetrics.heroDescLineHeightTv
+                    : VerreMetrics.heroDescLineHeight,
                 color: secondary,
               ),
             ),
           ],
           if (progress != null) ...[
-            const SizedBox(height: VerreMetrics.heroContentGap),
+            SizedBox(height: gap),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  width: VerreMetrics.heroProgressWidth,
+                  width: tv
+                      ? VerreMetrics.heroProgressWidthTv
+                      : VerreMetrics.heroProgressWidth,
                   child: VProgress(
                     value: progress!,
                     size: VProgressSize.medium,
@@ -178,7 +209,9 @@ class VHero extends StatelessWidget {
                     child: Text(
                       progressLabel!,
                       style: verre.text.callout.copyWith(
-                        fontSize: VerreMetrics.heroProgressFontSize,
+                        fontSize: tv
+                            ? VerreMetrics.heroProgressFontSizeTv
+                            : VerreMetrics.heroProgressFontSize,
                         color: onMedia
                             ? colors.onMedia.withValues(
                                 alpha: VerreMetrics.heroProgressOpacity,
@@ -192,13 +225,11 @@ class VHero extends StatelessWidget {
             ),
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(
-              height: VerreMetrics.heroContentGap + VerreMetrics.heroActionsTop,
-            ),
+            SizedBox(height: gap + VerreMetrics.heroActionsTop),
             FocusTraversalGroup(
               child: Wrap(
-                spacing: VerreMetrics.heroActionsGap,
-                runSpacing: VerreMetrics.heroActionsGap,
+                spacing: actionsGap,
+                runSpacing: actionsGap,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: actions,
               ),
@@ -211,7 +242,7 @@ class VHero extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final logoStart = margin + contentMaxWidth + verre.space.s10;
+        final logoStart = margin + maxWidth + verre.space.s10;
         final showPlaceholder =
             !onMedia &&
             placeholder != null &&
@@ -253,7 +284,7 @@ class VHero extends StatelessWidget {
                   start: logoStart,
                   end: margin,
                   top: VerreMetrics.heroTopReserve,
-                  bottom: VerreMetrics.heroContentBottom,
+                  bottom: contentBottom,
                   child: Center(
                     child: SizedBox.fromSize(
                       size: VerreMetrics.heroLogoSize,
@@ -270,7 +301,7 @@ class VHero extends StatelessWidget {
                     margin,
                     VerreMetrics.heroTopReserve,
                     margin,
-                    VerreMetrics.heroContentBottom,
+                    contentBottom,
                   ),
                   child: Align(
                     alignment: AlignmentDirectional.bottomStart,

@@ -1,3 +1,4 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_progress.dart';
@@ -7,6 +8,21 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VProgress TV (T09, .v-tv .v-progress)', () {
+    testWidgets('5 px quelle que soit la taille', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          const SizedBox(width: 200, child: VProgress(value: 0.5)),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(VProgress)).height,
+        VerreMetrics.progressHeightTv,
+      );
+    });
+  });
+
   const colors = VerreTheme.dark;
 
   group('VProgress (US01, fiche Progression)', () {
