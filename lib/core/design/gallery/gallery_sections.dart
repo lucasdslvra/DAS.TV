@@ -37,6 +37,8 @@ import '../widgets/v_settings_group.dart';
 import '../widgets/v_source_card.dart';
 import '../widgets/v_toast.dart';
 import '../widgets/v_toggle.dart';
+import '../widgets/v_tv_keyboard.dart';
+import '../widgets/v_tv_pairing.dart';
 import '../widgets/v_up_next.dart';
 
 /// Noms fictifs de la charte : aucun nom de chaîne réel.
@@ -1601,6 +1603,157 @@ class GalleryTvFocusSamples extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Pose [child] sur une surface TV sombre (`.v-root.v-tv`).
+class _TvSurface extends StatelessWidget {
+  const _TvSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: buildVerreTheme(Brightness.dark),
+    child: VerreLayout(
+      formFactor: FormFactor.tv,
+      child: Builder(
+        builder: (context) {
+          final verre = context.verre;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: verre.colors.bg,
+              borderRadius: BorderRadius.circular(verre.radius.lg),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.all(verre.space.s8),
+              child: child,
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+/// Jumelage TV (fiche TvPairing, US09) : en ligne (fiche), en colonne
+/// (TV-01) et serveur arrêté. QR code et adresse d'exemple.
+class GalleryTvPairingSamples extends StatelessWidget {
+  const GalleryTvPairingSamples({super.key});
+
+  static const _address = 'http://192.168.1.42:8080';
+  static const _code = '482 913';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    VTvPairing sample(VTvPairingLayout layout, {bool stopped = false}) =>
+        VTvPairing(
+          layout: layout,
+          qrData: stopped ? null : '$_address/pair?t=exemple',
+          qrSemanticLabel: l10n.pairingQrLabel,
+          title: l10n.pairingTitle,
+          text: l10n.pairingText,
+          addressIntro: stopped ? null : l10n.pairingAddressIntro,
+          address: stopped ? null : _address,
+          codeIntro: stopped ? null : l10n.pairingCodeIntro,
+          code: stopped ? null : _code,
+          status: stopped ? l10n.pairingExpired : null,
+          statusTone: VTvPairingTone.warning,
+          action: stopped
+              ? VButton(
+                  label: l10n.pairingRestart,
+                  variant: VButtonVariant.plain,
+                  onPressed: () {},
+                )
+              : null,
+        );
+
+    return _TvSurface(
+      child: Builder(
+        builder: (context) {
+          final space = context.verre.space;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: VerreMetrics.pairColumnWidth + space.s16,
+                child: sample(VTvPairingLayout.row),
+              ),
+              SizedBox(width: space.s12),
+              sample(VTvPairingLayout.column),
+              SizedBox(width: space.s12),
+              sample(VTvPairingLayout.column, stopped: true),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Clavier à l'écran (fiche TvKeyboard, US09) : taille de la fiche et
+/// taille TV-02, qui écrivent dans un champ d'exemple.
+class GalleryTvKeyboardSamples extends StatefulWidget {
+  const GalleryTvKeyboardSamples({super.key});
+
+  @override
+  State<GalleryTvKeyboardSamples> createState() =>
+      _GalleryTvKeyboardSamplesState();
+}
+
+class _GalleryTvKeyboardSamplesState extends State<GalleryTvKeyboardSamples> {
+  final _text = TextEditingController(text: 'http://fournisseur.exem');
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final labels = VTvKeyboardLabels(
+      keyboard: l10n.tvKeyboardLabel,
+      backspace: l10n.tvKeyBackspace,
+      enter: l10n.tvKeyEnter,
+      shift: l10n.tvKeyShift,
+      shiftKey: l10n.tvKeyShiftShort,
+      symbols: l10n.tvKeySymbols,
+      letters: l10n.tvKeyLetters,
+      space: l10n.tvKeySpace,
+    );
+    return _TvSurface(
+      child: Builder(
+        builder: (context) {
+          final space = context.verre.space;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: VerreMetrics.pairColumnWidth,
+                child: VField(label: l10n.addSourceServer, controller: _text),
+              ),
+              SizedBox(height: space.s8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  VTvKeyboard(controller: _text, labels: labels),
+                  SizedBox(width: space.s16),
+                  VTvKeyboard(
+                    controller: _text,
+                    labels: labels,
+                    size: VTvKeyboardSize.large,
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

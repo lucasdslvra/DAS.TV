@@ -2055,4 +2055,177 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get galleryStateRest => 'Au repos';
+
+  @override
+  String get pairingTitle => 'Depuis votre téléphone';
+
+  @override
+  String get pairingText =>
+      'Scannez le code avec l\'appareil photo, puis collez l\'URL de votre playlist ou vos identifiants Xtream.';
+
+  @override
+  String get pairingAddressIntro =>
+      'Ou ouvrez cette adresse sur un appareil du même réseau Wi-Fi';
+
+  @override
+  String get pairingCodeIntro => 'et entrez le code';
+
+  @override
+  String get pairingQrLabel => 'QR code de jumelage';
+
+  @override
+  String pairingCodeLabel(String code) {
+    return 'Code de jumelage : $code';
+  }
+
+  @override
+  String get pairingStarting => 'Préparation du jumelage…';
+
+  @override
+  String get pairingPhoneSeen => 'Téléphone connecté. En attente de l\'envoi…';
+
+  @override
+  String get pairingNetworkHint =>
+      'Toujours rien reçu. Vérifiez que le téléphone est sur le même Wi-Fi que la TV : les réseaux invités et certaines box bloquent les échanges entre appareils. Vous pouvez aussi saisir la source avec la télécommande.';
+
+  @override
+  String get pairingNoNetwork =>
+      'La TV n\'est connectée à aucun réseau local. Saisissez la source avec la télécommande.';
+
+  @override
+  String get pairingUnavailable =>
+      'Le jumelage n\'a pas pu démarrer. Réessayez ou saisissez la source avec la télécommande.';
+
+  @override
+  String get pairingExpired => 'Jumelage arrêté après 5 minutes sans activité.';
+
+  @override
+  String get pairingClosed => 'Jumelage arrêté après trop d\'essais invalides.';
+
+  @override
+  String get pairingRestart => 'Relancer le jumelage';
+
+  @override
+  String pairingFailed(String message) {
+    return 'Ajout refusé : $message Corrigez la saisie sur le téléphone.';
+  }
+
+  @override
+  String get pairingCancelledOnTv => 'L\'ajout a été annulé sur la TV.';
+
+  @override
+  String get tvRemoteEntry => 'Saisir avec la télécommande';
+
+  @override
+  String get tvUsePhone => 'Utiliser le téléphone à la place';
+
+  @override
+  String get welcomeTvText =>
+      'Ajoutez la playlist ou le compte fourni par votre opérateur. Le plus simple : depuis votre téléphone.';
+
+  @override
+  String get addSourceTvText =>
+      'Ajoutez une playlist M3U ou un compte Xtream Codes. Le plus simple : depuis votre téléphone.';
+
+  @override
+  String get addSourceTvKeyboardTip =>
+      'Astuce : le clavier du système s\'ouvre si votre télécommande le permet.';
+
+  @override
+  String get tvKeyboardLabel => 'Clavier';
+
+  @override
+  String get tvKeyBackspace => 'Effacer';
+
+  @override
+  String get tvKeyEnter => 'Valider';
+
+  @override
+  String get tvKeyShift => 'Majuscules';
+
+  @override
+  String get tvKeyShiftShort => 'MAJ';
+
+  @override
+  String get tvKeySymbols => 'Chiffres et symboles';
+
+  @override
+  String get tvKeyLetters => 'Lettres';
+
+  @override
+  String get pairingPageTitle => 'Ajouter une source à DAStv';
+
+  @override
+  String get pairingPageCodeHeading => 'Entrez le code de la TV';
+
+  @override
+  String get pairingPageCodeText =>
+      'Le code à 6 chiffres est affiché sur l\'écran de la TV, sous l\'adresse.';
+
+  @override
+  String get pairingPageCodeField => 'Code à 6 chiffres';
+
+  @override
+  String get pairingPageCodeSubmit => 'Continuer';
+
+  @override
+  String get pairingPageCodeWrong =>
+      'Ce code ne correspond pas. Vérifiez le code affiché sur la TV.';
+
+  @override
+  String get pairingPageFormHeading => 'Ajouter une source sur la TV';
+
+  @override
+  String get pairingPageNameHint => 'Facultatif. Sinon, la TV propose un nom.';
+
+  @override
+  String get pairingPageSubmit => 'Envoyer à la TV';
+
+  @override
+  String get pairingPageSending => 'Envoi… La TV ajoute la source.';
+
+  @override
+  String get pairingPageWarning =>
+      'Ces informations passent en clair sur votre réseau Wi-Fi. N\'envoyez pas vos identifiants depuis un Wi-Fi public.';
+
+  @override
+  String get pairingPageDoneHeading => 'Source ajoutée';
+
+  @override
+  String get pairingPageDoneText =>
+      'Vous pouvez fermer cette page et reprendre la télécommande.';
+
+  @override
+  String get pairingPageRefusedHeading => 'Lien expiré';
+
+  @override
+  String get pairingPageRefusedText =>
+      'Ce lien n\'est plus valable. Scannez le code affiché sur la TV, ou ouvrez l\'adresse et entrez le nouveau code.';
+
+  @override
+  String get pairingPageBusyHeading => 'Ajout en cours';
+
+  @override
+  String get pairingPageBusyText =>
+      'La TV ajoute déjà une source. Regardez l\'écran de la TV.';
+
+  @override
+  String get pairingPageClosedHeading => 'Jumelage arrêté';
+
+  @override
+  String get pairingPageClosedText =>
+      'Trop d\'essais invalides. Relancez le jumelage depuis la TV.';
+
+  @override
+  String get tvKeySpace => 'espace';
+
+  @override
+  String get addSourceServerHint =>
+      'Adresse fournie par votre opérateur, port compris.';
+
+  @override
+  String get gallerySectionTvPairing => 'Jumelage TV';
+
+  @override
+  String get gallerySectionTvKeyboard => 'Clavier TV';
 }
