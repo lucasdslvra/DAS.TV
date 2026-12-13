@@ -17,8 +17,8 @@ enum FormFactor {
   /// (décision T02, ADR 0006).
   static const double mobileBreakpoint = 600;
 
-  /// Format déduit de la taille de la fenêtre. [isTv] est injecté par
-  /// l'appelant : la détection Android TV arrive au jalon 4.
+  /// Format déduit de la taille de la fenêtre. La TV n'est pas déduite de
+  /// la taille : [isTv] vient de `detectTelevision` (T09).
   static FormFactor fromSize(Size size, {bool isTv = false}) {
     if (isTv) return FormFactor.tv;
     return size.shortestSide < mobileBreakpoint
@@ -79,7 +79,8 @@ enum FormFactor {
   bool get usesTvTypography => this == tv;
 }
 
-/// Impose un [FormFactor] à un sous-arbre (galerie, tests, TV au jalon 4).
+/// Impose un [FormFactor] à un sous-arbre : l'app entière sur TV (T09), la
+/// galerie, les tests.
 class VerreLayout extends InheritedWidget {
   const VerreLayout({
     super.key,

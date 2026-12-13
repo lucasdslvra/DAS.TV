@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
+import 'src/v_tv_text_keys.dart';
 import 'v_focusable.dart';
 import 'v_icon.dart';
 
@@ -177,21 +178,24 @@ class _VSearchFieldState extends State<VSearchField> {
                   label: widget.placeholder == widget.label
                       ? null
                       : widget.label,
-                  child: TextField(
+                  child: VTvTextKeys(
                     controller: _controller,
-                    focusNode: _focusNode,
-                    autofocus: widget.autofocus,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.search,
-                    autocorrect: false,
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    style: inputStyle,
-                    cursorColor: colors.accent,
-                    decoration: InputDecoration.collapsed(
-                      hintText: widget.placeholder,
-                      hintStyle: inputStyle.copyWith(
-                        color: colors.textTertiary,
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      autofocus: widget.autofocus,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.search,
+                      autocorrect: false,
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      style: inputStyle,
+                      cursorColor: colors.accent,
+                      decoration: InputDecoration.collapsed(
+                        hintText: widget.placeholder,
+                        hintStyle: inputStyle.copyWith(
+                          color: colors.textTertiary,
+                        ),
                       ),
                     ),
                   ),
