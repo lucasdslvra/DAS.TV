@@ -2034,4 +2034,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryStateRest => 'At rest';
+
+  @override
+  String get pairingTitle => 'From your phone';
+
+  @override
+  String get pairingText =>
+      'Scan the code with your camera, then paste your playlist URL or your Xtream credentials.';
+
+  @override
+  String get pairingAddressIntro =>
+      'Or open this address on a device on the same Wi-Fi network';
+
+  @override
+  String get pairingCodeIntro => 'and enter the code';
+
+  @override
+  String get pairingQrLabel => 'Pairing QR code';
+
+  @override
+  String pairingCodeLabel(String code) {
+    return 'Pairing code: $code';
+  }
+
+  @override
+  String get pairingStarting => 'Preparing pairing…';
+
+  @override
+  String get pairingPhoneSeen => 'Phone connected. Waiting for it to send…';
+
+  @override
+  String get pairingNetworkHint =>
+      'Nothing received yet. Check that your phone is on the same Wi-Fi as the TV: guest networks and some routers block traffic between devices. You can also enter the source with the remote.';
+
+  @override
+  String get pairingNoNetwork =>
+      'The TV is not connected to a local network. Enter the source with the remote.';
+
+  @override
+  String get pairingUnavailable =>
+      'Pairing could not start. Try again or enter the source with the remote.';
+
+  @override
+  String get pairingExpired =>
+      'Pairing stopped after 5 minutes without activity.';
+
+  @override
+  String get pairingClosed =>
+      'Pairing stopped after too many invalid attempts.';
+
+  @override
+  String get pairingRestart => 'Restart pairing';
+
+  @override
+  String pairingFailed(String message) {
+    return 'Source refused: $message Correct it on your phone.';
+  }
+
+  @override
+  String get pairingCancelledOnTv => 'The source was cancelled on the TV.';
+
+  @override
+  String get tvRemoteEntry => 'Enter with the remote';
+
+  @override
+  String get tvUsePhone => 'Use your phone instead';
+
+  @override
+  String get welcomeTvText =>
+      'Add the playlist or account from your provider. The easiest way: from your phone.';
+
+  @override
+  String get addSourceTvText =>
+      'Add an M3U playlist or an Xtream Codes account. The easiest way: from your phone.';
+
+  @override
+  String get addSourceTvKeyboardTip =>
+      'Tip: the system keyboard opens if your remote supports it.';
+
+  @override
+  String get tvKeyboardLabel => 'Keyboard';
+
+  @override
+  String get tvKeyBackspace => 'Delete';
+
+  @override
+  String get tvKeyEnter => 'Enter';
+
+  @override
+  String get tvKeyShift => 'Shift';
+
+  @override
+  String get tvKeyShiftShort => 'SHIFT';
+
+  @override
+  String get tvKeySymbols => 'Numbers and symbols';
+
+  @override
+  String get tvKeyLetters => 'Letters';
+
+  @override
+  String get pairingPageTitle => 'Add a source to DAStv';
+
+  @override
+  String get pairingPageCodeHeading => 'Enter the TV code';
+
+  @override
+  String get pairingPageCodeText =>
+      'The 6-digit code is shown on the TV screen, under the address.';
+
+  @override
+  String get pairingPageCodeField => '6-digit code';
+
+  @override
+  String get pairingPageCodeSubmit => 'Continue';
+
+  @override
+  String get pairingPageCodeWrong =>
+      'This code does not match. Check the code shown on the TV.';
+
+  @override
+  String get pairingPageFormHeading => 'Add a source on the TV';
+
+  @override
+  String get pairingPageNameHint =>
+      'Optional. Otherwise the TV suggests a name.';
+
+  @override
+  String get pairingPageSubmit => 'Send to the TV';
+
+  @override
+  String get pairingPageSending => 'Sending… The TV is adding the source.';
+
+  @override
+  String get pairingPageWarning =>
+      'This information travels unencrypted over your Wi-Fi network. Do not send your credentials from a public Wi-Fi.';
+
+  @override
+  String get pairingPageDoneHeading => 'Source added';
+
+  @override
+  String get pairingPageDoneText =>
+      'You can close this page and pick up the remote.';
+
+  @override
+  String get pairingPageRefusedHeading => 'Link expired';
+
+  @override
+  String get pairingPageRefusedText =>
+      'This link is no longer valid. Scan the code shown on the TV, or open the address and enter the new code.';
+
+  @override
+  String get pairingPageBusyHeading => 'Adding in progress';
+
+  @override
+  String get pairingPageBusyText =>
+      'The TV is already adding a source. Look at the TV screen.';
+
+  @override
+  String get pairingPageClosedHeading => 'Pairing stopped';
+
+  @override
+  String get pairingPageClosedText =>
+      'Too many invalid attempts. Restart pairing from the TV.';
+
+  @override
+  String get tvKeySpace => 'space';
+
+  @override
+  String get addSourceServerHint =>
+      'Address from your provider, port included.';
+
+  @override
+  String get gallerySectionTvPairing => 'TV pairing';
+
+  @override
+  String get gallerySectionTvKeyboard => 'TV keyboard';
 }

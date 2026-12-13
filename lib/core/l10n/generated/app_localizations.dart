@@ -3217,6 +3217,312 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Au repos'**
   String get galleryStateRest;
+
+  /// Jumelage TV (TV-01) : titre du bloc QR code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis votre téléphone'**
+  String get pairingTitle;
+
+  /// Jumelage TV : explication sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez le code avec l\'appareil photo, puis collez l\'URL de votre playlist ou vos identifiants Xtream.'**
+  String get pairingText;
+
+  /// Jumelage TV : avant l'adresse en clair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou ouvrez cette adresse sur un appareil du même réseau Wi-Fi'**
+  String get pairingAddressIntro;
+
+  /// Jumelage TV : avant le code à 6 chiffres.
+  ///
+  /// In fr, this message translates to:
+  /// **'et entrez le code'**
+  String get pairingCodeIntro;
+
+  /// Jumelage TV : libellé du QR code pour les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR code de jumelage'**
+  String get pairingQrLabel;
+
+  /// Jumelage TV : code lu chiffre par chiffre par les lecteurs d'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de jumelage : {code}'**
+  String pairingCodeLabel(String code);
+
+  /// Jumelage TV : serveur en cours de démarrage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation du jumelage…'**
+  String get pairingStarting;
+
+  /// Jumelage TV : une requête est arrivée.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone connecté. En attente de l\'envoi…'**
+  String get pairingPhoneSeen;
+
+  /// Jumelage TV : aucune connexion après 60 s.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours rien reçu. Vérifiez que le téléphone est sur le même Wi-Fi que la TV : les réseaux invités et certaines box bloquent les échanges entre appareils. Vous pouvez aussi saisir la source avec la télécommande.'**
+  String get pairingNetworkHint;
+
+  /// Jumelage TV : aucune adresse locale.
+  ///
+  /// In fr, this message translates to:
+  /// **'La TV n\'est connectée à aucun réseau local. Saisissez la source avec la télécommande.'**
+  String get pairingNoNetwork;
+
+  /// Jumelage TV : le serveur n'a pas démarré.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le jumelage n\'a pas pu démarrer. Réessayez ou saisissez la source avec la télécommande.'**
+  String get pairingUnavailable;
+
+  /// Jumelage TV : arrêt pour inactivité (RG12).
+  ///
+  /// In fr, this message translates to:
+  /// **'Jumelage arrêté après 5 minutes sans activité.'**
+  String get pairingExpired;
+
+  /// Jumelage TV : 5 requêtes invalides.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jumelage arrêté après trop d\'essais invalides.'**
+  String get pairingClosed;
+
+  /// Jumelage TV : bouton qui relance le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer le jumelage'**
+  String get pairingRestart;
+
+  /// Jumelage TV : l'ajout envoyé par le téléphone a échoué.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout refusé : {message} Corrigez la saisie sur le téléphone.'**
+  String pairingFailed(String message);
+
+  /// Page du téléphone : ajout annulé à la télécommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ajout a été annulé sur la TV.'**
+  String get pairingCancelledOnTv;
+
+  /// TV-01, TV-02 : passer à la saisie à la télécommande.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir avec la télécommande'**
+  String get tvRemoteEntry;
+
+  /// TV-02 : revenir au jumelage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser le téléphone à la place'**
+  String get tvUsePhone;
+
+  /// TV-01 : texte sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la playlist ou le compte fourni par votre opérateur. Le plus simple : depuis votre téléphone.'**
+  String get welcomeTvText;
+
+  /// Ajout de source TV, vue jumelage : texte sous le titre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez une playlist M3U ou un compte Xtream Codes. Le plus simple : depuis votre téléphone.'**
+  String get addSourceTvText;
+
+  /// TV-02 : sous le clavier à l'écran.
+  ///
+  /// In fr, this message translates to:
+  /// **'Astuce : le clavier du système s\'ouvre si votre télécommande le permet.'**
+  String get addSourceTvKeyboardTip;
+
+  /// Clavier à l'écran TV : nom du groupe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clavier'**
+  String get tvKeyboardLabel;
+
+  /// Clavier à l'écran : touche ⌫.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get tvKeyBackspace;
+
+  /// Clavier à l'écran : touche ↵.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get tvKeyEnter;
+
+  /// Clavier à l'écran : touche MAJ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Majuscules'**
+  String get tvKeyShift;
+
+  /// Clavier à l'écran : libellé de la touche majuscules.
+  ///
+  /// In fr, this message translates to:
+  /// **'MAJ'**
+  String get tvKeyShiftShort;
+
+  /// Clavier à l'écran : touche 123.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffres et symboles'**
+  String get tvKeySymbols;
+
+  /// Clavier à l'écran : touche ABC.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lettres'**
+  String get tvKeyLetters;
+
+  /// Page du téléphone : titre de l'onglet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une source à DAStv'**
+  String get pairingPageTitle;
+
+  /// Page du téléphone : saisie du code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code de la TV'**
+  String get pairingPageCodeHeading;
+
+  /// Page du téléphone : aide de la saisie du code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code à 6 chiffres est affiché sur l\'écran de la TV, sous l\'adresse.'**
+  String get pairingPageCodeText;
+
+  /// Page du téléphone : libellé du champ code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code à 6 chiffres'**
+  String get pairingPageCodeField;
+
+  /// Page du téléphone : bouton de la saisie du code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get pairingPageCodeSubmit;
+
+  /// Page du téléphone : code faux.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code ne correspond pas. Vérifiez le code affiché sur la TV.'**
+  String get pairingPageCodeWrong;
+
+  /// Page du téléphone : titre du formulaire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une source sur la TV'**
+  String get pairingPageFormHeading;
+
+  /// Page du téléphone : aide du nom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif. Sinon, la TV propose un nom.'**
+  String get pairingPageNameHint;
+
+  /// Page du téléphone : bouton d'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer à la TV'**
+  String get pairingPageSubmit;
+
+  /// Page du téléphone : bouton pendant l'envoi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi… La TV ajoute la source.'**
+  String get pairingPageSending;
+
+  /// Page du téléphone : avertissement de sécurité (spec § Jumelage).
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces informations passent en clair sur votre réseau Wi-Fi. N\'envoyez pas vos identifiants depuis un Wi-Fi public.'**
+  String get pairingPageWarning;
+
+  /// Page du téléphone : confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source ajoutée'**
+  String get pairingPageDoneHeading;
+
+  /// Page du téléphone : sous la confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez fermer cette page et reprendre la télécommande.'**
+  String get pairingPageDoneText;
+
+  /// Page du téléphone : jeton absent, faux ou déjà utilisé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien expiré'**
+  String get pairingPageRefusedHeading;
+
+  /// Page du téléphone : jeton refusé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien n\'est plus valable. Scannez le code affiché sur la TV, ou ouvrez l\'adresse et entrez le nouveau code.'**
+  String get pairingPageRefusedText;
+
+  /// Page du téléphone : un ajout est déjà en cours.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout en cours'**
+  String get pairingPageBusyHeading;
+
+  /// Page du téléphone : ajout déjà en cours.
+  ///
+  /// In fr, this message translates to:
+  /// **'La TV ajoute déjà une source. Regardez l\'écran de la TV.'**
+  String get pairingPageBusyText;
+
+  /// Page du téléphone : trop d'essais invalides.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jumelage arrêté'**
+  String get pairingPageClosedHeading;
+
+  /// Page du téléphone : jumelage fermé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'essais invalides. Relancez le jumelage depuis la TV.'**
+  String get pairingPageClosedText;
+
+  /// Clavier à l'écran : barre d'espace.
+  ///
+  /// In fr, this message translates to:
+  /// **'espace'**
+  String get tvKeySpace;
+
+  /// TV-02 : aide sous le champ Serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse fournie par votre opérateur, port compris.'**
+  String get addSourceServerHint;
+
+  /// Galerie : section du jumelage TV (VTvPairing).
+  ///
+  /// In fr, this message translates to:
+  /// **'Jumelage TV'**
+  String get gallerySectionTvPairing;
+
+  /// Galerie : section du clavier à l'écran (VTvKeyboard).
+  ///
+  /// In fr, this message translates to:
+  /// **'Clavier TV'**
+  String get gallerySectionTvKeyboard;
 }
 
 class _AppLocalizationsDelegate

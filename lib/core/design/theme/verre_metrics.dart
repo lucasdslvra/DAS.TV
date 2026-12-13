@@ -1150,4 +1150,63 @@ abstract final class VerreMetrics {
   static const double episodeDescLineHeightTv = 30 / 22;
   static const double episodeSeenFontSizeTv = 20;
   static const double episodeFocusScaleTv = 1.03;
+
+  // ---- Clavier à l'écran (.v-keyboard, .v-key ; TV-02 pour le grand)
+  static const int keyboardColumns = 7;
+  static const double keyboardKeyWidth = 64;
+  static const double keyboardKeyHeight = 64;
+  static const double keyboardGap = 10;
+
+  /// TV-02 : touches de 84 × 76 px, 12 px entre elles.
+  static const double keyboardKeyWidthLarge = 84;
+  static const double keyboardKeyHeightLarge = 76;
+  static const double keyboardGapLarge = 12;
+  static const double keyboardKeyRadius = 14;
+  static const double keyboardKeyFontSize = 26;
+  static const double keyboardKeyWideFontSize = 20;
+  static const FontWeight keyboardKeyWeight = FontWeight.w600;
+
+  /// `.v-key.is-focused` : blanc inversé, agrandie à 1.12.
+  static const double keyboardKeyFocusScale = 1.12;
+
+  // ---- Jumelage TV (.v-pair ; TV-01 pour la colonne)
+  static const double pairGap = 40;
+  static const double pairPadding = 36;
+  static const double pairRadius = 28;
+  static const double pairQrSize = 240;
+  static const double pairQrPadding = 16;
+  static const double pairQrRadius = 20;
+  static const double pairCodeFontSize = 44;
+  static const FontWeight pairCodeWeight = FontWeight.w800;
+
+  /// 0.12em à 44 px.
+  static const double pairCodeLetterSpacing = 5.28;
+  static const double pairTextGap = 16;
+
+  /// TV-01 : colonne de 900 px, 48 px de marge, QR de 280 px.
+  static const double pairColumnWidth = 900;
+  static const double pairColumnPadding = 48;
+  static const double pairColumnGap = 28;
+  static const double pairColumnQrSize = 280;
+  static const double pairColumnTextGap = 18;
+  static const double pairAddressGap = 10;
+
+  /// Fond blanc obligatoire du QR code (`.v-pair__qr`) et modules
+  /// sombres (#111 de la fiche), quel que soit le thème.
+  static const Color pairQrBackground = Color(0xFFFFFFFF);
+  static const Color pairQrForeground = Color(0xFF111111);
+
+  // ---- Écrans TV-01 et TV-02
+  /// TV-01 : 96 px entre le texte et le bloc de jumelage.
+  static const double tvPairingScreenGap = 96;
+
+  /// TV-01 : titre de 76 px sur 80.
+  static const double tvWelcomeTitleFontSize = 76;
+  static const double tvWelcomeTitleLineHeight = 80 / 76;
+  static const double tvWelcomeTextMaxWidth = 680;
+
+  /// TV-02 : titre de 48 px sur 56, 96 px entre formulaire et clavier.
+  static const double tvAddSourceTitleFontSize = 48;
+  static const double tvAddSourceTitleLineHeight = 56 / 48;
+  static const double tvAddSourceKeyboardTop = 38;
 }

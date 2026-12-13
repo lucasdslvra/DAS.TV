@@ -2622,5 +2622,219 @@
   "galleryStateRest": "Au repos",
   "@galleryStateRest": {
     "description": "Galerie : état d'un widget non focalisé."
+  },
+  "pairingTitle": "Depuis votre téléphone",
+  "@pairingTitle": {
+    "description": "Jumelage TV (TV-01) : titre du bloc QR code."
+  },
+  "pairingText": "Scannez le code avec l'appareil photo, puis collez l'URL de votre playlist ou vos identifiants Xtream.",
+  "@pairingText": {
+    "description": "Jumelage TV : explication sous le titre."
+  },
+  "pairingAddressIntro": "Ou ouvrez cette adresse sur un appareil du même réseau Wi-Fi",
+  "@pairingAddressIntro": {
+    "description": "Jumelage TV : avant l'adresse en clair."
+  },
+  "pairingCodeIntro": "et entrez le code",
+  "@pairingCodeIntro": {
+    "description": "Jumelage TV : avant le code à 6 chiffres."
+  },
+  "pairingQrLabel": "QR code de jumelage",
+  "@pairingQrLabel": {
+    "description": "Jumelage TV : libellé du QR code pour les lecteurs d'écran."
+  },
+  "pairingCodeLabel": "Code de jumelage : {code}",
+  "@pairingCodeLabel": {
+    "description": "Jumelage TV : code lu chiffre par chiffre par les lecteurs d'écran.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingStarting": "Préparation du jumelage…",
+  "@pairingStarting": {
+    "description": "Jumelage TV : serveur en cours de démarrage."
+  },
+  "pairingPhoneSeen": "Téléphone connecté. En attente de l'envoi…",
+  "@pairingPhoneSeen": {
+    "description": "Jumelage TV : une requête est arrivée."
+  },
+  "pairingNetworkHint": "Toujours rien reçu. Vérifiez que le téléphone est sur le même Wi-Fi que la TV : les réseaux invités et certaines box bloquent les échanges entre appareils. Vous pouvez aussi saisir la source avec la télécommande.",
+  "@pairingNetworkHint": {
+    "description": "Jumelage TV : aucune connexion après 60 s."
+  },
+  "pairingNoNetwork": "La TV n'est connectée à aucun réseau local. Saisissez la source avec la télécommande.",
+  "@pairingNoNetwork": {
+    "description": "Jumelage TV : aucune adresse locale."
+  },
+  "pairingUnavailable": "Le jumelage n'a pas pu démarrer. Réessayez ou saisissez la source avec la télécommande.",
+  "@pairingUnavailable": {
+    "description": "Jumelage TV : le serveur n'a pas démarré."
+  },
+  "pairingExpired": "Jumelage arrêté après 5 minutes sans activité.",
+  "@pairingExpired": {
+    "description": "Jumelage TV : arrêt pour inactivité (RG12)."
+  },
+  "pairingClosed": "Jumelage arrêté après trop d'essais invalides.",
+  "@pairingClosed": {
+    "description": "Jumelage TV : 5 requêtes invalides."
+  },
+  "pairingRestart": "Relancer le jumelage",
+  "@pairingRestart": {
+    "description": "Jumelage TV : bouton qui relance le serveur."
+  },
+  "pairingFailed": "Ajout refusé : {message} Corrigez la saisie sur le téléphone.",
+  "@pairingFailed": {
+    "description": "Jumelage TV : l'ajout envoyé par le téléphone a échoué.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingCancelledOnTv": "L'ajout a été annulé sur la TV.",
+  "@pairingCancelledOnTv": {
+    "description": "Page du téléphone : ajout annulé à la télécommande."
+  },
+  "tvRemoteEntry": "Saisir avec la télécommande",
+  "@tvRemoteEntry": {
+    "description": "TV-01, TV-02 : passer à la saisie à la télécommande."
+  },
+  "tvUsePhone": "Utiliser le téléphone à la place",
+  "@tvUsePhone": {
+    "description": "TV-02 : revenir au jumelage."
+  },
+  "welcomeTvText": "Ajoutez la playlist ou le compte fourni par votre opérateur. Le plus simple : depuis votre téléphone.",
+  "@welcomeTvText": {
+    "description": "TV-01 : texte sous le titre."
+  },
+  "addSourceTvText": "Ajoutez une playlist M3U ou un compte Xtream Codes. Le plus simple : depuis votre téléphone.",
+  "@addSourceTvText": {
+    "description": "Ajout de source TV, vue jumelage : texte sous le titre."
+  },
+  "addSourceTvKeyboardTip": "Astuce : le clavier du système s'ouvre si votre télécommande le permet.",
+  "@addSourceTvKeyboardTip": {
+    "description": "TV-02 : sous le clavier à l'écran."
+  },
+  "tvKeyboardLabel": "Clavier",
+  "@tvKeyboardLabel": {
+    "description": "Clavier à l'écran TV : nom du groupe."
+  },
+  "tvKeyBackspace": "Effacer",
+  "@tvKeyBackspace": {
+    "description": "Clavier à l'écran : touche ⌫."
+  },
+  "tvKeyEnter": "Valider",
+  "@tvKeyEnter": {
+    "description": "Clavier à l'écran : touche ↵."
+  },
+  "tvKeyShift": "Majuscules",
+  "@tvKeyShift": {
+    "description": "Clavier à l'écran : touche MAJ."
+  },
+  "tvKeyShiftShort": "MAJ",
+  "@tvKeyShiftShort": {
+    "description": "Clavier à l'écran : libellé de la touche majuscules."
+  },
+  "tvKeySymbols": "Chiffres et symboles",
+  "@tvKeySymbols": {
+    "description": "Clavier à l'écran : touche 123."
+  },
+  "tvKeyLetters": "Lettres",
+  "@tvKeyLetters": {
+    "description": "Clavier à l'écran : touche ABC."
+  },
+  "pairingPageTitle": "Ajouter une source à DAStv",
+  "@pairingPageTitle": {
+    "description": "Page du téléphone : titre de l'onglet."
+  },
+  "pairingPageCodeHeading": "Entrez le code de la TV",
+  "@pairingPageCodeHeading": {
+    "description": "Page du téléphone : saisie du code."
+  },
+  "pairingPageCodeText": "Le code à 6 chiffres est affiché sur l'écran de la TV, sous l'adresse.",
+  "@pairingPageCodeText": {
+    "description": "Page du téléphone : aide de la saisie du code."
+  },
+  "pairingPageCodeField": "Code à 6 chiffres",
+  "@pairingPageCodeField": {
+    "description": "Page du téléphone : libellé du champ code."
+  },
+  "pairingPageCodeSubmit": "Continuer",
+  "@pairingPageCodeSubmit": {
+    "description": "Page du téléphone : bouton de la saisie du code."
+  },
+  "pairingPageCodeWrong": "Ce code ne correspond pas. Vérifiez le code affiché sur la TV.",
+  "@pairingPageCodeWrong": {
+    "description": "Page du téléphone : code faux."
+  },
+  "pairingPageFormHeading": "Ajouter une source sur la TV",
+  "@pairingPageFormHeading": {
+    "description": "Page du téléphone : titre du formulaire."
+  },
+  "pairingPageNameHint": "Facultatif. Sinon, la TV propose un nom.",
+  "@pairingPageNameHint": {
+    "description": "Page du téléphone : aide du nom."
+  },
+  "pairingPageSubmit": "Envoyer à la TV",
+  "@pairingPageSubmit": {
+    "description": "Page du téléphone : bouton d'envoi."
+  },
+  "pairingPageSending": "Envoi… La TV ajoute la source.",
+  "@pairingPageSending": {
+    "description": "Page du téléphone : bouton pendant l'envoi."
+  },
+  "pairingPageWarning": "Ces informations passent en clair sur votre réseau Wi-Fi. N'envoyez pas vos identifiants depuis un Wi-Fi public.",
+  "@pairingPageWarning": {
+    "description": "Page du téléphone : avertissement de sécurité (spec § Jumelage)."
+  },
+  "pairingPageDoneHeading": "Source ajoutée",
+  "@pairingPageDoneHeading": {
+    "description": "Page du téléphone : confirmation."
+  },
+  "pairingPageDoneText": "Vous pouvez fermer cette page et reprendre la télécommande.",
+  "@pairingPageDoneText": {
+    "description": "Page du téléphone : sous la confirmation."
+  },
+  "pairingPageRefusedHeading": "Lien expiré",
+  "@pairingPageRefusedHeading": {
+    "description": "Page du téléphone : jeton absent, faux ou déjà utilisé."
+  },
+  "pairingPageRefusedText": "Ce lien n'est plus valable. Scannez le code affiché sur la TV, ou ouvrez l'adresse et entrez le nouveau code.",
+  "@pairingPageRefusedText": {
+    "description": "Page du téléphone : jeton refusé."
+  },
+  "pairingPageBusyHeading": "Ajout en cours",
+  "@pairingPageBusyHeading": {
+    "description": "Page du téléphone : un ajout est déjà en cours."
+  },
+  "pairingPageBusyText": "La TV ajoute déjà une source. Regardez l'écran de la TV.",
+  "@pairingPageBusyText": {
+    "description": "Page du téléphone : ajout déjà en cours."
+  },
+  "pairingPageClosedHeading": "Jumelage arrêté",
+  "@pairingPageClosedHeading": {
+    "description": "Page du téléphone : trop d'essais invalides."
+  },
+  "pairingPageClosedText": "Trop d'essais invalides. Relancez le jumelage depuis la TV.",
+  "@pairingPageClosedText": {
+    "description": "Page du téléphone : jumelage fermé."
+  },
+  "tvKeySpace": "espace",
+  "@tvKeySpace": {
+    "description": "Clavier à l'écran : barre d'espace."
+  },
+  "addSourceServerHint": "Adresse fournie par votre opérateur, port compris.",
+  "@addSourceServerHint": {
+    "description": "TV-02 : aide sous le champ Serveur."
+  },
+  "gallerySectionTvPairing": "Jumelage TV",
+  "gallerySectionTvKeyboard": "Clavier TV",
+  "@gallerySectionTvPairing": {
+    "description": "Galerie : section du jumelage TV (VTvPairing)."
+  },
+  "@gallerySectionTvKeyboard": {
+    "description": "Galerie : section du clavier à l'écran (VTvKeyboard)."
   }
 }
