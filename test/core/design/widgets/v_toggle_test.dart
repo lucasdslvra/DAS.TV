@@ -1,4 +1,5 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_toggle.dart';
 import 'package:flutter/services.dart';
@@ -29,6 +30,32 @@ class _ToggleState extends State<_Toggle> {
 }
 
 void main() {
+  group('VToggle TV (T09, .v-tv .v-toggle)', () {
+    testWidgets('68 × 40 px, curseur de 36 px', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          VToggle(value: true, onChanged: (_) {}, semanticLabel: 'Active'),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(VToggle)),
+        const Size(VerreMetrics.toggleWidthTv, VerreMetrics.toggleHeightTv),
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.constraints ==
+                  BoxConstraints.tight(
+                    const Size.square(VerreMetrics.toggleThumbSizeTv),
+                  ),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   setUpAll(loadInter);
 
   bool valueOf(WidgetTester tester) =>

@@ -53,12 +53,11 @@ void main() {
     FormFactor formFactor = FormFactor.mobile,
     double textScale = 1,
   }) async {
-    setSurface(
-      tester,
-      formFactor == FormFactor.mobile
-          ? const Size(844, 390)
-          : const Size(1440, 810),
-    );
+    setSurface(tester, switch (formFactor) {
+      FormFactor.mobile => const Size(844, 390),
+      FormFactor.desktop => const Size(1440, 810),
+      FormFactor.tv => const Size(1920, 1080),
+    });
     await tester.pumpWidget(
       verreHarness(
         child,
@@ -117,6 +116,61 @@ void main() {
         tester.getTopLeft(find.bySemanticsLabel('Fermer le lecteur')).dx,
         56,
       );
+    });
+
+    testWidgets('TV : marges de sécurité 96 × 54 px, titre de 36 px (T09)', (
+      tester,
+    ) async {
+      await pump(tester, controls(), formFactor: FormFactor.tv);
+      final close = find.bySemanticsLabel('Fermer le lecteur');
+      expect(tester.getTopLeft(close), const Offset(96, 54));
+      expect(
+        tester.widget<Text>(find.text('Découverte HD')).style?.fontSize,
+        36,
+      );
+      expect(
+        tester.widget<Text>(find.text('Documentaires')).style?.fontSize,
+        22,
+      );
+    });
+
+    testWidgets('TV : barres de temps de 8 px, curseur de 22 px (T09)', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const Column(
+          children: [
+            VLiveScrubber(start: '20:50', end: '21:45', progress: 0.4),
+            VVodScrubber(
+              position: Duration(minutes: 10),
+              duration: Duration(minutes: 100),
+              elapsedLabel: '10:00',
+              remainingLabel: '-1:30:00',
+            ),
+          ],
+        ),
+        formFactor: FormFactor.tv,
+      );
+      final heights = tester
+          .widgetList<SizedBox>(
+            find.descendant(
+              of: find.byType(VLiveScrubber),
+              matching: find.byType(SizedBox),
+            ),
+          )
+          .map((box) => box.height);
+      expect(heights, contains(8));
+      final knob = find.descendant(
+        of: find.byType(VVodScrubber),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration! as BoxDecoration).shape == BoxShape.circle,
+        ),
+      );
+      expect(tester.getSize(knob), const Size(22, 22));
     });
 
     testWidgets('notice centrale toujours visible', (tester) async {

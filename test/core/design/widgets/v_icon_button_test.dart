@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/src/v_glass.dart';
 import 'package:dastv/core/design/widgets/v_icon.dart';
@@ -9,6 +11,46 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VIconButton TV (T09, .v-tv .v-icon-btn)', () {
+    testWidgets('68 px quelle que soit la taille ; blanc inversé et 1.1 au '
+        'focus', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      final button = find.byType(VIconButton);
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          VIconButton(
+            icon: VIcons.search,
+            semanticLabel: 'Rechercher',
+            size: VIconButtonSize.small,
+            focusNode: focus,
+            onPressed: () {},
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(button),
+        const Size.square(VerreMetrics.iconButtonSizeTv),
+      );
+      expect(
+        backgroundsOf(tester, button),
+        isNot(contains(VerreTheme.dark.colors.inverseBg)),
+      );
+
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(
+        backgroundsOf(tester, button),
+        contains(VerreTheme.dark.colors.inverseBg),
+      );
+      expect(
+        focusScaleOf(tester, button),
+        closeTo(VerreMetrics.iconButtonFocusScale, 0.001),
+      );
+    });
+  });
+
   const verre = VerreTheme.dark;
   final button = find.byType(VIconButton);
 

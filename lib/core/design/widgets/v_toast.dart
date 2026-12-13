@@ -19,7 +19,9 @@ enum VToastTone {
 
 /// Message bref, non bloquant, en pilule de verre (fiche Toast).
 ///
-/// Pour l'afficher en bas d'écran pendant 4 s : [showVToast].
+/// Pour l'afficher en bas d'écran pendant 4 s : [showVToast]. Sur TV
+/// (`.v-tv .v-toast`) : texte de 24 px, pastille de 44 px, au-dessus de la
+/// marge de sécurité basse.
 class VToast extends StatelessWidget {
   const VToast({
     super.key,
@@ -34,6 +36,7 @@ class VToast extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final (icon, iconColor) = switch (tone) {
       VToastTone.success => (VIcons.check, colors.success),
       VToastTone.error => (VIcons.alert, colors.danger),
@@ -49,7 +52,9 @@ class VToast extends StatelessWidget {
           color: colors.glassStrong,
           shadows: verre.shadows.float,
           child: Padding(
-            padding: VerreMetrics.toastPadding,
+            padding: tv
+                ? VerreMetrics.toastPaddingTv
+                : VerreMetrics.toastPadding,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -59,19 +64,24 @@ class VToast extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
-                    dimension: VerreMetrics.toastIconSize,
+                    dimension: tv
+                        ? VerreMetrics.toastIconSizeTv
+                        : VerreMetrics.toastIconSize,
                     child: Center(
                       child: VIcon(icon, size: VIcon.sm, color: iconColor),
                     ),
                   ),
                 ),
-                const SizedBox(width: VerreMetrics.toastGap),
+                SizedBox(
+                  width: tv ? VerreMetrics.toastGapTv : VerreMetrics.toastGap,
+                ),
                 Flexible(
                   // Style complet, sans héritage : le toast vit dans
                   // l'overlay racine, hors de tout DefaultTextStyle.
                   child: Text(
                     message,
                     style: verre.text.callout.copyWith(
+                      fontSize: tv ? VerreMetrics.toastFontSizeTv : null,
                       color: colors.textPrimary,
                       decoration: TextDecoration.none,
                       inherit: false,
@@ -107,12 +117,13 @@ void showVToast(
   final entry = OverlayEntry(
     builder: (context) {
       final verre = context.verre;
-      final mobile = FormFactor.of(context) == FormFactor.mobile;
       final bottom =
           MediaQuery.paddingOf(context).bottom +
-          (mobile
-              ? VerreMetrics.toastBottomMobile
-              : VerreMetrics.toastBottomDesktop);
+          switch (FormFactor.of(context)) {
+            FormFactor.mobile => VerreMetrics.toastBottomMobile,
+            FormFactor.desktop => VerreMetrics.toastBottomDesktop,
+            FormFactor.tv => VerreMetrics.tvSafeVertical,
+          };
       return Positioned(
         left: verre.space.s5,
         right: verre.space.s5,

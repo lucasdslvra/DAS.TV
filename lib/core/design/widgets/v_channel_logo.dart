@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 
@@ -23,6 +24,9 @@ enum VChannelLogoSize {
 ///
 /// Le logo est centré avec 15 % de marge, jamais recadré ; les initiales
 /// restent affichées pendant le chargement et si le logo est indisponible.
+///
+/// Sur TV (`.v-tv .v-logo`, `--sm`) : 72 px (56 px en petit), comme le veut
+/// `bundle.css`, qui ramène toutes les autres tailles à 72 px.
 class VChannelLogo extends StatelessWidget {
   const VChannelLogo({
     super.key,
@@ -46,7 +50,18 @@ class VChannelLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final (dimension, radius, fontSize) = switch (size) {
+      VChannelLogoSize.small when tv => (
+        VerreMetrics.logoSizeSmTv,
+        VerreMetrics.logoRadiusSmTv,
+        VerreMetrics.logoFontSizeSmTv,
+      ),
+      _ when tv => (
+        VerreMetrics.logoSizeTv,
+        VerreMetrics.logoRadiusTv,
+        VerreMetrics.logoFontSizeTv,
+      ),
       VChannelLogoSize.extraSmall => (
         VerreMetrics.logoSizeXs,
         VerreMetrics.logoRadiusXs,

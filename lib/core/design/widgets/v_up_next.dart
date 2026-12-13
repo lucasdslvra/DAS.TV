@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'src/v_glass.dart';
@@ -11,7 +12,8 @@ import 'v_icon.dart';
 ///
 /// Le widget n'a pas d'horloge : la feature fait le compte à rebours et
 /// passe [countdownLabel] (« Épisode suivant dans 8 s »). Toujours sur la
-/// vidéo : texte `on-media`, verre sombre.
+/// vidéo : texte `on-media`, verre sombre. Sur TV (`.v-tv .v-upnext`) :
+/// marges, vignette et coins agrandis.
 class VUpNext extends StatelessWidget {
   const VUpNext({
     super.key,
@@ -46,22 +48,31 @@ class VUpNext extends StatelessWidget {
     final verre = context.verre;
     final colors = verre.colors;
     final image = this.image;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     return Semantics(
       container: true,
       liveRegion: true,
       child: VGlass(
-        borderRadius: BorderRadius.circular(verre.radius.xl),
+        borderRadius: BorderRadius.circular(
+          tv ? VerreMetrics.upNextRadiusTv : verre.radius.xl,
+        ),
         blur: verre.effects.blurBar,
         color: colors.glassStrong,
         child: Padding(
-          padding: const EdgeInsets.all(VerreMetrics.upNextPadding),
+          padding: EdgeInsets.all(
+            tv ? VerreMetrics.upNextPaddingTv : VerreMetrics.upNextPadding,
+          ),
           child: Row(
             children: [
               SizedBox(
-                width: VerreMetrics.upNextThumbWidth,
+                width: tv
+                    ? VerreMetrics.upNextThumbWidthTv
+                    : VerreMetrics.upNextThumbWidth,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(
-                    VerreMetrics.upNextThumbRadius,
+                    tv
+                        ? VerreMetrics.upNextThumbRadiusTv
+                        : VerreMetrics.upNextThumbRadius,
                   ),
                   child: AspectRatio(
                     aspectRatio: VerreMetrics.episodeThumbAspectRatio,
@@ -80,7 +91,9 @@ class VUpNext extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: VerreMetrics.upNextGap),
+              SizedBox(
+                width: tv ? VerreMetrics.upNextGapTv : VerreMetrics.upNextGap,
+              ),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

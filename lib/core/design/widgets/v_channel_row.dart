@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_focusable.dart';
@@ -10,6 +11,10 @@ import 'v_progress.dart';
 ///
 /// Pensée pour une liste de 10 000 chaînes (`ListView.builder`) : aucune
 /// mesure coûteuse, hauteur stable.
+///
+/// Sur TV (`.v-tv .v-channel-row`) : sans filet, coins de 20 px, tailles
+/// agrandies ; au focus, la ligne passe en blanc inversé, grandit de 1.04
+/// et se soulève (`shadow-focus`).
 class VChannelRow extends StatelessWidget {
   const VChannelRow({
     super.key,
@@ -86,12 +91,38 @@ class VChannelRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final meta = verre.text.footnote;
-    final radius = card
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final radius = tv
+        ? BorderRadius.circular(VerreMetrics.channelRowRadiusTv)
+        : card
         ? BorderRadius.circular(verre.radius.lg)
         : BorderRadius.zero;
+    final gap = tv ? VerreMetrics.channelRowGapTv : VerreMetrics.channelRowGap;
 
     Widget content(VFocusState state) {
+      // TV focalisée : blanc inversé, textes secondaires à 72 %.
+      final inverse = tv && state.highlighted;
+      final secondaryInverse = colors.inverseText.withValues(
+        alpha: VerreMetrics.tvInverseSecondaryOpacity,
+      );
+      final primary = inverse
+          ? colors.inverseText
+          : playing
+          ? colors.accent
+          : colors.textPrimary;
+      final tertiary = inverse ? secondaryInverse : colors.textTertiary;
+      final secondary = inverse ? secondaryInverse : colors.textSecondary;
+      final meta = tv
+          ? verre.text.footnote.copyWith(
+              fontSize: VerreMetrics.channelRowSecondaryFontSizeTv,
+            )
+          : verre.text.footnote;
+      final program = tv
+          ? meta.copyWith(
+              fontSize: VerreMetrics.channelRowProgramFontSizeTv,
+              height: VerreMetrics.channelRowProgramLineHeightTv,
+            )
+          : meta;
       Widget body(double trailingMaxWidth) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -106,9 +137,12 @@ class VChannelRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: verre.text.headline.copyWith(
-                    fontSize: VerreMetrics.channelRowNameFontSize,
+                    fontSize: tv
+                        ? VerreMetrics.channelRowNameFontSizeTv
+                        : VerreMetrics.channelRowNameFontSize,
+                    height: tv ? VerreMetrics.channelRowNameLineHeightTv : null,
                     fontWeight: VerreMetrics.channelRowNameWeight,
-                    color: playing ? colors.accent : colors.textPrimary,
+                    color: primary,
                   ),
                 ),
               ),
@@ -121,7 +155,7 @@ class VChannelRow extends StatelessWidget {
                   endTime!,
                   style: meta.tabular.copyWith(
                     fontWeight: VerreMetrics.channelRowMetaWeight,
-                    color: colors.textTertiary,
+                    color: tertiary,
                   ),
                 ),
               ] else if (trailing != null) ...[
@@ -134,7 +168,7 @@ class VChannelRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: meta.copyWith(
                       fontWeight: VerreMetrics.channelRowMetaWeight,
-                      color: colors.textTertiary,
+                      color: tertiary,
                     ),
                   ),
                 ),
@@ -147,21 +181,28 @@ class VChannelRow extends StatelessWidget {
               subtitle!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: meta.copyWith(color: colors.textSecondary),
+              style: program.copyWith(color: secondary),
             ),
           ],
           if (progress != null) ...[
             const SizedBox(height: VerreMetrics.channelRowBodyGap),
-            VProgress(value: progress!),
+            if (inverse)
+              _InverseProgress(value: progress!)
+            else
+              VProgress(value: progress!),
           ],
         ],
       );
 
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: card && state.highlighted ? colors.surface1 : null,
+          color: inverse
+              ? colors.inverseBg
+              : card && state.highlighted
+              ? colors.surface1
+              : null,
           borderRadius: radius,
-          border: !card && showSeparator
+          border: !tv && !card && showSeparator
               ? Border(
                   bottom: BorderSide(
                     color: colors.separator,
@@ -171,7 +212,9 @@ class VChannelRow extends StatelessWidget {
               : null,
         ),
         child: Padding(
-          padding: card
+          padding: tv
+              ? VerreMetrics.channelRowPaddingTv
+              : card
               ? VerreMetrics.channelRowCardPadding
               : const EdgeInsets.symmetric(
                   vertical: VerreMetrics.channelRowPaddingY,
@@ -180,21 +223,23 @@ class VChannelRow extends StatelessWidget {
             children: [
               if (number != null) ...[
                 SizedBox(
-                  width: VerreMetrics.channelRowNumberWidth,
+                  width: tv
+                      ? VerreMetrics.channelRowNumberWidthTv
+                      : VerreMetrics.channelRowNumberWidth,
                   child: Text(
                     '$number',
                     textAlign: TextAlign.right,
                     maxLines: 1,
                     style: meta.tabular.copyWith(
                       fontWeight: VerreMetrics.channelRowNumberWeight,
-                      color: colors.textTertiary,
+                      color: tertiary,
                     ),
                   ),
                 ),
-                const SizedBox(width: VerreMetrics.channelRowGap),
+                SizedBox(width: gap),
               ],
               logo,
-              const SizedBox(width: VerreMetrics.channelRowGap),
+              SizedBox(width: gap),
               Expanded(
                 child: trailing == null || endTime != null || badge != null
                     ? body(double.infinity)
@@ -217,9 +262,9 @@ class VChannelRow extends StatelessWidget {
       onSubmitted: onSubmitted,
       borderRadius: radius,
       // Une ligne pleine largeur ne grandit pas : seul le fond change
-      // (`.v-channel-row--card.is-focused`).
-      focusScale: 1,
-      showShadow: card,
+      // (`.v-channel-row--card.is-focused`). Sur TV, elle grandit de 1.04.
+      focusScale: tv ? VerreMetrics.channelRowFocusScaleTv : 1,
+      showShadow: card || tv,
       semanticLabel: semanticLabel ?? name,
       builder: (context, state) => content(state),
     );
@@ -243,6 +288,43 @@ class VChannelRow extends StatelessWidget {
         ),
         TextSpan(text: range.textAfter(name)),
       ],
+    );
+  }
+}
+
+/// Progression d'une ligne TV en blanc inversé : piste noire à 15 %,
+/// remplissage `inverse-text` (`.v-tv .v-channel-row.is-focused
+/// .v-progress`).
+class _InverseProgress extends StatelessWidget {
+  const _InverseProgress({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final radius = BorderRadius.circular(verre.radius.full);
+    return ClipRRect(
+      borderRadius: radius,
+      child: SizedBox(
+        height: VerreMetrics.progressHeightTv,
+        child: ColoredBox(
+          color: VerreMetrics.channelRowInverseTrackTv,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: value.clamp(0.0, 1.0),
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: verre.colors.inverseText,
+                  borderRadius: radius,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

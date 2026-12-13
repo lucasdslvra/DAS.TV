@@ -9,7 +9,9 @@ import 'v_icon.dart';
 
 /// Pilule de navigation en verre, PC et TV (fiche Navigation PC).
 ///
-/// L'entrée courante passe en blanc inversé.
+/// L'entrée courante passe en blanc inversé. Sur TV (`.v-tv .v-nav`) :
+/// entrées de 24 px ; l'entrée focalisée passe en blanc inversé (1.08),
+/// l'entrée courante non focalisée prend un voile blanc à 20 %.
 class VNavPill extends StatelessWidget {
   const VNavPill({
     super.key,
@@ -33,6 +35,8 @@ class VNavPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final radius = BorderRadius.circular(verre.radius.full);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final gap = tv ? VerreMetrics.navGapTv : VerreMetrics.navGap;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -44,12 +48,14 @@ class VNavPill extends StatelessWidget {
           // agrandi, petite fenêtre PC).
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.all(VerreMetrics.navPadding),
+            padding: EdgeInsets.all(
+              tv ? VerreMetrics.navPaddingTv : VerreMetrics.navPadding,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < items.length; i++) ...[
-                  if (i > 0) const SizedBox(width: VerreMetrics.navGap),
+                  if (i > 0) SizedBox(width: gap),
                   _NavItem(
                     label: items[i],
                     selected: i == selectedIndex,
@@ -86,21 +92,37 @@ class _NavItem extends StatelessWidget {
       borderRadius: radius,
       selected: selected,
       builder: (context, state) {
+        // Fiche Focus TV : blanc plein pour le focus seul ; l'entrée
+        // courante non focalisée prend un voile blanc à 20 %.
+        final inverse = state.tv ? state.highlighted : selected;
+        final veil = state.tv && selected && !state.highlighted;
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? colors.inverseBg : null,
+            color: inverse
+                ? colors.inverseBg
+                : veil
+                ? colors.onMedia.withValues(
+                    alpha: VerreMetrics.tvSelectedVeilOpacity,
+                  )
+                : null,
             borderRadius: radius,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: VerreMetrics.navItemPaddingX,
-              vertical: VerreMetrics.navItemPaddingY,
-            ),
+            padding: state.tv
+                ? const EdgeInsets.symmetric(
+                    horizontal: VerreMetrics.navItemPaddingXTv,
+                    vertical: VerreMetrics.navItemPaddingYTv,
+                  )
+                : const EdgeInsets.symmetric(
+                    horizontal: VerreMetrics.navItemPaddingX,
+                    vertical: VerreMetrics.navItemPaddingY,
+                  ),
             child: Text(
               label,
               maxLines: 1,
               style: verre.text.callout.copyWith(
-                color: selected ? colors.inverseText : colors.textPrimary,
+                fontSize: state.tv ? VerreMetrics.navItemFontSizeTv : null,
+                color: inverse ? colors.inverseText : colors.textPrimary,
                 fontWeight: selected ? VerreMetrics.navSelectedWeight : null,
               ),
             ),
@@ -133,11 +155,14 @@ class VTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
-    final margin = FormFactor.of(context).pageMargin(verre.space);
+    final formFactor = FormFactor.of(context);
+    final margin = formFactor.pageMargin(verre.space);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         margin,
-        VerreMetrics.topBarPaddingTop,
+        formFactor == FormFactor.tv
+            ? VerreMetrics.topBarPaddingTopTv
+            : VerreMetrics.topBarPaddingTop,
         margin,
         0,
       ),
@@ -180,16 +205,23 @@ class VBrand extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
             color: colors.inverseBg,
-            borderRadius: BorderRadius.circular(VerreMetrics.brandMarkRadius),
+            borderRadius: BorderRadius.circular(
+              tv
+                  ? VerreMetrics.brandMarkRadiusTv
+                  : VerreMetrics.brandMarkRadius,
+            ),
           ),
           child: SizedBox.square(
-            dimension: VerreMetrics.brandMarkSize,
+            dimension: tv
+                ? VerreMetrics.brandMarkSizeTv
+                : VerreMetrics.brandMarkSize,
             child: Center(
               child: VIcon(
                 VIcons.play,
@@ -199,12 +231,14 @@ class VBrand extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: VerreMetrics.brandGap),
+        SizedBox(width: tv ? VerreMetrics.brandGapTv : VerreMetrics.brandGap),
         Flexible(
           child: Text(
             name,
             style: verre.text.title3.copyWith(
-              fontSize: VerreMetrics.brandFontSize,
+              fontSize: tv
+                  ? VerreMetrics.brandFontSizeTv
+                  : VerreMetrics.brandFontSize,
               fontWeight: VerreMetrics.brandWeight,
               letterSpacing: VerreMetrics.brandLetterSpacing,
               color: color ?? colors.textPrimary,

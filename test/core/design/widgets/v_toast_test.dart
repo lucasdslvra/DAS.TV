@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/src/v_glass.dart';
 import 'package:dastv/core/design/widgets/v_icon.dart';
@@ -8,6 +10,30 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VToast TV (T09, .v-tv .v-toast)', () {
+    testWidgets('texte de 24 px, pastille de 44 px', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          const VToast(message: 'Source ajoutée'),
+        ),
+      );
+      expect(
+        tester.widget<Text>(find.text('Source ajoutée')).style!.fontSize,
+        VerreMetrics.toastFontSizeTv,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox &&
+              widget.width == VerreMetrics.toastIconSizeTv &&
+              widget.height == VerreMetrics.toastIconSizeTv,
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   const colors = VerreTheme.dark;
 
   group('VToast (US01, fiche Toast)', () {

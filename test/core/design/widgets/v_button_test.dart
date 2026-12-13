@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/src/v_glass.dart';
 import 'package:dastv/core/design/widgets/v_button.dart';
@@ -10,6 +12,76 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VButton TV (T09, .v-tv .v-btn)', () {
+    testWidgets('68 px (56 en petit), texte de 26 px ; verre inversé au '
+        'focus', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      const regular = Key('regular');
+      const small = Key('small');
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              VButton(
+                key: regular,
+                label: 'Regarder',
+                variant: VButtonVariant.glass,
+                focusNode: focus,
+                onPressed: () {},
+              ),
+              VButton(
+                key: small,
+                label: 'Infos',
+                size: VButtonSize.small,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(regular)).height,
+        VerreMetrics.buttonHeightTv,
+      );
+      expect(
+        tester.getSize(find.byKey(small)).height,
+        VerreMetrics.buttonHeightSmTv,
+      );
+      final label = tester.widget<RichText>(
+        find.descendant(
+          of: find.byKey(regular),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(label.text.style!.fontSize, VerreMetrics.buttonFontSizeTv);
+      expect(
+        backgroundsOf(tester, find.byKey(regular)),
+        isNot(contains(VerreTheme.dark.colors.inverseBg)),
+      );
+
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      expect(
+        backgroundsOf(tester, find.byKey(regular)),
+        contains(VerreTheme.dark.colors.inverseBg),
+      );
+      final focused = tester.widget<RichText>(
+        find.descendant(
+          of: find.byKey(regular),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(focused.text.style!.color, VerreTheme.dark.colors.inverseText);
+      expect(
+        focusScaleOf(tester, find.byKey(regular)),
+        closeTo(VerreMetrics.tvFocusScale, 0.001),
+      );
+    });
+  });
+
   const colors = VerreTheme.dark;
   final button = find.byType(VButton);
 

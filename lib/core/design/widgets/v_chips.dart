@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_focusable.dart';
@@ -30,6 +31,7 @@ class VChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = context.verre.space;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -38,6 +40,8 @@ class VChips extends StatelessWidget {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: padding,
+          // TV : le chip focalisé grandit sans être rogné.
+          clipBehavior: tv ? Clip.none : Clip.hardEdge,
           child: Row(
             children: [
               for (var i = 0; i < labels.length; i++) ...[
@@ -57,6 +61,10 @@ class VChips extends StatelessWidget {
 }
 
 /// Un chip de filtre (`.v-chip`).
+///
+/// Sur TV (`.v-tv .v-chip`) : 54 px, texte de 22 px ; au focus, blanc
+/// inversé, agrandi à 1.08 avec l'ombre de focus ; le chip actif non
+/// focalisé prend un voile blanc à 20 %.
 class VChip extends StatelessWidget {
   const VChip({
     super.key,
@@ -74,48 +82,65 @@ class VChip extends StatelessWidget {
     final verre = context.verre;
     final colors = verre.colors;
     final radius = BorderRadius.circular(verre.radius.full);
-    final foreground = selected ? colors.inverseText : colors.textPrimary;
-    // Dans une rangée défilante qui rogne : pas d'agrandissement (décision
-    // US01 ; la fiche n'en prévoit qu'en TV, `.v-tv .v-chip.is-focused`).
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    // Dans une rangée défilante qui rogne : pas d'agrandissement hors TV
+    // (décision US01 ; la fiche n'en prévoit qu'en TV,
+    // `.v-tv .v-chip.is-focused`).
     return VFocusable(
       onPressed: onPressed,
       borderRadius: radius,
       selected: selected,
-      focusScale: 1,
-      showShadow: false,
-      builder: (context, state) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: selected
-              ? colors.inverseBg
-              : state.highlighted
-              ? colors.surface2
-              : colors.surface1,
-          borderRadius: radius,
-          border: vInsetFocusBorder(verre, state),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: VerreMetrics.chipHeight),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: VerreMetrics.chipPaddingX,
+      focusScale: tv ? null : 1,
+      showShadow: tv,
+      builder: (context, state) {
+        final inverse = state.tv ? state.highlighted : selected;
+        final veil = state.tv && selected && !state.highlighted;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: inverse
+                ? colors.inverseBg
+                : veil
+                ? colors.onMedia.withValues(
+                    alpha: VerreMetrics.tvSelectedVeilOpacity,
+                  )
+                : state.highlighted
+                ? colors.surface2
+                : colors.surface1,
+            borderRadius: radius,
+            border: state.tv ? null : vInsetFocusBorder(verre, state),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: tv
+                  ? VerreMetrics.chipHeightTv
+                  : VerreMetrics.chipHeight,
             ),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: verre.text.callout.copyWith(
-                  fontSize: VerreMetrics.chipFontSize,
-                  fontWeight: selected
-                      ? VerreMetrics.chipSelectedWeight
-                      : VerreMetrics.chipWeight,
-                  color: foreground,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: tv
+                    ? VerreMetrics.chipPaddingXTv
+                    : VerreMetrics.chipPaddingX,
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: verre.text.callout.copyWith(
+                    fontSize: tv
+                        ? VerreMetrics.chipFontSizeTv
+                        : VerreMetrics.chipFontSize,
+                    fontWeight: selected
+                        ? VerreMetrics.chipSelectedWeight
+                        : VerreMetrics.chipWeight,
+                    color: inverse ? colors.inverseText : colors.textPrimary,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

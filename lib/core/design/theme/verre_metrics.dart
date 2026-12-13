@@ -908,4 +908,246 @@ abstract final class VerreMetrics {
   /// Pause en 68 px.
   static const double vodCenterGap = 36;
   static const double vodCenterPrimarySize = 68;
+
+  // ======================================================================
+  // ---- TV : bloc `.v-tv` de bundle.css (T09)
+  // Tailles en pixels de la surface 1920 × 1080 (VTvViewport). Les lignes
+  // de réglages (`settings*Tv`) sont plus haut, avec leur composant.
+
+  // ---- Focus TV (fiche Focus TV)
+  /// Élément sélectionné mais non focalisé (onglet courant, chip actif) :
+  /// voile blanc à 20 %, jamais le blanc plein.
+  static const double tvSelectedVeilOpacity = 0.2;
+
+  /// Liseré des cartes et affiches focalisées : 4 px, blanc à 90 %.
+  static const double tvFocusRingWidth = 4;
+  static const Color tvFocusRingColor = Color(0xE6FFFFFF);
+
+  /// Textes secondaires d'une ligne en blanc inversé : 72 %.
+  static const double tvInverseSecondaryOpacity = 0.72;
+
+  // ---- Bouton (.v-tv .v-btn, --sm)
+  static const double buttonHeightTv = 68;
+  static const double buttonPaddingXTv = 40;
+  static const double buttonFontSizeTv = 26;
+  static const double buttonGapTv = 14;
+  static const double buttonIconSizeTv = 28;
+  static const double buttonHeightSmTv = 56;
+  static const double buttonPaddingXSmTv = 28;
+  static const double buttonFontSizeSmTv = 22;
+
+  // ---- Bouton icône (.v-tv .v-icon-btn) : focus en blanc inversé, 1.1
+  static const double iconButtonSizeTv = 68;
+  static const double iconButtonIconSizeTv = 28;
+
+  // ---- Barre du haut et pilule (.v-tv .v-topbar, .v-brand, .v-nav)
+  static const double topBarPaddingTopTv = 48;
+  static const double brandFontSizeTv = 30;
+  static const double brandGapTv = 14;
+  static const double brandMarkSizeTv = 40;
+  static const double brandMarkRadiusTv = 11;
+  static const double navPaddingTv = 6;
+  static const double navGapTv = 6;
+  static const double navItemFontSizeTv = 24;
+  static const double navItemPaddingXTv = 32;
+  static const double navItemPaddingYTv = 14;
+
+  // ---- Chips (.v-tv .v-chip)
+  static const double chipHeightTv = 54;
+  static const double chipPaddingXTv = 28;
+  static const double chipFontSizeTv = 22;
+
+  // ---- Badge (.v-tv .v-badge)
+  static const double badgeHeightTv = 32;
+  static const double badgePaddingXTv = 12;
+  static const double badgeFontSizeTv = 16;
+  static const double badgeRadiusTv = 8;
+  static const double badgeLiveDotSizeTv = 8;
+
+  // ---- Progression (.v-tv .v-progress)
+  static const double progressHeightTv = 5;
+
+  // ---- Logo de chaîne (.v-tv .v-logo, --sm)
+  static const double logoSizeTv = 72;
+  static const double logoRadiusTv = 18;
+  static const double logoFontSizeTv = 18;
+  static const double logoSizeSmTv = 56;
+  static const double logoRadiusSmTv = 14;
+  static const double logoFontSizeSmTv = 15;
+
+  // ---- Rangée (.v-tv .v-section, .v-rail)
+  static const double sectionGapTv = 4;
+  static const double sectionMoreFontSizeTv = 22;
+  static const EdgeInsets railPaddingTv = EdgeInsets.only(top: 22, bottom: 18);
+  static const double railGapTv = 36;
+
+  // ---- Carte média (.v-tv .v-media-card) : largeur 420 px
+  // (FormFactor.mediaCardWidth)
+  static const double mediaCardGapTv = 16;
+  static const double mediaCardRadiusTv = 20;
+  static const double mediaCardOverlayTitleFontSizeTv = 30;
+  static const double mediaCardOverlayTitleLeftTv = 22;
+  static const double mediaCardOverlayTitleBottomTv = 20;
+  static const double mediaCardBarHeightTv = 6;
+  static const double mediaCardMetaFontSizeTv = 22;
+  static const double mediaCardMetaLineHeightTv = 28 / 22;
+
+  // ---- Affiche (.v-tv .v-poster) : largeur 220 px
+  // (FormFactor.posterWidth)
+  static const EdgeInsets posterPaddingTv = EdgeInsets.all(22);
+  static const double posterTitleFontSizeTv = 26;
+  static const double posterRadiusTv = 18;
+  static const double posterCaptionFontSizeTv = 22;
+  static const double posterCaptionSecondaryFontSizeTv = 20;
+
+  // ---- Hero (.v-tv .v-hero, .v-detail-meta)
+  static const double heroContentMaxWidthTv = 900;
+  static const double heroContentGapTv = 24;
+  static const double heroContentBottomTv = 300;
+  static const double heroEyebrowFontSizeTv = 22;
+  static const double heroEyebrowGapTv = 14;
+  static const double heroDescFontSizeTv = 28;
+  static const double heroDescLineHeightTv = 40 / 28;
+  static const double heroProgressFontSizeTv = 22;
+  static const double heroProgressWidthTv = 320;
+  static const double heroActionsGapTv = 18;
+  static const double detailMetaFontSizeTv = 24;
+  static const double detailMetaRunGapTv = 10;
+  static const double detailMetaGapTv = 20;
+
+  // ---- Ligne de chaîne (.v-tv .v-channel-row) : sans bordure, blanc
+  // inversé et 1.04 au focus
+  static const double channelRowGapTv = 22;
+  static const EdgeInsets channelRowPaddingTv = EdgeInsets.symmetric(
+    horizontal: 20,
+    vertical: 16,
+  );
+  static const double channelRowRadiusTv = 20;
+  static const double channelRowNameFontSizeTv = 26;
+  static const double channelRowNameLineHeightTv = 32 / 26;
+  static const double channelRowSecondaryFontSizeTv = 22;
+  static const double channelRowProgramFontSizeTv = 22;
+  static const double channelRowProgramLineHeightTv = 28 / 22;
+  static const double channelRowNumberWidthTv = 44;
+  static const double channelRowFocusScaleTv = 1.04;
+
+  /// Piste de la progression d'une ligne en blanc inversé : noir à 15 %.
+  static const Color channelRowInverseTrackTv = Color(0x26000000);
+
+  // ---- Guide (.v-tv .v-epg)
+  static const double epgChannelWidthTv = 320;
+  static const double epgTimesHeightTv = 56;
+  static const double epgTimesFontSizeTv = 22;
+  static const double epgTimesPaddingStartTv = 14;
+  static const double epgChannelGapTv = 18;
+  static const double epgChannelFontSizeTv = 24;
+  static const double epgRowHeightTv = 104;
+  static const double epgRowPaddingYTv = 8;
+  static const double epgCellGapTv = 6;
+  static const double epgCellRadiusTv = 16;
+  static const EdgeInsets epgCellPaddingTv = EdgeInsets.symmetric(
+    horizontal: 18,
+    vertical: 14,
+  );
+  static const double epgCellTitleFontSizeTv = 24;
+  static const double epgCellTitleLineHeightTv = 30 / 24;
+  static const double epgCellTimeFontSizeTv = 20;
+  static const double epgCellTimeLineHeightTv = 26 / 20;
+  static const double epgCellFocusScaleTv = 1.03;
+  static const double epgNowLineWidthTv = 3;
+
+  // ---- Lecteur (.v-tv .v-transport, .v-scrubber)
+  static const EdgeInsets transportPaddingTv = EdgeInsets.symmetric(
+    horizontal: 32,
+    vertical: 28,
+  );
+  static const double transportGapTv = 18;
+  static const double transportRadiusTv = 28;
+  static const double transportKickerFontSizeTv = 22;
+  static const double transportTitleFontSizeTv = 36;
+  static const double transportTitleLineHeightTv = 44 / 36;
+  static const double scrubberFontSizeTv = 22;
+  static const double scrubberGapTv = 16;
+  static const double scrubberTrackHeightTv = 8;
+  static const double scrubberKnobSizeTv = 22;
+
+  // ---- Panneau d'options (.v-tv .v-panel, .v-option)
+  static const double panelPaddingTv = 22;
+  static const double panelGapTv = 14;
+  static const double panelRadiusTv = 28;
+  static const double panelTitleFontSizeTv = 24;
+  static const double optionFontSizeTv = 24;
+  static const EdgeInsets optionPaddingTv = EdgeInsets.symmetric(
+    horizontal: 20,
+    vertical: 16,
+  );
+  static const double optionRadiusTv = 16;
+
+  // ---- Épisode suivant (.v-tv .v-upnext)
+  static const double upNextPaddingTv = 18;
+  static const double upNextGapTv = 22;
+  static const double upNextRadiusTv = 28;
+  static const double upNextThumbWidthTv = 240;
+  static const double upNextThumbRadiusTv = 16;
+
+  // ---- Interrupteur (.v-tv .v-toggle)
+  static const double toggleWidthTv = 68;
+  static const double toggleHeightTv = 40;
+  static const double toggleThumbSizeTv = 36;
+
+  // ---- Champ (.v-tv .v-field)
+  static const double fieldLabelFontSizeTv = 22;
+  static const double fieldLabelLineHeightTv = 28 / 22;
+  static const double fieldInputHeightTv = 76;
+  static const double fieldInputPaddingXTv = 24;
+  static const double fieldInputFontSizeTv = 28;
+  static const double fieldInputRadiusTv = 18;
+  static const double fieldHintFontSizeTv = 20;
+  static const double fieldHintLineHeightTv = 26 / 20;
+
+  /// Focus du champ : bordure `text-primary` et halo blanc de 4 px à 25 %.
+  static const double fieldFocusRingWidthTv = 4;
+  static const Color fieldFocusRingColorTv = Color(0x40FFFFFF);
+
+  // ---- Carte source (.v-tv .v-source) : focus `surface-2`, 1.03, liseré
+  static const EdgeInsets sourceRowPaddingTv = EdgeInsets.symmetric(
+    horizontal: 30,
+    vertical: 26,
+  );
+  static const double sourceRowGapTv = 24;
+  static const double sourceRowRadiusTv = 24;
+  static const double sourceIconSizeTv = 64;
+  static const double sourceIconRadiusTv = 18;
+  static const double sourceNameFontSizeTv = 28;
+  static const double sourceMetaFontSizeTv = 22;
+  static const double sourceMetaGapXTv = 20;
+  static const double sourceMetaGapYTv = 8;
+  static const double sourceFocusScaleTv = 1.03;
+
+  // ---- Toast (.v-tv .v-toast)
+  static const double toastFontSizeTv = 24;
+  static const EdgeInsets toastPaddingTv = EdgeInsets.fromLTRB(18, 18, 28, 18);
+  static const double toastGapTv = 16;
+  static const double toastIconSizeTv = 44;
+
+  // ---- État vide (.v-tv .v-empty__icon)
+  static const double emptyIconBoxTv = 128;
+  static const double emptyIconRadiusTv = 36;
+  static const double emptyIconSizeTv = 58;
+
+  // ---- Épisode (.v-tv .v-episode) : sans bordure, focus `surface-1`,
+  // 1.03, liseré
+  static const double episodeGapTv = 28;
+  static const EdgeInsets episodePaddingTv = EdgeInsets.symmetric(
+    horizontal: 20,
+    vertical: 18,
+  );
+  static const double episodeRadiusTv = 22;
+  static const double episodeThumbWidthTv = 300;
+  static const double episodeThumbRadiusTv = 14;
+  static const double episodeTitleFontSizeTv = 28;
+  static const double episodeDescFontSizeTv = 22;
+  static const double episodeDescLineHeightTv = 30 / 22;
+  static const double episodeSeenFontSizeTv = 20;
+  static const double episodeFocusScaleTv = 1.03;
 }

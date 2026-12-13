@@ -109,10 +109,22 @@ class VPlayerControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final desktop = FormFactor.of(context) != FormFactor.mobile;
-    final base = desktop
+    final formFactor = FormFactor.of(context);
+    final desktop = formFactor != FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
+    // TV : marges de sécurité de la charte (`space-tv` × 54 px).
+    final base = tv
+        ? EdgeInsets.symmetric(
+            horizontal: verre.space.tv,
+            vertical: VerreMetrics.tvSafeVertical,
+          )
+        : desktop
         ? VerreMetrics.playerInsetsDesktop
         : VerreMetrics.playerInsetsMobile;
+    // Bouton icône du haut : 68 px sur TV (`.v-tv .v-icon-btn`).
+    final topButton = tv
+        ? VerreMetrics.iconButtonSizeTv
+        : VerreMetrics.iconButtonSizeLg;
     final safe = MediaQuery.paddingOf(context);
     final insets = EdgeInsets.fromLTRB(
       math.max(base.left, safe.left),
@@ -172,8 +184,8 @@ class VPlayerControls extends StatelessWidget {
             if (notice != null)
               Positioned(
                 top: insets.top,
-                left: insets.left + VerreMetrics.iconButtonSizeLg,
-                right: insets.right + VerreMetrics.iconButtonSizeLg,
+                left: insets.left + topButton,
+                right: insets.right + topButton,
                 child: Center(child: notice),
               ),
             Positioned(
@@ -185,7 +197,7 @@ class VPlayerControls extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Expanded(child: _transport(context, desktop)),
+                      Expanded(child: _transport(context, desktop, tv)),
                       if (zaps.isNotEmpty) ...[
                         const SizedBox(width: VerreMetrics.playerBottomGap),
                         SizedBox(
@@ -213,7 +225,11 @@ class VPlayerControls extends StatelessWidget {
             ),
             if (panel != null)
               Positioned(
-                top: insets.top + VerreMetrics.playerPanelTop,
+                top:
+                    insets.top +
+                    (tv
+                        ? topButton + VerreMetrics.playerTopGap
+                        : VerreMetrics.playerPanelTop),
                 right: insets.right,
                 bottom: insets.bottom,
                 child: fade(
@@ -229,15 +245,21 @@ class VPlayerControls extends StatelessWidget {
     );
   }
 
-  Widget _transport(BuildContext context, bool desktop) {
+  /// Transport (`.v-transport`) ; agrandi sur TV (`.v-tv .v-transport`).
+  Widget _transport(BuildContext context, bool desktop, bool tv) {
     final verre = context.verre;
     final colors = verre.colors;
     final secondary = colors.onMedia.withValues(
       alpha: VerreMetrics.onMediaSecondaryOpacity,
     );
-    final titleSize = desktop
+    final titleSize = tv
+        ? VerreMetrics.transportTitleFontSizeTv
+        : desktop
         ? VerreMetrics.transportTitleFontSizeDesktop
         : VerreMetrics.transportTitleFontSize;
+    final gap = tv ? VerreMetrics.transportGapTv : VerreMetrics.transportGap;
+    // Textes secondaires : 22 px sur TV (`__kicker`, `.v-scrubber`).
+    final smallSize = tv ? VerreMetrics.transportKickerFontSizeTv : null;
     final controls = [
       ...transportActions,
       ?primaryAction,
@@ -245,11 +267,15 @@ class VPlayerControls extends StatelessWidget {
     ];
 
     return VGlass(
-      borderRadius: BorderRadius.circular(verre.radius.xl),
+      borderRadius: BorderRadius.circular(
+        tv ? VerreMetrics.transportRadiusTv : verre.radius.xl,
+      ),
       blur: verre.effects.blurBar,
       saturation: VerreMetrics.barSaturation,
       child: Padding(
-        padding: desktop
+        padding: tv
+            ? VerreMetrics.transportPaddingTv
+            : desktop
             ? VerreMetrics.transportPaddingDesktop
             : VerreMetrics.transportPaddingMobile,
         child: Column(
@@ -273,7 +299,9 @@ class VPlayerControls extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: verre.text.caption.copyWith(
-                            fontSize: VerreMetrics.transportKickerFontSize,
+                            fontSize:
+                                smallSize ??
+                                VerreMetrics.transportKickerFontSize,
                             fontWeight: VerreMetrics.transportKickerWeight,
                             color: secondary,
                           ),
@@ -286,7 +314,9 @@ class VPlayerControls extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: verre.text.headline.copyWith(
                             fontSize: titleSize,
-                            height: desktop
+                            height: tv
+                                ? VerreMetrics.transportTitleLineHeightTv
+                                : desktop
                                 ? VerreMetrics.transportTitleLineHeightDesktop
                                 : VerreMetrics.transportTitleLineHeight,
                             fontWeight: VerreMetrics.transportTitleWeight,
@@ -307,9 +337,10 @@ class VPlayerControls extends StatelessWidget {
               ],
             ),
             if (status != null) ...[
-              const SizedBox(height: VerreMetrics.transportGap),
+              SizedBox(height: gap),
               DefaultTextStyle.merge(
                 style: verre.text.caption.tabular.copyWith(
+                  fontSize: tv ? VerreMetrics.scrubberFontSizeTv : null,
                   fontWeight: VerreMetrics.transportKickerWeight,
                   color: secondary,
                 ),
@@ -317,12 +348,13 @@ class VPlayerControls extends StatelessWidget {
               ),
             ],
             if (caption != null) ...[
-              const SizedBox(height: VerreMetrics.transportGap),
+              SizedBox(height: gap),
               Text(
                 caption!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: verre.text.caption.copyWith(
+                  fontSize: smallSize,
                   color: colors.onMedia.withValues(
                     alpha: VerreMetrics.onMediaTertiaryOpacity,
                   ),
@@ -365,6 +397,8 @@ class VLiveScrubber extends StatelessWidget {
     final colors = verre.colors;
     final radius = BorderRadius.circular(verre.radius.full);
     final value = progress.clamp(0.0, 1.0);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final gap = tv ? VerreMetrics.scrubberGapTv : VerreMetrics.scrubberGap;
     return Semantics(
       label: semanticLabel,
       child: Row(
@@ -373,12 +407,14 @@ class VLiveScrubber extends StatelessWidget {
             excluding: semanticLabel != null,
             child: Text(start),
           ),
-          const SizedBox(width: VerreMetrics.scrubberGap),
+          SizedBox(width: gap),
           Expanded(
             child: ClipRRect(
               borderRadius: radius,
               child: SizedBox(
-                height: VerreMetrics.scrubberTrackHeight,
+                height: tv
+                    ? VerreMetrics.scrubberTrackHeightTv
+                    : VerreMetrics.scrubberTrackHeight,
                 child: ColoredBox(
                   color: colors.onMedia.withValues(
                     alpha: VerreMetrics.scrubberTrackOpacity,
@@ -397,12 +433,9 @@ class VLiveScrubber extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: VerreMetrics.scrubberGap),
+          SizedBox(width: gap),
           ExcludeSemantics(excluding: semanticLabel != null, child: Text(end)),
-          if (trailing != null) ...[
-            const SizedBox(width: VerreMetrics.scrubberGap),
-            trailing!,
-          ],
+          if (trailing != null) ...[SizedBox(width: gap), trailing!],
         ],
       ),
     );
@@ -504,6 +537,14 @@ class _VVodScrubberState extends State<VVodScrubber> {
     final colors = verre.colors;
     final radius = BorderRadius.circular(verre.radius.full);
     final played = _drag ?? _fraction(widget.position);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final gap = tv ? VerreMetrics.scrubberGapTv : VerreMetrics.scrubberGap;
+    final track = tv
+        ? VerreMetrics.scrubberTrackHeightTv
+        : VerreMetrics.scrubberTrackHeight;
+    final knob = tv
+        ? VerreMetrics.scrubberKnobSizeTv
+        : VerreMetrics.scrubberKnobSize;
     final buffered = math.max(played, _fraction(widget.buffered));
     return Semantics(
       slider: true,
@@ -520,7 +561,7 @@ class _VVodScrubberState extends State<VVodScrubber> {
       child: Row(
         children: [
           ExcludeSemantics(child: Text(widget.elapsedLabel)),
-          const SizedBox(width: VerreMetrics.scrubberGap),
+          SizedBox(width: gap),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -544,7 +585,7 @@ class _VVodScrubberState extends State<VVodScrubber> {
                       alignment: AlignmentDirectional.centerStart,
                       children: [
                         Container(
-                          height: VerreMetrics.scrubberTrackHeight,
+                          height: track,
                           decoration: BoxDecoration(
                             color: colors.onMedia.withValues(
                               alpha: VerreMetrics.scrubberTrackOpacity,
@@ -554,7 +595,7 @@ class _VVodScrubberState extends State<VVodScrubber> {
                         ),
                         Container(
                           width: width * buffered,
-                          height: VerreMetrics.scrubberTrackHeight,
+                          height: track,
                           decoration: BoxDecoration(
                             color: colors.onMedia.withValues(
                               alpha: VerreMetrics.scrubberBufferOpacity,
@@ -564,19 +605,17 @@ class _VVodScrubberState extends State<VVodScrubber> {
                         ),
                         Container(
                           width: width * played,
-                          height: VerreMetrics.scrubberTrackHeight,
+                          height: track,
                           decoration: BoxDecoration(
                             color: colors.onMedia,
                             borderRadius: radius,
                           ),
                         ),
                         PositionedDirectional(
-                          start:
-                              width * played -
-                              VerreMetrics.scrubberKnobSize / 2,
+                          start: width * played - knob / 2,
                           child: Container(
-                            width: VerreMetrics.scrubberKnobSize,
-                            height: VerreMetrics.scrubberKnobSize,
+                            width: knob,
+                            height: knob,
                             decoration: BoxDecoration(
                               color: colors.onMedia,
                               shape: BoxShape.circle,
@@ -604,7 +643,7 @@ class _VVodScrubberState extends State<VVodScrubber> {
               },
             ),
           ),
-          const SizedBox(width: VerreMetrics.scrubberGap),
+          SizedBox(width: gap),
           ExcludeSemantics(child: Text(widget.remainingLabel)),
         ],
       ),

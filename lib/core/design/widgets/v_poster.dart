@@ -39,7 +39,9 @@ enum VPosterIntent {
 ///
 /// [fluid] : la largeur suit la colonne de la grille (`--fluid`) ; sinon
 /// 160 px (120 px en [VPosterSize.small], 220 px sur TV). Au focus,
-/// l'affiche grandit et se soulève (`focus-scale`, `shadow-focus`).
+/// l'affiche grandit et se soulève (`focus-scale`, `shadow-focus`). Sur
+/// TV (`.v-tv .v-poster`), tailles agrandies et liseré blanc de 4 px au
+/// focus.
 ///
 /// [caption] et [subtitle] ajoutent la légende sous l'affiche
 /// (`.v-poster-caption` : titre, puis « 2024 · 1 h 52 »).
@@ -100,6 +102,7 @@ class VPoster extends StatelessWidget {
   }) {
     final text = context.verre.text;
     final scaler = MediaQuery.textScalerOf(context);
+    final tv = FormFactor.of(context) == FormFactor.tv;
     double line(TextStyle style) {
       final painter = TextPainter(
         text: TextSpan(text: 'Ag', style: style),
@@ -115,17 +118,11 @@ class VPoster extends StatelessWidget {
 
     var extent =
         VerreMetrics.posterCaptionTop +
-        line(
-          text.callout.copyWith(fontSize: VerreMetrics.posterCaptionFontSize),
-        );
+        line(text.callout.copyWith(fontSize: _captionFontSize(tv)));
     if (withSubtitle) {
       extent +=
           VerreMetrics.posterCaptionGap +
-          line(
-            text.footnote.copyWith(
-              fontSize: VerreMetrics.posterCaptionSubFontSize,
-            ),
-          );
+          line(text.footnote.copyWith(fontSize: _subtitleFontSize(tv)));
     }
     return extent;
   }
@@ -137,19 +134,32 @@ class VPoster extends StatelessWidget {
   static StrutStyle captionStrut(TextStyle style) =>
       StrutStyle.fromTextStyle(style, forceStrutHeight: true);
 
+  static double _captionFontSize(bool tv) => tv
+      ? VerreMetrics.posterCaptionFontSizeTv
+      : VerreMetrics.posterCaptionFontSize;
+
+  static double _subtitleFontSize(bool tv) => tv
+      ? VerreMetrics.posterCaptionSecondaryFontSizeTv
+      : VerreMetrics.posterCaptionSubFontSize;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
     final small = size == VPosterSize.small;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final titleStyle = verre.text.callout.copyWith(
-      fontSize: VerreMetrics.posterCaptionFontSize,
+      fontSize: _captionFontSize(tv),
     );
     final subtitleStyle = verre.text.footnote.copyWith(
-      fontSize: VerreMetrics.posterCaptionSubFontSize,
+      fontSize: _subtitleFontSize(tv),
     );
     final radius = BorderRadius.circular(
-      small ? VerreMetrics.posterRadiusSm : verre.radius.md,
+      small
+          ? VerreMetrics.posterRadiusSm
+          : tv
+          ? VerreMetrics.posterRadiusTv
+          : verre.radius.md,
     );
     final label =
         semanticLabel ??
@@ -161,6 +171,16 @@ class VPoster extends StatelessWidget {
         borderRadius: radius,
         boxShadow: state.highlighted ? verre.shadows.focus : null,
       ),
+      foregroundDecoration: tv && state.highlighted
+          ? BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: VerreMetrics.tvFocusRingColor,
+                width: VerreMetrics.tvFocusRingWidth,
+                strokeAlign: BorderSide.strokeAlignOutside,
+              ),
+            )
+          : null,
       child: ClipRRect(
         borderRadius: radius,
         child: AspectRatio(
@@ -170,6 +190,7 @@ class VPoster extends StatelessWidget {
               title: title,
               image: image,
               small: small,
+              tv: tv && !small,
               width: constraints.maxWidth,
               progress: progress,
               badge: badge,
@@ -303,6 +324,7 @@ class _PosterArt extends StatelessWidget {
     required this.title,
     required this.image,
     required this.small,
+    required this.tv,
     required this.width,
     required this.progress,
     required this.badge,
@@ -311,6 +333,9 @@ class _PosterArt extends StatelessWidget {
   final String title;
   final ImageProvider? image;
   final bool small;
+
+  /// Tailles TV (`.v-tv .v-poster`).
+  final bool tv;
   final double width;
   final double? progress;
   final String? badge;
@@ -321,6 +346,8 @@ class _PosterArt extends StatelessWidget {
     final colors = verre.colors;
     final fontSize = small
         ? VerreMetrics.posterTitleFontSizeSm
+        : tv
+        ? VerreMetrics.posterTitleFontSizeTv
         : VerreMetrics.posterTitleFontSize;
     // Titre `on-media` : le fond reste sombre quel que soit le thème.
     final placeholder = ColoredBox(
@@ -328,6 +355,8 @@ class _PosterArt extends StatelessWidget {
       child: Padding(
         padding: small
             ? VerreMetrics.posterPaddingSm
+            : tv
+            ? VerreMetrics.posterPaddingTv
             : VerreMetrics.posterPadding,
         child: Align(
           alignment: AlignmentDirectional.bottomStart,
