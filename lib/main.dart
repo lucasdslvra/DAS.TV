@@ -3,10 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/bootstrap.dart';
+import 'core/design/layout/tv_detection.dart';
 
 Future<void> main() async {
   final container = await bootstrap();
+  final isTv = await detectTelevision();
   runApp(
-    UncontrolledProviderScope(container: container, child: const DastvApp()),
+    UncontrolledProviderScope(
+      container: container,
+      child: DastvApp(isTv: isTv),
+    ),
   );
 }
