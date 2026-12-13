@@ -1,4 +1,5 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_badge.dart';
 import 'package:dastv/core/design/widgets/v_button.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../verre_harness.dart';
+import 'tv_test_helpers.dart';
 
 void main() {
   setUpAll(loadInter);
@@ -130,6 +132,44 @@ void main() {
       expect(
         tester.getSize(find.byType(VHero)).height,
         greaterThanOrEqualTo(640),
+      );
+    });
+  });
+
+  group('VHero sur TV (T09, .v-tv .v-hero)', () {
+    testWidgets('titre tv-display, marges space-tv, description de 28 px', (
+      tester,
+    ) async {
+      await pumpTv(
+        tester,
+        SizedBox(
+          width: 1600,
+          height: 900,
+          child: VHero(
+            title: 'Canal Nord',
+            eyebrow: 'Généralistes',
+            description: 'Le journal du soir.',
+            actions: [VButton(label: 'Regarder', onPressed: () {})],
+          ),
+        ),
+      );
+      final text = VerreTheme.dark.text;
+      expect(
+        tester.widget<Text>(find.text('Canal Nord')).style!.fontSize,
+        text.tvDisplay.fontSize,
+      );
+      expect(
+        tester.widget<Text>(find.text('Le journal du soir.')).style!.fontSize,
+        VerreMetrics.heroDescFontSizeTv,
+      );
+      expect(
+        tester.widget<Text>(find.text('GÉNÉRALISTES')).style!.fontSize,
+        VerreMetrics.heroEyebrowFontSizeTv,
+      );
+      final heroLeft = tester.getTopLeft(find.byType(VHero)).dx;
+      expect(
+        tester.getTopLeft(find.text('Canal Nord')).dx - heroLeft,
+        VerreTheme.dark.space.tv,
       );
     });
   });

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_icon.dart';
@@ -9,7 +10,8 @@ import 'v_icon.dart';
 ///
 /// Icône dans une tuile `surface-1`, titre, texte, actions empilées et
 /// note. Centré dans la place disponible et défilable : le texte agrandi à
-/// 200 % ne déborde pas.
+/// 200 % ne déborde pas. Sur TV (`.v-tv .v-empty__icon`) : tuile de
+/// 128 px, icône de 58 px.
 class VEmptyState extends StatelessWidget {
   const VEmptyState({
     super.key,
@@ -42,6 +44,10 @@ class VEmptyState extends StatelessWidget {
     final colors = verre.colors;
     final text = this.text;
     final note = this.note;
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final iconBox = tv
+        ? VerreMetrics.emptyIconBoxTv
+        : VerreMetrics.emptyIconBox;
     const gap = SizedBox(height: VerreMetrics.emptyGap);
 
     return Center(
@@ -57,18 +63,22 @@ class VEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: VerreMetrics.emptyIconBox,
-                height: VerreMetrics.emptyIconBox,
+                width: iconBox,
+                height: iconBox,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.surface1,
                   borderRadius: BorderRadius.circular(
-                    VerreMetrics.emptyIconRadius,
+                    tv
+                        ? VerreMetrics.emptyIconRadiusTv
+                        : VerreMetrics.emptyIconRadius,
                   ),
                 ),
                 child: VIcon(
                   icon,
-                  size: VerreMetrics.emptyIconSize,
+                  size: tv
+                      ? VerreMetrics.emptyIconSizeTv
+                      : VerreMetrics.emptyIconSize,
                   color: colors.textPrimary,
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'src/v_glass.dart';
@@ -12,6 +13,9 @@ import 'v_icon.dart';
 /// Posé sur l'image : texte `on-media`. Chaque option est un bouton radio
 /// pour les lecteurs d'écran (`menuitemradio`) ; l'option choisie porte une
 /// coche `accent`.
+///
+/// Sur TV (`.v-tv .v-panel`) : panneau et options agrandis, option
+/// focalisée en blanc inversé.
 ///
 /// [VOptionsPanel.menu] : même panneau en menu d'actions, hors du lecteur
 /// (bouton « Plus » d'une source, US11) : texte aux couleurs du thème, sans
@@ -62,18 +66,26 @@ class VOptionsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final foreground = menu ? colors.textPrimary : colors.onMedia;
     final textStyle = verre.text.callout.copyWith(
-      fontSize: VerreMetrics.optionFontSize,
+      fontSize: tv
+          ? VerreMetrics.optionFontSizeTv
+          : VerreMetrics.optionFontSize,
       color: foreground,
     );
+    final gap = tv ? VerreMetrics.panelGapTv : VerreMetrics.panelGap;
 
     final panel = VGlass(
-      borderRadius: BorderRadius.circular(verre.radius.xl),
+      borderRadius: BorderRadius.circular(
+        tv ? VerreMetrics.panelRadiusTv : verre.radius.xl,
+      ),
       blur: verre.effects.blurBar,
       color: colors.glassStrong,
       child: Padding(
-        padding: const EdgeInsets.all(VerreMetrics.panelPadding),
+        padding: EdgeInsets.all(
+          tv ? VerreMetrics.panelPaddingTv : VerreMetrics.panelPadding,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,16 +95,20 @@ class VOptionsPanel extends StatelessWidget {
               child: Text(
                 title,
                 style: verre.text.callout.copyWith(
-                  fontSize: VerreMetrics.panelTitleFontSize,
+                  fontSize: tv
+                      ? VerreMetrics.panelTitleFontSizeTv
+                      : VerreMetrics.panelTitleFontSize,
                   fontWeight: VerreMetrics.panelTitleWeight,
                   color: foreground,
                 ),
               ),
             ),
             if (options.isEmpty && emptyLabel != null) ...[
-              const SizedBox(height: VerreMetrics.panelGap),
+              SizedBox(height: gap),
               Padding(
-                padding: VerreMetrics.optionPadding,
+                padding: tv
+                    ? VerreMetrics.optionPaddingTv
+                    : VerreMetrics.optionPadding,
                 child: Text(
                   emptyLabel!,
                   style: textStyle.copyWith(
@@ -104,7 +120,7 @@ class VOptionsPanel extends StatelessWidget {
               ),
             ],
             for (final (index, label) in options.indexed) ...[
-              const SizedBox(height: VerreMetrics.panelGap),
+              SizedBox(height: gap),
               _Option(
                 label: label,
                 selected: index == selectedIndex,
@@ -153,7 +169,10 @@ class _Option extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final radius = BorderRadius.circular(VerreMetrics.optionRadius);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final radius = BorderRadius.circular(
+      tv ? VerreMetrics.optionRadiusTv : VerreMetrics.optionRadius,
+    );
     return VFocusable(
       onPressed: onPressed,
       borderRadius: radius,
@@ -163,6 +182,8 @@ class _Option extends StatelessWidget {
       showShadow: false,
       selected: selected,
       builder: (context, state) {
+        // Focus TV : blanc inversé (`.v-tv .v-option.is-focused`).
+        final inverse = state.tv && state.highlighted;
         final opacity = selected
             ? VerreMetrics.optionSelectedOpacity
             : state.highlighted
@@ -175,22 +196,27 @@ class _Option extends StatelessWidget {
           excludeSemantics: true,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: highlight.withValues(alpha: opacity),
+              color: inverse
+                  ? colors.inverseBg
+                  : highlight.withValues(alpha: opacity),
               borderRadius: radius,
             ),
             position: DecorationPosition.background,
             child: Container(
               foregroundDecoration: BoxDecoration(
                 borderRadius: radius,
-                border: vInsetFocusBorder(verre, state),
+                border: tv ? null : vInsetFocusBorder(verre, state),
               ),
-              padding: VerreMetrics.optionPadding,
+              padding: tv
+                  ? VerreMetrics.optionPaddingTv
+                  : VerreMetrics.optionPadding,
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       label,
                       style: style.copyWith(
+                        color: inverse ? colors.inverseText : null,
                         fontWeight: selected
                             ? VerreMetrics.optionSelectedWeight
                             : null,

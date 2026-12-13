@@ -1,4 +1,6 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
+import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_channel_tile.dart';
 import 'package:dastv/core/design/widgets/v_rail.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../verre_harness.dart';
+import 'tv_test_helpers.dart';
 
 void main() {
   setUpAll(loadInter);
@@ -126,6 +129,25 @@ void main() {
       // Chaque tuile tient dans la rangée.
       final railBottom = tester.getRect(find.byType(VRail)).bottom;
       expect(tester.getRect(tile(0)).bottom, lessThanOrEqualTo(railBottom));
+    });
+  });
+
+  group('VRail sur TV (T09, .v-tv .v-rail)', () {
+    testWidgets('titre tv-title, lien de 22 px, 36 px entre les cartes', (
+      tester,
+    ) async {
+      await pumpTv(tester, SizedBox(width: 1700, child: rail(gap: 10)));
+      expect(
+        tester.widget<Text>(find.text('Chaînes favorites')).style!.fontSize,
+        VerreTheme.dark.text.tvTitle.fontSize,
+      );
+      expect(
+        tester.widget<Text>(find.text('Tout voir')).style!.fontSize,
+        VerreMetrics.sectionMoreFontSizeTv,
+      );
+      final first = tester.getTopRight(tile(0)).dx;
+      final second = tester.getTopLeft(tile(1)).dx;
+      expect(second - first, VerreMetrics.railGapTv);
     });
   });
 }

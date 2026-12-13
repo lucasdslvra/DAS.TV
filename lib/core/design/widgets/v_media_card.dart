@@ -13,7 +13,8 @@ import 'v_focusable.dart';
 /// Rangée « Reprendre » (US08). Largeur du format : 320 px sur PC, 240 px
 /// sur mobile (`--sm`), 420 px sur TV. Sans [image], la surface reste
 /// sombre sous le titre. Au focus, la carte grandit (`focus-scale`) et
-/// l'image se soulève (`shadow-focus`).
+/// l'image se soulève (`shadow-focus`). Sur TV (`.v-tv .v-media-card`),
+/// tailles agrandies et liseré blanc de 4 px autour de l'image focalisée.
 class VMediaCard extends StatelessWidget {
   const VMediaCard({
     super.key,
@@ -51,18 +52,31 @@ class VMediaCard extends StatelessWidget {
     final colors = verre.colors;
     final formFactor = FormFactor.of(context);
     final small = formFactor == FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
     final width = formFactor.mediaCardWidth;
-    final radius = BorderRadius.circular(verre.radius.lg);
-    final titleSize = small
+    final radius = BorderRadius.circular(
+      tv ? VerreMetrics.mediaCardRadiusTv : verre.radius.lg,
+    );
+    final titleSize = tv
+        ? VerreMetrics.mediaCardOverlayTitleFontSizeTv
+        : small
         ? VerreMetrics.mediaCardTitleFontSizeSm
         : VerreMetrics.mediaCardTitleFontSize;
-    final metaSize = small
+    final metaSize = tv
+        ? VerreMetrics.mediaCardMetaFontSizeTv
+        : small
         ? VerreMetrics.mediaCardMetaFontSizeSm
         : VerreMetrics.mediaCardMetaFontSize;
     final metaStyle = verre.text.footnote.copyWith(
       fontSize: metaSize,
-      height: VerreMetrics.mediaCardMetaLineHeight,
+      height: tv
+          ? VerreMetrics.mediaCardMetaLineHeightTv
+          : VerreMetrics.mediaCardMetaLineHeight,
     );
+    final titleInsetX = tv
+        ? VerreMetrics.mediaCardOverlayTitleLeftTv
+        : VerreMetrics.mediaCardTitleInsetX;
+    final gap = tv ? VerreMetrics.mediaCardGapTv : VerreMetrics.mediaCardGap;
     final meta = this.meta;
     final trailing = this.trailing;
     final progress = this.progress;
@@ -99,9 +113,11 @@ class VMediaCard extends StatelessWidget {
           decoration: BoxDecoration(gradient: VerreMetrics.featureScrim),
         ),
         Positioned(
-          left: VerreMetrics.mediaCardTitleInsetX,
-          right: VerreMetrics.mediaCardTitleInsetX,
-          bottom: VerreMetrics.mediaCardTitleInsetBottom,
+          left: titleInsetX,
+          right: titleInsetX,
+          bottom: tv
+              ? VerreMetrics.mediaCardOverlayTitleBottomTv
+              : VerreMetrics.mediaCardTitleInsetBottom,
           child: Text(
             title,
             maxLines: 2,
@@ -121,7 +137,9 @@ class VMediaCard extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            height: VerreMetrics.mediaCardBarHeight,
+            height: tv
+                ? VerreMetrics.mediaCardBarHeightTv
+                : VerreMetrics.mediaCardBarHeight,
             child: ColoredBox(
               color: colors.mediaTrack,
               child: FractionallySizedBox(
@@ -153,13 +171,23 @@ class VMediaCard extends StatelessWidget {
                   borderRadius: radius,
                   boxShadow: state.highlighted ? verre.shadows.focus : null,
                 ),
+                foregroundDecoration: tv && state.highlighted
+                    ? BoxDecoration(
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: VerreMetrics.tvFocusRingColor,
+                          width: VerreMetrics.tvFocusRingWidth,
+                          strokeAlign: BorderSide.strokeAlignOutside,
+                        ),
+                      )
+                    : null,
                 child: ClipRRect(
                   borderRadius: radius,
                   child: AspectRatio(aspectRatio: 16 / 9, child: art),
                 ),
               ),
               if (meta != null || trailing != null) ...[
-                const SizedBox(height: VerreMetrics.mediaCardGap),
+                SizedBox(height: gap),
                 // Une seule ligne : la rangée prend la hauteur d'une carte
                 // modèle. Texte agrandi : la méta se coupe d'abord, le temps
                 // restant garde au plus la moitié de la largeur.

@@ -1,3 +1,4 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_channel_logo.dart';
@@ -24,6 +25,37 @@ class _BrokenImage extends ImageProvider<_BrokenImage> {
 }
 
 void main() {
+  group('VChannelLogo TV (T09, .v-tv .v-logo)', () {
+    testWidgets('72 px, 56 px en petit', (tester) async {
+      const regular = Key('regular');
+      const small = Key('small');
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              VChannelLogo(key: regular, name: 'Canal Nord'),
+              VChannelLogo(
+                key: small,
+                name: 'Atlas Info',
+                size: VChannelLogoSize.small,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(regular)),
+        const Size.square(VerreMetrics.logoSizeTv),
+      );
+      expect(
+        tester.getSize(find.byKey(small)),
+        const Size.square(VerreMetrics.logoSizeSmTv),
+      );
+    });
+  });
+
   const colors = VerreTheme.dark;
 
   group('Initiales (fiche Logo de chaîne)', () {

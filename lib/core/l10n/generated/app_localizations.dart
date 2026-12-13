@@ -3205,6 +3205,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Carte média'**
   String get gallerySectionMediaCard;
+
+  /// Galerie : section des widgets focalisables en format TV, au repos puis focalisés (T09).
+  ///
+  /// In fr, this message translates to:
+  /// **'Focus TV'**
+  String get gallerySectionTvFocus;
+
+  /// Galerie : état d'un widget non focalisé.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au repos'**
+  String get galleryStateRest;
 }
 
 class _AppLocalizationsDelegate

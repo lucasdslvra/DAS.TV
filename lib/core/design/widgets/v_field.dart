@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
+import 'src/v_tv_text_keys.dart';
 
 /// Champ de formulaire (fiche Champ) : libellé, saisie, aide ou erreur.
 ///
 /// Saisie active : liseré et halo `accent`. Erreur : liseré `danger` et
 /// message en `danger` à la place de l'aide, annoncé aux lecteurs d'écran.
+///
+/// Sur TV (`.v-tv .v-field`) : saisie de 76 px, texte de 28 px, coins de
+/// 18 px ; au focus, liseré `text-primary` et halo blanc de 4 px.
 class VField extends StatefulWidget {
   const VField({
     super.key,
@@ -97,18 +102,34 @@ class _VFieldState extends State<VField> {
     final error = widget.error;
     final hasError = error != null && error.isNotEmpty;
     final focused = _focusNode.hasFocus;
-    final radius = BorderRadius.circular(verre.radius.md);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final radius = BorderRadius.circular(
+      tv ? VerreMetrics.fieldInputRadiusTv : verre.radius.md,
+    );
     final fill = widget.raised ? colors.surface2 : colors.surface1;
     final borderColor = hasError
         ? colors.danger
         : focused
-        ? colors.accent
+        ? (tv ? colors.textPrimary : colors.accent)
         // Liseré invisible au repos : même couleur que le fond du champ.
         : fill;
     final inputStyle = verre.text.body.copyWith(
-      fontSize: VerreMetrics.fieldInputFontSize,
+      fontSize: tv
+          ? VerreMetrics.fieldInputFontSizeTv
+          : VerreMetrics.fieldInputFontSize,
       color: colors.textPrimary,
     );
+    final focusRing = tv
+        ? const BoxShadow(
+            color: VerreMetrics.fieldFocusRingColorTv,
+            spreadRadius: VerreMetrics.fieldFocusRingWidthTv,
+          )
+        : BoxShadow(
+            color: colors.accent.withValues(
+              alpha: VerreMetrics.fieldFocusRingOpacity,
+            ),
+            spreadRadius: VerreMetrics.fieldFocusRingWidth,
+          );
     final message = hasError ? error : widget.hint;
 
     return MergeSemantics(
@@ -121,16 +142,22 @@ class _VFieldState extends State<VField> {
             style: verre.text.footnote.copyWith(
               fontWeight: VerreMetrics.fieldLabelWeight,
               color: colors.textSecondary,
+              fontSize: tv ? VerreMetrics.fieldLabelFontSizeTv : null,
+              height: tv ? VerreMetrics.fieldLabelLineHeightTv : null,
             ),
           ),
           const SizedBox(height: VerreMetrics.fieldGap),
           AnimatedContainer(
             duration: verre.effects.durationFocus,
-            constraints: const BoxConstraints(
-              minHeight: VerreMetrics.fieldInputHeight,
+            constraints: BoxConstraints(
+              minHeight: tv
+                  ? VerreMetrics.fieldInputHeightTv
+                  : VerreMetrics.fieldInputHeight,
             ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: VerreMetrics.fieldInputPaddingX,
+            padding: EdgeInsets.symmetric(
+              horizontal: tv
+                  ? VerreMetrics.fieldInputPaddingXTv
+                  : VerreMetrics.fieldInputPaddingX,
             ),
             alignment: AlignmentDirectional.centerStart,
             decoration: BoxDecoration(
@@ -140,35 +167,29 @@ class _VFieldState extends State<VField> {
                 color: borderColor,
                 width: VerreMetrics.fieldBorderWidth,
               ),
-              boxShadow: focused && !hasError
-                  ? [
-                      BoxShadow(
-                        color: colors.accent.withValues(
-                          alpha: VerreMetrics.fieldFocusRingOpacity,
-                        ),
-                        spreadRadius: VerreMetrics.fieldFocusRingWidth,
-                      ),
-                    ]
-                  : null,
+              boxShadow: focused && !hasError ? [focusRing] : null,
             ),
-            child: TextField(
+            child: VTvTextKeys(
               controller: widget.controller,
-              focusNode: _focusNode,
-              autofocus: widget.autofocus,
-              enabled: widget.enabled,
-              obscureText: widget.obscureText,
-              keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
-              autofillHints: widget.autofillHints,
-              autocorrect: widget.autocorrect && !widget.obscureText,
-              enableSuggestions: !widget.obscureText,
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              style: inputStyle,
-              cursorColor: colors.accent,
-              decoration: InputDecoration.collapsed(
-                hintText: widget.placeholder,
-                hintStyle: inputStyle.copyWith(color: colors.textTertiary),
+              child: TextField(
+                controller: widget.controller,
+                focusNode: _focusNode,
+                autofocus: widget.autofocus,
+                enabled: widget.enabled,
+                obscureText: widget.obscureText,
+                keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
+                autofillHints: widget.autofillHints,
+                autocorrect: widget.autocorrect && !widget.obscureText,
+                enableSuggestions: !widget.obscureText,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onSubmitted,
+                style: inputStyle,
+                cursorColor: colors.accent,
+                decoration: InputDecoration.collapsed(
+                  hintText: widget.placeholder,
+                  hintStyle: inputStyle.copyWith(color: colors.textTertiary),
+                ),
               ),
             ),
           ),
@@ -180,6 +201,8 @@ class _VFieldState extends State<VField> {
                 message,
                 style: verre.text.footnote.copyWith(
                   color: hasError ? colors.danger : colors.textTertiary,
+                  fontSize: tv ? VerreMetrics.fieldHintFontSizeTv : null,
+                  height: tv ? VerreMetrics.fieldHintLineHeightTv : null,
                 ),
               ),
             ),

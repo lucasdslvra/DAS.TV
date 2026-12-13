@@ -2,9 +2,12 @@ import 'package:dastv/app/app.dart';
 import 'package:dastv/app/dev_tools_screen.dart';
 import 'package:dastv/app/router.dart';
 import 'package:dastv/core/design/gallery/gallery_screen.dart';
+import 'package:dastv/core/design/gallery/gallery_sections.dart';
+import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/theme/verre_context.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_button.dart';
+import 'package:dastv/core/design/widgets/v_focusable.dart';
 import 'package:dastv/core/design/widgets/v_icon.dart';
 import 'package:dastv/core/design/widgets/v_icon_button.dart';
 import 'package:dastv/core/design/widgets/v_nav_pill.dart';
@@ -116,7 +119,8 @@ void main() {
       expect({
         for (final b in iconButtons) b.size,
       }, VIconButtonSize.values.toSet());
-      expect(find.byType(VNavPill), findsNWidgets(2));
+      // Navigation PC (2) et section Focus TV (T09).
+      expect(find.byType(VNavPill), findsNWidgets(3));
       expect(find.byType(VTopBar), findsOneWidget);
       expect(find.byType(VTabBar), findsOneWidget);
       // « live » est aussi un nom de couleur : findsWidgets.
@@ -127,6 +131,42 @@ void main() {
         for (final i in tester.widgetList<VIcon>(find.byType(VIcon))) i.icon,
       };
       expect(shown, VIcons.values.toSet());
+    });
+
+    testWidgets('section Focus TV : chaque widget en TV, au repos et '
+        'focalisé (T09)', (tester) async {
+      setSurface(tester, const Size(1280, 800));
+      await tester.pumpWidget(
+        verreHarness(const GalleryScreen(), center: false),
+      );
+      final section = find.byType(GalleryTvFocusSamples);
+      expect(find.text('Focus TV'), findsOneWidget);
+      final context = tester.element(
+        find.descendant(of: section, matching: find.byType(VButton)).first,
+      );
+      expect(FormFactor.of(context), FormFactor.tv);
+      expect(Theme.of(context).brightness, Brightness.dark);
+      for (final name in [
+        'VButton',
+        'VIconButton',
+        'VChips',
+        'VChannelRow',
+        'VMediaCard',
+        'VPoster',
+        'VEpisode',
+        'VSettingsRow',
+      ]) {
+        expect(
+          find.descendant(of: section, matching: find.text(name)),
+          findsWidgets,
+          reason: name,
+        );
+      }
+      // Chaque exemple deux fois : au repos, puis sous VFocusPreview.
+      expect(
+        find.descendant(of: section, matching: find.byType(VFocusPreview)),
+        findsNWidgets(9),
+      );
     });
 
     testWidgets('bascule entre sombre et clair', (tester) async {

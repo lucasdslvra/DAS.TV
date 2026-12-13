@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_button.dart';
 import 'package:dastv/core/design/widgets/v_empty_state.dart';
@@ -8,6 +10,25 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VEmptyState TV (T09, .v-tv .v-empty__icon)', () {
+    testWidgets('tuile de 128 px', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          const VEmptyState(icon: VIcons.live, title: 'Aucune chaîne'),
+        ),
+      );
+      final tile = find.descendant(
+        of: find.byType(VEmptyState),
+        matching: find.byType(Container),
+      );
+      expect(
+        tester.getSize(tile.first),
+        const Size.square(VerreMetrics.emptyIconBoxTv),
+      );
+    });
+  });
+
   const colors = VerreTheme.dark;
 
   Widget empty({List<Widget> actions = const []}) => VEmptyState(

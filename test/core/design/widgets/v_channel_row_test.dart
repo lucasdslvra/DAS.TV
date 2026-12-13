@@ -1,3 +1,4 @@
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_channel_logo.dart';
 import 'package:dastv/core/design/widgets/v_channel_row.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../verre_harness.dart';
+import 'tv_test_helpers.dart';
 
 Widget _row({
   bool playing = false,
@@ -151,6 +153,73 @@ void main() {
         contains('Canal Nord'),
       );
       semantics.dispose();
+    });
+  });
+
+  group('VChannelRow sur TV (T09, .v-tv .v-channel-row)', () {
+    Widget tvRow() => SizedBox(
+      width: 900,
+      child: VChannelRow(
+        name: 'Canal Nord',
+        logo: const VChannelLogo(name: 'Canal Nord'),
+        subtitle: 'Le journal',
+        endTime: '21:10',
+        progress: 0.5,
+        onPressed: () {},
+      ),
+    );
+
+    testWidgets('nom de 26 px, programme de 22 px, sans filet', (tester) async {
+      await pumpTv(tester, tvRow());
+      expect(
+        tester.widget<Text>(find.text('Canal Nord')).style!.fontSize,
+        VerreMetrics.channelRowNameFontSizeTv,
+      );
+      expect(
+        tester.widget<Text>(find.text('Le journal')).style!.fontSize,
+        VerreMetrics.channelRowProgramFontSizeTv,
+      );
+      // Ligne au repos : ni fond ni filet.
+      final row =
+          tester
+                  .widget<DecoratedBox>(
+                    find
+                        .descendant(
+                          of: find.byType(VChannelRow),
+                          matching: find.byType(DecoratedBox),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(row.color, isNull);
+      expect(row.border, isNull);
+    });
+
+    testWidgets('focus : blanc inversé, textes secondaires à 72 %, 1.04', (
+      tester,
+    ) async {
+      await pumpTv(tester, tvRow(), focused: true);
+      expect(
+        backgroundsOf(tester, find.byType(VChannelRow)),
+        contains(colors.colors.inverseBg),
+      );
+      expect(
+        tester.widget<Text>(find.text('Canal Nord')).style!.color,
+        colors.colors.inverseText,
+      );
+      expect(
+        tester.widget<Text>(find.text('Le journal')).style!.color,
+        colors.colors.inverseText.withValues(
+          alpha: VerreMetrics.tvInverseSecondaryOpacity,
+        ),
+      );
+      expect(
+        focusScaleOf(tester, find.byType(VChannelRow)),
+        closeTo(VerreMetrics.channelRowFocusScaleTv, 1e-9),
+      );
+      // Progression en blanc inversé, pas la VProgress du thème.
+      expect(find.byType(VProgress), findsNothing);
     });
   });
 }

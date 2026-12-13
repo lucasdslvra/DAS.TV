@@ -26,6 +26,7 @@ import '../widgets/v_icon.dart';
 import '../widgets/v_icon_button.dart';
 import '../widgets/v_media_card.dart';
 import '../widgets/v_mobile_header.dart';
+import '../widgets/v_nav_pill.dart';
 import '../widgets/v_options_panel.dart';
 import '../widgets/v_player_controls.dart';
 import '../widgets/v_poster.dart';
@@ -59,6 +60,12 @@ const String _sampleXtream = 'Fournisseur Xtream';
 
 /// Largeur d'un téléphone de référence (maquettes mobiles, 390 pt).
 const double _phoneWidth = 390;
+
+/// Section Focus TV : colonne des noms, lignes (chaîne, réglage) et épisode
+/// à une largeur proche des maquettes TV.
+const double _tvLabelWidth = 200;
+const double _tvRowWidth = 640;
+const double _tvEpisodeWidth = 900;
 
 Widget _labelled(BuildContext context, String label, Widget child) {
   final verre = context.verre;
@@ -1444,6 +1451,155 @@ class GalleryUpNextSamples extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Focus TV (fiche Focus TV, T09) : chaque widget focalisable en format
+/// TV, au repos puis focalisé (`.is-focused`), sur le thème sombre seul.
+class GalleryTvFocusSamples extends StatelessWidget {
+  const GalleryTvFocusSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void noop() {}
+    final samples = <(String, Widget Function(), double?)>[
+      (
+        'VButton',
+        () => VButton(
+          label: l10n.gallerySampleAddSource,
+          variant: VButtonVariant.glass,
+          onPressed: noop,
+        ),
+        null,
+      ),
+      (
+        'VButton',
+        () => VButton(
+          label: l10n.galleryStateFocused,
+          variant: VButtonVariant.plain,
+          onPressed: noop,
+        ),
+        null,
+      ),
+      (
+        'VIconButton',
+        () => VIconButton(
+          icon: VIcons.search,
+          semanticLabel: l10n.actionSearch,
+          onPressed: noop,
+        ),
+        null,
+      ),
+      (
+        'VChips',
+        () => VChips(
+          semanticLabel: l10n.channelsGroups,
+          labels: [l10n.channelsAll, l10n.navLive],
+          selectedIndex: 0,
+          onSelected: (_) {},
+        ),
+        null,
+      ),
+      (
+        'VChannelRow',
+        () => VChannelRow(
+          name: _sampleChannels[0],
+          logo: VChannelLogo(name: _sampleChannels[0]),
+          number: 1,
+          subtitle: l10n.gallerySampleProgram,
+          progress: 0.4,
+          showSeparator: false,
+          onPressed: noop,
+        ),
+        _tvRowWidth,
+      ),
+      (
+        'VMediaCard',
+        () =>
+            VMediaCard(title: _sampleMovies[0], progress: 0.4, onPressed: noop),
+        null,
+      ),
+      (
+        'VPoster',
+        () => VPoster(title: _sampleMovies[1], onPressed: noop),
+        null,
+      ),
+      (
+        'VEpisode',
+        () =>
+            VEpisode(title: '4. La frontière', meta: '51 min', onPressed: noop),
+        _tvEpisodeWidth,
+      ),
+      (
+        'VSettingsRow',
+        () => VSettingsRow.link(
+          label: l10n.settingsBuffer,
+          value: l10n.settingsBufferValue(3),
+          onPressed: noop,
+        ),
+        _tvRowWidth,
+      ),
+    ];
+    return Theme(
+      data: buildVerreTheme(Brightness.dark),
+      child: VerreLayout(
+        formFactor: FormFactor.tv,
+        child: Builder(
+          builder: (context) {
+            final verre = context.verre;
+            final space = verre.space;
+            Widget sized(Widget child, double? width) =>
+                width == null ? child : SizedBox(width: width, child: child);
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: verre.colors.bg,
+                borderRadius: BorderRadius.circular(verre.radius.lg),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.all(space.s8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    VNavPill(
+                      semanticLabel: l10n.navMain,
+                      items: [l10n.navHome, l10n.navLive, l10n.navGuide],
+                      selectedIndex: 0,
+                      onSelected: (_) {},
+                    ),
+                    for (final (name, build, width) in samples)
+                      Padding(
+                        padding: EdgeInsets.only(top: space.s8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: _tvLabelWidth,
+                              child: Text(name, style: verre.text.tvCaption),
+                            ),
+                            _labelled(
+                              context,
+                              l10n.galleryStateRest,
+                              sized(build(), width),
+                            ),
+                            SizedBox(width: space.s12),
+                            _labelled(
+                              context,
+                              l10n.galleryStateFocused,
+                              VFocusPreview(child: sized(build(), width)),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'src/v_glass.dart';
@@ -35,6 +36,10 @@ enum VButtonSize {
 /// Bouton en pilule (fiche Bouton).
 ///
 /// La hauteur est un minimum : le bouton grandit avec la taille du texte.
+///
+/// Sur TV (`.v-tv .v-btn`) : 68 px (56 px en petit), texte de 26 px (22),
+/// icône de 28 px ; au focus, les variantes verre et plein passent en blanc
+/// inversé.
 class VButton extends StatelessWidget {
   const VButton({
     super.key,
@@ -72,6 +77,7 @@ class VButton extends StatelessWidget {
     final verre = context.verre;
     final colors = verre.colors;
     final small = size == VButtonSize.small;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final link = variant == VButtonVariant.link;
     final radius = BorderRadius.circular(verre.radius.full);
 
@@ -82,35 +88,75 @@ class VButton extends StatelessWidget {
       VButtonVariant.danger => (colors.surface1, colors.danger),
       VButtonVariant.link => (null, colors.accent),
     };
-    final textStyle = small
+    final baseStyle = small
         ? verre.text.callout.copyWith(fontWeight: VerreMetrics.buttonSmWeight)
         : verre.text.headline;
+    final textStyle = tv
+        ? baseStyle.copyWith(
+            fontSize: small
+                ? VerreMetrics.buttonFontSizeSmTv
+                : VerreMetrics.buttonFontSizeTv,
+          )
+        : baseStyle;
     final paddingX = link
         ? VerreMetrics.buttonLinkPaddingX
+        : tv
+        ? (small
+              ? VerreMetrics.buttonPaddingXSmTv
+              : VerreMetrics.buttonPaddingXTv)
         : small
         ? VerreMetrics.buttonPaddingXSm
         : VerreMetrics.buttonPaddingX;
     final minHeight = link
         ? 0.0
+        : tv
+        ? (small ? VerreMetrics.buttonHeightSmTv : VerreMetrics.buttonHeightTv)
         : small
         ? VerreMetrics.buttonHeightSm
         : VerreMetrics.buttonHeight;
-    final gap = small ? VerreMetrics.buttonGapSm : VerreMetrics.buttonGap;
+    final gap = tv
+        ? VerreMetrics.buttonGapTv
+        : small
+        ? VerreMetrics.buttonGapSm
+        : VerreMetrics.buttonGap;
+    final iconSize = tv ? VerreMetrics.buttonIconSizeTv : VIcon.md;
+    // Fiche Focus TV : verre et plein passent en blanc inversé au focus.
+    final invertsOnFocus =
+        variant == VButtonVariant.glass || variant == VButtonVariant.plain;
 
     final content = Row(
       mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[VIcon(icon!), SizedBox(width: gap)],
+        if (icon != null) ...[
+          VIcon(icon!, size: iconSize),
+          SizedBox(width: gap),
+        ],
         Flexible(child: Text(label, textAlign: TextAlign.center)),
         if (trailingIcon != null) ...[
           SizedBox(width: gap),
-          VIcon(trailingIcon!, size: small ? VIcon.sm : VIcon.md),
+          VIcon(
+            trailingIcon!,
+            size: tv
+                ? iconSize
+                : small
+                ? VIcon.sm
+                : VIcon.md,
+          ),
         ],
       ],
     );
 
-    Widget surface(Widget child) {
+    Widget surface(Widget child, {required bool inverse}) {
+      if (inverse) {
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.inverseBg,
+            borderRadius: radius,
+          ),
+          child: child,
+        );
+      }
       if (variant == VButtonVariant.glass) {
         return VGlass(borderRadius: radius, child: child);
       }
@@ -126,21 +172,26 @@ class VButton extends StatelessWidget {
       showShadow: !link,
       focusNode: focusNode,
       autofocus: autofocus,
-      builder: (context, state) => surface(
-        ConstrainedBox(
-          constraints: BoxConstraints(minHeight: minHeight),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: paddingX),
-            child: IconTheme.merge(
-              data: IconThemeData(color: foreground),
-              child: DefaultTextStyle.merge(
-                style: textStyle.copyWith(color: foreground),
-                child: content,
+      builder: (context, state) {
+        final inverse = invertsOnFocus && state.tv && state.highlighted;
+        final color = inverse ? colors.inverseText : foreground;
+        return surface(
+          inverse: inverse,
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: paddingX),
+              child: IconTheme.merge(
+                data: IconThemeData(color: color),
+                child: DefaultTextStyle.merge(
+                  style: textStyle.copyWith(color: color),
+                  child: content,
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
 
     return Opacity(

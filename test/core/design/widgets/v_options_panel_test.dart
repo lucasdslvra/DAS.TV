@@ -1,6 +1,8 @@
 import 'dart:ui' show CheckedState;
 
+import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
+import 'package:dastv/core/design/widgets/v_focusable.dart';
 import 'package:dastv/core/design/widgets/v_icon.dart';
 import 'package:dastv/core/design/widgets/v_options_panel.dart';
 
@@ -117,5 +119,33 @@ void main() {
       expect(chosen, [1, 0]);
       handle.dispose();
     });
+
+    testWidgets(
+      'TV : options de 24 px, option focalisée en blanc inversé (T09)',
+      (tester) async {
+        await tester.pumpWidget(
+          verreHarness(
+            VFocusPreview(child: panel(selected: null)),
+            formFactor: FormFactor.tv,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final colors = VerreTheme.dark.colors;
+        final option = tester.widget<Text>(find.text('Français'));
+        expect(option.style?.fontSize, 24);
+        expect(option.style?.color, colors.inverseText);
+        expect(tester.widget<Text>(find.text('Audio')).style?.fontSize, 24);
+        expect(
+          backgroundsOf(
+            tester,
+            find.ancestor(
+              of: find.text('Français'),
+              matching: find.byType(VFocusable),
+            ),
+          ),
+          contains(colors.inverseBg),
+        );
+      },
+    );
   });
 }

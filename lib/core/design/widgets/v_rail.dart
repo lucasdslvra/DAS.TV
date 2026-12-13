@@ -16,8 +16,10 @@ import 'v_icon_button.dart';
 /// de la rangée est celle de [prototypeItem], posé invisible sous la liste :
 /// elle suit donc le texte agrandi.
 ///
-/// Marges latérales du format (`space-12` sur PC, `space-5` sur mobile). Sur
-/// PC, des flèches apparaissent au survol quand la rangée peut défiler.
+/// Marges latérales du format (`space-12` sur PC, `space-5` sur mobile,
+/// `space-tv` sur TV). Sur PC, des flèches apparaissent au survol quand la
+/// rangée peut défiler. Sur TV, la rangée se cale sur la carte focalisée,
+/// posée contre la marge (charte : pas de défilement libre).
 class VRail extends StatefulWidget {
   const VRail({
     super.key,
@@ -48,7 +50,7 @@ class VRail extends StatefulWidget {
   final String? nextLabel;
 
   /// Écart entre les cartes ; par défaut `space-6` (cartes 16:9) sur PC et
-  /// `space-3` sur mobile.
+  /// `space-3` sur mobile. Sur TV, toujours 36 px (`.v-tv .v-rail`).
   final double? gap;
 
   @override
@@ -83,15 +85,40 @@ class _VRailState extends State<VRail> {
     );
   }
 
+  /// Cale la rangée pour que la carte [item] touche la marge de gauche
+  /// [margin] (TV).
+  void _alignOn(BuildContext item, double margin) {
+    if (!_scroll.hasClients) return;
+    final box = item.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final free = _scroll.position.viewportDimension - box.size.width;
+    final alignment = free <= 0 ? 0.0 : (margin / free).clamp(0.0, 1.0);
+    unawaited(
+      Scrollable.ensureVisible(
+        item,
+        alignment: alignment,
+        duration: context.verre.effects.durationFocus,
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
     final formFactor = FormFactor.of(context);
+    final tv = formFactor == FormFactor.tv;
     final mobile = formFactor == FormFactor.mobile;
     final margin = formFactor.pageMargin(verre.space);
-    final gap = widget.gap ?? (mobile ? verre.space.s3 : verre.space.s6);
+    final gap = tv
+        ? VerreMetrics.railGapTv
+        : widget.gap ?? (mobile ? verre.space.s3 : verre.space.s6);
     final padding =
-        (mobile ? VerreMetrics.railPaddingMobile : VerreMetrics.railPadding)
+        (tv
+                ? VerreMetrics.railPaddingTv
+                : mobile
+                ? VerreMetrics.railPaddingMobile
+                : VerreMetrics.railPadding)
             .copyWith(left: margin, right: margin);
 
     final list = ListView.separated(
@@ -102,10 +129,23 @@ class _VRailState extends State<VRail> {
       padding: padding,
       itemCount: widget.itemCount,
       separatorBuilder: (context, index) => SizedBox(width: gap),
-      itemBuilder: (context, index) => Align(
-        alignment: Alignment.topCenter,
-        child: widget.itemBuilder(context, index),
-      ),
+      itemBuilder: (context, index) {
+        Widget item = Align(
+          alignment: Alignment.topCenter,
+          child: widget.itemBuilder(context, index),
+        );
+        if (tv) {
+          item = Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: (focused) {
+              if (focused) _alignOn(context, margin);
+            },
+            child: item,
+          );
+        }
+        return item;
+      },
     );
 
     final rail = Stack(
@@ -162,7 +202,9 @@ class _VRailState extends State<VRail> {
                     header: true,
                     child: Text(
                       widget.title,
-                      style: mobile
+                      style: tv
+                          ? verre.text.tvTitle
+                          : mobile
                           ? verre.text.title3.copyWith(
                               fontSize: VerreMetrics.sectionTitleFontSizeMobile,
                             )
@@ -177,7 +219,9 @@ class _VRailState extends State<VRail> {
               ],
             ),
           ),
-          const SizedBox(height: VerreMetrics.sectionGap),
+          SizedBox(
+            height: tv ? VerreMetrics.sectionGapTv : VerreMetrics.sectionGap,
+          ),
           MouseRegion(
             onEnter: (_) => setState(() => _hovered = true),
             onExit: (_) => setState(() => _hovered = false),
@@ -199,6 +243,7 @@ class _MoreLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
+    final tv = FormFactor.of(context) == FormFactor.tv;
     final radius = BorderRadius.circular(verre.radius.xs);
     return VFocusable(
       onPressed: onPressed,
@@ -212,7 +257,9 @@ class _MoreLink extends StatelessWidget {
         child: Text(
           label,
           style: verre.text.callout.copyWith(
-            fontSize: VerreMetrics.sectionMoreFontSize,
+            fontSize: tv
+                ? VerreMetrics.sectionMoreFontSizeTv
+                : VerreMetrics.sectionMoreFontSize,
             color: state.hovered
                 ? verre.colors.textPrimary
                 : verre.colors.textSecondary,

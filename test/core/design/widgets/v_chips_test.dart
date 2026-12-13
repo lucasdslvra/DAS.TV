@@ -1,3 +1,5 @@
+import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/theme/verre_theme.dart';
 import 'package:dastv/core/design/widgets/v_chips.dart';
 import 'package:flutter/gestures.dart';
@@ -8,6 +10,49 @@ import 'package:material_ui/material_ui.dart';
 import '../verre_harness.dart';
 
 void main() {
+  group('VChips TV (T09, .v-tv .v-chip)', () {
+    testWidgets('54 px ; chip actif voilé à 20 %, chip focalisé en blanc '
+        'inversé et agrandi', (tester) async {
+      await tester.pumpWidget(
+        verreHarness(
+          formFactor: FormFactor.tv,
+          VChips(
+            labels: const ['Toutes', 'Sport'],
+            selectedIndex: 0,
+            onSelected: (_) {},
+          ),
+        ),
+      );
+      final sport = find.widgetWithText(VChip, 'Sport');
+      final all = find.widgetWithText(VChip, 'Toutes');
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ConstrainedBox &&
+              widget.constraints.minHeight == VerreMetrics.chipHeightTv,
+        ),
+        findsNWidgets(2),
+      );
+      expect(backgroundsOf(tester, all), [
+        VerreTheme.dark.colors.onMedia.withValues(
+          alpha: VerreMetrics.tvSelectedVeilOpacity,
+        ),
+      ]);
+
+      Focus.of(tester.element(find.text('Sport'))).requestFocus();
+      await tester.pumpAndSettle();
+      expect(backgroundsOf(tester, sport), [VerreTheme.dark.colors.inverseBg]);
+      expect(
+        tester.widget<Text>(find.text('Sport')).style!.color,
+        VerreTheme.dark.colors.inverseText,
+      );
+      expect(
+        focusScaleOf(tester, sport),
+        closeTo(VerreMetrics.tvFocusScale, 0.001),
+      );
+    });
+  });
+
   const colors = VerreTheme.dark;
 
   group('VChips (US01, fiche Chips)', () {

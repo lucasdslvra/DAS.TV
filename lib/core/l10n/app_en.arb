@@ -517,5 +517,7 @@
   "resumeProgress": "{time} of {duration}",
   "seriesResumeEpisode": "Resume {code}",
   "resumeKindMovie": "Movie",
-  "gallerySectionMediaCard": "Media card"
+  "gallerySectionMediaCard": "Media card",
+  "gallerySectionTvFocus": "TV focus",
+  "galleryStateRest": "At rest"
 }

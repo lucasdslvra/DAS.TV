@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/form_factor.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_focusable.dart';
@@ -10,7 +11,8 @@ import 'v_focusable.dart';
 /// Piste `surface-2`, `accent` une fois activé ; curseur blanc qui glisse.
 /// [semanticLabel] est obligatoire : l'interrupteur n'a pas de texte visible
 /// (« Source Maison active »). Focus Verre (agrandissement et ombre), Entrée
-/// et Espace basculent.
+/// et Espace basculent. Sur TV (`.v-tv .v-toggle`) : 68 × 40 px, curseur de
+/// 36 px.
 class VToggle extends StatelessWidget {
   const VToggle({
     super.key,
@@ -32,6 +34,10 @@ class VToggle extends StatelessWidget {
     final radius = BorderRadius.circular(verre.radius.full);
     final onChanged = this.onChanged;
     final direction = Directionality.of(context);
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final thumb = tv
+        ? VerreMetrics.toggleThumbSizeTv
+        : VerreMetrics.toggleThumbSize;
 
     // VFocusable fusionne sa sémantique (libellé, tap) avec l'état coché.
     return VFocusable(
@@ -45,8 +51,10 @@ class VToggle extends StatelessWidget {
           opacity: onChanged == null ? VerreMetrics.disabledOpacity : 1,
           child: AnimatedContainer(
             duration: verre.effects.durationFocus,
-            width: VerreMetrics.toggleWidth,
-            height: VerreMetrics.toggleHeight,
+            width: tv ? VerreMetrics.toggleWidthTv : VerreMetrics.toggleWidth,
+            height: tv
+                ? VerreMetrics.toggleHeightTv
+                : VerreMetrics.toggleHeight,
             padding: const EdgeInsets.all(VerreMetrics.toggleInset),
             decoration: BoxDecoration(
               color: value ? colors.accent : colors.surface2,
@@ -61,8 +69,8 @@ class VToggle extends StatelessWidget {
                           : AlignmentDirectional.centerStart)
                       .resolve(direction),
               child: Container(
-                width: VerreMetrics.toggleThumbSize,
-                height: VerreMetrics.toggleThumbSize,
+                width: thumb,
+                height: thumb,
                 decoration: BoxDecoration(
                   // Curseur blanc dans les deux thèmes (`#ffffff`).
                   color: colors.onMedia,
