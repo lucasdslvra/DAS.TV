@@ -69,6 +69,12 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
   Completer<void>? _cancel;
   Future<void>? _loading;
 
+  /// Compte les demandes de relecture (nouvelle source, nouvelle adresse) :
+  /// une demande arrivée pendant une mise à jour, que celle-ci n'a pas vue,
+  /// en relance une autre à sa fin.
+  int _staleMarks = 0;
+  bool _rerun = false;
+
   @override
   DefaultGuideState build() {
     ref.onDispose(() {
@@ -109,7 +115,7 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
   Future<void> updateIfDue() => _update(manual: false);
 
   /// « Mettre à jour maintenant » : sans attendre 24 h ni le Wi-Fi, que
-  /// l'utilisateur vient de demander.
+  /// l'utilisateur vient de demander, et fichier relu même inchangé.
   Future<void> updateNow() => _update(manual: true);
 
   /// Accord de l'utilisateur : première mise à jour aussitôt que possible.
@@ -154,6 +160,7 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
     final trimmed = url.trim();
     final next = trimmed.isEmpty ? defaultGuideUrl : trimmed;
     if (next == state.status.url) return;
+    _staleMarks++;
     await _save(
       state.status.copyWith(url: next, etag: () => null, stale: true),
     );
@@ -174,6 +181,7 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
     await load();
     if (!ref.mounted) return;
     if (!state.status.enabled) return;
+    _staleMarks++;
     await _save(state.status.copyWith(stale: true));
     unawaited(updateIfDue());
   }
@@ -187,6 +195,10 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
     _running = run;
     return run.whenComplete(() {
       if (identical(_running, run)) _running = null;
+      if (_rerun && ref.mounted) {
+        _rerun = false;
+        unawaited(updateIfDue());
+      }
     });
   }
 
@@ -203,11 +215,12 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
         return;
       }
     }
-    await _run();
+    await _run(manual: manual);
   }
 
-  Future<void> _run() async {
+  Future<void> _run({required bool manual}) async {
     final status = state.status;
+    final marks = _staleMarks;
     final url = Uri.tryParse(status.url);
     final cancel = _cancel = Completer<void>();
     state = state.copyWith(
@@ -224,7 +237,12 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
           .read(epgImporterProvider)
           .importDefaultGuide(
             url: url,
-            etag: status.stale ? null : status.etag,
+            // Fichier relu même inchangé : demandé par l'utilisateur, chaînes
+            // arrivées, ou dernière lecture sans aucun programme (rien à
+            // garder d'elle).
+            etag: manual || status.stale || (status.programmeCount ?? 0) == 0
+                ? null
+                : status.etag,
             cancelled: cancel.future,
             onProgress: (progress) {
               if (!ref.mounted || !state.updating) return;
@@ -272,13 +290,20 @@ class DefaultGuideController extends Notifier<DefaultGuideState> {
     // Réglages changés pendant la mise à jour (adresse, données mobiles) :
     // gardés, seul le résultat est repris.
     final current = state.status;
+    // Demande de relecture arrivée pendant la mise à jour : la liste des
+    // chaînes lue au début ne la comprend pas, une autre mise à jour suit.
+    final missed = _staleMarks != marks;
+    if (missed) _rerun = true;
     await _save(
       current.copyWith(
         etag: () => next.etag,
         updatedAt: () => next.updatedAt,
         programmeCount: () => next.programmeCount,
         failure: () => next.failure,
-        stale: current.url != status.url || (current.stale && next.stale),
+        stale:
+            missed ||
+            current.url != status.url ||
+            (current.stale && next.stale),
       ),
     );
   }
