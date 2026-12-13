@@ -199,6 +199,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: const GalleryTvFocusSamples(),
               ),
               _Section(
+                title: l10n.gallerySectionTvPairing,
+                child: const GalleryTvPairingSamples(),
+              ),
+              _Section(
+                title: l10n.gallerySectionTvKeyboard,
+                child: const GalleryTvKeyboardSamples(),
+              ),
+              _Section(
                 title: l10n.gallerySectionIcons,
                 child: const _IconGrid(),
               ),
