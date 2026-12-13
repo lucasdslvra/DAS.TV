@@ -136,6 +136,7 @@ void main() {
     final update = controller().updateNow();
     await pumpEventQueue();
     expect(importer.defaults, hasLength(1));
+    expect(importer.defaults.single.$2, isNull, reason: 'relu même inchangé');
     // Une seule mise à jour à la fois : la seconde demande attend la
     // première.
     final second = controller().updateNow();
@@ -231,6 +232,51 @@ void main() {
     await controller().channelsChanged();
     await pumpEventQueue();
     expect(importer.defaults, hasLength(1));
+  });
+
+  test('nouvelle source pendant une mise à jour : une autre suit, sans '
+      'ETag', () async {
+    store.status = enabled(updatedAt: day, etag: '"v1"');
+    await controller().load();
+    final update = controller().updateNow();
+    await pumpEventQueue();
+    final first = importer.pendingDefault!;
+
+    // Source ajoutée pendant la lecture : ses chaînes n'étaient pas dans la
+    // liste lue au début.
+    await controller().channelsChanged();
+    await pumpEventQueue();
+    expect(importer.defaults, hasLength(1), reason: 'une seule à la fois');
+    first.complete(const DefaultGuideImported(programmes: 0, etag: '"v2"'));
+    await update;
+    expect(store.status.stale, isTrue, reason: 'relecture gardée');
+
+    await pumpEventQueue();
+    expect(importer.defaults, hasLength(2));
+    expect(importer.defaults.last.$2, isNull);
+    importer.pendingDefault!.complete(
+      const DefaultGuideImported(programmes: 38, etag: '"v2"'),
+    );
+    await pumpEventQueue();
+    expect(store.status.programmeCount, 38);
+    expect(store.status.stale, isFalse);
+    expect(importer.defaults, hasLength(2), reason: 'pas de troisième');
+  });
+
+  test('dernière lecture sans programme : relue sans ETag', () async {
+    store.status = enabled(
+      updatedAt: day.subtract(const Duration(hours: 25)),
+      etag: '"v1"',
+    ).copyWith(programmeCount: () => 0);
+    final start = controller().start();
+    await pumpEventQueue();
+    expect(importer.defaults.single.$2, isNull);
+    importer.pendingDefault!.complete(
+      const DefaultGuideImported(programmes: 38, etag: '"v2"'),
+    );
+    await start;
+    expect(store.status.programmeCount, 38);
+    container.dispose();
   });
 
   test('nouvelle adresse : relue aussitôt ; vide : adresse proposée', () async {
