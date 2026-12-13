@@ -1,6 +1,6 @@
 # US09 — Ajouter une source depuis mon téléphone
 
-**Jalon** : J4 · **Version** : v2 · **Priorité** : P2 · **Statut** : À faire
+**Jalon** : J4 · **Version** : v2 · **Priorité** : P2 · **Statut** : En revue
 
 ## Récit
 
@@ -8,13 +8,13 @@ En tant qu'utilisateur TV, je veux scanner un QR code pour éviter de taper une 
 
 ## Critères d'acceptation
 
-- [ ] L'écran « Ajouter une source » de la TV affiche un QR code et l'adresse en clair, pour une saisie manuelle de secours.
-- [ ] Le scan ouvre dans le navigateur du téléphone un formulaire M3U ou Xtream servi par la TV, sans installer d'app.
-- [ ] Après envoi, la TV affiche la nouvelle source et le téléphone une confirmation.
-- [ ] Un deuxième envoi avec le même jeton est refusé.
-- [ ] Si le téléphone n'est pas sur le même réseau, l'écran TV explique le problème après 60 s sans connexion.
-- [ ] *(Ajouté, écart validé le 30/11/2026)* L'écran Bienvenue de la TV propose aussi le jumelage (QR code, adresse, code), comme la maquette TV-01.
-- [ ] *(Ajouté, écart validé le 30/11/2026)* Saisie de secours : l'adresse en clair ouvre une page qui demande le code à 6 chiffres affiché sur la TV ; un code faux compte comme requête invalide.
+- [x] L'écran « Ajouter une source » de la TV affiche un QR code et l'adresse en clair, pour une saisie manuelle de secours.
+- [x] Le scan ouvre dans le navigateur du téléphone un formulaire M3U ou Xtream servi par la TV, sans installer d'app.
+- [x] Après envoi, la TV affiche la nouvelle source et le téléphone une confirmation.
+- [x] Un deuxième envoi avec le même jeton est refusé.
+- [x] Si le téléphone n'est pas sur le même réseau, l'écran TV explique le problème après 60 s sans connexion.
+- [x] *(Ajouté, écart validé le 30/11/2026)* L'écran Bienvenue de la TV propose aussi le jumelage (QR code, adresse, code), comme la maquette TV-01.
+- [x] *(Ajouté, écart validé le 30/11/2026)* Saisie de secours : l'adresse en clair ouvre une page qui demande le code à 6 chiffres affiché sur la TV ; un code faux compte comme requête invalide.
 
 ## Règles de gestion
 
@@ -47,6 +47,14 @@ Aucune table nouvelle : la source reçue passe par les mêmes dépôts que US01 
 
 - Deux façons de s'authentifier auprès du serveur de la TV : le QR code porte l'URL avec le jeton de 128 bits ; l'adresse en clair (`http://<ip>:<port>`) ouvre une page qui demande le code à 6 chiffres affiché sur la TV.
 - Le code à 6 chiffres est à usage unique et expire avec le serveur, comme le jeton. La limite de 5 requêtes invalides avant fermeture (spec) borne les essais au hasard.
+
+### Décisions (13/12/2026, plan validé)
+
+- Formulaire du téléphone : URL M3U, ou serveur, identifiant et mot de passe Xtream, plus un nom facultatif ; guide et en-têtes se règlent ensuite dans « Modifier ».
+- Ajout refusé (identifiants, serveur injoignable) : le téléphone reçoit le formulaire avec un nouveau jeton et corrige sans rescanner ; le mot de passe n'est jamais réaffiché.
+- TV-02 sans assistant en 3 étapes ni onglet Fichier : un seul formulaire (type, URL ou compte Xtream) et le clavier à l'écran.
+- Page du téléphone dans la langue de l'app sur la TV ; port 8080 d'abord, un port libre s'il est pris.
+- Le serveur tourne tant que le QR code est affiché : passer à la saisie à la télécommande l'arrête, revenir au téléphone en relance un (nouveau jeton). Détail dans l'[ADR 0031](../adr/0031-jumelage-tv.md).
 
 ## Hors périmètre
 
