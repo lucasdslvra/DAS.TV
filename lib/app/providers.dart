@@ -36,6 +36,9 @@ import '../features/sources/data/network_playlist_loader.dart';
 import '../features/sources/data/source_stream_locator.dart';
 import '../features/sources/data/xtream_api.dart';
 import '../features/sources/presentation/sources_providers.dart';
+import '../features/tv_pairing/data/network_local_address_finder.dart';
+import '../features/tv_pairing/data/shelf_pairing_server.dart';
+import '../features/tv_pairing/presentation/pairing_providers.dart';
 import '../features/vod/data/drift_playback_progress_repository.dart';
 import '../features/vod/data/drift_series_details_repository.dart';
 import '../features/vod/data/drift_series_repository.dart';
@@ -192,4 +195,7 @@ final List<Override> appProviderOverrides = [
     (context, service) => MediaKitVideoView(service: service),
   ),
   screenModeProvider.overrideWithValue(const NativeScreenMode()),
+  // Jumelage TV (US09).
+  pairingServerHostProvider.overrideWithValue(const ShelfPairingServerHost()),
+  localAddressFinderProvider.overrideWith((ref) => NetworkLocalAddressFinder()),
 ];

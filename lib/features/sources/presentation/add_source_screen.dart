@@ -16,18 +16,18 @@ import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/design/widgets/v_nav_pill.dart';
 import '../../../core/design/widgets/v_progress.dart';
-import '../../../core/design/widgets/v_toast.dart';
+import '../../../core/design/widgets/v_tv_keyboard.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
-import '../../../core/utils/app_log.dart';
 import '../../epg/domain/epg_importer.dart';
 import '../../epg/presentation/default_guide_controller.dart';
-import '../../epg/presentation/default_guide_settings.dart';
 import '../../epg/presentation/epg_providers.dart';
+import '../../tv_pairing/presentation/pairing_panel.dart';
 import '../domain/playlist_importer.dart';
 import '../domain/playlist_loader.dart';
 import '../domain/source_naming.dart';
 import '../domain/xtream_server.dart';
 import 'add_source_controller.dart';
+import 'import_completion.dart';
 import 'sources_providers.dart';
 
 /// Largeur maximale du formulaire sur PC (maquette PC-02).
@@ -46,6 +46,7 @@ class AddSourceScreen extends ConsumerStatefulWidget {
     required this.onImported,
     required this.onClose,
     this.initialMode = AddSourceMode.url,
+    this.initialTvView = AddSourceTvView.pairing,
   });
 
   /// Import terminé : ouvrir l'Accueil (premier import, US13) ou la liste
@@ -59,8 +60,21 @@ class AddSourceScreen extends ConsumerStatefulWidget {
   /// Annuler ou revenir en arrière.
   final VoidCallback onClose;
 
+  /// TV : vue ouverte d'abord. « Saisir avec la télécommande » de l'écran
+  /// Bienvenue ouvre directement la saisie (US09).
+  final AddSourceTvView initialTvView;
+
   @override
   ConsumerState<AddSourceScreen> createState() => _AddSourceScreenState();
+}
+
+/// Vues de l'ajout de source sur TV (US09).
+enum AddSourceTvView {
+  /// QR code, adresse et code : la source vient du téléphone.
+  pairing,
+
+  /// TV-02 : formulaire et clavier à l'écran, à la télécommande.
+  remote,
 }
 
 class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
@@ -74,6 +88,22 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   final _password = TextEditingController();
 
   late AddSourceMode _mode = widget.initialMode;
+  late AddSourceTvView _tvView = widget.initialTvView;
+
+  /// TV : champs suivis par le clavier à l'écran, qui écrit dans le
+  /// dernier focalisé.
+  final _urlFocus = FocusNode();
+  final _serverFocus = FocusNode();
+  final _usernameFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  TextEditingController? _keyboardTarget;
+
+  List<(FocusNode, TextEditingController)> get _keyboardFields => [
+    (_urlFocus, _url),
+    (_serverFocus, _server),
+    (_usernameFocus, _username),
+    (_passwordFocus, _password),
+  ];
   PickedPlaylistFile? _file;
 
   /// Guide XMLTV choisi sur l'appareil (US04), à la place de l'URL.
@@ -102,22 +132,23 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
   void initState() {
     super.initState();
     _url.addListener(_onUrlChanged);
-    unawaited(_guarded(ref.read(defaultGuideControllerProvider.notifier).load));
-  }
-
-  /// Guide par défaut (ADR 0026) : un échec ne gêne jamais l'ajout.
-  static Future<void> _guarded(Future<void> Function() action) async {
-    try {
-      await action();
-    } on Object catch (error) {
-      AppLog.warning('Guide par défaut indisponible', error: error);
+    for (final (focus, controller) in _keyboardFields) {
+      focus.addListener(() {
+        if (focus.hasFocus) _keyboardTarget = controller;
+      });
     }
+    unawaited(
+      guardDefaultGuide(ref.read(defaultGuideControllerProvider.notifier).load),
+    );
   }
 
   @override
   void dispose() {
     for (final controller in _controllers) {
       controller.dispose();
+    }
+    for (final (focus, _) in _keyboardFields) {
+      focus.dispose();
     }
     super.dispose();
   }
@@ -231,25 +262,44 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     );
   }
 
-  void _onStateChanged(AddSourceState? previous, AddSourceState next) {
-    final report = next.report;
-    if (next.phase != AddSourcePhase.done || report == null) return;
-    if (previous?.phase == AddSourcePhase.done) return;
-    final l10n = AppLocalizations.of(context);
-    showVToast(context, message: importSummary(l10n, next.sourceName!, report));
-    final guide = ref.read(defaultGuideControllerProvider.notifier);
-    if (ref.read(defaultGuideControllerProvider).shouldOffer) {
-      // Proposé une seule fois, avant d'ouvrir la liste des chaînes.
-      unawaited(
-        _guarded(() => offerDefaultGuide(context, ref)).then((_) {
-          if (mounted) widget.onImported();
-        }),
-      );
-      return;
+  void _onStateChanged(AddSourceState? previous, AddSourceState next) =>
+      handleAddSourceState(context, ref, previous, next, widget.onImported);
+
+  /// TV : passe du jumelage à la saisie à la télécommande, ou l'inverse.
+  void _setTvView(AddSourceTvView view) {
+    setState(() {
+      _tvView = view;
+      if (_mode == AddSourceMode.file) _mode = AddSourceMode.url;
+      _clearInputErrors();
+    });
+    ref.read(addSourceControllerProvider.notifier).clearError();
+  }
+
+  /// TV : retour de la saisie vers le jumelage, s'il a été ouvert d'abord.
+  bool get _tvBackToPairing =>
+      _tvView == AddSourceTvView.remote &&
+      widget.initialTvView == AddSourceTvView.pairing;
+
+  void _tvBack() {
+    if (_tvBackToPairing) {
+      _setTvView(AddSourceTvView.pairing);
+    } else {
+      widget.onClose();
     }
-    // Guide par défaut actif : relu pour les chaînes de la nouvelle source.
-    unawaited(_guarded(guide.channelsChanged));
-    widget.onImported();
+  }
+
+  /// ↵ du clavier à l'écran : champ suivant, puis envoi.
+  void _tvEnter(AppLocalizations l10n) {
+    final next = switch (_keyboardTarget) {
+      final target when identical(target, _server) => _usernameFocus,
+      final target when identical(target, _username) => _passwordFocus,
+      _ => null,
+    };
+    if (next != null) {
+      next.requestFocus();
+    } else {
+      _submit(l10n);
+    }
   }
 
   String? get _proposedName => switch (_mode) {
@@ -264,11 +314,24 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
     ref.listen(addSourceControllerProvider, _onStateChanged);
     final state = ref.watch(addSourceControllerProvider);
     final l10n = AppLocalizations.of(context);
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final formFactor = FormFactor.of(context);
+    final mobile = formFactor == FormFactor.mobile;
     final controller = ref.read(addSourceControllerProvider.notifier);
 
+    if (formFactor == FormFactor.tv) {
+      return PopScope(
+        canPop: !state.busy && !_tvBackToPairing,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !state.busy && _tvBackToPairing) {
+            _setTvView(AddSourceTvView.pairing);
+          }
+        },
+        child: Scaffold(body: _tvLayout(context, l10n, state)),
+      );
+    }
+
     final body = state.busy || state.phase == AddSourcePhase.done
-        ? _ImportProgressPanel(
+        ? ImportProgressPanel(
             state: state,
             localGuide: _guideFile != null,
             onCancel: state.cancellable ? controller.cancel : null,
@@ -366,6 +429,257 @@ class _AddSourceScreenState extends ConsumerState<AddSourceScreen> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// TV (US09) : jumelage par QR code, ou saisie à la télécommande avec le
+  /// clavier à l'écran (TV-02).
+  Widget _tvLayout(
+    BuildContext context,
+    AppLocalizations l10n,
+    AddSourceState state,
+  ) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final space = verre.space;
+    final back = VIconButton(
+      icon: VIcons.left,
+      semanticLabel: l10n.actionBack,
+      variant: VIconButtonVariant.solid,
+      onPressed: state.busy ? null : _tvBack,
+    );
+    if (_tvView == AddSourceTvView.pairing) {
+      return TvPairingLayout(
+        top: back,
+        title: l10n.addSourceTitle,
+        text: l10n.addSourceTvText,
+        actions: [
+          VButton(
+            label: l10n.tvRemoteEntry,
+            variant: VButtonVariant.plain,
+            autofocus: true,
+            onPressed: state.busy
+                ? null
+                : () => _setTvView(AddSourceTvView.remote),
+          ),
+        ],
+      );
+    }
+
+    final controller = ref.read(addSourceControllerProvider.notifier);
+    final xtream = _mode == AddSourceMode.xtream;
+    final showProgress = state.busy || state.phase == AddSourcePhase.done;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: space.tv,
+        vertical: VerreMetrics.tvSafeVertical,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FocusTraversalGroup(
+            child: Row(
+              children: [
+                back,
+                SizedBox(width: space.s6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.addSourceMobileTitle,
+                        style: verre.text.tvCaption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      SizedBox(height: space.s2),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          xtream
+                              ? l10n.addSourceTypeXtream
+                              : l10n.addSourceTypeM3u,
+                          style: verre.text.tvTitle.copyWith(
+                            color: colors.textPrimary,
+                            fontSize: VerreMetrics.tvAddSourceTitleFontSize,
+                            height: VerreMetrics.tvAddSourceTitleLineHeight,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                VButton(
+                  label: l10n.tvUsePhone,
+                  variant: VButtonVariant.glass,
+                  size: VButtonSize.small,
+                  onPressed: showProgress
+                      ? null
+                      : () => _setTvView(AddSourceTvView.pairing),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: space.s12),
+          Expanded(
+            child: showProgress
+                ? Center(
+                    child: SizedBox(
+                      width: VerreMetrics.pairColumnWidth,
+                      child: ImportProgressPanel(
+                        state: state,
+                        onCancel: state.cancellable ? controller.cancel : null,
+                        showCancel: true,
+                      ),
+                    ),
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: _tvForm(context, l10n, state),
+                        ),
+                      ),
+                      const SizedBox(width: VerreMetrics.tvPairingScreenGap),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: VerreMetrics.tvAddSourceKeyboardTop,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            VTvKeyboard(
+                              size: VTvKeyboardSize.large,
+                              controller:
+                                  _keyboardTarget ?? (xtream ? _server : _url),
+                              labels: VTvKeyboardLabels(
+                                keyboard: l10n.tvKeyboardLabel,
+                                backspace: l10n.tvKeyBackspace,
+                                enter: l10n.tvKeyEnter,
+                                shift: l10n.tvKeyShift,
+                                shiftKey: l10n.tvKeyShiftShort,
+                                symbols: l10n.tvKeySymbols,
+                                letters: l10n.tvKeyLetters,
+                                space: l10n.tvKeySpace,
+                              ),
+                              onChanged: (_) => _onEdited(),
+                              onEnter: () => _tvEnter(l10n),
+                            ),
+                            SizedBox(height: space.s4),
+                            Text(
+                              l10n.addSourceTvKeyboardTip,
+                              style: verre.text.tvCaption.copyWith(
+                                color: colors.textTertiary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// TV-02 : type de source, URL ou compte Xtream, puis Annuler et l'envoi.
+  /// Le nom est proposé automatiquement ; guide et en-têtes se règlent
+  /// ensuite dans « Modifier ».
+  Widget _tvForm(
+    BuildContext context,
+    AppLocalizations l10n,
+    AddSourceState state,
+  ) {
+    final space = context.verre.space;
+    final xtream = _mode == AddSourceMode.xtream;
+    final failure = state.error;
+    final sourceError = failure == null
+        ? null
+        : importErrorMessage(l10n, failure, mode: _mode);
+    final rejected = failure?.failure == PlaylistImportFailure.rejected;
+    final children = <Widget>[
+      VSegmented(
+        semanticLabel: l10n.addSourceType,
+        labels: [l10n.addSourceTypeM3u, l10n.addSourceTypeXtream],
+        selectedIndex: xtream ? 1 : 0,
+        onSelected: (index) {
+          _setMode(
+            (index == 1 ? AddSourceMode.xtream : AddSourceMode.url).index,
+          );
+          _keyboardTarget = null;
+        },
+      ),
+      if (xtream) ...[
+        VField(
+          label: l10n.addSourceServer,
+          controller: _server,
+          focusNode: _serverFocus,
+          placeholder: 'http://',
+          hint: l10n.addSourceServerHint,
+          error: _serverError ?? (rejected ? null : sourceError),
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => _onEdited(),
+        ),
+        VField(
+          label: l10n.addSourceUsername,
+          controller: _username,
+          focusNode: _usernameFocus,
+          placeholder: l10n.addSourceUsername,
+          error: _usernameError,
+          autocorrect: false,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => _onEdited(),
+        ),
+        VField(
+          label: l10n.addSourcePassword,
+          controller: _password,
+          focusNode: _passwordFocus,
+          placeholder: l10n.addSourcePassword,
+          obscureText: true,
+          error: _passwordError ?? (rejected ? sourceError : null),
+          onChanged: (_) => _onEdited(),
+          onSubmitted: (_) => _submit(l10n),
+        ),
+      ] else
+        VField(
+          label: l10n.addSourceUrl,
+          controller: _url,
+          focusNode: _urlFocus,
+          placeholder: 'https://',
+          error: _urlError ?? sourceError,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          onSubmitted: (_) => _submit(l10n),
+        ),
+      Row(
+        children: [
+          VButton(
+            label: l10n.actionCancel,
+            variant: VButtonVariant.plain,
+            onPressed: widget.onClose,
+          ),
+          SizedBox(width: space.s5),
+          VButton(
+            label: xtream ? l10n.addSourceConnect : l10n.addSourceSubmit,
+            onPressed: () => _submit(l10n),
+          ),
+        ],
+      ),
+    ];
+    return FocusTraversalGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) SizedBox(height: space.s6 + space.s1),
+            children[i],
+          ],
         ],
       ),
     );
@@ -820,8 +1134,9 @@ class SourceAdvancedSection extends StatelessWidget {
 }
 
 /// Progression de l'import, à la place du formulaire.
-class _ImportProgressPanel extends StatelessWidget {
-  const _ImportProgressPanel({
+class ImportProgressPanel extends StatelessWidget {
+  const ImportProgressPanel({
+    super.key,
     required this.state,
     required this.onCancel,
     required this.showCancel,

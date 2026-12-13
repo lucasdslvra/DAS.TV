@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dastv/app/app.dart';
 import 'package:dastv/app/router.dart';
+import 'package:dastv/core/design/widgets/v_button.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,11 +92,14 @@ void main() {
 
   /// Parcourt l'écran à la croix depuis l'élément focalisé et renvoie les
   /// éléments jamais atteints.
-  Future<List<FocusNode>> unreachable(WidgetTester tester) async {
+  Future<List<FocusNode>> unreachable(
+    WidgetTester tester, {
+    int minTargets = 2,
+  }) async {
     final scope = _routeScope();
     expect(
       _targets(scope).length,
-      greaterThan(1),
+      greaterThanOrEqualTo(minTargets),
       reason: 'écran sans éléments focalisables',
     );
     final start = _focusedLeaf();
@@ -156,6 +160,23 @@ void main() {
 
     testWidgets('Bienvenue (sans source)', (tester) async {
       await pumpTv(tester, AppRoutes.home, sources: const []);
+      // TV-01 (US09) : « Saisir avec la télécommande » seul, focalisé.
+      final missed = await unreachable(tester, minTargets: 1);
+      expect(missed.map(_describe), isEmpty);
+      expect(
+        _focusedLeaf()!.context!
+            .findAncestorWidgetOfExactType<VButton>()
+            ?.label,
+        'Saisir avec la télécommande',
+      );
+    });
+
+    testWidgets('Ajouter une source : saisie à la télécommande (TV-02)', (
+      tester,
+    ) async {
+      await pumpTv(tester, AppRoutes.addSource);
+      await tester.tap(find.text('Saisir avec la télécommande'));
+      await tester.pumpAndSettle();
       final missed = await unreachable(tester);
       expect(missed.map(_describe), isEmpty);
     });
