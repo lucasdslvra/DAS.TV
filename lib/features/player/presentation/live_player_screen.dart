@@ -25,6 +25,7 @@ import '../domain/screen_mode.dart';
 import 'live_player_controller.dart';
 import 'playback_status_view.dart';
 import 'player_providers.dart';
+import 'remote_keys.dart';
 import 'track_labels.dart';
 
 /// Lecteur direct plein écran (US02 ; maquettes PC-11 et MO-11).
@@ -155,14 +156,23 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
       return KeyEventResult.handled;
     }
     if (!_panelOpen) {
-      if (key == LogicalKeyboardKey.arrowUp) {
+      if (key == LogicalKeyboardKey.arrowUp ||
+          key == LogicalKeyboardKey.channelUp) {
         _zap(next: false);
         return KeyEventResult.handled;
       }
-      if (key == LogicalKeyboardKey.arrowDown) {
+      if (key == LogicalKeyboardKey.arrowDown ||
+          key == LogicalKeyboardKey.channelDown) {
         _zap(next: true);
         return KeyEventResult.handled;
       }
+    }
+    // Touches lecture/pause de la télécommande (T09), quel que soit le
+    // focus.
+    if (isMediaPauseKey(key)) {
+      unawaited(_controller.togglePause());
+      _showControls();
+      return KeyEventResult.handled;
     }
     // Espace met en pause, sauf sur un bouton focalisé qu'elle active.
     if (key == LogicalKeyboardKey.space &&
@@ -394,27 +404,34 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
       center: center,
     );
 
-    return Scaffold(
-      backgroundColor: verre.colors.bg,
-      body: Focus(
-        focusNode: _focus,
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: MouseRegion(
-          onHover: (_) => _showControls(),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _toggleControls,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Semantics(
-                  label: channel.name,
-                  image: true,
-                  child: videoView(context, service),
-                ),
-                controls,
-              ],
+    // Retour (télécommande, Android) ferme d'abord le panneau (T09).
+    return PopScope(
+      canPop: !_panelOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _panelOpen) _togglePanel();
+      },
+      child: Scaffold(
+        backgroundColor: verre.colors.bg,
+        body: Focus(
+          focusNode: _focus,
+          autofocus: true,
+          onKeyEvent: _onKey,
+          child: MouseRegion(
+            onHover: (_) => _showControls(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggleControls,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Semantics(
+                    label: channel.name,
+                    image: true,
+                    child: videoView(context, service),
+                  ),
+                  controls,
+                ],
+              ),
             ),
           ),
         ),
