@@ -36,6 +36,17 @@ final class FakeChannels implements ChannelRepository {
   }
 
   @override
+  Stream<List<ChannelGroupCount>> watchGroupCounts() => watchGroups().map(
+    (groups) => [
+      for (final group in groups)
+        ChannelGroupCount(
+          group,
+          channels.where((channel) => channel.group == group).length,
+        ),
+    ],
+  );
+
+  @override
   Stream<List<Channel>> watchChannels(ChannelFilter filter) => switch (filter) {
     AllChannels() => Stream.value(channels),
     GroupChannels(:final group) => Stream.value([

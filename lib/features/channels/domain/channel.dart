@@ -147,3 +147,24 @@ final class FavoriteChannels extends ChannelFilter {
   @override
   int get hashCode => (FavoriteChannels).hashCode;
 }
+
+/// Groupe de chaînes et son nombre de chaînes dans les sources actives ;
+/// [group] `null` = « Sans groupe » (Direct TV, T10).
+final class ChannelGroupCount {
+  const ChannelGroupCount(this.group, this.count);
+
+  final String? group;
+  final int count;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChannelGroupCount &&
+      other.group == group &&
+      other.count == count;
+
+  @override
+  int get hashCode => Object.hash(group, count);
+
+  @override
+  String toString() => 'ChannelGroupCount($group, $count)';
+}
