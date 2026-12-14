@@ -13,3 +13,11 @@ bool isMediaFastForwardKey(LogicalKeyboardKey key) =>
 
 bool isMediaRewindKey(LogicalKeyboardKey key) =>
     key == LogicalKeyboardKey.mediaRewind;
+
+/// Touche OK de la télécommande (et Entrée du clavier), quand aucun bouton
+/// n'a le focus (T10).
+bool isRemoteOkKey(LogicalKeyboardKey key) =>
+    key == LogicalKeyboardKey.select ||
+    key == LogicalKeyboardKey.enter ||
+    key == LogicalKeyboardKey.numpadEnter ||
+    key == LogicalKeyboardKey.gameButtonA;

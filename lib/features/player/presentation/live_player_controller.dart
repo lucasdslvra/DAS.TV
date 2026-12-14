@@ -118,6 +118,14 @@ class LivePlayerController extends Notifier<LivePlayerState> {
   Future<void> next() => _zap((queue) => queue.next());
   Future<void> previous() => _zap((queue) => queue.previous());
 
+  /// Lance `channels[index]` de la file courante (liste des chaînes du
+  /// lecteur TV, TV-11). Sans effet sur la chaîne déjà lancée.
+  Future<void> playAt(int index) async {
+    final queue = state.queue;
+    if (queue == null || index == queue.index) return;
+    await _open(LiveQueue(queue.channels, index: index));
+  }
+
   /// Pause pendant la lecture, sinon reprise (ou relance après un échec).
   Future<void> togglePause() {
     final playback = state.playback;

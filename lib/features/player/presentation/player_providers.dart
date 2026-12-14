@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/picture_in_picture.dart';
 import '../domain/player_service.dart';
 import '../domain/screen_mode.dart';
 
@@ -29,4 +30,9 @@ final playerVideoViewProvider = Provider<PlayerVideoViewBuilder>(
 /// Plein écran du système (fenêtre PC, paysage forcé sur mobile).
 final screenModeProvider = Provider<ScreenMode>(
   (ref) => _notWired('screenModeProvider'),
+);
+
+/// Vignette du système pendant la lecture (Android, T10). Aucune ailleurs.
+final pictureInPictureProvider = Provider<PictureInPicture>(
+  (ref) => const NoPictureInPicture(),
 );
