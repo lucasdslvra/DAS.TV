@@ -64,4 +64,71 @@ void main() {
       );
     });
   });
+
+  group('Appareil faible (T11, ADR 0034)', () {
+    void answerLowEnd(Object? Function() answer) {
+      messenger.setMockMethodCallHandler(deviceChannel, (call) async {
+        expect(call.method, 'isLowEndDevice');
+        return answer();
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(deviceChannel, null),
+      );
+    }
+
+    test('Fire TV Stick à 1 Go : faible', () async {
+      answerLowEnd(() => true);
+      expect(
+        await detectLowEndDevice(
+          platform: TargetPlatform.android,
+          forced: false,
+        ),
+        isTrue,
+      );
+    });
+
+    test('appareil Android ordinaire : pas faible', () async {
+      answerLowEnd(() => false);
+      expect(
+        await detectLowEndDevice(
+          platform: TargetPlatform.android,
+          forced: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('canal en erreur ou absent : pas faible', () async {
+      answerLowEnd(() => throw PlatformException(code: 'boom'));
+      expect(
+        await detectLowEndDevice(
+          platform: TargetPlatform.android,
+          forced: false,
+        ),
+        isFalse,
+      );
+      messenger.setMockMethodCallHandler(deviceChannel, null);
+      expect(
+        await detectLowEndDevice(
+          platform: TargetPlatform.android,
+          forced: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('PC et iOS : jamais faibles, sauf DASTV_LOW_END=true', () async {
+      answerLowEnd(() => fail('canal appelé hors Android'));
+      for (final platform in [TargetPlatform.linux, TargetPlatform.iOS]) {
+        expect(
+          await detectLowEndDevice(platform: platform, forced: false),
+          isFalse,
+        );
+      }
+      expect(
+        await detectLowEndDevice(platform: TargetPlatform.linux, forced: true),
+        isTrue,
+      );
+    });
+  });
 }

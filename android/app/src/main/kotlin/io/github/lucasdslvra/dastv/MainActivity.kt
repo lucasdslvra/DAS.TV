@@ -1,5 +1,6 @@
 package io.github.lucasdslvra.dastv
 
+import android.app.ActivityManager
 import android.app.PictureInPictureParams
 import android.app.UiModeManager
 import android.content.Context
@@ -12,7 +13,8 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /// Activité unique. Expose au code Dart :
-/// - la détection Android TV et Fire TV (T09, ADR 0030) sur `dastv/device` ;
+/// - la détection Android TV et Fire TV (T09, ADR 0030) et des appareils
+///   faibles (T11, ADR 0034) sur `dastv/device` ;
 /// - la vignette pendant la lecture (T10) sur `dastv/pip`.
 class MainActivity : FlutterActivity() {
     private var pipChannel: MethodChannel? = null
@@ -30,6 +32,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "isTelevision" -> result.success(isTelevision())
+                "isLowEndDevice" -> result.success(isLowEndDevice())
                 else -> result.notImplemented()
             }
         }
@@ -119,8 +122,20 @@ class MainActivity : FlutterActivity() {
         return uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
     }
 
+    /// Appareil faible : déclaré « peu de mémoire » par le système, ou
+    /// 1,5 Go de mémoire vive au plus (Fire TV Stick HD et Lite, 1 Go).
+    private fun isLowEndDevice(): Boolean {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            ?: return false
+        if (am.isLowRamDevice) return true
+        val info = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        return info.totalMem in 1..LOW_END_MAX_MEMORY
+    }
+
     private companion object {
         const val CHANNEL = "dastv/device"
+        const val LOW_END_MAX_MEMORY = 1536L * 1024 * 1024
         const val PIP_CHANNEL = "dastv/pip"
         const val FIRE_TV_FEATURE = "amazon.hardware.fire_tv"
     }

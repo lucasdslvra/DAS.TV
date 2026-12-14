@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 import 'app/bootstrap.dart';
 import 'core/design/layout/tv_detection.dart';
+import 'core/utils/low_end_device.dart';
 
 Future<void> main() async {
   final container = await bootstrap();
@@ -11,7 +12,10 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: DastvApp(isTv: isTv),
+      child: DastvApp(
+        isTv: isTv,
+        reducedEffects: container.read(lowEndDeviceProvider),
+      ),
     ),
   );
 }

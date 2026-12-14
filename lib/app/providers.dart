@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/database/database_provider.dart';
 import '../core/network/network_provider.dart';
 import '../core/security/vault_provider.dart';
+import '../core/utils/low_end_device.dart';
 import '../features/channels/data/drift_channel_repository.dart';
 import '../features/channels/data/drift_favorites_repository.dart';
 import '../features/channels/data/drift_history_repository.dart';
@@ -188,7 +189,9 @@ final List<Override> appProviderOverrides = [
   ),
   // Lecteur media_kit unique, créé à la première lecture.
   playerServiceProvider.overrideWith((ref) {
-    final service = createMediaKitPlayerService();
+    final service = createMediaKitPlayerService(
+      lowEnd: ref.watch(lowEndDeviceProvider),
+    );
     ref.onDispose(service.dispose);
     return service;
   }),

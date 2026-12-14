@@ -22,6 +22,11 @@ final class MediaKitPlayerService extends EnginePlayerService {
   final Stream<String> diagnostics;
 }
 
-/// Crée un lecteur media_kit. [verboseLog] : voir [MediaKitEngine].
-MediaKitPlayerService createMediaKitPlayerService({bool verboseLog = false}) =>
-    MediaKitPlayerService._(MediaKitEngine(verboseLog: verboseLog));
+/// Crée un lecteur media_kit. [verboseLog] et [lowEnd] : voir
+/// [MediaKitEngine].
+MediaKitPlayerService createMediaKitPlayerService({
+  bool verboseLog = false,
+  bool lowEnd = false,
+}) => MediaKitPlayerService._(
+  MediaKitEngine(verboseLog: verboseLog, lowEnd: lowEnd),
+);

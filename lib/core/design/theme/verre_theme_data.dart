@@ -5,12 +5,17 @@ import 'verre_metrics.dart';
 import 'verre_theme.dart';
 
 /// `ThemeData` de l'application : Inter, couleurs Verre et extension
-/// [VerreTheme].
+/// [VerreTheme], aux effets réduits sur un appareil faible
+/// ([reducedEffects], [VerreTheme.reduced]).
 ///
 /// Le `ColorScheme` et le `TextTheme` sont dérivés des tokens pour que les
 /// rares widgets Material utilisés tels quels restent cohérents.
-ThemeData buildVerreTheme(Brightness brightness) {
-  final verre = VerreTheme.of(brightness);
+ThemeData buildVerreTheme(
+  Brightness brightness, {
+  bool reducedEffects = false,
+}) {
+  final base = VerreTheme.of(brightness);
+  final verre = reducedEffects ? base.reduced() : base;
   final c = verre.colors;
   final t = verre.text;
 
