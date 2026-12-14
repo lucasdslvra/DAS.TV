@@ -118,4 +118,27 @@ void main() {
       );
     });
   });
+
+  testWidgets('miniature décodée à sa taille affichée (T11, ADR 0034)', (
+    tester,
+  ) async {
+    setSurface(tester, const Size(1280, 800));
+    final image = MemoryImage(Uint8List.fromList(const [0]));
+    await tester.pumpWidget(
+      verreHarness(
+        SizedBox(
+          width: 900,
+          child: VEpisode(
+            title: '4. La frontière',
+            image: image,
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    final resized = tester.widget<Image>(find.byType(Image)).image;
+    expect(resized, isA<ResizeImage>());
+    expect((resized as ResizeImage).imageProvider, image);
+    expect(resized.width, VerreMetrics.episodeThumbWidth.round());
+  });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/image_sizing.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_badge.dart';
@@ -632,7 +633,15 @@ class _TvGuidePreview extends ConsumerWidget {
                         ),
                       )
                     : Image(
-                        image: image,
+                        // Décodée à la taille affichée (ADR 0034).
+                        image: ResizeImage.resizeIfNeeded(
+                          imageCacheWidth(
+                            context,
+                            VerreMetrics.tvGuidePreviewImageWidth,
+                          ),
+                          null,
+                          image,
+                        ),
                         fit: BoxFit.cover,
                         excludeFromSemantics: true,
                         errorBuilder: (context, error, stackTrace) =>

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/image_disk_cache.dart';
 import '../../../core/network/network_provider.dart';
+import '../../../core/utils/low_end_device.dart';
 import '../../channels/domain/channel.dart';
 import '../domain/playback_progress.dart';
 import '../domain/poster_url.dart';
@@ -99,7 +100,8 @@ final sameCategoryProvider = FutureProvider.autoDispose
 
 /// Affiche ou image de fond d'un film, chargée à l'affichage et gardée en
 /// cache disque plafonné (RG11) ; `null` sans URL. Par défaut à la taille
-/// des grilles ([posterThumbnailUrl]) ; [full] : en grand (fiche).
+/// des grilles ([posterThumbnailUrl]) ; [full] : en grand (fiche), en
+/// [tmdbBackdropSize] au plus sur un appareil faible (T11).
 /// [priority] (et [full]) : téléchargée avant les affiches en attente,
 /// pour les images de la fiche qu'on vient d'ouvrir.
 typedef PosterImage = ImageProvider? Function(
@@ -110,12 +112,17 @@ typedef PosterImage = ImageProvider? Function(
 
 final posterImageProvider = Provider<PosterImage>((ref) {
   final cache = ref.watch(posterCacheProvider);
+  final lowEnd = ref.watch(lowEndDeviceProvider);
   return (url, {full = false, priority = false}) => url == null || url.isEmpty
       ? null
       // Image d'une fiche : prioritaire, la fiche s'illustre avant que la
       // grille quittée ait fini de charger ses affiches.
       : CachedDiskImage(
-          full ? url : posterThumbnailUrl(url),
+          !full
+              ? posterThumbnailUrl(url)
+              : lowEnd
+              ? backdropReducedUrl(url)
+              : url,
           cache,
           priority: full || priority,
         );
