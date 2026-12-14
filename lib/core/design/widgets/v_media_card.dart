@@ -25,6 +25,9 @@ class VMediaCard extends StatelessWidget {
     this.meta,
     this.trailing,
     this.semanticLabel,
+    this.width,
+    this.placeholder,
+    this.badge,
   });
 
   /// Titre posé sur l'image (film ou série).
@@ -46,6 +49,17 @@ class VMediaCard extends StatelessWidget {
   /// Annonce des lecteurs d'écran ; par défaut le titre et la méta.
   final String? semanticLabel;
 
+  /// Largeur imposée ; par défaut celle du [FormFactor] (440 dans la
+  /// Recherche TV, TV-13).
+  final double? width;
+
+  /// Au centre de l'image quand il n'y en a pas : logo de la chaîne
+  /// (Recherche TV, TV-13).
+  final Widget? placeholder;
+
+  /// En haut à gauche de l'image : badge DIRECT (TV-13).
+  final Widget? badge;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
@@ -53,7 +67,7 @@ class VMediaCard extends StatelessWidget {
     final formFactor = FormFactor.of(context);
     final small = formFactor == FormFactor.mobile;
     final tv = formFactor == FormFactor.tv;
-    final width = formFactor.mediaCardWidth;
+    final width = this.width ?? formFactor.mediaCardWidth;
     final radius = BorderRadius.circular(
       tv ? VerreMetrics.mediaCardRadiusTv : verre.radius.lg,
     );
@@ -90,6 +104,11 @@ class VMediaCard extends StatelessWidget {
         // Fond sombre sous l'image : le titre `on-media` reste lisible tant
         // qu'elle charge ou si elle échoue.
         ColoredBox(color: VerreColors.dark.surface2),
+        if (image == null && placeholder != null)
+          Align(
+            alignment: VerreMetrics.mediaCardPlaceholderAlignment,
+            child: placeholder,
+          ),
         if (image != null)
           Image(
             image: ResizeImage(
@@ -132,6 +151,16 @@ class VMediaCard extends StatelessWidget {
             ),
           ),
         ),
+        if (badge case final badge?)
+          Positioned(
+            left: tv
+                ? VerreMetrics.mediaCardBadgeInsetTv
+                : VerreMetrics.mediaCardBadgeInset,
+            top: tv
+                ? VerreMetrics.mediaCardBadgeInsetTv
+                : VerreMetrics.mediaCardBadgeInset,
+            child: badge,
+          ),
         if (progress != null)
           Positioned(
             left: 0,

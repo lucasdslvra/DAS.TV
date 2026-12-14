@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../layout/form_factor.dart';
@@ -20,6 +21,9 @@ import 'v_icon_button.dart';
 /// `space-tv` sur TV). Sur PC, des flèches apparaissent au survol quand la
 /// rangée peut défiler. Sur TV, la rangée se cale sur la carte focalisée,
 /// posée contre la marge (charte : pas de défilement libre).
+///
+/// ← sur la première carte et → sur la dernière ne font rien : le focus ne
+/// saute pas dans la rangée voisine (↑ et ↓ y mènent).
 class VRail extends StatefulWidget {
   const VRail({
     super.key,
@@ -93,9 +97,11 @@ class _VRailState extends State<VRail> {
     if (box is! RenderBox || !box.hasSize) return;
     final free = _scroll.position.viewportDimension - box.size.width;
     final alignment = free <= 0 ? 0.0 : (margin / free).clamp(0.0, 1.0);
+    // La rangée seule : la page qui la contient se cale à part
+    // (`VTvRowSnap`).
     unawaited(
-      Scrollable.ensureVisible(
-        item,
+      _scroll.position.ensureVisible(
+        box,
         alignment: alignment,
         duration: context.verre.effects.durationFocus,
         curve: Curves.easeOut,
@@ -134,6 +140,26 @@ class _VRailState extends State<VRail> {
           alignment: Alignment.topCenter,
           child: widget.itemBuilder(context, index),
         );
+        // Aux deux bouts, ← et → restent dans la rangée : seuls ↑ et ↓ en
+        // sortent (demande du 14/12/2026).
+        final first = index == 0;
+        final last = index == widget.itemCount - 1;
+        if (first || last) {
+          item = Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: (node, event) {
+              if (event is KeyUpEvent) return KeyEventResult.ignored;
+              final key = event.logicalKey;
+              final blocked =
+                  (last && key == LogicalKeyboardKey.arrowRight) ||
+                  (first && key == LogicalKeyboardKey.arrowLeft);
+              return blocked ? KeyEventResult.handled : KeyEventResult.ignored;
+            },
+            child: item,
+          );
+        }
         if (tv) {
           item = Focus(
             canRequestFocus: false,

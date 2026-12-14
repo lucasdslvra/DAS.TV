@@ -207,6 +207,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: const GalleryTvKeyboardSamples(),
               ),
               _Section(
+                title: l10n.gallerySectionTvChannelPanel,
+                child: const GalleryTvChannelPanelSamples(),
+              ),
+              _Section(
                 title: l10n.gallerySectionIcons,
                 child: const _IconGrid(),
               ),

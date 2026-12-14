@@ -49,6 +49,13 @@ abstract final class VerreMetrics {
   static const double navItemPaddingY = 10;
   static const FontWeight navSelectedWeight = FontWeight.w600;
   static const double topBarPaddingTop = 28;
+
+  /// Marge sous la barre du haut (PC 16 px, TV 24 px) et sous l'en-tête
+  /// mobile (8 px) : le contenu ne colle pas à la navigation (demande du
+  /// 14/12/2026).
+  static const double topBarPaddingBottom = 16;
+  static const double topBarPaddingBottomTv = 24;
+  static const double mobileHeaderPaddingBottom = 8;
   static const double topBarGap = 16;
   static const double topBarActionsGap = 10;
   static const double brandGap = 10;
@@ -741,6 +748,14 @@ abstract final class VerreMetrics {
 
   /// Coins de `--sm` : 12 px (`radius-md` sinon).
   static const double posterRadiusSm = 12;
+
+  /// Tuile « Voir plus » au bout d'une rangée d'affiches (Accueil, demande
+  /// du 14/12/2026) : rond de 48 px (36 en `--sm`, 72 sur TV), flèche à la
+  /// moitié du rond.
+  static const double posterMoreCircle = 48;
+  static const double posterMoreCircleSm = 36;
+  static const double posterMoreCircleTv = 72;
+  static const double posterMoreIconRatio = 0.5;
   static const EdgeInsets posterPadding = EdgeInsets.all(16);
   static const EdgeInsets posterPaddingSm = EdgeInsets.all(12);
 
@@ -779,6 +794,12 @@ abstract final class VerreMetrics {
   static const double mediaCardMetaLineHeight = 18 / 14;
   static const double mediaCardMetaGap = 12;
   static const FontWeight mediaCardMetaWeight = FontWeight.w600;
+
+  /// Badge en haut à gauche de l'image (DIRECT), et logo posé au-dessus du
+  /// titre quand il n'y a pas d'image (Recherche TV, TV-13).
+  static const double mediaCardBadgeInset = 12;
+  static const double mediaCardBadgeInsetTv = 18;
+  static const Alignment mediaCardPlaceholderAlignment = Alignment(0, -0.35);
 
   // ---- Épisode (.v-episode, US07)
   /// Vignette 16:9 de 176 px (128 px en `--compact`), barre de 3 px.
@@ -1209,4 +1230,141 @@ abstract final class VerreMetrics {
   static const double tvAddSourceTitleFontSize = 48;
   static const double tvAddSourceTitleLineHeight = 56 / 48;
   static const double tvAddSourceKeyboardTop = 38;
+
+  // ======================================================================
+  // ---- Écrans TV (T10), d'après les maquettes TV-03 à TV-14
+
+  /// TV-04 : texte du hero à 390 px du bas, au-dessus de la rangée ;
+  /// fondu de 460 px.
+  static const double tvHomeHeroContentBottom = 390;
+  static const double tvHomeHeroFadeHeight = 460;
+
+  /// TV-04 : la première rangée dépasse de 60 px sous le bas de l'écran.
+  static const double tvHomeRailOverflow = 60;
+
+  /// Écart entre deux rangées des écrans TV (Accueil, Films, Séries).
+  static const double tvRailGap = 26;
+
+  /// TV-07 : affiches de 220 px, au moins 28 px entre elles (sept par
+  /// ligne sur 1728 px), 36 px entre les lignes.
+  static const double tvPosterGridMinGap = 28;
+  static const double tvPosterGridRowGap = 36;
+
+  /// TV-07 : chips à 36 px sous la barre, rangées 26 px plus bas.
+  static const double tvChipsTop = 36;
+  static const double tvChipsBottom = 26;
+
+  /// Films TV : 40 px entre les chips et les filtres Genre et Année ; les
+  /// chips sont rognés 16 px après leur zone (focus agrandi), jamais sous
+  /// les filtres.
+  static const double tvChipsFiltersGap = 40;
+  static const double tvChipsClipOutset = 16;
+
+  /// Titre d'écran TV (TV-03, TV-14) : 48 px sur 56 ; 44 px sous le titre.
+  static const double tvScreenTitleFontSize = 48;
+  static const double tvScreenTitleLineHeight = 56 / 48;
+  static const double tvScreenTitleGap = 44;
+
+  /// Deux volets (TV-03, TV-14) : 64 px entre eux.
+  static const double tvPaneGap = 64;
+
+  /// TV-14 : volet des catégories de 520 px, lignes de 6 px d'écart,
+  /// icônes de 44 px.
+  static const double tvSettingsNavWidth = 520;
+  static const double tvSettingsNavGap = 6;
+  static const double tvSettingsDetailGap = 28;
+
+  /// TV-03 : panneau de détail de 760 px, 36 px de marge, rayon 28.
+  static const double tvSourcePanelWidth = 760;
+  static const double tvSourcePanelPadding = 36;
+  static const double tvSourcePanelRadius = 28;
+  static const double tvSourcePanelGap = 28;
+  static const double tvSourceListGap = 18;
+  static const double tvSourcePanelTextGap = 10;
+  static const double tvScreenTitleBackGap = 24;
+
+  /// Direct TV, niveau 1 (écart du 13/12/2026) : deux colonnes de
+  /// catégories, 32 px entre elles, 12 px entre les lignes.
+  static const double tvCategoryColumnGap = 32;
+  static const double tvCategoryRowGap = 12;
+
+  /// TV-06 : aperçu de 262 px, image de 466 px, 56 px entre texte et
+  /// image ; 26 px entre les blocs ; titre de 58 px sur 64 ; deux heures
+  /// et six chaînes à la fois.
+  static const double tvGuidePreviewHeight = 262;
+  static const double tvGuidePreviewImageWidth = 466;
+  static const double tvGuidePreviewImageRadius = 22;
+  static const double tvGuidePreviewGap = 56;
+  static const double tvGuideBlockGap = 26;
+  static const double tvGuideTitleFontSize = 58;
+  static const double tvGuideTitleLineHeight = 64 / 58;
+  static const double tvGuideTextMaxWidth = 1000;
+  static const Duration tvGuideVisibleSpan = Duration(hours: 2);
+  static const int tvGuideVisibleRows = 6;
+
+  /// Marge verticale minimale d'une cellule du guide quand les lignes se
+  /// partagent la hauteur (TV-06 : lignes de 91 px environ).
+  static const double epgCellMinPaddingY = 6;
+
+  /// TV-09 : texte du hero à 150 px du bas, fondu de 360 px ; crédits à
+  /// 60 px du bas, 56 px entre eux.
+  static const double tvMovieHeroContentBottom = 150;
+  static const double tvMovieHeroFadeHeight = 360;
+  static const double tvMovieCreditsBottom = 60;
+  static const double tvMovieCreditsGap = 56;
+  static const double tvMovieCreditsLabelOpacity = 0.6;
+
+  /// TV-10 (épisodes en dessous, écart du 14/12/2026) : texte sur 900 px,
+  /// 24 px entre les blocs, 48 px sous Reprendre ; saisons et haut des
+  /// épisodes visibles sur les 230 px du bas ; épisodes sur 1 200 px au
+  /// plus ; voile de gauche à droite, et qui fonce vers le bas.
+  static const double tvSeriesColumnWidth = 900;
+  static const double tvSeriesBlockGap = 24;
+  static const double tvSeriesHeroBottom = 48;
+  static const double tvSeriesEpisodesPeek = 230;
+  static const double tvSeriesEpisodeListMaxWidth = 1200;
+  static const LinearGradient tvSeriesScrim = LinearGradient(
+    colors: [Color(0xF50A0A0C), Color(0xE60A0A0C), Color(0xB30A0A0C)],
+    stops: [0, 0.45, 1],
+  );
+  static const LinearGradient tvSeriesBottomScrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x000A0A0C), Color(0xCC0A0A0C)],
+    stops: [0.5, 1],
+  );
+
+  /// TV-11 : liste des chaînes en verre de 640 px, 28 px de marge, rayon
+  /// 32, fond à 82 % ; bandeau à 800 px du bord gauche quand elle est
+  /// ouverte.
+  static const double tvChannelListWidth = 640;
+  static const double tvChannelListPadding = 28;
+  static const double tvChannelListRadius = 32;
+  static const double tvChannelListGap = 20;
+  static const double tvChannelListRowGap = 6;
+  static const Color tvChannelListBackground = Color(0xD1141418);
+  static const LinearGradient tvChannelListScrim = LinearGradient(
+    colors: [Color(0xBF000000), Color(0x33000000), Color(0x00000000)],
+    stops: [0, 0.45, 0.7],
+  );
+  static const double tvChannelListTransportStart = 800;
+
+  /// TV-11 : bandeau minimal après un zapping, 3 s.
+  static const Duration tvZapBannerDuration = Duration(seconds: 3);
+
+  /// TV-13 : colonne de 660 px, 80 px avant les résultats ; champ de
+  /// 84 px, texte de 36 px ; 36 px entre les sections ; cartes de 440 px.
+  static const double tvSearchColumnWidth = 660;
+  static const double tvSearchColumnGap = 80;
+  static const double tvSearchColumnTop = 20;
+  static const double tvSearchBlockGap = 32;
+  static const double tvSearchFieldHeight = 84;
+  static const double tvSearchFieldPaddingX = 28;
+  static const double tvSearchFieldFontSize = 36;
+  static const double tvSearchCaretWidth = 3;
+  static const double tvSearchCaretHeight = 38;
+  static const double tvSearchSectionGap = 36;
+  static const double tvSearchSectionTitleGap = 18;
+  static const double tvSearchCardWidth = 440;
+  static const double tvSearchCardGap = 32;
 }

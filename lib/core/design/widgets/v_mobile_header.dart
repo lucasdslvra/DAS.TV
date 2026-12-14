@@ -59,7 +59,7 @@ class VMobileHeader extends StatelessWidget {
         verre.space.s5,
         top + VerreMetrics.mobileHeaderPaddingTop,
         verre.space.s5,
-        0,
+        VerreMetrics.mobileHeaderPaddingBottom,
       ),
       child: FocusTraversalGroup(
         child: Column(
@@ -97,7 +97,7 @@ class VMobileHeader extends StatelessWidget {
         verre.space.s4,
         top + VerreMetrics.navBarPaddingTop,
         verre.space.s4,
-        0,
+        VerreMetrics.mobileHeaderPaddingBottom,
       ),
       child: FocusTraversalGroup(
         child: ConstrainedBox(

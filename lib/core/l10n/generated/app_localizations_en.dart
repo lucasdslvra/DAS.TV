@@ -579,6 +579,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerAudioAndSubtitles => 'Audio and subtitles';
 
   @override
+  String get playerChannelsTitle => 'Channels';
+
+  @override
+  String get playerTvListHint => 'OK: watch · →: close the list';
+
+  @override
+  String get playerTvSeekHint => '← →: ±10 s · hold to go faster';
+
+  @override
   String get playerAudio => 'Audio';
 
   @override
@@ -746,6 +755,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get railNext => 'Show next';
 
   @override
+  String get railSeeMore => 'See more';
+
+  @override
+  String get homeRecentMovies => 'Recently added movies';
+
+  @override
+  String get homeRecentSeries => 'Recently added series';
+
+  @override
   String get devTools => 'Developer tools';
 
   @override
@@ -867,6 +885,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourceActionDelete => 'Delete';
+
+  @override
+  String get sourceRefreshNow => 'Refresh now';
+
+  @override
+  String get sourceActiveRow => 'Source enabled';
+
+  @override
+  String get sourceEditRow => 'Edit source';
+
+  @override
+  String get sourceDeleteRow => 'Delete source';
 
   @override
   String get sourceErrorUnreachable => 'Server unreachable';
@@ -2202,6 +2232,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tvKeySpace => 'space';
 
   @override
+  String get tvKeyClear => 'Clear';
+
+  @override
+  String get searchTvHint => 'Results from the 2nd letter, ignoring accents.';
+
+  @override
   String get addSourceServerHint =>
       'Address from your provider, port included.';
 
@@ -2210,4 +2246,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gallerySectionTvKeyboard => 'TV keyboard';
+
+  @override
+  String get gallerySectionTvChannelPanel => 'TV channel list';
+
+  @override
+  String get channelsAllChannels => 'All channels';
+
+  @override
+  String get guideChannelsFilter => 'Guide channels';
+
+  @override
+  String get guideTvHint => 'OK to watch';
+
+  @override
+  String get guideSelectedProgramme => 'Selected programme';
 }

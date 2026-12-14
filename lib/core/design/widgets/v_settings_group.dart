@@ -154,6 +154,8 @@ class VSettingsRow extends StatelessWidget {
     this.icon,
     this.value,
     required VoidCallback this.onPressed,
+    this.current = false,
+    this.autofocus = false,
   }) : _kind = _RowKind.link,
        toggled = false,
        onChanged = null,
@@ -170,6 +172,8 @@ class VSettingsRow extends StatelessWidget {
     required this.toggled,
     required this.onChanged,
   }) : _kind = _RowKind.toggle,
+       current = false,
+       autofocus = false,
        value = null,
        onPressed = null,
        danger = false,
@@ -184,6 +188,8 @@ class VSettingsRow extends StatelessWidget {
     this.icon,
     required String this.value,
   }) : _kind = _RowKind.value,
+       current = false,
+       autofocus = false,
        onPressed = null,
        toggled = false,
        onChanged = null,
@@ -201,6 +207,8 @@ class VSettingsRow extends StatelessWidget {
     required this.onPressed,
     this.danger = false,
   }) : _kind = _RowKind.action,
+       current = false,
+       autofocus = false,
        toggled = false,
        onChanged = null,
        selected = false,
@@ -214,6 +222,8 @@ class VSettingsRow extends StatelessWidget {
     required this.selected,
     required VoidCallback this.onPressed,
   }) : _kind = _RowKind.choice,
+       current = false,
+       autofocus = false,
        icon = null,
        value = null,
        toggled = false,
@@ -231,6 +241,8 @@ class VSettingsRow extends StatelessWidget {
     this.trailing,
     this.below,
   }) : _kind = _RowKind.custom,
+       current = false,
+       autofocus = false,
        onPressed = null,
        toggled = false,
        onChanged = null,
@@ -264,6 +276,13 @@ class VSettingsRow extends StatelessWidget {
   /// Contenu pleine largeur sous la ligne (variante libre).
   final Widget? below;
 
+  /// Lien vers le volet affiché (catégories des Réglages TV, TV-14) : voile
+  /// blanc à 20 % tant qu'il n'a pas le focus (fiche Focus TV).
+  final bool current;
+
+  /// Prend le focus à l'ouverture de l'écran (TV).
+  final bool autofocus;
+
   bool get _pressable =>
       _kind == _RowKind.link ||
       _kind == _RowKind.action ||
@@ -283,14 +302,23 @@ class VSettingsRow extends StatelessWidget {
         borderRadius: borderRadius,
         focusScale: tv ? VerreMetrics.settingsRowFocusScaleTv : 1,
         showShadow: tv,
-        selected: _kind == _RowKind.choice ? selected : null,
+        selected: _kind == _RowKind.choice
+            ? selected
+            : current
+            ? true
+            : null,
         semanticLabel: _semanticLabel,
+        autofocus: autofocus,
         builder: (context, state) {
           final inverse = state.tv && state.highlighted;
           return DecoratedBox(
             decoration: BoxDecoration(
               color: inverse
                   ? verre.colors.inverseBg
+                  : current && state.tv
+                  ? verre.colors.onMedia.withValues(
+                      alpha: VerreMetrics.tvSelectedVeilOpacity,
+                    )
                   : state.highlighted
                   ? verre.colors.surface2.withValues(
                       alpha: VerreMetrics.settingsRowHoverOpacity,

@@ -582,6 +582,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerAudioAndSubtitles => 'Audio et sous-titres';
 
   @override
+  String get playerChannelsTitle => 'Chaînes';
+
+  @override
+  String get playerTvListHint => 'OK : regarder · → : fermer la liste';
+
+  @override
+  String get playerTvSeekHint => '← → : ±10 s · maintenir pour aller plus vite';
+
+  @override
   String get playerAudio => 'Audio';
 
   @override
@@ -750,6 +759,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get railNext => 'Voir les suivants';
 
   @override
+  String get railSeeMore => 'Voir plus';
+
+  @override
+  String get homeRecentMovies => 'Films ajoutés récemment';
+
+  @override
+  String get homeRecentSeries => 'Séries ajoutées récemment';
+
+  @override
   String get devTools => 'Outils de développement';
 
   @override
@@ -871,6 +889,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sourceActionDelete => 'Supprimer';
+
+  @override
+  String get sourceRefreshNow => 'Rafraîchir maintenant';
+
+  @override
+  String get sourceActiveRow => 'Source active';
+
+  @override
+  String get sourceEditRow => 'Modifier la source';
+
+  @override
+  String get sourceDeleteRow => 'Supprimer la source';
 
   @override
   String get sourceErrorUnreachable => 'Impossible de joindre le serveur';
@@ -2220,6 +2250,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tvKeySpace => 'espace';
 
   @override
+  String get tvKeyClear => 'Effacer';
+
+  @override
+  String get searchTvHint =>
+      'Résultats dès la 2e lettre, sans tenir compte des accents.';
+
+  @override
   String get addSourceServerHint =>
       'Adresse fournie par votre opérateur, port compris.';
 
@@ -2228,4 +2265,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gallerySectionTvKeyboard => 'Clavier TV';
+
+  @override
+  String get gallerySectionTvChannelPanel => 'Liste des chaînes TV';
+
+  @override
+  String get channelsAllChannels => 'Toutes les chaînes';
+
+  @override
+  String get guideChannelsFilter => 'Chaînes du guide';
+
+  @override
+  String get guideTvHint => 'OK pour regarder';
+
+  @override
+  String get guideSelectedProgramme => 'Programme sélectionné';
 }

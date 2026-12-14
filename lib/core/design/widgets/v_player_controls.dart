@@ -54,9 +54,19 @@ class VPlayerControls extends StatelessWidget {
     this.notice,
     this.center,
     this.centerControls,
+    this.minimal = false,
+    this.transportStart,
   });
 
   final bool visible;
+
+  /// Bandeau minimal (zapping TV, TV-11) : le transport seul, sans boutons,
+  /// barre du haut, zapping ni panneau.
+  final bool minimal;
+
+  /// Bord gauche du transport, à la place de la marge (liste des chaînes
+  /// ouverte à gauche, TV-11).
+  final double? transportStart;
 
   /// Titre du transport : programme, ou nom de la chaîne sans guide.
   final String title;
@@ -133,16 +143,27 @@ class VPlayerControls extends StatelessWidget {
       math.max(base.bottom, safe.bottom),
     );
 
-    Widget fade(Widget child) => IgnorePointer(
-      ignoring: !visible,
-      child: AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: VerreMetrics.playerControlsFade,
-        child: child,
+    // TV : des commandes masquées ne doivent pas prendre le focus de la
+    // croix (T10).
+    Widget fade(Widget child) => ExcludeFocus(
+      excluding: tv && !visible,
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: VerreMetrics.playerControlsFade,
+          child: child,
+        ),
+      ),
+    );
+    Widget full(Widget child) => fade(
+      ExcludeFocus(
+        excluding: minimal,
+        child: Offstage(offstage: minimal, child: child),
       ),
     );
 
-    final zaps = [?previous, ?next];
+    final zaps = minimal ? const <VZapTarget>[] : [?previous, ?next];
 
     return DefaultTextStyle.merge(
       style: TextStyle(color: colors.onMedia),
@@ -164,7 +185,7 @@ class VPlayerControls extends StatelessWidget {
               top: insets.top,
               left: insets.left,
               right: insets.right,
-              child: fade(
+              child: full(
                 FocusTraversalGroup(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +210,7 @@ class VPlayerControls extends StatelessWidget {
                 child: Center(child: notice),
               ),
             Positioned(
-              left: insets.left,
+              left: transportStart ?? insets.left,
               right: insets.right,
               bottom: insets.bottom,
               child: fade(
@@ -223,7 +244,7 @@ class VPlayerControls extends StatelessWidget {
                 ),
               ),
             ),
-            if (panel != null)
+            if (panel != null && !minimal)
               Positioned(
                 top:
                     insets.top +
@@ -260,11 +281,9 @@ class VPlayerControls extends StatelessWidget {
     final gap = tv ? VerreMetrics.transportGapTv : VerreMetrics.transportGap;
     // Textes secondaires : 22 px sur TV (`__kicker`, `.v-scrubber`).
     final smallSize = tv ? VerreMetrics.transportKickerFontSizeTv : null;
-    final controls = [
-      ...transportActions,
-      ?primaryAction,
-      ...trailingTransportActions,
-    ];
+    final controls = minimal
+        ? const <Widget>[]
+        : [...transportActions, ?primaryAction, ...trailingTransportActions];
 
     return VGlass(
       borderRadius: BorderRadius.circular(

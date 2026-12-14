@@ -714,6 +714,18 @@
   "@playerAudioAndSubtitles": {
     "description": "Bouton icône du lecteur : ouvre le choix des pistes."
   },
+  "playerChannelsTitle": "Chaînes",
+  "@playerChannelsTitle": {
+    "description": "Titre de la liste des chaînes ouverte par ← dans le lecteur direct TV (TV-11)."
+  },
+  "playerTvListHint": "OK : regarder · → : fermer la liste",
+  "@playerTvListHint": {
+    "description": "Aide en bas de la liste des chaînes du lecteur direct TV (TV-11)."
+  },
+  "playerTvSeekHint": "← → : ±10 s · maintenir pour aller plus vite",
+  "@playerTvSeekHint": {
+    "description": "Aide sous la barre de temps du lecteur VOD TV (TV-12)."
+  },
   "playerAudio": "Audio",
   "@playerAudio": {
     "description": "Titre du panneau des pistes audio."
@@ -917,6 +929,18 @@
   "@railNext": {
     "description": "Flèche droite d'une rangée (PC), pour les lecteurs d'écran."
   },
+  "railSeeMore": "Voir plus",
+  "@railSeeMore": {
+    "description": "Tuile au bout d'une rangée d'affiches de l'Accueil : mène à l'écran Films ou Séries."
+  },
+  "homeRecentMovies": "Films ajoutés récemment",
+  "@homeRecentMovies": {
+    "description": "Rangée de l'Accueil : les 15 derniers films ajoutés (PC-04)."
+  },
+  "homeRecentSeries": "Séries ajoutées récemment",
+  "@homeRecentSeries": {
+    "description": "Rangée de l'Accueil : les 15 dernières séries ajoutées (PC-04)."
+  },
   "devTools": "Outils de développement",
   "@devTools": {
     "description": "Bouton des builds de développement : ouvre la galerie et les prototypes."
@@ -1059,6 +1083,22 @@
   "sourceActionDelete": "Supprimer",
   "@sourceActionDelete": {
     "description": "Action : supprimer une source."
+  },
+  "sourceRefreshNow": "Rafraîchir maintenant",
+  "@sourceRefreshNow": {
+    "description": "Sources TV : ligne du panneau de détail qui rafraîchit la source (TV-03)."
+  },
+  "sourceActiveRow": "Source active",
+  "@sourceActiveRow": {
+    "description": "Sources TV : interrupteur d'activation dans le panneau de détail (TV-03)."
+  },
+  "sourceEditRow": "Modifier la source",
+  "@sourceEditRow": {
+    "description": "Sources TV : ligne du panneau de détail qui ouvre la modification (TV-03)."
+  },
+  "sourceDeleteRow": "Supprimer la source",
+  "@sourceDeleteRow": {
+    "description": "Sources TV : ligne du panneau de détail qui supprime la source (TV-03)."
   },
   "sourceErrorUnreachable": "Impossible de joindre le serveur",
   "@sourceErrorUnreachable": {
@@ -2825,16 +2865,44 @@
   "@tvKeySpace": {
     "description": "Clavier à l'écran : barre d'espace."
   },
+  "tvKeyClear": "Effacer",
+  "@tvKeyClear": {
+    "description": "Clavier à l'écran de la Recherche TV : efface toute la saisie (TV-13)."
+  },
+  "searchTvHint": "Résultats dès la 2e lettre, sans tenir compte des accents.",
+  "@searchTvHint": {
+    "description": "Recherche TV : aide sous le clavier à l'écran (TV-13)."
+  },
   "addSourceServerHint": "Adresse fournie par votre opérateur, port compris.",
   "@addSourceServerHint": {
     "description": "TV-02 : aide sous le champ Serveur."
   },
   "gallerySectionTvPairing": "Jumelage TV",
   "gallerySectionTvKeyboard": "Clavier TV",
+  "gallerySectionTvChannelPanel": "Liste des chaînes TV",
+  "@gallerySectionTvChannelPanel": {
+    "description": "Galerie : section de la liste des chaînes du lecteur TV (VTvChannelPanel)."
+  },
   "@gallerySectionTvPairing": {
     "description": "Galerie : section du jumelage TV (VTvPairing)."
   },
   "@gallerySectionTvKeyboard": {
     "description": "Galerie : section du clavier à l'écran (VTvKeyboard)."
+  },
+  "channelsAllChannels": "Toutes les chaînes",
+  "@channelsAllChannels": {
+    "description": "Direct TV : catégorie qui regroupe toutes les chaînes (T10)."
+  },
+  "guideChannelsFilter": "Chaînes du guide",
+  "@guideChannelsFilter": {
+    "description": "Guide TV : titre du dialogue de choix des chaînes affichées (T10)."
+  },
+  "guideTvHint": "OK pour regarder",
+  "@guideTvHint": {
+    "description": "Guide TV : aide sous l'aperçu du programme focalisé (TV-06)."
+  },
+  "guideSelectedProgramme": "Programme sélectionné",
+  "@guideSelectedProgramme": {
+    "description": "Guide TV : nom de la zone d'aperçu, pour les lecteurs d'écran (TV-06)."
   }
 }

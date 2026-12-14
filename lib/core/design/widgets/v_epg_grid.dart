@@ -36,6 +36,8 @@ class VEpgCell {
     this.onDoublePressed,
     this.onSubmitted,
     this.semanticLabel,
+    this.onFocused,
+    this.focusNode,
   });
 
   final DateTime start;
@@ -59,6 +61,12 @@ class VEpgCell {
   /// Entrée, si elle agit autrement que le clic (PC : lancer la chaîne).
   final VoidCallback? onSubmitted;
   final String? semanticLabel;
+
+  /// La cellule vient de prendre le focus (TV-06 : l'aperçu la suit).
+  final VoidCallback? onFocused;
+
+  /// Nœud de focus fourni par l'écran, pour donner le focus à la cellule.
+  final FocusNode? focusNode;
 }
 
 /// Grille du guide (fiche EpgGrid ; PC-06, MO-06) : chaînes en lignes,
@@ -68,7 +76,11 @@ class VEpgCell {
 /// - La colonne des chaînes et la ligne des heures restent en place ; les
 ///   programmes défilent dans les deux sens, sur toute la journée
 ///   [`start`, `end`[.
-/// - La fenêtre visible couvre 3 h sur PC, 1 h 30 sur mobile.
+/// - La fenêtre visible couvre 3 h sur PC, 1 h 30 sur mobile, 2 h sur TV
+///   (TV-06).
+/// - [visibleRows] : nombre de chaînes visibles à la fois ; les lignes se
+///   partagent alors la hauteur (TV-06 : 6 chaînes), sans descendre sous
+///   la hauteur de leur texte.
 /// - Lignes construites à la demande ([rowCount], [channelBuilder],
 ///   [rowBuilder] qui rend en général une [VEpgRow]).
 /// - [controller] ramène la grille sur une heure (« Maintenant »).
@@ -86,6 +98,7 @@ class VEpgGrid extends StatefulWidget {
     this.now,
     this.initialTime,
     this.controller,
+    this.visibleRows,
   });
 
   /// Début et fin de la journée affichée.
@@ -110,6 +123,9 @@ class VEpgGrid extends StatefulWidget {
   final DateTime? initialTime;
 
   final VEpgGridController? controller;
+
+  /// Chaînes visibles à la fois ; `null` : hauteur de ligne de la fiche.
+  final int? visibleRows;
 
   @override
   State<VEpgGrid> createState() => _VEpgGridState();
@@ -252,7 +268,7 @@ class _VEpgGridState extends State<VEpgGrid> {
                   VerreMetrics.epgCellTitleLineHeight +
               VerreMetrics.epgCellTimeFontSize *
                   VerreMetrics.epgCellTimeLineHeight;
-    final rowHeight = grown(
+    final baseRowHeight = grown(
       tv
           ? VerreMetrics.epgRowHeightTv
           : mobile
@@ -260,10 +276,21 @@ class _VEpgGridState extends State<VEpgGrid> {
           : VerreMetrics.epgRowHeightDesktop,
       textHeight,
     );
+    // Hauteur minimale d'une ligne : son texte et ses marges.
+    final minRowHeight =
+        scaler.scale(textHeight) +
+        VerreMetrics.epgCellTextGap +
+        2 *
+            ((tv
+                    ? VerreMetrics.epgRowPaddingYTv
+                    : VerreMetrics.epgRowPaddingY) +
+                VerreMetrics.epgCellMinPaddingY);
     final nowLineWidth = tv
         ? VerreMetrics.epgNowLineWidthTv
         : VerreMetrics.epgNowLineWidth;
-    final span = mobile
+    final span = tv
+        ? VerreMetrics.tvGuideVisibleSpan
+        : mobile
         ? VerreMetrics.epgVisibleSpanMobile
         : VerreMetrics.epgVisibleSpanDesktop;
     final totalMinutes = widget.end.difference(widget.start).inMinutes;
@@ -274,6 +301,13 @@ class _VEpgGridState extends State<VEpgGrid> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final rows = widget.visibleRows;
+        final rowHeight = rows == null || !constraints.hasBoundedHeight
+            ? baseRowHeight
+            : math.max(
+                minRowHeight,
+                (constraints.maxHeight - timesHeight - 2) / rows,
+              );
         final viewport = math.max(0.0, constraints.maxWidth - channelWidth);
         _viewportWidth = viewport;
         _pixelsPerMinute = viewport / span.inMinutes;
@@ -600,10 +634,11 @@ class _EpgCellView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < VerreMetrics.epgCellCompactWidth;
-        return VFocusable(
+        final focusable = VFocusable(
           onPressed: cell.onPressed,
           onDoublePressed: cell.onDoublePressed,
           onSubmitted: cell.onSubmitted,
+          focusNode: cell.focusNode,
           borderRadius: radius,
           // TV : agrandie au focus (`.v-tv .v-epg__cell.is-focused`).
           focusScale: tv ? VerreMetrics.epgCellFocusScaleTv : 1,
@@ -638,6 +673,16 @@ class _EpgCellView extends StatelessWidget {
               ),
             );
           },
+        );
+        final onFocused = cell.onFocused;
+        if (onFocused == null) return focusable;
+        return Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (focused) {
+            if (focused) onFocused();
+          },
+          child: focusable,
         );
       },
     );
@@ -678,13 +723,17 @@ class _EpgCellBox extends StatelessWidget {
             VEpgCellState.now => colors.surface2,
             VEpgCellState.upcoming => colors.surface1,
           };
+    final padding = tv
+        ? VerreMetrics.epgCellPaddingTv
+        : mobile
+        ? VerreMetrics.epgCellPaddingMobile
+        : VerreMetrics.epgCellPaddingDesktop;
+    // Marge verticale prise sur la hauteur libre : le texte reste centré
+    // et ne déborde pas d'une ligne plus basse (TV-06, six chaînes).
     return Container(
       clipBehavior: Clip.antiAlias,
-      padding: tv
-          ? VerreMetrics.epgCellPaddingTv
-          : mobile
-          ? VerreMetrics.epgCellPaddingMobile
-          : VerreMetrics.epgCellPaddingDesktop,
+      alignment: AlignmentDirectional.centerStart,
+      padding: padding.copyWith(top: 0, bottom: 0),
       decoration: BoxDecoration(
         color: background,
         borderRadius: radius,
