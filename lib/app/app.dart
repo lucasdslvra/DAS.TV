@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -167,7 +170,24 @@ class _DastvAppState extends ConsumerState<DastvApp> {
         if (widget.isTv) {
           app = VerreLayout(
             formFactor: FormFactor.tv,
-            child: VTvViewport(child: VTvFocusKeeper(child: app)),
+            child: VTvViewport(
+              // Échap fait Retour, comme la touche de la télécommande :
+              // aperçu sur PC, clavier branché sur la TV.
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onKeyEvent: (node, event) {
+                  if (event is! KeyDownEvent ||
+                      event.logicalKey != LogicalKeyboardKey.escape) {
+                    return KeyEventResult.ignored;
+                  }
+                  unawaited(_router.routerDelegate.popRoute());
+                  return KeyEventResult.handled;
+                },
+                child: VTvFocusKeeper(child: app),
+              ),
+            ),
           );
         }
         return app;
