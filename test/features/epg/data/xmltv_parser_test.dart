@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dastv/features/epg/data/xmltv_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:xml/xml.dart';
 
 Stream<String> _chunks(String text, {int size = 37}) async* {
   // Découpé en petits morceaux : la lecture doit tenir sur un flux.
@@ -117,7 +116,7 @@ void main() {
         ]);
         // Selon l'endroit de la coupure, le flux se termine ou lève une
         // XmlException : jamais autre chose.
-        expect(error, anyOf(isNull, isA<XmlException>()));
+        expect(error, anyOf(isNull, isA<XmltvFormatException>()));
       },
     );
 
@@ -129,10 +128,135 @@ void main() {
         )) {
           items.add(item);
         }
-      } on XmlException {
+      } on XmltvFormatException {
         // Accepté : l'appelant le traite comme un guide illisible.
       }
       expect(items, isEmpty);
+    });
+  });
+
+  group('XmltvScanner (lecteur rapide, ADR 0034)', () {
+    Future<List<XmltvItem>> parse(
+      String text, {
+      XmltvProgrammeFilter? keep,
+      int size = 37,
+    }) => parseXmltv(_chunks(text, size: size), keepProgramme: keep).toList();
+
+    test('même résultat quelle que soit la taille des morceaux', () async {
+      final guide = File('test/fixtures/xmltv/guide.xml').readAsStringSync();
+      String describe(List<XmltvItem> items) => [
+        for (final item in items)
+          switch (item) {
+            XmltvChannel(:final id, :final name, :final logo) =>
+              'c|$id|$name|$logo',
+            XmltvProgramme(:final channelId, :final title, :final start) =>
+              'p|$channelId|$title|$start',
+          },
+      ].join('\n');
+      final reference = describe(await parse(guide, size: guide.length));
+      for (final size in [1, 2, 3, 7, 64, 1000]) {
+        expect(describe(await parse(guide, size: size)), reference);
+      }
+    });
+
+    test('programme refusé par le filtre : sauté, ni lu ni rendu', () async {
+      final asked = <String>[];
+      final items = await parse(
+        '<tv><programme channel="a" start="20261127200000 +0000">'
+        '<title>Gardé</title></programme>'
+        // Contenu illisible : jamais analysé, puisque sauté.
+        '<programme channel="b" start="20261127200000 +0000">'
+        '<title><<<</title></programme></tv>',
+        keep: (id, start, stop) {
+          asked.add('$id $start $stop');
+          return id == 'a';
+        },
+      );
+      expect(items.cast<XmltvProgramme>().map((p) => p.title), ['Gardé']);
+      // Le filtre reçoit les horaires en UTC, fin complétée d'une heure.
+      expect(asked, [
+        'a 2026-11-27 20:00:00.000Z 2026-11-27 21:00:00.000Z',
+        'b 2026-11-27 20:00:00.000Z 2026-11-27 21:00:00.000Z',
+      ]);
+    });
+
+    test('filtre consulté au fil du parcours : voit la chaîne qui précède', () {
+      final kept = <String>{};
+      final scanner = XmltvScanner(
+        keepProgramme: (id, start, stop) => kept.contains(id),
+      );
+      final titles = <String>[];
+      for (final item in scanner.add(
+        '<tv><channel id="x"><display-name>X</display-name></channel>'
+        '<programme channel="x" start="20261127200000">'
+        '<title>Après la chaîne</title></programme></tv>',
+      )) {
+        if (item is XmltvChannel) kept.add(item.id);
+        if (item is XmltvProgramme) titles.add(item.title);
+      }
+      scanner.close();
+      expect(titles, ['Après la chaîne']);
+    });
+
+    test(
+      'CDATA, entités numériques, guillemets simples, commentaires',
+      () async {
+        final items = await parse(
+          "<?xml version='1.0'?><!-- en-tête --><tv>"
+          "<channel id='canal&#46;nord'><!-- note -->"
+          '<display-name>Canal &#x4E;ord &eacute;</display-name></channel>'
+          '<programme channel="canal.nord" start="20261127200000 +0100">'
+          '<title><![CDATA[Questions & <Réponses>]]></title>'
+          '<desc>Ligne <b>grasse</b> &lt;fin&gt;</desc></programme></tv>',
+        );
+        final channel = items.first as XmltvChannel;
+        expect(channel.id, 'canal.nord');
+        // Entité inconnue de XML : laissée telle quelle.
+        expect(channel.name, 'Canal Nord &eacute;');
+        final programme = items.last as XmltvProgramme;
+        expect(programme.title, 'Questions & <Réponses>');
+        expect(programme.description, 'Ligne grasse <fin>');
+      },
+    );
+
+    test('enfants directs seulement : l\'icône de la classification est '
+        'ignorée', () async {
+      final items = await parse(
+        '<tv><programme channel="a" start="20261127200000">'
+        '<title>Film</title>'
+        '<rating system="CSA"><value>-12</value>'
+        '<icon src="http://images.example.test/csa.png"/></rating>'
+        '<credits><actor><title>Pas le titre</title></actor></credits>'
+        '</programme>'
+        '<programme channel="a" start="20261127210000">'
+        '<title>Avec image</title>'
+        '<rating><icon src="http://images.example.test/csa.png"/></rating>'
+        '<icon src="http://images.example.test/film.jpg" /></programme></tv>',
+      );
+      final programmes = items.cast<XmltvProgramme>();
+      expect(programmes.first.title, 'Film');
+      expect(programmes.first.image, isNull);
+      expect(programmes.last.image, 'http://images.example.test/film.jpg');
+    });
+
+    test('chaîne sans contenu et préfixe d\'espace de noms', () async {
+      final items = await parse(
+        '<x:tv><x:channel id="vide"/>'
+        '<x:programme channel="vide" start="20261127200000">'
+        '<x:title>Préfixé</x:title></x:programme></x:tv>',
+      );
+      expect((items.first as XmltvChannel).name, isNull);
+      expect((items.last as XmltvProgramme).title, 'Préfixé');
+    });
+
+    test('racine non refermée : erreur après les éléments lus', () {
+      final scanner = XmltvScanner();
+      expect(
+        scanner.add('<tv><channel id="a"></channel>').toList(),
+        hasLength(1),
+      );
+      expect(scanner.close, throwsA(isA<XmltvFormatException>()));
+      expect(scanner.elements, 1);
     });
   });
 }

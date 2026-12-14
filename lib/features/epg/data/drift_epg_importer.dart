@@ -449,37 +449,44 @@ final class _NothingRead implements Exception {
 }
 
 /// Passe chaque élément du XMLTV [path] à [onItem], dans l'ordre. Un
-/// fichier tronqué ou mal formé s'arrête à l'erreur, en gardant ce qui
+/// programme que [keepProgramme] refuse est sauté sans être lu (ADR 0034).
+/// Un fichier tronqué ou mal formé s'arrête à l'erreur, en gardant ce qui
 /// précède (aucun plantage, US04) ; lève [_NothingRead] si rien n'a pu être
-/// lu (page HTML, fichier vide). Rend le nombre d'éléments lus et `true` si
-/// la lecture s'est arrêtée sur une erreur.
+/// lu (page HTML, fichier vide). Rend le nombre d'éléments lus, sautés
+/// compris, et `true` si la lecture s'est arrêtée sur une erreur.
 Future<({int read, bool truncated})> _forEachItem(
   String path,
   SendPort? progress,
+  XmltvProgrammeFilter keepProgramme,
   Future<void> Function(XmltvItem item) onItem,
 ) async {
-  final items = StreamIterator(parseXmltv(_openText(path, progress)));
-  var read = 0;
+  final chunks = StreamIterator(_openText(path, progress));
+  final scanner = XmltvScanner(keepProgramme: keepProgramme);
   var truncated = false;
   try {
     while (true) {
       final bool more;
       try {
-        more = await items.moveNext();
+        more = await chunks.moveNext();
+        if (!more) scanner.close();
       } on Exception {
-        if (read == 0) throw const _NothingRead();
+        // Décompression ou lecture en échec, fichier tronqué ou mal formé.
+        if (scanner.elements == 0) throw const _NothingRead();
         truncated = true;
         break;
       }
       if (!more) break;
-      read++;
-      await onItem(items.current);
+      // Parcours paresseux : le filtre d'un programme voit les chaînes
+      // retenues juste avant lui.
+      for (final item in scanner.add(chunks.current)) {
+        await onItem(item);
+      }
     }
   } finally {
-    await items.cancel();
+    await chunks.cancel();
   }
-  if (read == 0) throw const _NothingRead();
-  return (read: read, truncated: truncated);
+  if (scanner.elements == 0) throw const _NothingRead();
+  return (read: scanner.elements, truncated: truncated);
 }
 
 /// Vrai si [programme] recoupe la fenêtre RG5 [from]–[to].
@@ -588,7 +595,14 @@ Future<EpgOutcome> runEpgImport(
 
       // Une erreur de lecture sans rien lu annule la transaction : l'ancien
       // guide reste.
-      final read = await _forEachItem(path, progress, (item) async {
+      bool keepProgramme(String id, DateTime start, DateTime stop) =>
+          (kept.containsKey(id) || tvgIds.contains(id)) &&
+          stop.isAfter(from) &&
+          start.isBefore(to);
+
+      final read = await _forEachItem(path, progress, keepProgramme, (
+        item,
+      ) async {
         switch (item) {
           case XmltvChannel(:final id, :final name, :final logo):
             if (kept.containsKey(id)) return;
@@ -735,7 +749,14 @@ Future<EpgOutcome> runDefaultGuideImport(
         ]);
       }
 
-      final read = await _forEachItem(path, progress, (item) async {
+      bool keepProgramme(String id, DateTime start, DateTime stop) =>
+          (kept.contains(id) || tvgIds.contains(id)) &&
+          stop.isAfter(from) &&
+          start.isBefore(to);
+
+      final read = await _forEachItem(path, progress, keepProgramme, (
+        item,
+      ) async {
         switch (item) {
           case XmltvChannel(:final id, :final name, :final logo):
             if (kept.contains(id)) return;
