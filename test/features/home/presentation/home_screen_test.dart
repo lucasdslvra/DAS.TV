@@ -1,12 +1,16 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
 import 'package:dastv/core/design/widgets/v_empty_state.dart';
 import 'package:dastv/core/design/widgets/v_hero.dart';
+import 'package:dastv/core/design/widgets/v_poster.dart';
+import 'package:dastv/core/design/widgets/v_poster_more.dart';
 import 'package:dastv/core/design/widgets/v_rail.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/verre_harness.dart';
+import '../../epg/epg_fakes.dart' show testNow;
+import '../../vod/vod_fakes.dart';
 import 'home_harness.dart';
 
 void main() {
@@ -194,6 +198,116 @@ void main() {
         expect(find.byType(VRail), findsOneWidget);
       });
     }
+  });
+
+  group('Rangées « ajoutés récemment » (demande du 14/12/2026)', () {
+    final movies = [
+      for (var i = 0; i < 20; i++)
+        testMovie(
+          i + 1,
+          'Film $i',
+          addedAt: testNow.subtract(Duration(days: i)),
+        ),
+    ];
+    final series = [
+      for (var i = 0; i < 3; i++)
+        testSeries(
+          i + 1,
+          'Série $i',
+          addedAt: testNow.subtract(Duration(days: i)),
+        ),
+    ];
+
+    Finder rail(String title) =>
+        find.byWidgetPredicate((w) => w is VRail && w.title == title);
+
+    Future<void> showRail(WidgetTester tester, Finder rail) async {
+      await tester.pump();
+      await tester.ensureVisible(rail);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> tapMore(WidgetTester tester, Finder rail) async {
+      final more = find.descendant(
+        of: rail,
+        matching: find.byType(VPosterMore),
+      );
+      await tester.scrollUntilVisible(
+        more,
+        400,
+        scrollable: find
+            .descendant(of: rail, matching: find.byType(Scrollable))
+            .first,
+      );
+      await tester.tap(more);
+    }
+
+    for (final formFactor in [FormFactor.desktop, FormFactor.mobile]) {
+      testWidgets('films : les 15 derniers ajoutés, puis « Voir plus » '
+          '(${formFactor.name})', (tester) async {
+        h.bed.vod.movies = movies;
+        await h.pump(tester, testPlaylist, formFactor: formFactor);
+        final films = rail('Films ajoutés récemment');
+        await showRail(tester, films);
+
+        expect(tester.widget<VRail>(films).itemCount, 15 + 1);
+        // La première affiche touchable (l'autre donne sa hauteur à la
+        // rangée).
+        final first = find
+            .descendant(
+              of: films,
+              matching: find.byWidgetPredicate(
+                (w) => w is VPoster && w.onPressed != null,
+              ),
+            )
+            .first;
+        expect(tester.widget<VPoster>(first).title, 'Film 0');
+        expect(
+          tester.widget<VPoster>(first).size,
+          formFactor == FormFactor.mobile
+              ? VPosterSize.small
+              : VPosterSize.regular,
+        );
+        await tester.tap(first);
+        expect(h.openedMovies, [1]);
+
+        await tapMore(tester, films);
+        expect(h.moviesRequests, 1);
+      });
+    }
+
+    testWidgets('séries : les dernières ajoutées, puis « Voir plus »', (
+      tester,
+    ) async {
+      h.bed.series.series = series;
+      await h.pump(tester, testPlaylist);
+      final shows = rail('Séries ajoutées récemment');
+      await showRail(tester, shows);
+
+      expect(tester.widget<VRail>(shows).itemCount, 3 + 1);
+      await tester.tap(find.text('Série 0').first);
+      expect(h.openedSeries, [1]);
+      await tapMore(tester, shows);
+      expect(h.seriesRequests, 1);
+    });
+
+    testWidgets('rien d\'ajouté récemment : pas de rangée', (tester) async {
+      h.bed.vod.movies = [testMovie(1, 'Ancien film')];
+      await h.pump(tester, testPlaylist);
+      await tester.pump();
+      expect(find.text('Films ajoutés récemment'), findsNothing);
+      expect(find.text('Séries ajoutées récemment'), findsNothing);
+    });
+
+    testWidgets('films seuls, sans chaîne vue : l\'Accueil n\'est pas vide', (
+      tester,
+    ) async {
+      h.bed.vod.movies = movies;
+      await h.pump(tester, const []);
+      await tester.pump();
+      expect(find.byType(VEmptyState), findsNothing);
+      expect(find.text('Films ajoutés récemment'), findsOneWidget);
+    });
   });
 
   group('Texte agrandi à 200 % (US14, US12)', () {

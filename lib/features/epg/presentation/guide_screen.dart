@@ -5,17 +5,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
 import '../../../core/design/theme/verre_context.dart';
+import '../../../core/design/theme/verre_metrics.dart';
+import '../../../core/design/widgets/v_badge.dart';
 import '../../../core/design/widgets/v_button.dart';
 import '../../../core/design/widgets/v_channel_logo.dart';
 import '../../../core/design/widgets/v_chips.dart';
+import '../../../core/design/widgets/v_dialog.dart';
 import '../../../core/design/widgets/v_empty_state.dart';
 import '../../../core/design/widgets/v_epg_grid.dart';
 import '../../../core/design/widgets/v_icon.dart';
+import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
+import '../../../core/design/widgets/v_settings_group.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/app_log.dart';
 import '../../channels/domain/channel.dart';
 import '../../channels/presentation/channels_providers.dart';
+import '../../channels/presentation/channels_screen.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../domain/programme.dart';
 import 'default_guide_controller.dart';
@@ -37,12 +43,18 @@ const List<int> guideDayOffsets = [-1, 0, 1, 2];
 /// - Mobile : jours en chips, logos seuls ; un tap lance la chaîne.
 /// - Chaîne sans guide : « Aucune information de programme » sur la ligne.
 ///   Aucun guide du tout : écran vide qui renvoie vers Sources.
+/// - TV (TV-06, T10) : sans barre du haut ; en haut, l'aperçu du programme
+///   focalisé (le focus le choisit), dessous les jours en chips et le
+///   filtre des chaînes (dialogue), puis une grille de 2 h et 6 chaînes.
+///   Le focus part du programme en cours de la première chaîne ; OK lance
+///   la chaîne. Bouton rond « < » à gauche des jours : [onBack].
 class GuideScreen extends ConsumerStatefulWidget {
   const GuideScreen({
     super.key,
     required this.onOpenPlayer,
     required this.onManageSources,
     this.topBar,
+    this.onBack,
   });
 
   /// Ouvre le lecteur plein écran sur la chaîne lancée.
@@ -53,6 +65,9 @@ class GuideScreen extends ConsumerStatefulWidget {
 
   /// Barre de navigation PC (PC-06).
   final Widget? topBar;
+
+  /// TV : bouton retour (à l'Accueil, comme la touche Retour).
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<GuideScreen> createState() => _GuideScreenState();
@@ -66,6 +81,10 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
   ChannelFilter _filter = const AllChannels();
   _Selection? _selected;
   final _grid = VEpgGridController();
+
+  /// TV : programme en cours de la première chaîne, focalisé une fois à
+  /// l'ouverture.
+  final _initialFocus = _InitialCellFocus();
 
   @override
   void initState() {
@@ -84,6 +103,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
   @override
   void dispose() {
     _grid.dispose();
+    _initialFocus.node.dispose();
     super.dispose();
   }
 
@@ -111,7 +131,9 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final verre = context.verre;
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final formFactor = FormFactor.of(context);
+    final mobile = formFactor == FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
     final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
     final today = localDay(now.toUtc());
     final days = [
@@ -183,6 +205,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
         now: now,
         initialTime: initial,
         controller: _grid,
+        visibleRows: tv ? VerreMetrics.tvGuideVisibleRows : null,
         rowCount: list.length,
         timeLabel: (time) => programmeTime(l10n, time.toUtc()),
         channelBuilder: (context, index) {
@@ -207,7 +230,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                 ? _selected?.programme
                 : null,
             onPressed: (programme) {
-              if (mobile) {
+              if (mobile || tv) {
                 unawaited(_play(list, channel));
               } else {
                 setState(
@@ -215,7 +238,16 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                 );
               }
             },
-            onPlay: mobile ? null : () => unawaited(_play(list, channel)),
+            onPlay: mobile || tv ? null : () => unawaited(_play(list, channel)),
+            // TV : l'aperçu suit le focus (TV-06).
+            onFocused: tv
+                ? (programme) => setState(
+                    () => _selected = (channel: channel, programme: programme),
+                  )
+                : null,
+            initialFocus: tv && index == 0 && dayIndex == 1
+                ? _initialFocus
+                : null,
           );
         },
       );
@@ -248,6 +280,18 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
             ),
           ],
         ),
+      );
+    }
+
+    if (tv) {
+      return _buildTv(
+        context,
+        content: content,
+        hasGuide: hasGuide ?? false,
+        dayLabels: dayLabels,
+        dayIndex: dayIndex,
+        onSelectDay: selectDay,
+        channelCount: channels?.length,
       );
     }
 
@@ -350,6 +394,257 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
       ),
     );
   }
+
+  /// Choisit le filtre des chaînes (TV) dans un dialogue.
+  Future<void> _chooseFilter(List<ChannelFilter> filters) async {
+    final l10n = AppLocalizations.of(context);
+    final chosen = await showVDialog<ChannelFilter?>(
+      context,
+      title: l10n.guideChannelsFilter,
+      content: (dialogContext) => VSettingsGroup(
+        children: [
+          for (final filter in filters)
+            VSettingsRow.choice(
+              label: channelFilterLabel(l10n, filter),
+              selected: filter == _filter,
+              onPressed: () => Navigator.of(dialogContext).pop(filter),
+            ),
+        ],
+      ),
+      actions: [VDialogAction(label: l10n.actionCancel, value: null)],
+    );
+    if (chosen == null || !mounted) return;
+    setState(() {
+      _filter = chosen;
+      _selected = null;
+    });
+  }
+
+  /// Mise en page TV (TV-06).
+  Widget _buildTv(
+    BuildContext context, {
+    required Widget content,
+    required bool hasGuide,
+    required List<String> dayLabels,
+    required int dayIndex,
+    required ValueChanged<int> onSelectDay,
+    required int? channelCount,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    final groups = ref.watch(channelGroupsProvider).value ?? const [];
+    final filters = <ChannelFilter>[
+      const FavoriteChannels(),
+      const AllChannels(),
+      for (final group in groups) GroupChannels(group),
+    ];
+    final selected = _selected;
+    final onBack = widget.onBack;
+    final back = onBack == null
+        ? null
+        : VIconButton(
+            icon: VIcons.left,
+            semanticLabel: l10n.actionBack,
+            variant: VIconButtonVariant.solid,
+            size: VIconButtonSize.small,
+            onPressed: onBack,
+          );
+    return Scaffold(
+      body: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: verre.space.tv,
+          vertical: VerreMetrics.tvSafeVertical,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!hasGuide && back != null)
+              Align(alignment: AlignmentDirectional.centerStart, child: back),
+            if (hasGuide) ...[
+              SizedBox(
+                height: VerreMetrics.tvGuidePreviewHeight,
+                child: selected == null
+                    ? null
+                    : _TvGuidePreview(selection: selected),
+              ),
+              const SizedBox(height: VerreMetrics.tvGuideBlockGap),
+              Row(
+                children: [
+                  if (back != null) ...[back, SizedBox(width: verre.space.s6)],
+                  Expanded(
+                    child: VChips(
+                      semanticLabel: l10n.guideDay,
+                      labels: dayLabels,
+                      selectedIndex: dayIndex,
+                      onSelected: onSelectDay,
+                    ),
+                  ),
+                  SizedBox(width: verre.space.s6),
+                  VButton(
+                    label: [
+                      channelFilterLabel(l10n, _filter),
+                      if (channelCount != null)
+                        l10n.channelsCount(channelCount),
+                    ].join(' · '),
+                    variant: VButtonVariant.glass,
+                    size: VButtonSize.small,
+                    onPressed: () => unawaited(_chooseFilter(filters)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: VerreMetrics.tvGuideBlockGap),
+            ],
+            Expanded(child: content),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Focus initial du Guide TV : donné une seule fois, au programme en cours
+/// de la première chaîne, dès qu'il est affiché. Le nœud reste attaché à ce
+/// programme ensuite, pour ne pas perdre le focus au rendu suivant.
+class _InitialCellFocus {
+  final node = FocusNode(debugLabel: 'guide initial cell');
+  Programme? target;
+  bool _requested = false;
+
+  /// Programme qui porte [node] parmi [programmes] (le premier pas encore
+  /// fini, choisi une fois) ; demande le focus après l'image en cours.
+  Programme? targetIn(List<Programme> programmes, DateTime now) {
+    target ??= programmes.where((p) => !p.isPastAt(now)).firstOrNull;
+    if (target != null && !_requested) {
+      _requested = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (node.context != null) node.requestFocus();
+      });
+    }
+    return target;
+  }
+}
+
+/// Aperçu du programme focalisé (TV-06) : badge et horaires, titre,
+/// description, aide « OK pour regarder », image du programme (logo de la
+/// chaîne à défaut) à droite.
+class _TvGuidePreview extends ConsumerWidget {
+  const _TvGuidePreview({required this.selection});
+
+  final _Selection selection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    final colors = verre.colors;
+    final logoImage = ref.watch(channelLogoImageProvider);
+    final now = ref.watch(minuteProvider).value ?? ref.watch(clockProvider)();
+    final (:channel, :programme) = selection;
+    final image = logoImage(programme.image);
+    final description = programme.description;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: l10n.guideSelectedProgramme,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    if (programme.isLiveAt(now)) ...[
+                      VBadge(
+                        label: l10n.playerLiveBadge,
+                        tone: VBadgeTone.live,
+                      ),
+                      SizedBox(width: verre.space.s4),
+                    ],
+                    Flexible(
+                      child: Text(
+                        [
+                          channel.name,
+                          programmeRange(l10n, programme),
+                          ?programme.category,
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: verre.text.tvCaption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: verre.space.s3),
+                Text(
+                  programme.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: verre.text.tvDisplay.copyWith(
+                    fontSize: VerreMetrics.tvGuideTitleFontSize,
+                    height: VerreMetrics.tvGuideTitleLineHeight,
+                  ),
+                ),
+                if (description != null) ...[
+                  SizedBox(height: verre.space.s3),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: VerreMetrics.tvGuideTextMaxWidth,
+                    ),
+                    child: Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: verre.text.tvBody.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+                SizedBox(height: verre.space.s3),
+                Text(
+                  l10n.guideTvHint,
+                  style: verre.text.tvCaption.copyWith(
+                    color: colors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: VerreMetrics.tvGuidePreviewGap),
+          SizedBox(
+            width: VerreMetrics.tvGuidePreviewImageWidth,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                VerreMetrics.tvGuidePreviewImageRadius,
+              ),
+              child: ColoredBox(
+                color: colors.surface1,
+                child: image == null
+                    ? Center(
+                        child: VChannelLogo(
+                          name: channel.name,
+                          image: logoImage(channel.logo),
+                        ),
+                      )
+                    : Image(
+                        image: image,
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const SizedBox.shrink(),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Programmes d'une chaîne sur la journée affichée.
@@ -362,6 +657,8 @@ class _GuideRow extends ConsumerWidget {
     required this.selected,
     required this.onPressed,
     required this.onPlay,
+    this.onFocused,
+    this.initialFocus,
   });
 
   final Channel channel;
@@ -373,6 +670,12 @@ class _GuideRow extends ConsumerWidget {
 
   /// Double-clic ou Entrée (PC) : lance la chaîne.
   final VoidCallback? onPlay;
+
+  /// TV : un programme prend le focus.
+  final ValueChanged<Programme>? onFocused;
+
+  /// TV, première chaîne : son programme en cours prend le focus.
+  final _InitialCellFocus? initialFocus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -387,6 +690,11 @@ class _GuideRow extends ConsumerWidget {
                   )
                   .value ??
               const <Programme>[];
+    final initialFocus = this.initialFocus;
+    final onFocused = this.onFocused;
+    // Programme qui reçoit le focus initial : celui en cours, sinon le
+    // premier à venir.
+    final initialProgramme = initialFocus?.targetIn(programmes, now);
     return VEpgRow(
       emptyLabel: mobile
           ? l10n.guideNoInformationShort
@@ -413,6 +721,10 @@ class _GuideRow extends ConsumerWidget {
             onPressed: () => onPressed(programme),
             onDoublePressed: onPlay,
             onSubmitted: onPlay,
+            onFocused: onFocused == null ? null : () => onFocused(programme),
+            focusNode: programme == initialProgramme
+                ? initialFocus!.node
+                : null,
           ),
       ],
     );
