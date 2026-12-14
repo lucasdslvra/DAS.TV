@@ -1,6 +1,6 @@
 # T11 — Fire TV et appareils à 1 Go
 
-**Jalon** : J4 · **Version** : v2 · **Priorité** : P1 · **Statut** : En revue
+**Jalon** : J4 · **Version** : v2 · **Priorité** : P1 · **Statut** : Terminé
 
 ## Récit
 
