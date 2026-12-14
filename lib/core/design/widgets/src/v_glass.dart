@@ -9,6 +9,10 @@ import '../../theme/verre_metrics.dart';
 /// Panneau en verre dépoli : `glass` + `glass-border` + flou et saturation
 /// de l'arrière-plan (`backdrop-filter: blur() saturate()`).
 ///
+/// Sans flou (effets réduits d'un appareil faible, T11, ADR 0034) : pas de
+/// `BackdropFilter`, coûteux pour un petit GPU, et un fond `glass-strong`,
+/// plus couvrant, pour garder le texte lisible sur une image ou une vidéo.
+///
 /// Aide interne aux widgets Verre, pas une fiche de composant.
 class VGlass extends StatelessWidget {
   const VGlass({
@@ -38,6 +42,29 @@ class VGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final verre = context.verre;
     final sigma = blur ?? verre.effects.blurGlass;
+    final border = Border.all(
+      color: verre.colors.glassBorder,
+      width: VerreMetrics.glassBorderWidth,
+    );
+    if (verre.reducesEffects || sigma <= 0) {
+      return CustomPaint(
+        painter: VOuterShadowPainter(
+          shadows: shadows,
+          borderRadius: borderRadius,
+        ),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color ?? verre.colors.glassStrong,
+              borderRadius: borderRadius,
+              border: border,
+            ),
+            child: child,
+          ),
+        ),
+      );
+    }
     return CustomPaint(
       painter: VOuterShadowPainter(
         shadows: shadows,
@@ -54,10 +81,7 @@ class VGlass extends StatelessWidget {
             decoration: BoxDecoration(
               color: color ?? verre.colors.glass,
               borderRadius: borderRadius,
-              border: Border.all(
-                color: verre.colors.glassBorder,
-                width: VerreMetrics.glassBorderWidth,
-              ),
+              border: border,
             ),
             child: child,
           ),

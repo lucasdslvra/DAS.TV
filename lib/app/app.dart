@@ -68,7 +68,8 @@ Locale? localeFor(LanguagePreference language) => switch (language) {
 /// cherchée (US17).
 ///
 /// Sur TV ([isTv], T09) : format [FormFactor.tv], surface 1920 × 1080 mise
-/// à l'échelle de l'écran et un élément toujours focalisé.
+/// à l'échelle de l'écran et un élément toujours focalisé. Sur un appareil
+/// faible ([reducedEffects], T11) : thème Verre sans flou ni ombre floutée.
 class DastvApp extends ConsumerStatefulWidget {
   const DastvApp({
     super.key,
@@ -76,10 +77,15 @@ class DastvApp extends ConsumerStatefulWidget {
     this.themeMode,
     this.router,
     this.isTv = false,
+    this.reducedEffects = false,
   });
 
   /// Appareil Android TV ou Fire TV (`detectTelevision`).
   final bool isTv;
+
+  /// Appareil faible (`detectLowEndDevice`) : effets réduits du thème
+  /// Verre (ADR 0034).
+  final bool reducedEffects;
 
   /// Langue imposée (tests) ; `null` : celle des réglages.
   final Locale? locale;
@@ -144,8 +150,14 @@ class _DastvAppState extends ConsumerState<DastvApp> {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveAppLocale,
-      theme: buildVerreTheme(Brightness.light),
-      darkTheme: buildVerreTheme(Brightness.dark),
+      theme: buildVerreTheme(
+        Brightness.light,
+        reducedEffects: widget.reducedEffects,
+      ),
+      darkTheme: buildVerreTheme(
+        Brightness.dark,
+        reducedEffects: widget.reducedEffects,
+      ),
       // Sombre seul sur TV, quel que soit le réglage (charte).
       themeMode: widget.isTv
           ? ThemeMode.dark
@@ -165,7 +177,13 @@ class _DastvAppState extends ConsumerState<DastvApp> {
         // Sombre seul sur TV, quel que soit le réglage (charte).
         if (FormFactor.of(context) == FormFactor.tv &&
             Theme.of(context).brightness != Brightness.dark) {
-          app = Theme(data: buildVerreTheme(Brightness.dark), child: app);
+          app = Theme(
+            data: buildVerreTheme(
+              Brightness.dark,
+              reducedEffects: widget.reducedEffects,
+            ),
+            child: app,
+          );
         }
         if (widget.isTv) {
           app = VerreLayout(

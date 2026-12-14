@@ -19,9 +19,10 @@ Widget verreHarness(
   double textScale = 1,
   Locale locale = const Locale('fr'),
   bool center = true,
+  bool reducedEffects = false,
 }) {
   return MaterialApp(
-    theme: buildVerreTheme(brightness),
+    theme: buildVerreTheme(brightness, reducedEffects: reducedEffects),
     locale: locale,
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

@@ -35,6 +35,31 @@ class VerreTheme extends ThemeExtension<VerreTheme> {
   static VerreTheme of(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 
+  /// Effets réduits d'un appareil faible (T11, ADR 0034), pour un GPU de
+  /// clé TV : ni flou d'arrière-plan (`VGlass` passe en `glass-strong`), ni
+  /// ombre floutée. Le liseré du focus (ombre sans flou) reste, comme
+  /// l'agrandissement et les durées.
+  VerreTheme reduced() => copyWith(
+    effects: VerreEffects(
+      blurGlass: 0,
+      blurBar: 0,
+      focusScale: effects.focusScale,
+      durationFocus: effects.durationFocus,
+    ),
+    shadows: VerreShadows(
+      focus: _withoutBlur(shadows.focus),
+      float: _withoutBlur(shadows.float),
+    ),
+  );
+
+  /// Thème aux effets réduits ([reduced]).
+  bool get reducesEffects => effects.blurGlass == 0 && effects.blurBar == 0;
+
+  static List<BoxShadow> _withoutBlur(List<BoxShadow> shadows) => [
+    for (final shadow in shadows)
+      if (shadow.blurRadius == 0) shadow,
+  ];
+
   final Brightness brightness;
   final VerreColors colors;
   final VerreShadows shadows;

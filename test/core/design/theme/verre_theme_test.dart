@@ -150,6 +150,47 @@ void main() {
     });
   });
 
+  group('Effets réduits d\'un appareil faible (T11, ADR 0034)', () {
+    test(
+      'ni flou ni ombre floutée ; liseré du focus, agrandissement gardés',
+      () {
+        for (final brightness in Brightness.values) {
+          final base = VerreTheme.of(brightness);
+          final reduced = base.reduced();
+          expect(reduced.reducesEffects, isTrue);
+          expect(base.reducesEffects, isFalse);
+          expect(reduced.effects.blurGlass, 0);
+          expect(reduced.effects.blurBar, 0);
+          expect(reduced.effects.focusScale, base.effects.focusScale);
+          expect(reduced.effects.durationFocus, base.effects.durationFocus);
+          expect(
+            [
+              ...reduced.shadows.focus,
+              ...reduced.shadows.float,
+            ].map((s) => s.blurRadius),
+            everyElement(0),
+          );
+          expect(
+            reduced.shadows.focus,
+            base.shadows.focus.where((s) => s.blurRadius == 0).toList(),
+          );
+          expect(reduced.colors, base.colors);
+        }
+      },
+    );
+
+    test('buildVerreTheme(reducedEffects: true) porte le thème réduit', () {
+      final theme = buildVerreTheme(Brightness.dark, reducedEffects: true);
+      expect(theme.extension<VerreTheme>()!.reducesEffects, isTrue);
+      expect(
+        buildVerreTheme(Brightness.dark)
+            .extension<VerreTheme>()!
+            .reducesEffects,
+        isFalse,
+      );
+    });
+  });
+
   group('Police Inter embarquée (T02)', () {
     const weights = {
       400: 'Regular',

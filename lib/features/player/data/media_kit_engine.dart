@@ -4,6 +4,7 @@ import 'package:media_kit/media_kit.dart' as mk;
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../core/network/secret_masker.dart';
+import '../../../core/utils/app_log.dart';
 import '../domain/player_service.dart';
 import 'player_engine.dart';
 
@@ -13,8 +14,9 @@ import 'player_engine.dart';
 /// `player_bootstrap.dart`, où media_kit apparaît.
 final class MediaKitEngine implements PlayerEngine {
   /// [verboseLog] : journal mpv au niveau avertissement au lieu d'erreur, pour
-  /// le diagnostic ([diagnostics]) du test d'intégration.
-  MediaKitEngine({bool verboseLog = false})
+  /// le diagnostic ([diagnostics]) du test d'intégration. [lowEnd] :
+  /// appareil faible (T11, ADR 0034), voir [lowEndMpvProperties].
+  MediaKitEngine({bool verboseLog = false, this.lowEnd = false})
     : _player = mk.Player(
         configuration: mk.PlayerConfiguration(
           title: 'dastv',
@@ -33,10 +35,21 @@ final class MediaKitEngine implements PlayerEngine {
         _rawTrack = value;
         _emitTracks();
       }),
+      // Décodeur réellement pris, une fois par vidéo : `adb logcat` le
+      // montre sur un appareil (T11).
+      _player.stream.width
+          .where((width) => width != null && width > 0)
+          .listen((_) => _logDecoder()),
     ];
   }
 
   final mk.Player _player;
+
+  /// Appareil faible : [lowEndMpvProperties] appliquées avant la première
+  /// lecture.
+  final bool lowEnd;
+  bool _lowEndApplied = false;
+  bool _decoderLogged = false;
 
   /// Contrôleur de la surface vidéo (`MediaKitVideoView`).
   late final VideoController videoController;
@@ -105,6 +118,8 @@ final class MediaKitEngine implements PlayerEngine {
       'User-Agent': ?media.userAgent,
       'Referer': ?media.referer,
     };
+    if (lowEnd && !_lowEndApplied) await _applyLowEnd();
+    _decoderLogged = false;
     final buffer = media.buffer;
     if (buffer != null) await _applyBuffer(buffer);
     await _subtitlesOff();
@@ -126,6 +141,33 @@ final class MediaKitEngine implements PlayerEngine {
     final platform = _player.platform;
     if (platform is! mk.NativePlayer) return;
     await platform.setProperty('sid', 'no');
+  }
+
+  Future<void> _applyLowEnd() async {
+    _lowEndApplied = true;
+    final platform = _player.platform;
+    if (platform is! mk.NativePlayer) return;
+    for (final MapEntry(:key, :value) in lowEndMpvProperties.entries) {
+      await platform.setProperty(key, value);
+    }
+  }
+
+  Future<void> _logDecoder() async {
+    if (_decoderLogged) return;
+    _decoderLogged = true;
+    final platform = _player.platform;
+    if (platform is! mk.NativePlayer) return;
+    try {
+      final hwdec = await platform.getProperty('hwdec-current');
+      final width = _player.state.width;
+      final height = _player.state.height;
+      AppLog.info(
+        'Lecteur : vidéo ${width}x$height, décodage '
+        '${hwdec.isEmpty || hwdec == 'no' ? 'logiciel' : hwdec}',
+      );
+    } on Object {
+      // Propriété indisponible : rien à journaliser.
+    }
   }
 
   /// Mémoire tampon de mpv (ADR 0021) : lecture anticipée de [buffer], et
@@ -247,3 +289,21 @@ PlayerFailureKind classifyMpvError(String message) {
   }
   return PlayerFailureKind.network;
 }
+
+/// Propriétés mpv d'un appareil faible (T11, ADR 0034).
+///
+/// Mémoire tampon plafonnée (mpv garde jusqu'à 150 Mio devant et 50 Mio
+/// derrière par défaut), puis le profil `fast` de mpv : mise à l'échelle
+/// bilinéaire, sans dithering ni calculs HDR, bien plus léger pour le GPU
+/// d'une clé TV.
+const Map<String, String> lowEndMpvProperties = {
+  'demuxer-max-bytes': '32MiB',
+  'demuxer-max-back-bytes': '8MiB',
+  'scale': 'bilinear',
+  'dscale': 'bilinear',
+  'dither': 'no',
+  'correct-downscaling': 'no',
+  'linear-downscaling': 'no',
+  'sigmoid-upscaling': 'no',
+  'hdr-compute-peak': 'no',
+};
