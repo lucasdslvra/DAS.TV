@@ -6,7 +6,7 @@ Lecteur IPTV gratuit et open source pour Android, Android TV, Fire TV, iOS, Wind
 
 ## État du projet
 
-La v2.0 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android (téléphones, tablettes, Android TV et Fire TV), iOS, Windows et Linux.
+La v2.0.1 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android (téléphones, tablettes, Android TV et Fire TV), iOS, Windows et Linux.
 
 Ce que fait la v2.0 :
 
@@ -24,7 +24,7 @@ Ce que fait la v2.0 :
 - **Reprendre la lecture** : un film ou un épisode entamé reprend là où vous vous êtes arrêté, ou depuis le début ; la rangée « Reprendre » liste ce que vous regardiez.
 - **Accueil** : contenus à reprendre, dernière chaîne regardée, favoris, chaînes récemment regardées, films et séries ajoutés récemment.
 - **Réglages** : thème, langue, mémoire tampon, langue audio préférée, épisode suivant automatique, préfixes des groupes films et séries, User-Agent et Referer par défaut, cache des images et sa limite, rapports de plantage gardés sur l'appareil.
-- **Android TV et Fire TV** : interface pensée pour la télécommande (croix, OK, Retour, touches lecture, avance et retour rapides), app visible dans le lanceur de la TV, clavier à l'écran.
+- **Android TV et Fire TV** : interface pensée pour la télécommande (croix, OK, Retour, touches lecture, avance et retour rapides), app visible dans le lanceur de la TV, clavier à l'écran. Sur les clés à 1 Go de mémoire (Fire TV Stick HD et Lite), l'app allège ses effets visuels et sa mémoire pour rester fluide.
 - **Ajouter une source depuis son téléphone** : la TV affiche un QR code ; on remplit le formulaire sur le téléphone, sur le même réseau Wi-Fi, et la source arrive sur la TV.
 - **Mises à jour** : l'app signale une nouvelle version publiée sur GitHub.
 - Thème « Verre » sombre et clair, en français et en anglais.
@@ -37,6 +37,7 @@ Feuille de route :
 | v1.1, publiée | Guide des programmes (EPG), connexion Xtream Codes |
 | v1.2, publiée | Films et séries, reprise de la lecture |
 | v2.0, publiée | Android TV / Fire TV : navigation à la télécommande, ajout d'une source depuis le téléphone par QR code |
+| v2.0.1, publiée | Fire TV Stick à 1 Go : guide importé bien plus vite, interface et direct plus fluides, bannière du lanceur |
 | v2.1 | Démarrage sur la dernière chaîne (TV) |
 
 L'avancement détaillé est suivi dans [docs/PROGRESS.md](docs/PROGRESS.md).
@@ -57,7 +58,7 @@ Les binaires sont publiés sur la page [Releases](https://github.com/lucasdslvra
 | Plateforme | Format |
 | --- | --- |
 | Android 7+ | APK par architecture (`arm64-v8a` pour la plupart des téléphones), à installer en autorisant les sources inconnues ; [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions |
-| Android TV, Fire TV | Les mêmes APK : `armeabi-v7a` pour la plupart des Fire TV Stick, `arm64-v8a` pour les box Android TV récentes. À installer par `adb install` ou avec une app de téléchargement de la TV, après avoir autorisé les sources inconnues |
+| Android TV, Fire TV | Les mêmes APK : `armeabi-v7a` pour la plupart des Fire TV Stick, `arm64-v8a` pour les box Android TV récentes. À installer par `adb install` ou avec une app de téléchargement de la TV, après avoir autorisé les sources inconnues. Sur Fire TV, une app installée ainsi n'apparaît que dans la bibliothèque d'applis : la sélectionner, bouton Menu, puis « Déplacer » pour la mettre sur l'accueil |
 | Windows 10+ | Installeur (sans droits administrateur) et ZIP portable, non signés : SmartScreen avertit au premier lancement |
 | Linux | tar.gz, qui utilise la libmpv 2 du système (Ubuntu 24.04+, Debian 13+, Fedora) ; une AppImage sans dépendance, pour Ubuntu 22.04 et les autres distributions, viendra plus tard |
 | iOS | IPA non signée, à installer avec AltStore, SideStore ou Sideloadly (un guide pas à pas viendra plus tard) |
