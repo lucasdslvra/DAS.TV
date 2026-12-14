@@ -26,6 +26,24 @@ final class DriftChannelRepository implements ChannelRepository {
       .watch();
 
   @override
+  Stream<List<ChannelGroupCount>> watchGroupCounts() => _db
+      .customSelect(
+        'SELECT c.groupe AS groupe, COUNT(*) AS nombre FROM channels c '
+        'INNER JOIN sources s ON s.id = c.source_id '
+        'WHERE s.active = 1 '
+        'GROUP BY c.groupe '
+        'ORDER BY c.groupe IS NULL, MIN(c.source_id), MIN(c.position)',
+        readsFrom: {_db.channels, _db.sources},
+      )
+      .map(
+        (row) => ChannelGroupCount(
+          row.readNullable<String>('groupe'),
+          row.read<int>('nombre'),
+        ),
+      )
+      .watch();
+
+  @override
   Stream<List<Channel>> watchChannels(ChannelFilter filter) {
     final channels = _db.channels;
     final sources = _db.sources;

@@ -86,6 +86,12 @@ final channelGroupsProvider = StreamProvider.autoDispose<List<String?>>(
   (ref) => ref.watch(channelRepositoryProvider).watchGroups(),
 );
 
+/// Groupes et leur nombre de chaînes (Direct TV, T10).
+final channelGroupCountsProvider =
+    StreamProvider.autoDispose<List<ChannelGroupCount>>(
+      (ref) => ref.watch(channelRepositoryProvider).watchGroupCounts(),
+    );
+
 /// Nombre total de chaînes des sources actives.
 final channelCountProvider = StreamProvider.autoDispose<int>(
   (ref) => ref.watch(channelRepositoryProvider).watchCount(),

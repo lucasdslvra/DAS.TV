@@ -17,6 +17,7 @@ import '../../../core/design/widgets/v_icon.dart';
 import '../../../core/design/widgets/v_icon_button.dart';
 import '../../../core/design/widgets/v_mobile_header.dart';
 import '../../../core/design/widgets/v_search_field.dart';
+import '../../../core/design/widgets/v_settings_group.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/name_normalizer.dart';
 import '../../epg/presentation/channel_schedule_builder.dart';
@@ -69,6 +70,16 @@ const Duration _searchDebounce = Duration(milliseconds: 150);
 /// Navigation (US14) : barre du haut sur PC ([topBar], PC-05), boutons
 /// icône de l'en-tête sur mobile ([headerActions]) ; la barre d'onglets
 /// mobile est posée par le shell.
+///
+/// TV (T10, écart du 13/12/2026, au lieu de TV-05) : deux niveaux.
+/// - Niveau 1 ([onOpenGroup]) : barre du haut, puis Favoris, Toutes les
+///   chaînes, chaque groupe et « Sans groupe » sur deux colonnes, avec
+///   leur nombre de chaînes ; OK ouvre les chaînes du groupe.
+/// - Niveau 2 ([onBack]) : chaînes de [initialFilter] comme sur PC, liste
+///   et aperçu, sans chips ni recherche (le clavier du système couvrirait
+///   l'écran ; la Recherche a son clavier). OK lance la chaîne dans
+///   l'aperçu, OK sur la chaîne en cours ouvre le plein écran. Retour, ou
+///   le bouton rond « < », revient aux catégories.
 class ChannelsScreen extends ConsumerStatefulWidget {
   const ChannelsScreen({
     super.key,
@@ -77,7 +88,15 @@ class ChannelsScreen extends ConsumerStatefulWidget {
     this.initialFilter = const AllChannels(),
     this.topBar,
     this.headerActions = const [],
+    this.onOpenGroup,
+    this.onBack,
   });
+
+  /// TV, niveau 1 : ouvre les chaînes d'un filtre (favoris, toutes, groupe).
+  final ValueChanged<ChannelFilter>? onOpenGroup;
+
+  /// TV, niveau 2 : revient aux catégories.
+  final VoidCallback? onBack;
 
   final VoidCallback onAddSource;
 
@@ -111,6 +130,10 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
   /// L'aperçu PC est affiché : la lecture y continue après le plein écran.
   bool _previewShown = false;
 
+  /// TV, niveau 2 : première chaîne, focalisée une fois à l'ouverture.
+  final _firstRow = FocusNode(debugLabel: 'first channel');
+  bool _firstRowFocused = false;
+
   @override
   void initState() {
     super.initState();
@@ -121,6 +144,7 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
   void dispose() {
     _searchTimer?.cancel();
     _search.dispose();
+    _firstRow.dispose();
     // Après le démontage : Riverpod refuse une modification pendant le build.
     scheduleMicrotask(() => unawaited(_player.close()));
     super.dispose();
@@ -163,16 +187,43 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
     if (mounted && !_previewShown) await _player.close();
   }
 
+  /// TV : OK sur la chaîne déjà en lecture dans l'aperçu ouvre le plein
+  /// écran ; sur une autre, la lance dans l'aperçu.
+  void _tvPress(List<Channel> channels, int index) {
+    final current = ref.read(livePlayerProvider).channel;
+    if (current?.key == channels[index].key) {
+      unawaited(_openPlayerRoute());
+    } else {
+      _play(channels, index);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final formFactor = FormFactor.of(context);
+    if (formFactor == FormFactor.tv) {
+      final onBack = widget.onBack;
+      if (onBack != null) return _buildTvChannels(context, onBack);
+    }
+    // TV et PC (demande du 14/12/2026) : les catégories d'abord.
+    final onOpenGroup = widget.onOpenGroup;
+    if (formFactor != FormFactor.mobile && onOpenGroup != null) {
+      _previewShown = false;
+      return _Categories(
+        topBar: widget.topBar,
+        onOpen: onOpenGroup,
+        onAddSource: widget.onAddSource,
+      );
+    }
     final l10n = AppLocalizations.of(context);
     final verre = context.verre;
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final mobile = formFactor == FormFactor.mobile;
     final groups = ref.watch(channelGroupsProvider).value ?? const [];
 
     // Groupe disparu (source désactivée, US11) : retour à « Toutes ».
     var filter = _filter;
-    if (filter case GroupChannels(:final group) when !groups.contains(group)) {
+    if (filter case GroupChannels(:final group)
+        when !groups.contains(group) && groups.isNotEmpty) {
       filter = const AllChannels();
     }
     final filters = <ChannelFilter>[
@@ -191,7 +242,7 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
       onSelected: (index) => _selectChip(filters[index]),
     );
     final search = SearchChannels(_query);
-    final shown = search.isActive ? search : filter;
+    final shown = search.isActive && widget.onBack == null ? search : filter;
     final searchField = VSearchField(
       label: l10n.channelsSearch,
       placeholder: l10n.channelsSearch,
@@ -237,7 +288,12 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
       );
     }
 
-    final count = ref.watch(channelCountProvider).value;
+    // PC, niveau 2 (demande du 14/12/2026) : chaînes de la catégorie
+    // choisie, sans chips ni recherche, bouton retour rond.
+    final onBack = widget.onBack;
+    final count = onBack == null
+        ? ref.watch(channelCountProvider).value
+        : ref.watch(channelsProvider(filter)).value?.length;
     final topBar = widget.topBar;
     final body = SafeArea(
       top: topBar == null,
@@ -267,10 +323,26 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    if (onBack != null) ...[
+                      VIconButton(
+                        icon: VIcons.left,
+                        semanticLabel: l10n.actionBack,
+                        variant: VIconButtonVariant.solid,
+                        onPressed: onBack,
+                      ),
+                      SizedBox(width: verre.space.s4),
+                    ],
                     Expanded(
                       child: Semantics(
                         header: true,
-                        child: Text(l10n.navLive, style: verre.text.title2),
+                        child: Text(
+                          onBack == null
+                              ? l10n.navLive
+                              : channelFilterLabel(l10n, filter),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: verre.text.title2,
+                        ),
                       ),
                     ),
                     if (count != null)
@@ -285,10 +357,12 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
                   ],
                 ),
                 SizedBox(height: verre.space.s4),
-                searchField,
-                SizedBox(height: verre.space.s4),
-                chips,
-                SizedBox(height: verre.space.s4),
+                if (onBack == null) ...[
+                  searchField,
+                  SizedBox(height: verre.space.s4),
+                  chips,
+                  SizedBox(height: verre.space.s4),
+                ],
                 Expanded(child: list(preview: preview)),
               ],
             );
@@ -320,6 +394,258 @@ class _ChannelsScreenState extends ConsumerState<ChannelsScreen> {
       ),
     );
   }
+
+  /// TV, niveau 2 : chaînes de [ChannelsScreen.initialFilter], liste de
+  /// 640 px et aperçu (PC-05 sans chips ni recherche).
+  Widget _buildTvChannels(BuildContext context, VoidCallback onBack) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    final filter = widget.initialFilter;
+    final count = ref.watch(channelsProvider(filter)).value?.length;
+    _previewShown = true;
+    if (count == null) return const Scaffold();
+    // La première chaîne prend le focus une fois la liste affichée (le
+    // bouton retour, premier dans l'ordre de lecture, l'aurait sinon).
+    if (!_firstRowFocused && count > 0) {
+      _firstRowFocused = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _firstRow.context != null) _firstRow.requestFocus();
+      });
+    }
+    return Scaffold(
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          verre.space.tv,
+          VerreMetrics.tvSafeVertical,
+          verre.space.tv,
+          0,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: VerreMetrics.tvChannelListWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      VIconButton(
+                        icon: VIcons.left,
+                        semanticLabel: l10n.actionBack,
+                        variant: VIconButtonVariant.solid,
+                        onPressed: onBack,
+                      ),
+                      SizedBox(width: verre.space.s5),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            channelFilterLabel(l10n, filter),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: verre.text.tvTitle,
+                          ),
+                        ),
+                      ),
+                      ...[
+                        SizedBox(width: verre.space.s4),
+                        Text(
+                          l10n.channelsCount(count),
+                          style: verre.text.tvCaption.copyWith(
+                            color: verre.colors.textTertiary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  SizedBox(height: verre.space.s6),
+                  Expanded(
+                    child: _ChannelList(
+                      filter: filter,
+                      card: true,
+                      firstFocusNode: _firstRow,
+                      onAddSource: widget.onAddSource,
+                      onPressed: _tvPress,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: verre.space.s16),
+            Expanded(child: _LivePreview(onFullscreen: _openPlayerRoute)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nom d'un filtre de chaînes : « Favoris », « Toutes les chaînes », le
+/// groupe ou « Sans groupe » (Direct TV, T10).
+String channelFilterLabel(AppLocalizations l10n, ChannelFilter filter) =>
+    switch (filter) {
+      FavoriteChannels() => l10n.channelsFavorites,
+      AllChannels() || SearchChannels() => l10n.channelsAllChannels,
+      GroupChannels(:final group) => group ?? l10n.channelsUngrouped,
+    };
+
+/// Direct, niveau 1 sur TV (T10) et sur PC (demande du 14/12/2026) :
+/// barre du haut, titre et nombre de chaînes (et « Ajouter une source » sur
+/// PC), puis les catégories sur deux colonnes. La grille défile avec ↑ ↓,
+/// ← → passent d'une colonne à l'autre. Chaque catégorie est une ligne de
+/// la fiche Groupe de réglages (nom, nombre de chaînes, chevron) ; la
+/// première prend le focus à l'ouverture.
+class _Categories extends ConsumerWidget {
+  const _Categories({
+    required this.topBar,
+    required this.onOpen,
+    required this.onAddSource,
+  });
+
+  final Widget? topBar;
+  final ValueChanged<ChannelFilter> onOpen;
+  final VoidCallback onAddSource;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final groups = ref.watch(channelGroupCountsProvider).value;
+    final total = ref.watch(channelCountProvider).value;
+    final favorites = ref
+        .watch(channelsProvider(const FavoriteChannels()))
+        .value
+        ?.length;
+    final entries = <(ChannelFilter, int?)>[
+      (const FavoriteChannels(), favorites),
+      (const AllChannels(), total),
+      for (final group in groups ?? const <ChannelGroupCount>[])
+        (GroupChannels(group.group), group.count),
+    ];
+    final topBar = this.topBar;
+    final margin = tv ? verre.space.tv : verre.space.s12;
+    final bottom = tv ? VerreMetrics.tvSafeVertical : verre.space.s12;
+    final countText = total == null
+        ? null
+        : Text(
+            l10n.channelsCount(total),
+            style: (tv ? verre.text.tvCaption : verre.text.footnote).copyWith(
+              color: verre.colors.textTertiary,
+            ),
+          );
+    Widget cell(int index) {
+      final (filter, count) = entries[index];
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: verre.colors.surface1,
+          borderRadius: BorderRadius.circular(
+            tv ? VerreMetrics.settingsRowRadiusTv : verre.radius.md,
+          ),
+        ),
+        child: VSettingsRow.link(
+          label: channelFilterLabel(l10n, filter),
+          value: count?.toString(),
+          autofocus: index == 0,
+          onPressed: () => onOpen(filter),
+        ),
+      );
+    }
+
+    // TV : grille à hauteur fixe, les lignes grandissent au focus sans être
+    // rognées.
+    Widget tvGrid() => GridView.builder(
+      clipBehavior: Clip.none,
+      padding: EdgeInsets.fromLTRB(margin, 0, margin, bottom),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: VerreMetrics.tvCategoryColumnGap,
+        mainAxisSpacing: VerreMetrics.tvCategoryRowGap,
+        mainAxisExtent: MediaQuery.textScalerOf(context)
+            .scale(VerreMetrics.settingsRowMinHeightTv),
+      ),
+      itemCount: entries.length,
+      itemBuilder: (context, index) => cell(index),
+    );
+
+    // PC : deux colonnes ; chaque ligne garde sa hauteur naturelle (texte
+    // agrandi, noms longs).
+    final pairs = (entries.length + 1) ~/ 2;
+    Widget desktopList() => ListView.separated(
+      padding: EdgeInsets.fromLTRB(margin, 0, margin, bottom),
+      itemCount: pairs,
+      separatorBuilder: (_, _) => SizedBox(height: verre.space.s2),
+      itemBuilder: (context, row) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: cell(row * 2)),
+          SizedBox(width: verre.space.s6),
+          Expanded(
+            child: row * 2 + 1 < entries.length
+                ? cell(row * 2 + 1)
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?topBar,
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              margin,
+              tv ? VerreMetrics.tvChipsTop : verre.space.s10,
+              margin,
+              verre.space.s6,
+            ),
+            child: Row(
+              crossAxisAlignment: tv
+                  ? CrossAxisAlignment.baseline
+                  : CrossAxisAlignment.center,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.navLive,
+                      style: tv ? verre.text.tvTitle : verre.text.title2,
+                    ),
+                  ),
+                ),
+                ?countText,
+                if (!tv) ...[
+                  SizedBox(width: verre.space.s3),
+                  VIconButton(
+                    icon: VIcons.plus,
+                    semanticLabel: l10n.actionAddSource,
+                    variant: VIconButtonVariant.solid,
+                    size: VIconButtonSize.small,
+                    onPressed: onAddSource,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Expanded(
+            child: total == 0
+                ? VEmptyState(icon: VIcons.live, title: l10n.channelsEmpty)
+                : Semantics(
+                    container: true,
+                    label: l10n.channelsGroups,
+                    child: FocusTraversalGroup(
+                      child: tv ? tvGrid() : desktopList(),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Liste paresseuse des chaînes d'un filtre (`ListView.builder`, hauteur
@@ -334,10 +660,15 @@ class _ChannelList extends ConsumerStatefulWidget {
     required this.onAddSource,
     required this.onPressed,
     this.onFullscreen,
+    this.firstFocusNode,
   });
 
   final ChannelFilter filter;
   final bool card;
+
+  /// Nœud de focus de la première chaîne (TV, niveau 2 : elle prend le
+  /// focus à l'ouverture).
+  final FocusNode? firstFocusNode;
   final VoidCallback onAddSource;
 
   /// Tap ou clic sur `channels[index]`, la liste affichée.
@@ -434,6 +765,7 @@ class _ChannelListState extends ConsumerState<_ChannelList> {
             card: card,
             showSeparator: index < channels.length - 1,
             playing: channel.key == playingKey,
+            focusNode: index == 0 ? widget.firstFocusNode : null,
             logo: VChannelLogo(
               name: channel.name,
               image: logoImage(channel.logo),

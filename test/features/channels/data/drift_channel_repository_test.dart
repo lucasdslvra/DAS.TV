@@ -89,6 +89,22 @@ void main() {
       expect(info, hasLength(4));
     });
 
+    test('groupes et nombre de chaînes de chacun (Direct TV, T10)', () async {
+      await import('valide.m3u', 'Maison');
+      await import('doublons.m3u', 'Bureau');
+      final counts = await repository.watchGroupCounts().first;
+      expect(
+        counts.map((group) => group.group),
+        await repository.watchGroups().first,
+      );
+      final info = counts.firstWhere((group) => group.group == 'Info');
+      expect(info.count, 4);
+      expect(
+        counts.fold<int>(0, (sum, group) => sum + group.count),
+        await repository.watchCount().first,
+      );
+    });
+
     test('source désactivée : ses chaînes et groupes disparaissent', () async {
       final maison = await import('valide.m3u', 'Maison');
       await import('bom_crlf.m3u', 'Bureau');
@@ -97,6 +113,10 @@ void main() {
       );
       expect(await repository.watchGroups().first, ['Info', 'Sport']);
       expect(await repository.watchCount().first, 2);
+      expect(await repository.watchGroupCounts().first, const [
+        ChannelGroupCount('Info', 1),
+        ChannelGroupCount('Sport', 1),
+      ]);
     });
 
     test('la liste suit un nouvel import', () async {
