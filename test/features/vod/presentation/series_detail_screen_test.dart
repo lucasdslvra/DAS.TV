@@ -27,6 +27,7 @@ final _episodes = [
     number: 1,
     title: 'Le départ',
     duration: const Duration(minutes: 45),
+    thumbnail: 'http://img.example.test/e11.jpg',
   ),
   testEpisode(12, seriesId: 1, number: 2, title: 'Le col'),
   testEpisode(21, seriesId: 1, season: 2, number: 1, title: 'Le retour'),
@@ -112,6 +113,17 @@ void main() {
         },
       );
     }
+
+    testWidgets('miniatures des épisodes demandées en priorité (T10)', (
+      tester,
+    ) async {
+      final h = _Harness();
+      await h.pump(tester);
+      expect(
+        h.bed.priorityPosterRequests,
+        contains('http://img.example.test/e11.jpg'),
+      );
+    });
 
     testWidgets('Lecture du premier épisode pas encore vu', (tester) async {
       final h = _Harness();

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_row_snap.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_button.dart';
@@ -24,6 +25,7 @@ import '../domain/vod_repository.dart';
 import 'movie_labels.dart';
 import 'resume_labels.dart';
 import 'resume_rail.dart';
+import 'tv_library_header.dart';
 import 'vod_providers.dart';
 
 /// Attente après la dernière frappe avant de lancer la recherche, comme
@@ -87,6 +89,9 @@ class MoviesScreen extends ConsumerStatefulWidget {
 }
 
 class _MoviesScreenState extends ConsumerState<MoviesScreen> {
+  /// Grille TV, ramenée en haut quand la barre prend le focus.
+  final _tvGrid = GlobalKey<_MovieGridState>();
+
   /// « Ajoutés récemment » d'abord, « Tous » s'il n'y a rien de récent.
   MovieQuery _query = const MovieQuery(section: MovieSection.recent);
   final _search = TextEditingController();
@@ -301,6 +306,9 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
             ),
             SizedBox(height: verre.space.s2),
             chips,
+            // Un peu d'air entre les chips et la liste (demande du
+            // 14/12/2026).
+            SizedBox(height: verre.space.s3),
             Expanded(
               child: _MovieGrid(
                 query: query,
@@ -318,6 +326,44 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
                         child: resumeRail,
                       ),
                 header: countAnnounce,
+                onOpenMovie: widget.onOpenMovie,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (FormFactor.of(context) == FormFactor.tv) {
+      return Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.topBar case final topBar?)
+              Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onFocusChange: (focused) {
+                  if (focused) _tvGrid.currentState?.scrollToTop();
+                },
+                child: topBar,
+              ),
+            Expanded(
+              child: _MovieGrid(
+                key: _tvGrid,
+                query: query,
+                mobile: false,
+                leading: TvLibraryHeader(
+                  chips: chips,
+                  filters: filters,
+                  resumeRail: resumeRail,
+                  title: selectedChip < 0
+                      ? l10n.navMovies
+                      : chipLabels[selectedChip],
+                  count: count == null ? null : l10n.moviesCount(count),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: verre.space.tv),
                 onOpenMovie: widget.onOpenMovie,
               ),
             ),
@@ -370,6 +416,9 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
         children: [
           SizedBox(height: verre.space.s10),
           header,
+          // Écart avec la grille qui défile : les affiches ne passent pas
+          // collées sous le titre.
+          SizedBox(height: verre.space.s4),
           Expanded(
             child: _MovieGrid(
               query: query,
@@ -379,7 +428,7 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
               leading: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: verre.space.s8),
+                  SizedBox(height: verre.space.s4),
                   if (resumeRail != null) ...[
                     resumeRail,
                     SizedBox(height: verre.space.s8),
@@ -420,6 +469,7 @@ class _MoviesScreenState extends ConsumerState<MoviesScreen> {
 /// déjà lues restent affichées : pas de grille vide d'une image.
 class _MovieGrid extends ConsumerStatefulWidget {
   const _MovieGrid({
+    super.key,
     required this.query,
     required this.mobile,
     required this.padding,
@@ -469,6 +519,14 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// TV : la barre du haut prend le focus, la page revient en haut ; les
+  /// chips sortis par le haut ne restent pas focalisables sous la barre.
+  void scrollToTop() {
+    // Sans animation : les chips quittent tout de suite la zone de la
+    // barre, avant la touche suivante.
+    if (_scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
   void _invalidate() {
@@ -537,6 +595,8 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
     }
     final now = ref.watch(movieClockProvider)();
     final mobile = widget.mobile;
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final captionExtent = VPoster.captionExtent(context);
     final gridDelegate = mobile
         ? const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: VerreMetrics.posterGridColumnsMobile,
@@ -545,8 +605,12 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
             childAspectRatio: VerreMetrics.posterAspectRatio,
           )
         : MoviePosterGridDelegate(
-            captionExtent: VPoster.captionExtent(context),
+            captionExtent: captionExtent,
+            tileWidth: tv ? FormFactor.tv.posterWidth : null,
           );
+    final padding = tv
+        ? tvGridPadding(context, widget.padding, captionExtent)
+        : widget.padding;
     final movieImage = ref.watch(movieImageProvider);
     final prefetch = ref.watch(movieDetailsPrefetcherProvider);
     return FocusTraversalGroup(
@@ -559,7 +623,7 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
         slivers: [
           if (leading != null) SliverToBoxAdapter(child: leading),
           SliverPadding(
-            padding: widget.padding,
+            padding: padding,
             sliver: SliverMainAxisGroup(
               slivers: [
                 if (widget.header case final header?)
@@ -579,7 +643,7 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
                     }
                     final isNew = movie.isNewAt(now);
                     final progress = movie.progress;
-                    return VPoster(
+                    final poster = VPoster(
                       title: movie.title,
                       image: movieImage(movie),
                       fluid: true,
@@ -604,6 +668,13 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
                         now: intent == VPosterIntent.press,
                       ),
                     );
+                    // TV : la ligne se cale sous la marge de sécurité.
+                    return tv
+                        ? VTvRowSnap(
+                            inset: VerreMetrics.tvSafeVertical,
+                            child: poster,
+                          )
+                        : poster;
                   },
                 ),
               ],
@@ -642,15 +713,44 @@ class _MovieGridState extends ConsumerState<_MovieGrid> {
 /// Grille PC : colonnes de 150 px au moins (`minmax(150px, 1fr)`, PC-07),
 /// hauteur de l'affiche 2:3 plus sa légende ([VPoster.captionExtent]).
 /// Aussi celle de la Recherche, chip Films.
+///
+/// TV ([tileWidth], TV-07, T10) : affiches de largeur fixe (220 px), autant
+/// de colonnes que la largeur en permet avec 28 px d'écart au moins ;
+/// l'écart restant se répartit entre elles.
 class MoviePosterGridDelegate extends SliverGridDelegate {
-  const MoviePosterGridDelegate({required this.captionExtent});
+  const MoviePosterGridDelegate({required this.captionExtent, this.tileWidth});
 
   final double captionExtent;
 
+  /// Largeur fixe des affiches (TV) ; `null` : colonnes souples (PC).
+  final double? tileWidth;
+
+  /// Hauteur d'une affiche de [width] px et de sa légende.
+  static double tileHeightFor(double width, double captionExtent) =>
+      width / VerreMetrics.posterAspectRatio + captionExtent;
+
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
-    const gap = VerreMetrics.posterGridColumnGap;
     final width = constraints.crossAxisExtent;
+    final fixed = this.tileWidth;
+    if (fixed != null) {
+      const minGap = VerreMetrics.tvPosterGridMinGap;
+      final columns = math.max(
+        1,
+        ((width + minGap) / (fixed + minGap)).floor(),
+      );
+      final gap = columns > 1 ? (width - columns * fixed) / (columns - 1) : 0.0;
+      final tileHeight = tileHeightFor(fixed, captionExtent);
+      return SliverGridRegularTileLayout(
+        crossAxisCount: columns,
+        mainAxisStride: tileHeight + VerreMetrics.tvPosterGridRowGap,
+        crossAxisStride: fixed + gap,
+        childMainAxisExtent: tileHeight,
+        childCrossAxisExtent: fixed,
+        reverseCrossAxis: false,
+      );
+    }
+    const gap = VerreMetrics.posterGridColumnGap;
     final columns = math.max(
       1,
       ((width + gap) / (VerreMetrics.posterGridMinWidth + gap)).floor(),
@@ -670,7 +770,24 @@ class MoviePosterGridDelegate extends SliverGridDelegate {
 
   @override
   bool shouldRelayout(covariant MoviePosterGridDelegate oldDelegate) =>
-      oldDelegate.captionExtent != captionExtent;
+      oldDelegate.captionExtent != captionExtent ||
+      oldDelegate.tileWidth != tileWidth;
+}
+
+/// Marges de la grille TV : [padding], et en bas de quoi caler la dernière
+/// ligne d'affiches sous la marge de sécurité, comme les autres (T10).
+EdgeInsets tvGridPadding(
+  BuildContext context,
+  EdgeInsets padding,
+  double captionExtent,
+) {
+  final row = MoviePosterGridDelegate.tileHeightFor(
+    FormFactor.tv.posterWidth!,
+    captionExtent,
+  );
+  final reserve =
+      MediaQuery.sizeOf(context).height - VerreMetrics.tvSafeVertical - row;
+  return padding.copyWith(bottom: math.max(padding.bottom, reserve));
 }
 
 /// Case d'une affiche pas encore lue.

@@ -397,6 +397,7 @@ Episode testEpisode(
   bool seen = false,
   int sourceId = 1,
   PlaybackPosition? progress,
+  String? thumbnail,
 }) => Episode(
   id: id,
   sourceId: sourceId,
@@ -410,4 +411,5 @@ Episode testEpisode(
   synopsis: synopsis,
   seen: seen,
   progress: progress,
+  thumbnail: thumbnail,
 );
