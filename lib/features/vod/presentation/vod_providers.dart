@@ -56,6 +56,22 @@ final movieSearchProvider = FutureProvider.autoDispose
           ),
     );
 
+/// Accueil (demande du 14/12/2026) : les [homeRecentLimit] derniers films
+/// et séries de la rubrique « Ajoutés récemment ».
+const int homeRecentLimit = 15;
+
+/// Derniers films ajoutés, relus à chaque changement du catalogue.
+final recentMoviesProvider = FutureProvider.autoDispose<List<Movie>>((ref) {
+  ref.watch(movieCatalogProvider);
+  return ref
+      .watch(vodRepositoryProvider)
+      .moviesPage(
+        const MovieQuery(section: MovieSection.recent),
+        offset: 0,
+        limit: homeRecentLimit,
+      );
+});
+
 /// Film d'id donné ; `null` s'il a disparu.
 final movieProvider = StreamProvider.autoDispose.family<Movie?, int>(
   (ref, id) => ref.watch(vodRepositoryProvider).watchMovie(id),
@@ -84,13 +100,25 @@ final sameCategoryProvider = FutureProvider.autoDispose
 /// Affiche ou image de fond d'un film, chargée à l'affichage et gardée en
 /// cache disque plafonné (RG11) ; `null` sans URL. Par défaut à la taille
 /// des grilles ([posterThumbnailUrl]) ; [full] : en grand (fiche).
-typedef PosterImage = ImageProvider? Function(String? url, {bool full});
+/// [priority] (et [full]) : téléchargée avant les affiches en attente,
+/// pour les images de la fiche qu'on vient d'ouvrir.
+typedef PosterImage = ImageProvider? Function(
+  String? url, {
+  bool full,
+  bool priority,
+});
 
 final posterImageProvider = Provider<PosterImage>((ref) {
   final cache = ref.watch(posterCacheProvider);
-  return (url, {full = false}) => url == null || url.isEmpty
+  return (url, {full = false, priority = false}) => url == null || url.isEmpty
       ? null
-      : CachedDiskImage(full ? url : posterThumbnailUrl(url), cache);
+      // Image d'une fiche : prioritaire, la fiche s'illustre avant que la
+      // grille quittée ait fini de charger ses affiches.
+      : CachedDiskImage(
+          full ? url : posterThumbnailUrl(url),
+          cache,
+          priority: full || priority,
+        );
 });
 
 /// Horloge de la présentation des films (badge « Nouveau ») ; remplacée en
@@ -189,6 +217,18 @@ final seriesSearchProvider = FutureProvider.autoDispose
             limit: searchMovieLimit,
           ),
     );
+
+/// Dernières séries ajoutées, relues à chaque changement du catalogue.
+final recentSeriesProvider = FutureProvider.autoDispose<List<TvSeries>>((ref) {
+  ref.watch(seriesCatalogProvider);
+  return ref
+      .watch(seriesRepositoryProvider)
+      .seriesPage(
+        const SeriesQuery(section: MovieSection.recent),
+        offset: 0,
+        limit: homeRecentLimit,
+      );
+});
 
 /// Série d'id donné ; `null` si elle a disparu.
 final seriesProvider = StreamProvider.autoDispose.family<TvSeries?, int>(

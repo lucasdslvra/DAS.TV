@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_initial_focus.dart';
+import '../../../core/design/layout/v_tv_row_snap.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_badge.dart';
@@ -182,6 +184,7 @@ final class _MovieInfo {
     required this.rating,
     required this.isNew,
     required this.synopsis,
+    required this.credits,
     required this.facts,
   });
 
@@ -199,6 +202,11 @@ final class _MovieInfo {
     ];
     final genre = genres.isNotEmpty ? genres.join(', ') : _text(details?.genre);
     String? firstGenre() => genres.isNotEmpty ? genres.first : genre;
+    final credits = [
+      if (_text(details?.director) case final director?)
+        (l10n.movieDirector, director),
+      if (_text(details?.cast) case final cast?) (l10n.movieCast, cast),
+    ];
     return _MovieInfo(
       meta: [
         if (year != null) '$year',
@@ -209,10 +217,9 @@ final class _MovieInfo {
       rating: rating != null && rating > 0 ? movieRating(l10n, rating) : null,
       isNew: movie.isNewAt(now),
       synopsis: _text(details?.synopsis),
+      credits: credits,
       facts: [
-        if (_text(details?.director) case final director?)
-          (l10n.movieDirector, director),
-        if (_text(details?.cast) case final cast?) (l10n.movieCast, cast),
+        ...credits,
         if (genre != null) (l10n.movieGenre, genre),
         if (_text(movie.sourceName) case final source?)
           (l10n.movieSource, source),
@@ -230,6 +237,9 @@ final class _MovieInfo {
   final String? rating;
   final bool isNew;
   final String? synopsis;
+
+  /// Réalisation, Avec (bas de la fiche TV, TV-09).
+  final List<(String, String)> credits;
 
   /// Réalisation, Avec, Genre, Source.
   final List<(String, String)> facts;
@@ -282,7 +292,9 @@ class _DesktopDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final verre = context.verre;
-    final margin = FormFactor.of(context).pageMargin(verre.space);
+    final formFactor = FormFactor.of(context);
+    final tv = formFactor == FormFactor.tv;
+    final margin = formFactor.pageMargin(verre.space);
     final trailer = this.trailer;
     final progress = this.progress;
     final hero = VHero(
@@ -294,23 +306,31 @@ class _DesktopDetail extends StatelessWidget {
           ? null
           : resumeProgressLabel(l10n, progress),
       art: art,
-      topBar: topBar,
+      // TV-09 : pas de barre, Retour ramène à la liste.
+      topBar: tv ? null : topBar,
       contentMaxWidth: VerreMetrics.detailHeroMaxWidth,
+      contentBottom: tv ? VerreMetrics.tvMovieHeroContentBottom : null,
+      fadeHeight: tv ? VerreMetrics.tvMovieHeroFadeHeight : null,
       actions: [
-        if (progress == null)
-          VButton(
-            label: l10n.actionPlay,
-            icon: VIcons.play,
-            autofocus: true,
-            onPressed: onPlay,
-          )
-        else ...[
-          VButton(
-            label: resumeAtLabel(l10n, progress),
-            icon: VIcons.play,
-            autofocus: true,
-            onPressed: () => onResume(progress.position),
-          ),
+        // Données arrivées après la première image : sur TV, l'autofocus
+        // seul ne prend pas la main au gardien de focus (T10).
+        VTvInitialFocus(
+          enabled: tv,
+          child: progress == null
+              ? VButton(
+                  label: l10n.actionPlay,
+                  icon: VIcons.play,
+                  autofocus: true,
+                  onPressed: onPlay,
+                )
+              : VButton(
+                  label: resumeAtLabel(l10n, progress),
+                  icon: VIcons.play,
+                  autofocus: true,
+                  onPressed: () => onResume(progress.position),
+                ),
+        ),
+        if (progress != null) ...[
           VButton(
             label: l10n.resumeFromStart,
             variant: VButtonVariant.glass,
@@ -326,6 +346,14 @@ class _DesktopDetail extends StatelessWidget {
         FavoriteButton(channelKey: movie.key, size: VIconButtonSize.large),
       ],
     );
+    if (tv) {
+      return _TvDetail(
+        hero: hero,
+        info: info,
+        related: related,
+        onOpenMovie: onOpenMovie,
+      );
+    }
     final about = _About(info: info);
     return Scaffold(
       body: FocusTraversalGroup(
@@ -344,6 +372,102 @@ class _DesktopDetail extends StatelessWidget {
               SizedBox(height: verre.space.s10),
               _RelatedRail(movies: related, onOpenMovie: onOpenMovie),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fiche film TV (TV-09, T10) : hero sur tout l'écran (texte à 150 px du
+/// bas), réalisation et distribution en bas ; « Dans la même catégorie »
+/// sous le pli, atteinte par ↓, chaque bloc calé quand il prend le focus.
+class _TvDetail extends StatelessWidget {
+  const _TvDetail({
+    required this.hero,
+    required this.info,
+    required this.related,
+    required this.onOpenMovie,
+  });
+
+  final Widget hero;
+  final _MovieInfo info;
+  final List<Movie> related;
+  final ValueChanged<int> onOpenMovie;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final height = MediaQuery.sizeOf(context).height;
+    final credits = info.credits;
+    final onMedia = verre.colors.onMedia;
+    return Scaffold(
+      body: FocusTraversalGroup(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            VTvRowSnap(
+              child: SizedBox(
+                height: height,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    hero,
+                    if (credits.isNotEmpty)
+                      Positioned(
+                        left: verre.space.tv,
+                        right: verre.space.tv,
+                        bottom: VerreMetrics.tvMovieCreditsBottom,
+                        child: Wrap(
+                          spacing: VerreMetrics.tvMovieCreditsGap,
+                          runSpacing: verre.space.s2,
+                          children: [
+                            for (final (label, value) in credits)
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '$label  ',
+                                      style: TextStyle(
+                                        color: onMedia.withValues(
+                                          alpha: VerreMetrics
+                                              .tvMovieCreditsLabelOpacity,
+                                        ),
+                                      ),
+                                    ),
+                                    TextSpan(text: value),
+                                  ],
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: verre.text.tvCaption.copyWith(
+                                  color: onMedia,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (related.isNotEmpty)
+              // Un écran réservé : la rangée se cale en haut comme ailleurs.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: height - 2 * VerreMetrics.tvSafeVertical,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: VTvRowSnap(
+                    inset: VerreMetrics.tvSafeVertical,
+                    child: _RelatedRail(
+                      movies: related,
+                      onOpenMovie: onOpenMovie,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

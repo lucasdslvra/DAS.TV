@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_row_snap.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_chips.dart';
@@ -19,6 +20,7 @@ import '../domain/series_repository.dart';
 import 'movies_screen.dart';
 import 'resume_rail.dart';
 import 'series_labels.dart';
+import 'tv_library_header.dart';
 import 'vod_providers.dart';
 
 /// Attente après la dernière frappe avant de lancer la recherche, comme
@@ -76,6 +78,9 @@ class SeriesScreen extends ConsumerStatefulWidget {
 }
 
 class _SeriesScreenState extends ConsumerState<SeriesScreen> {
+  /// Grille TV, ramenée en haut quand la barre prend le focus.
+  final _tvGrid = GlobalKey<_SeriesGridState>();
+
   SeriesQuery _query = const SeriesQuery(section: MovieSection.recent);
   final _search = TextEditingController();
   Timer? _searchTimer;
@@ -138,13 +143,14 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
     final selectedChip = query.section == MovieSection.category
         ? sections.length + catalog.categories.indexOf(query.category)
         : sections.indexOf(query.section);
+    final chipLabels = [
+      for (final (_, label) in sectionChips) label,
+      for (final category in catalog.categories)
+        category ?? l10n.moviesUncategorized,
+    ];
     final chips = VChips(
       semanticLabel: l10n.seriesCategories,
-      labels: [
-        for (final (_, label) in sectionChips) label,
-        for (final category in catalog.categories)
-          category ?? l10n.moviesUncategorized,
-      ],
+      labels: chipLabels,
       selectedIndex: selectedChip,
       onSelected: (index) => index < sections.length
           ? _selectSection(sections[index])
@@ -198,6 +204,9 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
             ),
             SizedBox(height: verre.space.s2),
             chips,
+            // Un peu d'air entre les chips et la liste (demande du
+            // 14/12/2026).
+            SizedBox(height: verre.space.s3),
             Expanded(
               child: _SeriesGrid(
                 query: query,
@@ -215,6 +224,43 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
                         child: resumeRail,
                       ),
                 header: countAnnounce,
+                onOpenSeries: widget.onOpenSeries,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (FormFactor.of(context) == FormFactor.tv) {
+      return Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.topBar case final topBar?)
+              Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onFocusChange: (focused) {
+                  if (focused) _tvGrid.currentState?.scrollToTop();
+                },
+                child: topBar,
+              ),
+            Expanded(
+              child: _SeriesGrid(
+                key: _tvGrid,
+                query: query,
+                mobile: false,
+                leading: TvLibraryHeader(
+                  chips: chips,
+                  resumeRail: resumeRail,
+                  title: selectedChip < 0
+                      ? l10n.navSeries
+                      : chipLabels[selectedChip],
+                  count: count == null ? null : l10n.seriesCount(count),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: verre.space.tv),
                 onOpenSeries: widget.onOpenSeries,
               ),
             ),
@@ -265,6 +311,9 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
                 children: [
                   SizedBox(height: verre.space.s10),
                   header,
+                  // Écart avec la grille qui défile : les affiches ne passent pas
+                  // collées sous le titre.
+                  SizedBox(height: verre.space.s4),
                   Expanded(
                     child: _SeriesGrid(
                       query: query,
@@ -274,7 +323,7 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
                       leading: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SizedBox(height: verre.space.s8),
+                          SizedBox(height: verre.space.s4),
                           if (resumeRail != null) ...[
                             resumeRail,
                             SizedBox(height: verre.space.s8),
@@ -308,6 +357,7 @@ class _SeriesScreenState extends ConsumerState<SeriesScreen> {
 /// rechargement, les affiches déjà lues restent affichées.
 class _SeriesGrid extends ConsumerStatefulWidget {
   const _SeriesGrid({
+    super.key,
     required this.query,
     required this.mobile,
     required this.padding,
@@ -352,6 +402,14 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
   void dispose() {
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// TV : la barre du haut prend le focus, la page revient en haut ; les
+  /// chips sortis par le haut ne restent pas focalisables sous la barre.
+  void scrollToTop() {
+    // Sans animation : les chips quittent tout de suite la zone de la
+    // barre, avant la touche suivante.
+    if (_scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
   void _invalidate() {
@@ -416,6 +474,11 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
       );
     }
     final mobile = widget.mobile;
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    final captionExtent = VPoster.captionExtent(context);
+    final padding = tv
+        ? tvGridPadding(context, widget.padding, captionExtent)
+        : widget.padding;
     final seriesImage = ref.watch(seriesImageProvider);
     return FocusTraversalGroup(
       child: CustomScrollView(
@@ -425,7 +488,7 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
         slivers: [
           if (leading != null) SliverToBoxAdapter(child: leading),
           SliverPadding(
-            padding: widget.padding,
+            padding: padding,
             sliver: SliverMainAxisGroup(
               slivers: [
                 if (widget.header case final header?)
@@ -445,14 +508,15 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
                           childAspectRatio: VerreMetrics.posterAspectRatio,
                         )
                       : MoviePosterGridDelegate(
-                          captionExtent: VPoster.captionExtent(context),
+                          captionExtent: captionExtent,
+                          tileWidth: tv ? FormFactor.tv.posterWidth : null,
                         ),
                   itemCount: count,
                   itemBuilder: (context, index) {
                     final series = _seriesAt(index);
                     if (series == null) return const _PosterPlaceholder();
                     final caption = seriesCaption(l10n, series);
-                    return VPoster(
+                    final poster = VPoster(
                       title: series.title,
                       image: seriesImage(series),
                       fluid: true,
@@ -462,6 +526,13 @@ class _SeriesGridState extends ConsumerState<_SeriesGrid> {
                       semanticLabel: [series.title, ?caption].join(', '),
                       onPressed: () => widget.onOpenSeries(series.id),
                     );
+                    // TV : la ligne se cale sous la marge de sécurité.
+                    return tv
+                        ? VTvRowSnap(
+                            inset: VerreMetrics.tvSafeVertical,
+                            child: poster,
+                          )
+                        : poster;
                   },
                 ),
               ],

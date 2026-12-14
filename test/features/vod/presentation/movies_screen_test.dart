@@ -280,6 +280,12 @@ void main() {
       final h = _Harness();
       await h.pump(tester, formFactor: FormFactor.mobile);
       expect(find.text('Vidéothèque'), findsOneWidget);
+      // Un peu d'air sous les chips (demande du 14/12/2026).
+      expect(
+        tester.getTopLeft(find.byType(CustomScrollView)).dy -
+            tester.getBottomLeft(find.byType(VChips)).dy,
+        greaterThanOrEqualTo(12),
+      );
       await tester.tap(find.text('Tous'));
       await h.settle(tester);
       final first = tester.getTopLeft(find.byType(VPoster).at(0));

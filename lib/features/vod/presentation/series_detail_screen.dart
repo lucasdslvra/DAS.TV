@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_focus_keeper.dart';
+import '../../../core/design/layout/v_tv_initial_focus.dart';
+import '../../../core/design/layout/v_tv_row_snap.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_button.dart';
@@ -114,7 +117,9 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
     final season = seasons.contains(_season)
         ? _season!
         : next?.season ?? (seasons.isEmpty ? 1 : seasons.first);
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final formFactor = FormFactor.of(context);
+    final mobile = formFactor == FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
     final posterImage = ref.watch(posterImageProvider);
     final thumbnail = ref.watch(seriesImageProvider)(series);
     final backdrop = posterImage(series.backdrop, full: true);
@@ -169,10 +174,11 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
     );
     final seasonEpisodes = episodes.ofSeason(season);
     final seen = seasonEpisodes.where((e) => e.seen).length;
-    // Plus de 4 saisons : des chips qui défilent, aussi sur PC.
+    // Plus de 4 saisons : des chips qui défilent, aussi sur PC. TV : des
+    // chips (TV-10).
     final seasonPicker = seasons.length < 2
         ? null
-        : mobile || seasons.length > VSegmented.maxSegments
+        : mobile || tv || seasons.length > VSegmented.maxSegments
         ? VChips(
             semanticLabel: l10n.seriesSeasonPicker,
             labels: [for (final s in seasons) l10n.seriesSeason(s)],
@@ -198,6 +204,16 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
             l10n.seriesEpisodes(seasonEpisodes.length),
             if (seen > 0) l10n.seriesSeenCount(seen),
           ].join(' · ');
+    if (tv) {
+      return _TvDetail(
+        series: series,
+        meta: meta,
+        art: art,
+        play: play,
+        seasonPicker: seasonPicker,
+        list: list,
+      );
+    }
     return mobile
         ? _MobileDetail(
             series: series,
@@ -306,6 +322,192 @@ class _DesktopDetail extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Fiche série TV (TV-10, T10) : image de fond sous un voile qui fonce à
+/// gauche ; en haut, colonne de texte (année, saisons, genre, titre,
+/// résumé, Reprendre et favori) ; en dessous, saisons en chips puis les
+/// épisodes, qui dépassent du bas de l'écran (écart du 14/12/2026 : la
+/// maquette les met à droite). Les saisons se calent en haut quand elles
+/// prennent le focus, le hero revient quand Reprendre le reprend ; ↑/↓
+/// passent d'une ligne à la suivante (actions, saisons, épisodes). Pas de
+/// barre : Retour ramène à la liste.
+class _TvDetail extends StatefulWidget {
+  const _TvDetail({
+    required this.series,
+    required this.meta,
+    required this.art,
+    required this.play,
+    required this.seasonPicker,
+    required this.list,
+  });
+
+  final TvSeries series;
+  final List<String> meta;
+  final Widget? art;
+  final Widget play;
+  final Widget? seasonPicker;
+  final Widget list;
+
+  @override
+  State<_TvDetail> createState() => _TvDetailState();
+}
+
+class _TvDetailState extends State<_TvDetail> {
+  final _page = FocusNode(
+    debugLabel: 'series page',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final series = widget.series;
+    final meta = widget.meta;
+    final verre = context.verre;
+    final onMedia = verre.colors.onMedia;
+    final margin = verre.space.tv;
+    final height = MediaQuery.sizeOf(context).height;
+    final synopsis = series.synopsis;
+    final seasonPicker = widget.seasonPicker;
+    final hero = SizedBox(
+      height: height - VerreMetrics.tvSeriesEpisodesPeek,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          margin,
+          VerreMetrics.tvSafeVertical,
+          margin,
+          VerreMetrics.tvSeriesHeroBottom,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.bottomStart,
+          child: SizedBox(
+            width: VerreMetrics.tvSeriesColumnWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (meta.isNotEmpty) ...[
+                  DefaultTextStyle.merge(
+                    style: verre.text.callout.copyWith(
+                      fontSize: VerreMetrics.detailMetaFontSizeTv,
+                      color: onMedia.withValues(
+                        alpha: VerreMetrics.heroOnMediaSecondaryOpacity,
+                      ),
+                    ),
+                    child: Wrap(
+                      spacing: VerreMetrics.detailMetaGapTv,
+                      runSpacing: VerreMetrics.detailMetaRunGapTv,
+                      children: [for (final text in meta) Text(text)],
+                    ),
+                  ),
+                  const SizedBox(height: VerreMetrics.tvSeriesBlockGap),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    series.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: verre.text.tvDisplay.copyWith(color: onMedia),
+                  ),
+                ),
+                if (synopsis != null && synopsis.trim().isNotEmpty) ...[
+                  const SizedBox(height: VerreMetrics.tvSeriesBlockGap),
+                  Text(
+                    synopsis,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: verre.text.tvBody.copyWith(
+                      color: onMedia.withValues(
+                        alpha: VerreMetrics.heroOnMediaSecondaryOpacity,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: VerreMetrics.tvSeriesBlockGap),
+                FocusTraversalGroup(
+                  child: Row(
+                    children: [
+                      Flexible(child: VTvInitialFocus(child: widget.play)),
+                      const SizedBox(width: VerreMetrics.heroActionsGapTv),
+                      FavoriteButton(
+                        channelKey: series.favoriteKey,
+                        size: VIconButtonSize.large,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ?widget.art,
+          const DecoratedBox(
+            decoration: BoxDecoration(gradient: VerreMetrics.tvSeriesScrim),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: VerreMetrics.tvSeriesBottomScrim,
+            ),
+          ),
+          Focus(
+            focusNode: _page,
+            includeSemantics: false,
+            onKeyEvent: (node, event) => keepVerticalFocusIn(_page, event),
+            child: ListView(
+              padding: const EdgeInsets.only(
+                bottom: VerreMetrics.tvSafeVertical,
+              ),
+              children: [
+                VTvRowSnap(child: hero),
+                // Un écran réservé : les saisons se calent en haut même
+                // avec peu d'épisodes.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: height - 2 * VerreMetrics.tvSafeVertical,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (seasonPicker != null) ...[
+                          VTvRowSnap(
+                            inset: VerreMetrics.tvSafeVertical,
+                            child: seasonPicker,
+                          ),
+                          const SizedBox(height: VerreMetrics.tvSeriesBlockGap),
+                        ],
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: VerreMetrics.tvSeriesEpisodeListMaxWidth,
+                          ),
+                          child: widget.list,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -491,7 +693,8 @@ class _EpisodeList extends ConsumerWidget {
                   null => null,
                 },
                 description: episode.synopsis,
-                image: posterImage(episode.thumbnail),
+                // Comme l'image de fond : avant les affiches en attente.
+                image: posterImage(episode.thumbnail, priority: true),
                 // Entamé : son avancement (US08) ; vu : barre pleine.
                 progress: resume != null
                     ? resume.fraction

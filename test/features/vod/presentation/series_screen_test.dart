@@ -145,6 +145,17 @@ void main() {
       expect(find.text('Aucune série favorite'), findsOneWidget);
     });
 
+    testWidgets('mobile : un peu d\'air sous les chips (demande du '
+        '14/12/2026)', (tester) async {
+      final h = _Harness();
+      await h.pump(tester, formFactor: FormFactor.mobile);
+      expect(
+        tester.getTopLeft(find.byType(CustomScrollView)).dy -
+            tester.getBottomLeft(find.byType(VChips)).dy,
+        greaterThanOrEqualTo(12),
+      );
+    });
+
     testWidgets('mobile, texte à 200 % : pas de débordement', (tester) async {
       final h = _Harness();
       await h.pump(tester, formFactor: FormFactor.mobile, textScale: 2);
