@@ -13,7 +13,7 @@
 - **Un seul APK** :
   - Le manifeste ajoute la catégorie `LEANBACK_LAUNCHER` et une bannière.
   - `android.software.leanback` et `android.hardware.touchscreen` y sont déclarés facultatifs.
-  - La bannière (`drawable/tv_banner.xml`) est un `layer-list` vectoriel : fond `bg` et avant-plan de l'icône adaptative (`tool/gen_icons.dart`). Elle ne porte pas de texte et n'ajoute aucun binaire.
+  - La bannière (`drawable/tv_banner.xml`) est un `layer-list` vectoriel : fond `bg` et avant-plan de l'icône adaptative (`tool/gen_icons.dart`). Elle ne porte pas de texte et n'ajoute aucun binaire. Remplacée par une PNG de 320 × 180 px depuis T11 (ADR 0034).
 - **Surface de 1920 × 1080** (`VTvViewport`) :
   - Sur TV, toute l'app (dialogues compris) est dessinée sur une surface logique de 1920 × 1080, mise à l'échelle de l'écran. Un écran d'un autre rapport garde des bandes `bg`.
   - Android annonce une TV 1080p à 960 × 540 dp : sans la surface, les tailles en pixels des maquettes (bouton de 68 px, carte de 420 px) y seraient deux fois trop grandes, et il faudrait recalculer chaque valeur de `bundle.css`.
