@@ -1,6 +1,6 @@
 # US09 — Ajouter une source depuis mon téléphone
 
-**Jalon** : J4 · **Version** : v2 · **Priorité** : P2 · **Statut** : En revue
+**Jalon** : J4 · **Version** : v2 · **Priorité** : P2 · **Statut** : Terminé
 
 ## Récit
 
