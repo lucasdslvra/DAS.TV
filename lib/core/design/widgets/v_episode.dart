@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../layout/form_factor.dart';
+import '../layout/image_sizing.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'v_focusable.dart';
@@ -96,12 +97,13 @@ class VEpisode extends StatelessWidget {
     final progress = this.progress;
     final label = semanticLabel ?? [title, ?meta, ?seenLabel].join(', ');
 
+    final thumbWidth = tv
+        ? VerreMetrics.episodeThumbWidthTv
+        : compact
+        ? VerreMetrics.episodeThumbWidthCompact
+        : VerreMetrics.episodeThumbWidth;
     final thumb = SizedBox(
-      width: tv
-          ? VerreMetrics.episodeThumbWidthTv
-          : compact
-          ? VerreMetrics.episodeThumbWidthCompact
-          : VerreMetrics.episodeThumbWidth,
+      width: thumbWidth,
       child: ClipRRect(
         borderRadius: thumbRadius,
         child: AspectRatio(
@@ -112,7 +114,12 @@ class VEpisode extends StatelessWidget {
               ColoredBox(color: colors.surface1),
               if (image case final image?)
                 Image(
-                  image: image,
+                  // Décodée à la taille affichée (ADR 0034).
+                  image: ResizeImage.resizeIfNeeded(
+                    imageCacheWidth(context, thumbWidth),
+                    null,
+                    image,
+                  ),
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
                   gaplessPlayback: true,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/image_sizing.dart';
 import '../../../core/design/layout/v_tv_initial_focus.dart';
 import '../../../core/design/layout/v_tv_row_snap.dart';
 import '../../../core/design/theme/verre_context.dart';
@@ -288,7 +289,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final image = logoImage(programme?.image);
       if (image == null) return null;
       return Image(
-        image: image,
+        // Décodée à la taille de l'écran (ADR 0034).
+        image: ResizeImage.resizeIfNeeded(
+          screenImageCacheWidth(context),
+          null,
+          image,
+        ),
         fit: BoxFit.cover,
         excludeFromSemantics: true,
         errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),

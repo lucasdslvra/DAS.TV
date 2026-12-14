@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../layout/form_factor.dart';
+import '../layout/image_sizing.dart';
 import '../theme/verre_context.dart';
 import '../theme/verre_metrics.dart';
 import 'src/v_glass.dart';
@@ -81,7 +82,17 @@ class VUpNext extends StatelessWidget {
                       child: image == null
                           ? null
                           : Image(
-                              image: image,
+                              // Décodée à la taille affichée (ADR 0034).
+                              image: ResizeImage.resizeIfNeeded(
+                                imageCacheWidth(
+                                  context,
+                                  tv
+                                      ? VerreMetrics.upNextThumbWidthTv
+                                      : VerreMetrics.upNextThumbWidth,
+                                ),
+                                null,
+                                image,
+                              ),
                               fit: BoxFit.cover,
                               excludeFromSemantics: true,
                               errorBuilder: (context, error, stackTrace) =>

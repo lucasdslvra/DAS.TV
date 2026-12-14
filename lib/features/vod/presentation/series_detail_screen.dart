@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/image_sizing.dart';
 import '../../../core/design/layout/v_tv_focus_keeper.dart';
 import '../../../core/design/layout/v_tv_initial_focus.dart';
 import '../../../core/design/layout/v_tv_row_snap.dart';
@@ -124,8 +125,10 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
     final thumbnail = ref.watch(seriesImageProvider)(series);
     final backdrop = posterImage(series.backdrop, full: true);
     final fadeDuration = context.verre.effects.durationFocus;
+    // Décodées à la taille de l'écran (ADR 0034).
+    final cacheWidth = screenImageCacheWidth(context);
     Widget layer(ImageProvider image, {bool fadeIn = false}) => Image(
-      image: image,
+      image: ResizeImage.resizeIfNeeded(cacheWidth, null, image),
       fit: BoxFit.cover,
       excludeFromSemantics: true,
       gaplessPlayback: true,

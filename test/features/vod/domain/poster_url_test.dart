@@ -28,4 +28,23 @@ void main() {
       }
     });
   });
+
+  group('Images de fond sur un appareil faible (T11, ADR 0034)', () {
+    test('TMDB d\'origine ou plus large : demandée en w1280', () {
+      expect(
+        backdropReducedUrl('https://image.tmdb.org/t/p/original/fond.jpg'),
+        'https://image.tmdb.org/t/p/w1280/fond.jpg',
+      );
+    });
+
+    test('TMDB déjà assez petite ou autre serveur : inchangée', () {
+      for (final url in [
+        'https://image.tmdb.org/t/p/w1280/fond.jpg',
+        'https://image.tmdb.org/t/p/w780/fond.jpg',
+        'http://images.example.test/t/p/original/fond.jpg',
+      ]) {
+        expect(backdropReducedUrl(url), url);
+      }
+    });
+  });
 }
