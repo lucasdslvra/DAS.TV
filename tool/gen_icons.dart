@@ -42,6 +42,14 @@ const double smallMarkShare = 0.74;
 /// Icône adaptative Android : canevas de 108 dp dont 72 dp visibles.
 const double adaptiveVisibleShare = 72 / 108;
 
+/// Bannière Android TV et Fire TV (T11) : 320 × 180 px en xhdpi (160 × 90
+/// dp), image PNG que le lanceur Fire TV attend. Pastille sur 44 % de la
+/// hauteur, comme l'avant-plan de l'icône adaptative dans l'ancienne
+/// bannière vectorielle.
+const int bannerWidth = 320;
+const int bannerHeight = 180;
+const double bannerMarkShare = 0.44;
+
 Future<void> main() async {
   final colors = _darkColors();
   final bg = colors['bg']!;
@@ -128,6 +136,38 @@ Future<void> main() async {
       );
     }
   }
+  // Bannière TV : pastille centrée sur le fond `bg`, sans texte (T09).
+  const bannerCanvasHeight = canvas * bannerHeight / bannerWidth;
+  final banner =
+      '<svg xmlns="http://www.w3.org/2000/svg" '
+      'viewBox="0 0 $canvas $bannerCanvasHeight">\n'
+      '<!-- Généré par tool/gen_icons.dart (T11). -->\n'
+      '<rect width="$canvas" height="$bannerCanvasHeight" fill="$bg"/>\n'
+      '<g transform="translate(0 ${(bannerCanvasHeight - canvas) / 2})">'
+      '${_mark(bannerCanvasHeight * bannerMarkShare, markBg, markFg)}</g>\n'
+      '</svg>\n';
+  File('${out.path}/icon-tv-banner.svg').writeAsStringSync(banner);
+  Directory('$res/drawable-xhdpi').createSync(recursive: true);
+  await _magick([
+    '-background',
+    bg,
+    '-density',
+    '${(72 * bannerWidth / canvas * 4).ceil()}',
+    '${out.path}/icon-tv-banner.svg',
+    '-resize',
+    '${bannerWidth}x$bannerHeight!',
+    '-alpha',
+    'remove',
+    '-alpha',
+    'off',
+    '-depth',
+    '8',
+    '-strip',
+    '-define',
+    'png:exclude-chunks=date,time',
+    'PNG24:$res/drawable-xhdpi/tv_banner.png',
+  ]);
+
   Directory('$res/mipmap-anydpi-v26').createSync(recursive: true);
   File('$res/mipmap-anydpi-v26/ic_launcher.xml').writeAsStringSync('''
 <?xml version="1.0" encoding="utf-8"?>
@@ -164,7 +204,7 @@ Future<void> main() async {
 
   stdout.writeln(
     'Icônes générées : ${iosFiles.length} iOS, '
-    '${densities.length * 3} Android, Windows (${icoSizes.length} tailles), '
+    '${densities.length * 3} Android et la bannière TV, Windows (${icoSizes.length} tailles), '
     'Linux.',
   );
 }

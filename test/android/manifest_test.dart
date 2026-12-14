@@ -22,13 +22,24 @@ void main() {
     expect(categories, contains('android.intent.category.LEANBACK_LAUNCHER'));
   });
 
-  test('l\'application a une bannière TV', () {
+  test('l\'application a une bannière TV en PNG de 320 × 180 px (T11)', () {
     final application = manifest.findAllElements('application').single;
     expect(attr(application, 'banner'), '@drawable/tv_banner');
+    // Le lanceur Fire TV attend une image : plus de bannière vectorielle.
     expect(
       File('android/app/src/main/res/drawable/tv_banner.xml').existsSync(),
-      isTrue,
+      isFalse,
     );
+    final png = File('android/app/src/main/res/drawable-xhdpi/tv_banner.png')
+        .readAsBytesSync();
+    // En-tête IHDR : largeur et hauteur en gros-boutiste.
+    int read32(int offset) =>
+        (png[offset] << 24) |
+        (png[offset + 1] << 16) |
+        (png[offset + 2] << 8) |
+        png[offset + 3];
+    expect(png.sublist(1, 4), 'PNG'.codeUnits);
+    expect((read32(16), read32(20)), (320, 180));
   });
 
   test('leanback et écran tactile facultatifs : un seul APK', () {
