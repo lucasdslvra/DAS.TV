@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_initial_focus.dart';
+import '../../../core/design/layout/v_tv_row_snap.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_badge.dart';
@@ -27,6 +29,8 @@ import '../../epg/presentation/epg_providers.dart';
 import '../../epg/presentation/programme_labels.dart';
 import '../../player/presentation/live_player_controller.dart';
 import '../../vod/domain/playback_progress.dart';
+import '../../vod/domain/series_repository.dart';
+import '../../vod/presentation/recent_rails.dart';
 import '../../vod/presentation/resume_rail.dart';
 import '../../vod/presentation/vod_providers.dart';
 import 'home_providers.dart';
@@ -61,6 +65,10 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onShowChannels,
     required this.onOpenGuide,
     required this.onResume,
+    this.onOpenMovie,
+    this.onOpenSeries,
+    this.onShowMovies,
+    this.onShowSeries,
     this.topBar,
     this.headerActions = const [],
   });
@@ -79,6 +87,15 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   /// Reprend un film ou un épisode de la rangée « Reprendre » (US08).
   final ValueChanged<ResumeEntry> onResume;
+
+  /// Ouvrent la fiche d'un film ou d'une série des rangées « ajoutés
+  /// récemment » (demande du 14/12/2026).
+  final ValueChanged<int>? onOpenMovie;
+  final ValueChanged<int>? onOpenSeries;
+
+  /// « Voir plus » : écran Films ou Séries, sur « Ajoutés récemment ».
+  final VoidCallback? onShowMovies;
+  final VoidCallback? onShowSeries;
 
   /// Barre de navigation PC, posée sur le hero.
   final Widget? topBar;
@@ -119,13 +136,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final formFactor = FormFactor.of(context);
+    final mobile = formFactor == FormFactor.mobile;
+    final tv = formFactor == FormFactor.tv;
     final heroValue = ref.watch(homeHeroProvider);
     final favoritesValue = ref.watch(
       channelsProvider(const FavoriteChannels()),
     );
     final recentValue = ref.watch(recentChannelsProvider);
     final resumeValue = ref.watch(resumeEntriesProvider(ResumeKind.all));
+    final recentMovies =
+        ref.watch(recentMoviesProvider).value ?? const <Movie>[];
+    final recentSeries =
+        ref.watch(recentSeriesProvider).value ?? const <TvSeries>[];
     final logoImage = ref.watch(channelLogoImageProvider);
     final withGuide = ref.watch(hasGuideProvider).value ?? false;
     // Un historique illisible compte comme vide, comme pour le hero.
@@ -147,7 +170,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             hero == null &&
             favorites.isEmpty &&
             recent.isEmpty &&
-            resume.isEmpty
+            resume.isEmpty &&
+            recentMovies.isEmpty &&
+            recentSeries.isEmpty
         ? VEmptyState(
             icon: VIcons.live,
             title: l10n.homeEmptyTitle,
@@ -227,6 +252,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // comme Direct, et non l'historique.
           onTap: (index) => unawaited(_playWithin(recent[index], const [])),
         ),
+      // Ordre de la fiche Rangée : … Récemment regardées, Films ajoutés
+      // récemment, Séries.
+      if (recentMovies.isNotEmpty)
+        RecentMoviesRail(
+          movies: recentMovies,
+          onOpenMovie: (id) => widget.onOpenMovie?.call(id),
+          onMore: () => widget.onShowMovies?.call(),
+        ),
+      if (recentSeries.isNotEmpty)
+        RecentSeriesRail(
+          series: recentSeries,
+          onOpenSeries: (id) => widget.onOpenSeries?.call(id),
+          onMore: () => widget.onShowSeries?.call(),
+        ),
     ];
 
     Widget? logo(Channel channel, double fontSize) => channel.logo == null
@@ -285,43 +324,156 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    return _DesktopHome(
-      topBar: widget.topBar,
-      hero: hero == null
-          ? null
-          : VHero(
-              title: current?.title ?? hero.name,
-              badge: badge,
-              eyebrow: current == null
-                  ? hero.group
-                  : '${hero.name} · ${programmeRange(l10n, current)}',
-              description: current?.description,
-              progress: current?.progressAt(now),
-              progressLabel: current == null
-                  ? null
-                  : programmeRemaining(l10n, current.remainingAt(now)),
-              art: art(current),
-              placeholder: logo(hero, VerreMetrics.channelTileArtFontSize),
-              topBar: widget.topBar,
-              actions: [
-                VButton(
+    final desktopHero = hero == null
+        ? null
+        : VHero(
+            title: current?.title ?? hero.name,
+            badge: badge,
+            eyebrow: current == null
+                ? hero.group
+                : '${hero.name} · ${programmeRange(l10n, current)}',
+            description: current?.description,
+            progress: current?.progressAt(now),
+            progressLabel: current == null
+                ? null
+                : programmeRemaining(l10n, current.remainingAt(now)),
+            art: art(current),
+            placeholder: logo(hero, VerreMetrics.channelTileArtFontSize),
+            topBar: widget.topBar,
+            // TV-04 : texte au-dessus de la rangée qui dépasse en bas.
+            contentBottom: tv ? VerreMetrics.tvHomeHeroContentBottom : null,
+            fadeHeight: tv ? VerreMetrics.tvHomeHeroFadeHeight : null,
+            actions: [
+              // TV : le focus part de « Regarder » (TV-04).
+              VTvInitialFocus(
+                enabled: tv,
+                child: VButton(
                   label: l10n.homeWatch,
                   icon: VIcons.play,
                   onPressed: playHero,
                 ),
-                VButton(
-                  label: l10n.navGuide,
-                  variant: VButtonVariant.glass,
-                  onPressed: widget.onOpenGuide,
-                ),
-                FavoriteButton(
-                  channelKey: hero.key,
-                  size: VIconButtonSize.large,
-                ),
-              ],
-            ),
+              ),
+              VButton(
+                label: l10n.navGuide,
+                variant: VButtonVariant.glass,
+                onPressed: widget.onOpenGuide,
+              ),
+              FavoriteButton(channelKey: hero.key, size: VIconButtonSize.large),
+            ],
+          );
+
+    if (tv) {
+      return _TvHome(
+        topBar: widget.topBar,
+        hero: desktopHero,
+        rails: rails,
+        empty: empty,
+      );
+    }
+    return _DesktopHome(
+      topBar: widget.topBar,
+      hero: desktopHero,
       rails: rails,
       empty: empty,
+    );
+  }
+}
+
+/// Mise en page TV (TV-04, T10) : hero sur toute la hauteur, barre du haut
+/// posée dessus, et une seule rangée qui dépasse en bas de l'écran.
+///
+/// - La barre défile avec le hero : visible seulement en haut de
+///   l'accueil, elle revient quand le focus remonte au hero.
+/// - Chaque bloc se cale quand le focus y entre ([VTvRowSnap]) : le hero
+///   en haut de la page, chaque rangée à la marge de sécurité.
+class _TvHome extends StatelessWidget {
+  const _TvHome({
+    required this.topBar,
+    required this.hero,
+    required this.rails,
+    required this.empty,
+  });
+
+  final Widget? topBar;
+  final Widget? hero;
+  final List<Widget> rails;
+  final Widget? empty;
+
+  @override
+  Widget build(BuildContext context) {
+    final hero = this.hero;
+    final empty = this.empty;
+    if (empty != null || (hero == null && rails.isEmpty)) {
+      return Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?topBar,
+            Expanded(child: empty ?? const SizedBox.shrink()),
+          ],
+        ),
+      );
+    }
+    Widget snapped(Widget rail) =>
+        VTvRowSnap(inset: VerreMetrics.tvSafeVertical, child: rail);
+    final height = MediaQuery.sizeOf(context).height;
+    const overflow = VerreMetrics.tvHomeRailOverflow;
+    final first = rails.isEmpty ? null : rails.first;
+    final rest = rails.skip(1).toList();
+    return Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: VerreMetrics.tvSafeVertical),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (hero != null)
+              // Le hero couvre l'écran ; la première rangée se pose dessus
+              // et dépasse de [overflow] sous le bas de l'écran.
+              SizedBox(
+                height: height + (first == null ? 0 : overflow),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: height,
+                      child: VTvRowSnap(child: hero),
+                    ),
+                    if (first != null)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: snapped(first),
+                      ),
+                  ],
+                ),
+              )
+            else ...[
+              ?topBar,
+              if (first != null) snapped(first),
+            ],
+            for (final (index, rail) in rest.indexed) ...[
+              const SizedBox(height: VerreMetrics.tvRailGap),
+              if (index == rest.length - 1)
+                // La dernière rangée réserve un écran : elle peut se caler
+                // en haut comme les autres.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: height - 2 * VerreMetrics.tvSafeVertical,
+                  ),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: snapped(rail),
+                  ),
+                )
+              else
+                snapped(rail),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

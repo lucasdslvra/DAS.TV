@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_initial_focus.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_badge.dart';
@@ -13,8 +14,10 @@ import '../../../core/design/widgets/v_channel_row.dart';
 import '../../../core/design/widgets/v_chips.dart';
 import '../../../core/design/widgets/v_empty_state.dart';
 import '../../../core/design/widgets/v_icon.dart';
+import '../../../core/design/widgets/v_media_card.dart';
 import '../../../core/design/widgets/v_poster.dart';
 import '../../../core/design/widgets/v_search_field.dart';
+import '../../../core/design/widgets/v_tv_keyboard.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/utils/name_normalizer.dart';
 import '../../channels/domain/channel.dart';
@@ -61,6 +64,10 @@ const double _desktopSectionGap = 36;
 /// - PC (PC-13) : barre du haut, grand champ centré, chips dessous ; sur
 ///   Tout, Programmes et Chaînes côte à côte.
 /// - Mobile (MO-13) : champ et bouton Annuler, chips, sections empilées.
+/// - TV (TV-13, T10) : ni barre ni chips. À gauche, la saisie (affichée,
+///   pas de clavier système) et le clavier à l'écran ; à droite, une
+///   rangée par section : Programmes et Chaînes en cartes 16:9 (logo de la
+///   chaîne sans image), Films et séries en affiches.
 ///
 /// Une chaîne trouvée lance la lecture en plein écran ; le zapping
 /// parcourt les chaînes trouvées. Un programme en cours lance sa chaîne,
@@ -142,6 +149,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final l10n = AppLocalizations.of(context);
     final verre = context.verre;
     final mobile = FormFactor.of(context) == FormFactor.mobile;
+    if (FormFactor.of(context) == FormFactor.tv) return _buildTv(context);
     final field = VSearchField(
       label: l10n.actionSearch,
       placeholder: l10n.channelsSearch,
@@ -292,6 +300,81 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ?topBar,
           Expanded(child: body),
         ],
+      ),
+    );
+  }
+
+  /// TV (TV-13) : saisie et clavier à gauche, résultats à droite.
+  Widget _buildTv(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final verre = context.verre;
+    final results = _SearchResults(
+      search: SearchChannels(_query),
+      filter: SearchFilter.all,
+      withGuide: ref.watch(hasGuideProvider).value ?? false,
+      withMovies: ref.watch(hasMoviesProvider),
+      withSeries: ref.watch(hasSeriesProvider),
+      mobile: false,
+      onPressed: _play,
+      onOpenGuide: widget.onOpenGuide,
+      onOpenMovie: widget.onOpenMovie,
+      onOpenSeries: widget.onOpenSeries,
+    );
+    return Scaffold(
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          verre.space.tv,
+          VerreMetrics.tvSafeVertical + VerreMetrics.tvSearchColumnTop,
+          verre.space.tv,
+          0,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: VerreMetrics.tvSearchColumnWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _TvSearchText(
+                    controller: _search,
+                    placeholder: l10n.channelsSearch,
+                    label: l10n.actionSearch,
+                  ),
+                  const SizedBox(height: VerreMetrics.tvSearchBlockGap),
+                  VTvInitialFocus(
+                    child: VTvKeyboard(
+                      controller: _search,
+                      size: VTvKeyboardSize.large,
+                      layout: VTvKeyboardLayout.search,
+                      onChanged: _onSearchChanged,
+                      labels: VTvKeyboardLabels(
+                        keyboard: l10n.tvKeyboardLabel,
+                        backspace: l10n.tvKeyBackspace,
+                        enter: l10n.tvKeyEnter,
+                        shift: l10n.tvKeyShift,
+                        shiftKey: l10n.tvKeyShiftShort,
+                        symbols: l10n.tvKeySymbols,
+                        letters: l10n.tvKeyLetters,
+                        space: l10n.tvKeySpace,
+                        clear: l10n.tvKeyClear,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: VerreMetrics.tvSearchBlockGap),
+                  Text(
+                    l10n.searchTvHint,
+                    style: verre.text.tvCaption.copyWith(
+                      color: verre.colors.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: VerreMetrics.tvSearchColumnGap),
+            Expanded(child: results),
+          ],
+        ),
       ),
     );
   }
@@ -699,6 +782,123 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
         ),
     ];
 
+    if (FormFactor.of(context) == FormFactor.tv) {
+      // TV-13 : une rangée par section, cartes 16:9 et affiches.
+      Widget section(String title, int count, IndexedWidgetBuilder item) =>
+          Padding(
+            padding: const EdgeInsets.only(
+              bottom: VerreMetrics.tvSearchSectionGap,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: verre.text.tvTitle),
+                ),
+                const SizedBox(height: VerreMetrics.tvSearchSectionTitleGap),
+                _PosterRow(
+                  prototype: item(context, 0),
+                  itemCount: count,
+                  itemBuilder: item,
+                  gap: VerreMetrics.tvSearchCardGap,
+                ),
+              ],
+            ),
+          );
+      VChannelLogo bigLogo(Channel channel) => VChannelLogo(
+        name: channel.name,
+        image: logoImage(channel.logo),
+        size: VChannelLogoSize.large,
+      );
+      Widget programmeCard(BuildContext context, int index) {
+        final ProgrammeMatch(:channel, :programme) = programmes[index];
+        final live = programme.isLiveAt(now);
+        final when = live
+            ? l10n.searchLiveBadge
+            : programmeWhen(l10n, programme, now);
+        return VMediaCard(
+          width: VerreMetrics.tvSearchCardWidth,
+          title: programme.title,
+          meta: channel.name,
+          trailing: live ? null : when,
+          badge: live
+              ? VBadge(label: l10n.playerLive, tone: VBadgeTone.live)
+              : null,
+          progress: live ? programme.progressAt(now) : null,
+          placeholder: bigLogo(channel),
+          semanticLabel: l10n.searchProgrammeSemantics(
+            programme.title,
+            channel.name,
+            when,
+          ),
+          onPressed: live
+              ? () => onPressed(
+                  liveChannels,
+                  liveChannels.indexWhere((c) => c.key == channel.key),
+                )
+              : widget.onOpenGuide,
+        );
+      }
+
+      Widget channelCard(BuildContext context, int index) {
+        final channel = channels[index];
+        return ChannelScheduleBuilder(
+          guideId: channel.guideId,
+          builder: (context, schedule, now) {
+            final current = schedule.current;
+            return VMediaCard(
+              width: VerreMetrics.tvSearchCardWidth,
+              title: channel.name,
+              meta: current?.title ?? channel.name,
+              trailing: showSource ? channel.sourceName : null,
+              progress: current?.progressAt(now),
+              placeholder: bigLogo(channel),
+              onPressed: () => onPressed(channels, index),
+            );
+          },
+        );
+      }
+
+      return Stack(
+        children: [
+          announce,
+          Positioned.fill(
+            child: FocusTraversalGroup(
+              child: ListView(
+                clipBehavior: Clip.none,
+                padding: EdgeInsets.only(bottom: bottom),
+                children: [
+                  if (hasProgrammes)
+                    section(
+                      l10n.searchProgrammesSection,
+                      programmes.length,
+                      programmeCard,
+                    ),
+                  if (hasChannels)
+                    section(
+                      l10n.searchChannelsSection,
+                      channels.length,
+                      channelCard,
+                    ),
+                  if (hasMovies)
+                    section(
+                      movies.isEmpty
+                          ? l10n.navSeries
+                          : seriesList.isEmpty
+                          ? l10n.searchMoviesSection
+                          : l10n.searchMoviesAndSeriesSection,
+                      posterCount,
+                      (context, index) => poster(index, fluid: false),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     final Widget body;
     if (hasProgrammes && hasChannels && !mobile) {
       // PC, Tout : Programmes et Chaînes côte à côte (PC-13), les films
@@ -753,16 +953,22 @@ class _PosterRow extends StatelessWidget {
     required this.prototype,
     required this.itemCount,
     required this.itemBuilder,
+    this.gap,
   });
 
   final Widget prototype;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
 
+  /// Écart entre les éléments ; par défaut celui des affiches.
+  final double? gap;
+
   @override
   Widget build(BuildContext context) {
     final mobile = FormFactor.of(context) == FormFactor.mobile;
-    final gap = mobile ? context.verre.space.s3 : VerreMetrics.posterRailGap;
+    final gap =
+        this.gap ??
+        (mobile ? context.verre.space.s3 : VerreMetrics.posterRailGap);
     return FocusTraversalGroup(
       child: Stack(
         children: [
@@ -794,6 +1000,85 @@ class _PosterRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Saisie de la Recherche TV (TV-13) : le texte tapé au clavier à l'écran,
+/// suivi du curseur ; le texte d'aide tant qu'il est vide. Pas de champ
+/// éditable : il ouvrirait le clavier du système.
+class _TvSearchText extends StatelessWidget {
+  const _TvSearchText({
+    required this.controller,
+    required this.placeholder,
+    required this.label,
+  });
+
+  final TextEditingController controller;
+  final String placeholder;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final verre = context.verre;
+    final colors = verre.colors;
+    final style = verre.text.body.copyWith(
+      fontSize: VerreMetrics.tvSearchFieldFontSize,
+      fontWeight: FontWeight.w600,
+    );
+    return ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final text = value.text;
+        return Semantics(
+          label: label,
+          value: text,
+          textField: true,
+          readOnly: true,
+          liveRegion: true,
+          child: ExcludeSemantics(
+            child: Container(
+              height: VerreMetrics.tvSearchFieldHeight,
+              padding: const EdgeInsets.symmetric(
+                horizontal: VerreMetrics.tvSearchFieldPaddingX,
+              ),
+              decoration: BoxDecoration(
+                color: colors.surface1,
+                borderRadius: BorderRadius.circular(verre.radius.full),
+              ),
+              child: Row(
+                children: [
+                  VIcon(
+                    VIcons.search,
+                    size: VerreMetrics.tvSearchFieldFontSize,
+                    color: colors.textSecondary,
+                  ),
+                  SizedBox(width: verre.space.s4),
+                  Flexible(
+                    child: Text(
+                      text.isEmpty ? placeholder : text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.isEmpty
+                          ? style.copyWith(color: colors.textTertiary)
+                          : style,
+                    ),
+                  ),
+                  if (text.isNotEmpty)
+                    Container(
+                      width: VerreMetrics.tvSearchCaretWidth,
+                      height: VerreMetrics.tvSearchCaretHeight,
+                      margin: const EdgeInsetsDirectional.only(
+                        start: VerreMetrics.tvSearchCaretWidth,
+                      ),
+                      color: colors.accent,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

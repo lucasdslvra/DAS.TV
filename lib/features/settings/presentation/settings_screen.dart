@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/layout/form_factor.dart';
+import '../../../core/design/layout/v_tv_focus_keeper.dart';
 import '../../../core/design/theme/verre_context.dart';
 import '../../../core/design/theme/verre_metrics.dart';
 import '../../../core/design/widgets/v_button.dart';
@@ -74,7 +76,10 @@ String formatBytes(int bytes, AppLocalizations l10n) {
 ///   segmenté, User-Agent et Referer sur deux lignes.
 /// - Mobile : une colonne, choix du thème dans une feuille, en-têtes sur une
 ///   ligne.
-/// - TV : la mise en page PC, sans le thème (deux volets au jalon 4).
+/// - TV (TV-14, T10) : deux volets, sans le thème. À gauche les
+///   catégories (Sources ouvre l'écran Sources) ; à droite le détail de la
+///   catégorie focalisée. → entre dans le détail, ← revient à sa
+///   catégorie.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({
     super.key,
@@ -100,6 +105,25 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _clearing = false;
   bool _checkingUpdate = false;
+
+  /// TV : catégorie montrée à droite (celle qui a eu le focus en dernier).
+  _TvSection _tvSection = _TvSection.playback;
+  final Map<_TvSection, FocusNode> _tvNav = {
+    for (final section in _TvSection.values)
+      section: FocusNode(debugLabel: 'réglages ${section.name}'),
+  };
+
+  /// TV : volet de détail ; → et OK y entrent par sa première ligne.
+  final FocusNode _tvDetail = FocusNode(debugLabel: 'réglages détail');
+
+  @override
+  void dispose() {
+    for (final node in _tvNav.values) {
+      node.dispose();
+    }
+    _tvDetail.dispose();
+    super.dispose();
+  }
 
   SettingsController get _controller =>
       ref.read(settingsControllerProvider.notifier);
@@ -129,6 +153,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     // Sans source (Réglages ouverts depuis l'écran Bienvenue), rien à gérer.
     final hasSources = ref.watch(hasSourcesProvider).value ?? false;
+    if (tv) return _buildTv(l10n, settings, hasSources: hasSources);
     final content = hasSources ? _content(l10n, mobile: mobile) : null;
     final playback = _playback(l10n, settings, mobile: mobile);
     final display = _display(l10n, settings, mobile: mobile, tv: tv);
@@ -260,6 +285,235 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// TV (TV-14) : catégories à gauche, détail de la catégorie focalisée à
+  /// droite.
+  Widget _buildTv(
+    AppLocalizations l10n,
+    AppSettings settings, {
+    required bool hasSources,
+  }) {
+    final verre = context.verre;
+    final sections = [
+      if (hasSources) ...[_TvSection.sources, _TvSection.content],
+      _TvSection.playback,
+      _TvSection.language,
+      _TvSection.storage,
+      _TvSection.privacy,
+      _TvSection.about,
+    ];
+    final shown = sections.contains(_tvSection)
+        ? _tvSection
+        : _TvSection.playback;
+    final active = ref.watch(activeSourceCountProvider).value;
+    final cacheSize = ref.watch(imageCacheSizeProvider).value;
+
+    Widget navRow(_TvSection section) {
+      final (label, icon, value) = switch (section) {
+        _TvSection.sources => (
+          l10n.sourcesTitle,
+          VIcons.source,
+          active?.toString(),
+        ),
+        _TvSection.content => (l10n.settingsGroupContent, VIcons.guide, null),
+        _TvSection.playback => (l10n.settingsGroupPlayback, VIcons.play, null),
+        _TvSection.language => (
+          l10n.settingsLanguage,
+          VIcons.globe,
+          _languageLabel(l10n, settings.language),
+        ),
+        _TvSection.storage => (
+          l10n.settingsGroupStorage,
+          VIcons.storage,
+          cacheSize == null ? null : formatBytes(cacheSize, l10n),
+        ),
+        _TvSection.privacy => (l10n.settingsGroupPrivacy, VIcons.alert, null),
+        _TvSection.about => (l10n.settingsGroupAbout, VIcons.info, appVersion),
+      };
+      return Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onFocusChange: (focused) {
+          // Sources ouvre un écran : le détail reste sur la catégorie
+          // précédente.
+          if (focused && section != _TvSection.sources) {
+            setState(() => _tvSection = section);
+          }
+        },
+        child: VSettingsRow.link(
+          label: label,
+          icon: icon,
+          value: value,
+          current: section == shown,
+          autofocus: section == shown,
+          onPressed: section == _TvSection.sources
+              ? widget.onOpenSources
+              : () => _enterTvDetail(),
+        ),
+      );
+    }
+
+    final detail = switch (shown) {
+      _TvSection.sources ||
+      _TvSection.content => _content(l10n, mobile: false, withSources: false),
+      _TvSection.playback => _playback(l10n, settings, mobile: false),
+      _TvSection.language => _display(l10n, settings, mobile: false, tv: true),
+      _TvSection.storage => VSettingsGroup(
+        title: l10n.settingsGroupStorage,
+        children: [
+          _cacheSizeRow(l10n, settings),
+          _cacheLimitRow(l10n, settings),
+          _clearCacheRow(l10n, withSize: false),
+        ],
+      ),
+      _TvSection.privacy => VSettingsGroup(
+        title: l10n.settingsGroupPrivacy,
+        children: _crashReportRows(l10n, settings),
+      ),
+      _TvSection.about => VSettingsGroup(
+        title: l10n.settingsGroupAbout,
+        children: [
+          VSettingsRow.value(label: l10n.settingsVersion, value: appVersion),
+          _checkUpdateRow(l10n),
+          _licensesRow(l10n),
+        ],
+      ),
+    };
+
+    return Scaffold(
+      body: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: verre.space.tv,
+          vertical: VerreMetrics.tvSafeVertical,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.settingsTitle,
+                style: verre.text.tvTitle.copyWith(
+                  fontSize: VerreMetrics.tvScreenTitleFontSize,
+                  height: VerreMetrics.tvScreenTitleLineHeight,
+                ),
+              ),
+            ),
+            const SizedBox(height: VerreMetrics.tvScreenTitleGap),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: VerreMetrics.tvSettingsNavWidth,
+                    child: FocusTraversalGroup(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (index, section)
+                                in sections.indexed) ...[
+                              if (index > 0)
+                                const SizedBox(
+                                  height: VerreMetrics.tvSettingsNavGap,
+                                ),
+                              Focus(
+                                // Les catégories arrivent avec les sources :
+                                // chaque ligne garde son élément et son focus.
+                                key: ValueKey(section),
+                                focusNode: _tvNav[section],
+                                canRequestFocus: false,
+                                skipTraversal: true,
+                                includeSemantics: false,
+                                // → entre dans le détail par le haut.
+                                onKeyEvent: (node, event) {
+                                  if (event is! KeyDownEvent ||
+                                      event.logicalKey !=
+                                          LogicalKeyboardKey.arrowRight ||
+                                      section == _TvSection.sources) {
+                                    return KeyEventResult.ignored;
+                                  }
+                                  _enterTvDetail();
+                                  return KeyEventResult.handled;
+                                },
+                                child: navRow(section),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: VerreMetrics.tvPaneGap),
+                  Expanded(
+                    // ← dans le détail ramène à sa catégorie, pas à la
+                    // ligne voisine.
+                    child: Focus(
+                      focusNode: _tvDetail,
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      includeSemantics: false,
+                      onKeyEvent: (node, event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+                          _focusTvNav(shown);
+                          return KeyEventResult.handled;
+                        }
+                        // ↑/↓ ne quittent pas le détail.
+                        return keepVerticalFocusIn(_tvDetail, event);
+                      },
+                      child: FocusTraversalGroup(
+                        child: SingleChildScrollView(
+                          key: ValueKey(shown),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              detail,
+                              const SizedBox(
+                                height: VerreMetrics.tvSettingsDetailGap,
+                              ),
+                              Text(
+                                l10n.settingsNoContent,
+                                style: verre.text.tvCaption.copyWith(
+                                  color: verre.colors.textTertiary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// OK ou → sur une catégorie : le focus passe à la première ligne du
+  /// détail.
+  void _enterTvDetail() {
+    for (final node in _tvDetail.traversalDescendants) {
+      if (node.canRequestFocus) {
+        node.requestFocus();
+        return;
+      }
+    }
+  }
+
+  /// Rend le focus à la ligne de [section] dans les catégories.
+  void _focusTvNav(_TvSection section) {
+    for (final node in _tvNav[section]!.traversalDescendants) {
+      if (node.canRequestFocus) {
+        node.requestFocus();
+        return;
+      }
+    }
+  }
+
   /// Deux colonnes de groupes si la place le permet (`minmax(420px, 1fr)`),
   /// sinon une seule.
   Widget _columns(double width, List<Widget> first, List<Widget> second) {
@@ -289,19 +543,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   // ---- Groupes
 
-  Widget _content(AppLocalizations l10n, {required bool mobile}) {
+  Widget _content(
+    AppLocalizations l10n, {
+    required bool mobile,
+    bool withSources = true,
+  }) {
     final active = ref.watch(activeSourceCountProvider).value;
     final guide = ref.watch(defaultGuideControllerProvider);
     return VSettingsGroup(
       title: l10n.settingsGroupContent,
       children: [
-        VSettingsRow.link(
-          label: l10n.sourcesTitle,
-          subtitle: mobile ? null : l10n.settingsSourcesSubtitle,
-          icon: VIcons.source,
-          value: active == null ? null : l10n.settingsSourcesActive(active),
-          onPressed: widget.onOpenSources,
-        ),
+        if (withSources)
+          VSettingsRow.link(
+            label: l10n.sourcesTitle,
+            subtitle: mobile ? null : l10n.settingsSourcesSubtitle,
+            icon: VIcons.source,
+            value: active == null ? null : l10n.settingsSourcesActive(active),
+            onPressed: widget.onOpenSources,
+          ),
         // Guide par défaut (US04, ADR 0026 ; ligne Guide de PC-14, MO-14).
         VSettingsRow.link(
           label: l10n.settingsGuide,
@@ -855,4 +1114,15 @@ class _PrefixesFieldState extends State<_PrefixesField> {
       onSubmitted: (_) => widget.onSubmitted(),
     );
   }
+}
+
+/// Catégories des Réglages TV (TV-14), dans l'ordre affiché.
+enum _TvSection {
+  sources,
+  content,
+  playback,
+  language,
+  storage,
+  privacy,
+  about,
 }

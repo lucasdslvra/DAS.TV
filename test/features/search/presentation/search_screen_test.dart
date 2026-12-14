@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
 import 'package:dastv/core/design/widgets/v_channel_row.dart';
 import 'package:dastv/core/design/widgets/v_chips.dart';
 import 'package:dastv/core/design/widgets/v_empty_state.dart';
+import 'package:dastv/core/design/widgets/v_media_card.dart';
 import 'package:dastv/core/design/widgets/v_poster.dart';
 import 'package:dastv/core/design/widgets/v_search_field.dart';
 import 'package:dastv/core/design/widgets/v_tab_bar.dart';
+import 'package:dastv/core/design/widgets/v_tv_keyboard.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/player/presentation/live_player_controller.dart';
@@ -324,6 +327,57 @@ void main() {
 
     Finder chip(String label) =>
         find.descendant(of: find.byType(VChips), matching: find.text(label));
+
+    testWidgets('TV (TV-13) : clavier à l\'écran, saisie affichée, '
+        'résultats en cartes et affiches', (tester) async {
+      h.bed.vod.movies = [testMovie(1, 'Sommets', year: 2024)];
+      await pump(tester, formFactor: FormFactor.tv);
+
+      // Ni champ éditable ni chips : la saisie passe par le clavier.
+      expect(find.byType(VSearchField), findsNothing);
+      expect(find.byType(EditableText), findsNothing);
+      expect(find.byType(VChips), findsNothing);
+      final keyboard = tester.widget<VTvKeyboard>(find.byType(VTvKeyboard));
+      expect(keyboard.layout, VTvKeyboardLayout.search);
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<VTvKeyboard>(),
+        isNotNull,
+      );
+
+      Finder key(String label) => find.descendant(
+        of: find.byType(VTvKeyboard),
+        matching: find.text(label),
+      );
+      for (final letter in ['s', 'o', 'm']) {
+        await tester.tap(key(letter));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      await settleGuide(tester);
+
+      expect(find.text('som'), findsOneWidget);
+      // ignore: avoid_print
+      final cards = tester
+          .widgetList<VMediaCard>(find.byType(VMediaCard))
+          .map((c) => c.title)
+          .toList();
+      expect(cards, contains('Les Sommets du monde'));
+      expect(cards, contains('Sommeil, le grand mystère'));
+      final live = tester
+          .widgetList<VMediaCard>(find.byType(VMediaCard))
+          .firstWhere((c) => c.title == 'Les Sommets du monde');
+      expect(live.badge, isNotNull);
+      expect(live.width, VerreMetrics.tvSearchCardWidth);
+      expect(find.widgetWithText(VPoster, 'Sommets'), findsWidgets);
+
+      // Effacer vide la saisie et les résultats.
+      await tester.tap(key('Effacer'));
+      await tester.pump();
+      await settleGuide(tester);
+      expect(find.text('som'), findsNothing);
+      expect(find.byType(VMediaCard), findsNothing);
+    });
 
     for (final formFactor in [FormFactor.mobile, FormFactor.desktop]) {
       testWidgets('chips Tout, Chaînes, Programmes avec un guide '

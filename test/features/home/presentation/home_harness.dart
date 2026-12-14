@@ -30,6 +30,12 @@ final class HomeScreenHarness {
   /// Cartes « Reprendre » touchées (US08).
   final List<ResumeEntry> resumed = [];
 
+  /// Fiches ouvertes et « Voir plus » des rangées « ajoutés récemment ».
+  final List<int> openedMovies = [];
+  final List<int> openedSeries = [];
+  int moviesRequests = 0;
+  int seriesRequests = 0;
+
   /// Ouvertures du lecteur plein écran ; le compléter le ferme.
   final List<Completer<void>> playerRoutes = [];
 
@@ -68,6 +74,10 @@ final class HomeScreenHarness {
             onShowChannels: () => channelsRequests++,
             onOpenGuide: () => guideRequests++,
             onResume: resumed.add,
+            onOpenMovie: openedMovies.add,
+            onOpenSeries: openedSeries.add,
+            onShowMovies: () => moviesRequests++,
+            onShowSeries: () => seriesRequests++,
           ),
           formFactor: formFactor,
           textScale: textScale,

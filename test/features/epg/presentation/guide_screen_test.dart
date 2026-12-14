@@ -211,6 +211,9 @@ void main() {
       h.bed.epg.channels = _channels;
       await h.pump(tester, formFactor: formFactor, textScale: 2);
       expect(tester.takeException(), isNull);
+      // À 200 %, le bouton peut être sous le pli de l'écran vide.
+      await tester.ensureVisible(find.text('Activer le guide par défaut'));
+      await tester.pump();
       await tester.tap(find.text('Activer le guide par défaut'));
       await tester.pump();
       await tester.pump();
