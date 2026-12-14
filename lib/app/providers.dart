@@ -19,6 +19,7 @@ import '../features/epg/data/drift_epg_importer.dart';
 import '../features/epg/data/drift_epg_repository.dart';
 import '../features/epg/data/file_guide_picker.dart';
 import '../features/epg/presentation/epg_providers.dart';
+import '../features/player/data/android_picture_in_picture.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/data/native_screen_mode.dart';
@@ -195,6 +196,13 @@ final List<Override> appProviderOverrides = [
     (context, service) => MediaKitVideoView(service: service),
   ),
   screenModeProvider.overrideWithValue(const NativeScreenMode()),
+  // Vignette pendant la lecture : Android seulement (T10).
+  if (Platform.isAndroid)
+    pictureInPictureProvider.overrideWith((ref) {
+      final pip = AndroidPictureInPicture();
+      ref.onDispose(pip.dispose);
+      return pip;
+    }),
   // Jumelage TV (US09).
   pairingServerHostProvider.overrideWithValue(const ShelfPairingServerHost()),
   localAddressFinderProvider.overrideWith((ref) => NetworkLocalAddressFinder()),

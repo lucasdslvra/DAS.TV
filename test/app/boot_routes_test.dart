@@ -20,6 +20,9 @@ final class _NoChannels implements ChannelRepository {
   Stream<List<String?>> watchGroups() => Stream.value(const []);
 
   @override
+  Stream<List<ChannelGroupCount>> watchGroupCounts() => Stream.value(const []);
+
+  @override
   Stream<List<Channel>> watchChannels(ChannelFilter filter) =>
       Stream.value(const []);
 

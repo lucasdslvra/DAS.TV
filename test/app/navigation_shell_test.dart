@@ -3,6 +3,7 @@ import 'package:dastv/app/router.dart';
 import 'package:dastv/core/design/widgets/v_chips.dart';
 import 'package:dastv/core/design/widgets/v_icon_button.dart';
 import 'package:dastv/core/design/widgets/v_nav_pill.dart';
+import 'package:dastv/core/design/widgets/v_search_field.dart';
 import 'package:dastv/core/design/widgets/v_tab_bar.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/channels/presentation/channels_screen.dart';
@@ -164,16 +165,38 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('« Tout voir » ouvre Direct sur l\'onglet Favoris', (
+    testWidgets('mobile : « Tout voir » ouvre Direct sur l\'onglet Favoris', (
       tester,
     ) async {
       await bed.favorites.add(testPlaylist[1].key, at: DateTime.utc(2026));
-      await pumpApp(tester, size: desktop);
+      await pumpApp(tester, size: phone);
+      await tester.ensureVisible(find.text('Tout voir'));
       await tester.tap(find.text('Tout voir'));
       await tester.pumpAndSettle();
       expect(find.byType(ChannelsScreen), findsOneWidget);
       final chips = tester.widget<VChips>(find.byType(VChips));
       expect(chips.labels[chips.selectedIndex], 'Favoris');
+    });
+
+    testWidgets('PC : « Tout voir » ouvre les chaînes favorites, « Retour » '
+        'revient à l\'Accueil', (tester) async {
+      await bed.favorites.add(testPlaylist[1].key, at: DateTime.utc(2026));
+      await pumpApp(tester, size: desktop);
+      await tester.tap(find.text('Tout voir'));
+      await tester.pumpAndSettle();
+      expect(find.byType(VChips), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ChannelsScreen),
+          matching: find.text('Favoris'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(testPlaylist[1].name), findsWidgets);
+
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('le lecteur s\'ouvre sans barre d\'onglets', (tester) async {
@@ -188,6 +211,45 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(LivePlayerScreen), findsOneWidget);
       expect(find.byType(VTabBar), findsNothing);
+    });
+
+    testWidgets('PC : Direct comme sur TV, les catégories puis les chaînes '
+        'de la catégorie, « Retour » revient aux catégories', (tester) async {
+      await pumpApp(tester, size: desktop);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(VNavPill),
+          matching: find.text('Direct'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Niveau 1 : les catégories, sans liste ni chips.
+      for (final label in [
+        'Favoris',
+        'Toutes les chaînes',
+        'Généralistes',
+        'Info',
+        'Sport',
+        'Sans groupe',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.byType(VChips), findsNothing);
+      expect(find.text('Atlas Info'), findsNothing);
+
+      // Niveau 2 : les chaînes de la catégorie, sans chips ni recherche.
+      await tester.tap(find.text('Info'));
+      await tester.pumpAndSettle();
+      expect(find.text('Atlas Info'), findsWidgets);
+      expect(find.text('Atlas Info Régions'), findsWidgets);
+      expect(find.text('Canal Nord HD'), findsNothing);
+      expect(find.byType(VChips), findsNothing);
+      expect(find.byType(VSearchField), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.text('Toutes les chaînes'), findsOneWidget);
+      expect(find.text('Atlas Info'), findsNothing);
     });
 
     test('routes de la navigation', () {

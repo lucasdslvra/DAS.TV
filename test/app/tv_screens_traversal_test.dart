@@ -132,6 +132,7 @@ void main() {
     for (final (name, location) in [
       ('Accueil', AppRoutes.home),
       ('Direct', AppRoutes.live),
+      ('Direct, chaînes d\'une catégorie', '/live/channels?filter=all'),
       ('Guide', AppRoutes.guide),
       ('Recherche', AppRoutes.search),
       ('Réglages', AppRoutes.settings),
@@ -152,6 +153,11 @@ void main() {
         bed.series.series = [
           testSeries(1, 'Kilomètre 0', category: 'Drames', seasonCount: 1),
         ];
+        // TV-10 : sans barre ni Retour, la fiche n'a de sens qu'avec des
+        // épisodes.
+        bed.series.episodes = {
+          1: [testEpisode(11, seriesId: 1, number: 1, title: 'Le départ')],
+        };
         await pumpTv(tester, location);
         final missed = await unreachable(tester);
         expect(missed.map(_describe), isEmpty);

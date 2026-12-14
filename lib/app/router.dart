@@ -78,6 +78,30 @@ abstract final class AppRoutes {
   /// Lecteur direct plein écran (US02), ouvert depuis l'écran Direct.
   static const String livePlayer = '/live/play';
 
+  /// Direct TV, niveau 2 (T10) : chaînes d'une catégorie, au-dessus de
+  /// l'écran des catégories ; Retour y revient.
+  static const String liveChannelsPath = '/live/channels';
+
+  /// Chaînes de [filter] (favoris, toutes, ou un groupe) sur TV.
+  static String liveChannels(ChannelFilter filter) => Uri(
+    path: liveChannelsPath,
+    queryParameters: switch (filter) {
+      FavoriteChannels() => {'filter': 'favorites'},
+      GroupChannels(:final group) => {'filter': 'group', 'group': ?group},
+      AllChannels() || SearchChannels() => {'filter': 'all'},
+    },
+  ).toString();
+
+  /// Filtre lu dans les paramètres de [liveChannels].
+  static ChannelFilter channelFilterOf(GoRouterState state) {
+    final query = state.uri.queryParameters;
+    return switch (query['filter']) {
+      'favorites' => const FavoriteChannels(),
+      'group' => GroupChannels(query['group']),
+      _ => const AllChannels(),
+    };
+  }
+
   /// Guide des programmes (US04).
   static const String guide = '/guide';
 
@@ -322,10 +346,21 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 topBar: const MainTopBar(current: MainSection.home),
                 headerActions: mainActions(context, mobile: true),
                 onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
-                onShowFavorites: () => context.go(AppRoutes.liveFavorites),
+                // TV et PC : Direct commence par les catégories, « Tout
+                // voir » ouvre donc directement les chaînes favorites.
+                onShowFavorites: () =>
+                    FormFactor.of(context) == FormFactor.mobile
+                    ? context.go(AppRoutes.liveFavorites)
+                    : context.push(
+                        AppRoutes.liveChannels(const FavoriteChannels()),
+                      ),
                 onShowChannels: () => context.go(AppRoutes.live),
                 onOpenGuide: () => context.go(AppRoutes.guide),
                 onResume: (entry) => _resume(context, entry),
+                onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
+                onOpenSeries: (id) => context.push(AppRoutes.seriesDetail(id)),
+                onShowMovies: () => context.go(AppRoutes.movies),
+                onShowSeries: () => context.go(AppRoutes.series),
               ),
             ),
           ),
@@ -349,6 +384,8 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 ),
                 onAddSource: () => context.push(AppRoutes.addSource),
                 onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
+                onOpenGroup: (filter) =>
+                    context.push(AppRoutes.liveChannels(filter)),
               ),
             ),
           ),
@@ -359,6 +396,7 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
                 topBar: const MainTopBar(current: MainSection.guide),
                 onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
                 onManageSources: () => context.push(AppRoutes.sources),
+                onBack: () => context.go(AppRoutes.home),
               ),
             ),
           ),
@@ -467,6 +505,17 @@ GoRouter buildRouter({bool enableDevRoutes = true}) {
           onOpenGuide: () => context.go(AppRoutes.guide),
           onOpenMovie: (id) => context.push(AppRoutes.movie(id)),
           onOpenSeries: (id) => context.push(AppRoutes.seriesDetail(id)),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.liveChannelsPath,
+        builder: (context, state) => ChannelsScreen(
+          key: ValueKey(state.uri.query),
+          initialFilter: AppRoutes.channelFilterOf(state),
+          onAddSource: () => context.push(AppRoutes.addSource),
+          onOpenPlayer: () => context.push<void>(AppRoutes.livePlayer),
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go(AppRoutes.live),
         ),
       ),
       GoRoute(
