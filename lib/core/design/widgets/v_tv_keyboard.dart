@@ -13,6 +13,15 @@ enum VTvKeyboardSize {
   large,
 }
 
+/// Disposition des touches.
+enum VTvKeyboardLayout {
+  /// Adresses (fiche, TV-02) : `.com`, `http://`, MAJ et ↵.
+  url,
+
+  /// Recherche (TV-13) : lettres, ⌫, 123, Espace, Effacer et apostrophe.
+  search,
+}
+
 /// Textes du clavier, déjà traduits.
 @immutable
 class VTvKeyboardLabels {
@@ -25,6 +34,7 @@ class VTvKeyboardLabels {
     required this.symbols,
     required this.letters,
     required this.space,
+    this.clear = '',
   });
 
   /// Nom du groupe de touches.
@@ -40,6 +50,9 @@ class VTvKeyboardLabels {
   final String symbols;
   final String letters;
   final String space;
+
+  /// Touche « Effacer » de la disposition [VTvKeyboardLayout.search].
+  final String clear;
 }
 
 /// Clavier à l'écran (fiche TvKeyboard, `.v-keyboard`) : grille de 7
@@ -58,6 +71,7 @@ class VTvKeyboard extends StatefulWidget {
     this.onEnter,
     this.onChanged,
     this.size = VTvKeyboardSize.regular,
+    this.layout = VTvKeyboardLayout.url,
   });
 
   /// Champ qui reçoit la saisie ; `null` : les touches ne font rien.
@@ -68,12 +82,13 @@ class VTvKeyboard extends StatefulWidget {
   /// Texte du champ après chaque touche.
   final ValueChanged<String>? onChanged;
   final VTvKeyboardSize size;
+  final VTvKeyboardLayout layout;
 
   @override
   State<VTvKeyboard> createState() => _VTvKeyboardState();
 }
 
-enum _KeyAction { insert, backspace, shift, symbols, letters, enter }
+enum _KeyAction { insert, backspace, shift, symbols, letters, enter, clear }
 
 @immutable
 class _Key {
@@ -130,6 +145,32 @@ class _VTvKeyboardState extends State<VTvKeyboard> {
     ],
   ];
 
+  static final List<List<_Key>> _searchLetters = [
+    _row('abcdefg'),
+    _row('hijklmn'),
+    _row('opqrstu'),
+    [..._row('vwxyz'), const _Key.action(_KeyAction.backspace, span: 2)],
+    [
+      const _Key.action(_KeyAction.symbols, span: 2),
+      const _Key(' ', span: 2),
+      const _Key.action(_KeyAction.clear, span: 2),
+      const _Key("'"),
+    ],
+  ];
+
+  static final List<List<_Key>> _searchSymbols = [
+    _row('1234567'),
+    _row('890&-:.'),
+    _row('!?,()+*'),
+    [..._row(r'#@/%$'), const _Key.action(_KeyAction.backspace, span: 2)],
+    [
+      const _Key.action(_KeyAction.letters, span: 2),
+      const _Key(' ', span: 2),
+      const _Key.action(_KeyAction.clear, span: 2),
+      const _Key("'"),
+    ],
+  ];
+
   void _press(_Key key) {
     switch (key.action) {
       case _KeyAction.insert:
@@ -145,7 +186,16 @@ class _VTvKeyboardState extends State<VTvKeyboard> {
         setState(() => _symbols = false);
       case _KeyAction.enter:
         widget.onEnter?.call();
+      case _KeyAction.clear:
+        _clear();
     }
+  }
+
+  void _clear() {
+    final controller = widget.controller;
+    if (controller == null || controller.text.isEmpty) return;
+    controller.value = TextEditingValue.empty;
+    widget.onChanged?.call('');
   }
 
   void _insert(String text) {
@@ -194,6 +244,7 @@ class _VTvKeyboardState extends State<VTvKeyboard> {
       _KeyAction.symbols => '123',
       _KeyAction.letters => 'ABC',
       _KeyAction.enter => '↵',
+      _KeyAction.clear => labels.clear,
     };
   }
 
@@ -207,6 +258,7 @@ class _VTvKeyboardState extends State<VTvKeyboard> {
       _KeyAction.symbols => labels.symbols,
       _KeyAction.letters => labels.letters,
       _KeyAction.enter => labels.enter,
+      _KeyAction.clear => labels.clear,
     };
   }
 
@@ -222,7 +274,10 @@ class _VTvKeyboardState extends State<VTvKeyboard> {
     final gap = large
         ? VerreMetrics.keyboardGapLarge
         : VerreMetrics.keyboardGap;
-    final rows = _symbols ? _symbolRows : _letters;
+    final rows = switch (widget.layout) {
+      VTvKeyboardLayout.url => _symbols ? _symbolRows : _letters,
+      VTvKeyboardLayout.search => _symbols ? _searchSymbols : _searchLetters,
+    };
 
     return Semantics(
       container: true,

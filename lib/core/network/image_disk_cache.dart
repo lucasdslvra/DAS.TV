@@ -49,6 +49,11 @@ class ImageDiskCache {
   /// Durée pendant laquelle un serveur muet n'est plus interrogé.
   static const Duration hostDownFor = Duration(minutes: 10);
 
+  /// Téléchargements prioritaires permis au-delà de la limite d'un
+  /// serveur : l'image de la fiche ouverte ne patiente pas derrière les
+  /// affiches de la grille quittée.
+  static const int priorityExtra = 2;
+
   final DateTime Function() _clock;
 
   final NetworkClient _client;
@@ -73,7 +78,11 @@ class ImageDiskCache {
 
   /// Octets de l'image [url], depuis le disque ou le réseau. Lève
   /// [ImageUnavailable].
-  Future<Uint8List> load(String url) async {
+  ///
+  /// [priority] : l'image passe avant celles en attente, et peut ouvrir
+  /// jusqu'à [priorityExtra] connexions de plus que la limite du serveur
+  /// (image de la fiche qu'on vient d'ouvrir).
+  Future<Uint8List> load(String url, {bool priority = false}) async {
     final uri = Uri.tryParse(url);
     if (_failed.contains(url) ||
         uri == null ||
@@ -90,7 +99,8 @@ class ImageDiskCache {
 
     final host = _hosts.putIfAbsent(uri.authority, _HostQueue.new);
     if (host.isDown(_clock())) throw const ImageUnavailable();
-    await host.acquire(hostLimits[uri.host] ?? maxConcurrent);
+    final limit = hostLimits[uri.host] ?? maxConcurrent;
+    await host.acquire(limit, priority: priority);
     final Uint8List bytes;
     try {
       // Mis de côté pendant l'attente : la file se vide sans appel.
@@ -108,7 +118,7 @@ class ImageDiskCache {
       }
       throw const ImageUnavailable();
     } finally {
-      host.release();
+      host.release(limit);
     }
     if (bytes.isEmpty) {
       _failed.add(url);
@@ -150,6 +160,7 @@ class ImageDiskCache {
 /// Téléchargements d'un serveur : en cours, et en attente.
 final class _HostQueue {
   final Queue<Completer<void>> _waiting = Queue();
+  final Queue<Completer<void>> _priority = Queue();
   int _running = 0;
   int _silences = 0;
   DateTime? _downUntil;
@@ -173,21 +184,26 @@ final class _HostQueue {
     }
   }
 
-  Future<void> acquire(int max) async {
-    if (_running < max) {
+  Future<void> acquire(int max, {bool priority = false}) async {
+    final limit = priority ? max + ImageDiskCache.priorityExtra : max;
+    if (_running < limit) {
       _running++;
       return;
     }
     final turn = Completer<void>();
-    _waiting.add(turn);
+    (priority ? _priority : _waiting).add(turn);
     await turn.future;
   }
 
-  /// La dernière demande passe d'abord : après un défilement rapide, les
-  /// images à l'écran ne font pas la queue derrière celles déjà sorties
-  /// de l'écran (qui seront tout de même téléchargées, pour le retour).
-  void release() {
-    if (_waiting.isNotEmpty) {
+  /// Les demandes prioritaires passent d'abord, dans l'ordre. Puis la
+  /// dernière demande ordinaire : après un défilement rapide, les images à
+  /// l'écran ne font pas la queue derrière celles déjà sorties de l'écran
+  /// (qui seront tout de même téléchargées, pour le retour). Une demande
+  /// ordinaire n'est servie que sous la limite [max].
+  void release(int max) {
+    if (_priority.isNotEmpty) {
+      _priority.removeFirst().complete();
+    } else if (_waiting.isNotEmpty && _running <= max) {
       _waiting.removeLast().complete();
     } else {
       _running--;
@@ -211,11 +227,16 @@ String fnv1a64(String text) {
 /// Image servie par un [ImageDiskCache] : logo à passer à `VChannelLogo`,
 /// affiche à passer à `VPoster`.
 @immutable
+///
+/// [priority] : téléchargée avant les autres (image d'une fiche, voir
+/// [ImageDiskCache.load]) ; n'entre pas dans l'égalité, la même image
+/// n'est jamais demandée deux fois.
 class CachedDiskImage extends ImageProvider<CachedDiskImage> {
-  const CachedDiskImage(this.url, this.cache);
+  const CachedDiskImage(this.url, this.cache, {this.priority = false});
 
   final String url;
   final ImageDiskCache cache;
+  final bool priority;
 
   @override
   Future<CachedDiskImage> obtainKey(ImageConfiguration configuration) =>
@@ -228,7 +249,7 @@ class CachedDiskImage extends ImageProvider<CachedDiskImage> {
   ) => MultiFrameImageStreamCompleter(codec: _decode(decode), scale: 1);
 
   Future<ui.Codec> _decode(ImageDecoderCallback decode) async {
-    final bytes = await cache.load(url);
+    final bytes = await cache.load(url, priority: priority);
     try {
       return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
     } catch (_) {

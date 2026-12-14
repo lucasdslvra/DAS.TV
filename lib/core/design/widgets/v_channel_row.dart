@@ -34,6 +34,8 @@ class VChannelRow extends StatelessWidget {
     this.card = false,
     this.showSeparator = true,
     this.semanticLabel,
+    this.autofocus = false,
+    this.focusNode,
   });
 
   final String name;
@@ -86,6 +88,13 @@ class VChannelRow extends StatelessWidget {
 
   /// Libellé lu par les lecteurs d'écran ; [name] par défaut.
   final String? semanticLabel;
+
+  /// Prend le focus à l'ouverture de l'écran (TV : liste du lecteur,
+  /// chaînes d'une catégorie).
+  final bool autofocus;
+
+  /// Nœud de focus fourni par l'écran, pour donner le focus à la ligne.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -266,6 +275,8 @@ class VChannelRow extends StatelessWidget {
       focusScale: tv ? VerreMetrics.channelRowFocusScaleTv : 1,
       showShadow: card || tv,
       semanticLabel: semanticLabel ?? name,
+      autofocus: autofocus,
+      focusNode: focusNode,
       builder: (context, state) => content(state),
     );
   }

@@ -20,6 +20,23 @@ void main() {
     await folder.delete(recursive: true);
   });
 
+  /// Laisse une demande atteindre la file d'attente : elle lit d'abord le
+  /// disque, sans quoi l'ordre d'arrivée n'est pas garanti.
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 15));
+
+  /// Lance les demandes l'une après l'autre, dans la file dans cet ordre.
+  Future<List<Future<T>>> inTurn<T>(
+    Iterable<Future<T> Function()> loads,
+  ) async {
+    final started = <Future<T>>[];
+    for (final load in loads) {
+      started.add(load());
+      await settle();
+    }
+    return started;
+  }
+
   ImageDiskCache cache() =>
       ImageDiskCache(client: client, directory: () async => folder);
 
@@ -91,7 +108,8 @@ void main() {
         final order = <String>[];
         final server = await LocalServer.start((request) async {
           order.add(request.uri.pathSegments.last);
-          await Future<void>.delayed(const Duration(milliseconds: 20));
+          // Plus long que l'arrivée échelonnée des trois autres demandes.
+          await Future<void>.delayed(const Duration(milliseconds: 150));
           request.response.add([1]);
           await request.response.close();
         });
@@ -101,15 +119,53 @@ void main() {
           directory: () async => folder,
           maxConcurrent: 1,
         );
-        await Future.wait([
-          for (var i = 0; i < 4; i++)
-            posters.load('${server.url('/p/$i.jpg')}'),
-        ]);
+        await Future.wait(
+          await inTurn([
+            for (var i = 0; i < 4; i++)
+              () => posters.load('${server.url('/p/$i.jpg')}'),
+          ]),
+        );
         // La 0 part aussitôt ; ensuite, la dernière demandée (à l'écran
         // après un défilement) passe devant.
         expect(order, ['0.jpg', '3.jpg', '2.jpg', '1.jpg']);
       },
     );
+
+    test('image prioritaire (fiche) : passe la limite du serveur, puis '
+        'devant la file (T10)', () async {
+      final release = Completer<void>();
+      final started = <String>[];
+      final server = await LocalServer.start((request) async {
+        final name = request.uri.pathSegments.last;
+        started.add(name);
+        if (name.startsWith('grille')) await release.future;
+        request.response.add([1]);
+        await request.response.close();
+      });
+      addTearDown(server.close);
+      final posters = ImageDiskCache(
+        client: client,
+        directory: () async => folder,
+        maxConcurrent: 1,
+      );
+      // Une affiche de la grille occupe la seule place, une autre attend.
+      final grid = await inTurn([
+        for (var i = 0; i < 2; i++)
+          () => posters.load('${server.url('/p/grille$i.jpg')}'),
+      ]);
+      // Les images de la fiche passent sans attendre la grille.
+      final detail = await inTurn([
+        for (var i = 0; i < ImageDiskCache.priorityExtra; i++)
+          () => posters.load('${server.url('/p/fiche$i.jpg')}', priority: true),
+      ]);
+      expect(await Future.wait(detail), [
+        for (var i = 0; i < ImageDiskCache.priorityExtra; i++) [1],
+      ]);
+      expect(started, ['grille0.jpg', 'fiche0.jpg', 'fiche1.jpg']);
+      release.complete();
+      await Future.wait(grid);
+      expect(started.last, 'grille1.jpg');
+    });
 
     test(
       'un serveur lent ne retient pas les images des autres (US06)',
@@ -133,10 +189,10 @@ void main() {
           directory: () async => folder,
           maxConcurrent: 1,
         );
-        final blocked = [
-          posters.load('${slow.url('/a.jpg')}'),
-          posters.load('${slow.url('/b.jpg')}'),
-        ];
+        final blocked = await inTurn([
+          () => posters.load('${slow.url('/a.jpg')}'),
+          () => posters.load('${slow.url('/b.jpg')}'),
+        ]);
         expect(await posters.load('${fast.url('/c.jpg')}'), [2]);
         expect(slowStarted, ['/a.jpg']);
         release.complete();

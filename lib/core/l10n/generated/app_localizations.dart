@@ -998,6 +998,24 @@ abstract class AppLocalizations {
   /// **'Audio et sous-titres'**
   String get playerAudioAndSubtitles;
 
+  /// Titre de la liste des chaînes ouverte par ← dans le lecteur direct TV (TV-11).
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaînes'**
+  String get playerChannelsTitle;
+
+  /// Aide en bas de la liste des chaînes du lecteur direct TV (TV-11).
+  ///
+  /// In fr, this message translates to:
+  /// **'OK : regarder · → : fermer la liste'**
+  String get playerTvListHint;
+
+  /// Aide sous la barre de temps du lecteur VOD TV (TV-12).
+  ///
+  /// In fr, this message translates to:
+  /// **'← → : ±10 s · maintenir pour aller plus vite'**
+  String get playerTvSeekHint;
+
   /// Titre du panneau des pistes audio.
   ///
   /// In fr, this message translates to:
@@ -1250,6 +1268,24 @@ abstract class AppLocalizations {
   /// **'Voir les suivants'**
   String get railNext;
 
+  /// Tuile au bout d'une rangée d'affiches de l'Accueil : mène à l'écran Films ou Séries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir plus'**
+  String get railSeeMore;
+
+  /// Rangée de l'Accueil : les 15 derniers films ajoutés (PC-04).
+  ///
+  /// In fr, this message translates to:
+  /// **'Films ajoutés récemment'**
+  String get homeRecentMovies;
+
+  /// Rangée de l'Accueil : les 15 dernières séries ajoutées (PC-04).
+  ///
+  /// In fr, this message translates to:
+  /// **'Séries ajoutées récemment'**
+  String get homeRecentSeries;
+
   /// Bouton des builds de développement : ouvre la galerie et les prototypes.
   ///
   /// In fr, this message translates to:
@@ -1405,6 +1441,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Supprimer'**
   String get sourceActionDelete;
+
+  /// Sources TV : ligne du panneau de détail qui rafraîchit la source (TV-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Rafraîchir maintenant'**
+  String get sourceRefreshNow;
+
+  /// Sources TV : interrupteur d'activation dans le panneau de détail (TV-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Source active'**
+  String get sourceActiveRow;
+
+  /// Sources TV : ligne du panneau de détail qui ouvre la modification (TV-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la source'**
+  String get sourceEditRow;
+
+  /// Sources TV : ligne du panneau de détail qui supprime la source (TV-03).
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la source'**
+  String get sourceDeleteRow;
 
   /// Badge d'erreur : serveur injoignable ou hors ligne.
   ///
@@ -3506,6 +3566,18 @@ abstract class AppLocalizations {
   /// **'espace'**
   String get tvKeySpace;
 
+  /// Clavier à l'écran de la Recherche TV : efface toute la saisie (TV-13).
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get tvKeyClear;
+
+  /// Recherche TV : aide sous le clavier à l'écran (TV-13).
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultats dès la 2e lettre, sans tenir compte des accents.'**
+  String get searchTvHint;
+
   /// TV-02 : aide sous le champ Serveur.
   ///
   /// In fr, this message translates to:
@@ -3523,6 +3595,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Clavier TV'**
   String get gallerySectionTvKeyboard;
+
+  /// Galerie : section de la liste des chaînes du lecteur TV (VTvChannelPanel).
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste des chaînes TV'**
+  String get gallerySectionTvChannelPanel;
+
+  /// Direct TV : catégorie qui regroupe toutes les chaînes (T10).
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les chaînes'**
+  String get channelsAllChannels;
+
+  /// Guide TV : titre du dialogue de choix des chaînes affichées (T10).
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaînes du guide'**
+  String get guideChannelsFilter;
+
+  /// Guide TV : aide sous l'aperçu du programme focalisé (TV-06).
+  ///
+  /// In fr, this message translates to:
+  /// **'OK pour regarder'**
+  String get guideTvHint;
+
+  /// Guide TV : nom de la zone d'aperçu, pour les lecteurs d'écran (TV-06).
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme sélectionné'**
+  String get guideSelectedProgramme;
 }
 
 class _AppLocalizationsDelegate

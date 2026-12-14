@@ -153,6 +153,7 @@ void main() {
         'VChannelRow',
         'VMediaCard',
         'VPoster',
+        'VPosterMore',
         'VEpisode',
         'VSettingsRow',
       ]) {
@@ -165,7 +166,7 @@ void main() {
       // Chaque exemple deux fois : au repos, puis sous VFocusPreview.
       expect(
         find.descendant(of: section, matching: find.byType(VFocusPreview)),
-        findsNWidgets(9),
+        findsNWidgets(10),
       );
     });
 

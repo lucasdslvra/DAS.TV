@@ -164,7 +164,9 @@ class VTopBar extends StatelessWidget {
             ? VerreMetrics.topBarPaddingTopTv
             : VerreMetrics.topBarPaddingTop,
         margin,
-        0,
+        formFactor == FormFactor.tv
+            ? VerreMetrics.topBarPaddingBottomTv
+            : VerreMetrics.topBarPaddingBottom,
       ),
       child: FocusTraversalGroup(
         child: Wrap(

@@ -40,6 +40,8 @@ class VHero extends StatelessWidget {
     this.topBar,
     this.meta = const [],
     this.contentMaxWidth = VerreMetrics.heroContentMaxWidth,
+    this.contentBottom,
+    this.fadeHeight,
   });
 
   /// Titre `display`, sur deux lignes au plus.
@@ -77,6 +79,15 @@ class VHero extends StatelessWidget {
   /// Largeur maximale du texte : 580 px, 620 px pour une fiche.
   final double contentMaxWidth;
 
+  /// Distance entre le bas du hero et le bas du texte ; par défaut 96 px
+  /// (PC) et 300 px (TV). TV-04 la porte à 390 px au-dessus de la rangée,
+  /// TV-09 la réduit à 150 px.
+  final double? contentBottom;
+
+  /// Hauteur du fondu vers `bg` en bas du hero ; par défaut 260 px
+  /// (TV-04 : 460 px, sous la rangée qui dépasse).
+  final double? fadeHeight;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
@@ -88,9 +99,11 @@ class VHero extends StatelessWidget {
     final gap = tv
         ? VerreMetrics.heroContentGapTv
         : VerreMetrics.heroContentGap;
-    final contentBottom = tv
-        ? VerreMetrics.heroContentBottomTv
-        : VerreMetrics.heroContentBottom;
+    final contentBottom =
+        this.contentBottom ??
+        (tv
+            ? VerreMetrics.heroContentBottomTv
+            : VerreMetrics.heroContentBottom);
     final eyebrowSize = tv
         ? VerreMetrics.heroEyebrowFontSizeTv
         : VerreMetrics.heroEyebrowFontSize;
@@ -268,7 +281,7 @@ class VHero extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: VerreMetrics.heroFadeHeight,
+                height: fadeHeight ?? VerreMetrics.heroFadeHeight,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(

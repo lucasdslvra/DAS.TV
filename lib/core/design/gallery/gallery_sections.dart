@@ -30,6 +30,7 @@ import '../widgets/v_nav_pill.dart';
 import '../widgets/v_options_panel.dart';
 import '../widgets/v_player_controls.dart';
 import '../widgets/v_poster.dart';
+import '../widgets/v_poster_more.dart';
 import '../widgets/v_progress.dart';
 import '../widgets/v_rail.dart';
 import '../widgets/v_search_field.dart';
@@ -37,6 +38,7 @@ import '../widgets/v_settings_group.dart';
 import '../widgets/v_source_card.dart';
 import '../widgets/v_toast.dart';
 import '../widgets/v_toggle.dart';
+import '../widgets/v_tv_channel_panel.dart';
 import '../widgets/v_tv_keyboard.dart';
 import '../widgets/v_tv_pairing.dart';
 import '../widgets/v_up_next.dart';
@@ -1276,6 +1278,15 @@ class GalleryPosterSamples extends StatelessWidget {
           size: VPosterSize.small,
           onPressed: () {},
         ),
+        VPosterMore(label: l10n.railSeeMore, onPressed: () {}),
+        VFocusPreview(
+          child: VPosterMore(label: l10n.railSeeMore, onPressed: () {}),
+        ),
+        VPosterMore(
+          label: l10n.railSeeMore,
+          size: VPosterSize.small,
+          onPressed: () {},
+        ),
       ],
     );
   }
@@ -1531,6 +1542,11 @@ class GalleryTvFocusSamples extends StatelessWidget {
         null,
       ),
       (
+        'VPosterMore',
+        () => VPosterMore(label: l10n.railSeeMore, onPressed: noop),
+        null,
+      ),
+      (
         'VEpisode',
         () =>
             VEpisode(title: '4. La frontière', meta: '51 min', onPressed: noop),
@@ -1695,8 +1711,51 @@ class GalleryTvPairingSamples extends StatelessWidget {
   }
 }
 
-/// Clavier à l'écran (fiche TvKeyboard, US09) : taille de la fiche et
-/// taille TV-02, qui écrivent dans un champ d'exemple.
+/// Liste des chaînes du lecteur direct TV (TV-11, T10) : chaîne lancée
+/// marquée, programme en cours.
+class GalleryTvChannelPanelSamples extends StatelessWidget {
+  const GalleryTvChannelPanelSamples({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _TvSurface(
+      child: SizedBox(
+        height: VerreMetrics.tvChannelListWidth,
+        child: VTvChannelPanel(
+          title: l10n.playerChannelsTitle,
+          caption: l10n.channelsCount(_sampleChannels.length),
+          hint: l10n.playerTvListHint,
+          child: ListView(
+            children: [
+              for (final (i, name) in _sampleChannels.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: VerreMetrics.tvChannelListRowGap,
+                  ),
+                  child: VChannelRow(
+                    name: name,
+                    logo: VChannelLogo(name: name),
+                    subtitle: l10n.gallerySampleProgram,
+                    endTime: '21:30',
+                    progress: 0.4,
+                    card: true,
+                    showSeparator: false,
+                    playing: i == 1,
+                    onPressed: () {},
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Clavier à l'écran (fiche TvKeyboard, US09) : taille de la fiche, taille
+/// TV-02 et disposition de la Recherche TV (TV-13), qui écrivent dans un
+/// champ d'exemple.
 class GalleryTvKeyboardSamples extends StatefulWidget {
   const GalleryTvKeyboardSamples({super.key});
 
@@ -1726,6 +1785,7 @@ class _GalleryTvKeyboardSamplesState extends State<GalleryTvKeyboardSamples> {
       symbols: l10n.tvKeySymbols,
       letters: l10n.tvKeyLetters,
       space: l10n.tvKeySpace,
+      clear: l10n.tvKeyClear,
     );
     return _TvSurface(
       child: Builder(
@@ -1748,6 +1808,14 @@ class _GalleryTvKeyboardSamplesState extends State<GalleryTvKeyboardSamples> {
                     controller: _text,
                     labels: labels,
                     size: VTvKeyboardSize.large,
+                  ),
+                  SizedBox(width: space.s16),
+                  // Recherche (TV-13).
+                  VTvKeyboard(
+                    controller: _text,
+                    labels: labels,
+                    size: VTvKeyboardSize.large,
+                    layout: VTvKeyboardLayout.search,
                   ),
                 ],
               ),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Garde toujours un élément focalisé sur TV (fiche Focus TV, T09).
@@ -105,4 +106,38 @@ class _VTvFocusKeeperState extends State<VTvFocusKeeper> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// ↑/↓ dans un volet TV (détail des Réglages, des Sources, T10) : le focus
+/// passe à l'élément le plus proche dans cette direction, sans quitter
+/// [pane] ; aux bords, il reste où il est. Renvoie `handled` pour ↑/↓,
+/// `ignored` pour les autres touches.
+KeyEventResult keepVerticalFocusIn(FocusNode pane, KeyEvent event) {
+  if (event is KeyUpEvent) return KeyEventResult.ignored;
+  final down = switch (event.logicalKey) {
+    LogicalKeyboardKey.arrowUp => false,
+    LogicalKeyboardKey.arrowDown => true,
+    _ => null,
+  };
+  final current = FocusManager.instance.primaryFocus;
+  if (down == null || current == null) return KeyEventResult.ignored;
+  final from = current.rect.center;
+  FocusNode? best;
+  var bestScore = double.infinity;
+  for (final node in pane.traversalDescendants) {
+    if (node == current || !node.canRequestFocus) continue;
+    final to = node.rect.center;
+    final dy = down ? to.dy - from.dy : from.dy - to.dy;
+    if (dy <= 0) continue;
+    // La ligne la plus proche d'abord, puis la colonne.
+    final score = dy * 1000 + (to.dx - from.dx).abs();
+    if (score < bestScore) {
+      bestScore = score;
+      best = node;
+    }
+  }
+  if (best != null) {
+    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(best);
+  }
+  return KeyEventResult.handled;
 }

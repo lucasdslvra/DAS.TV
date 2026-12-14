@@ -44,6 +44,8 @@ class VSourceCard extends StatelessWidget {
        progress = null,
        progressLabel = null,
        progressValueLabel = null,
+       selected = false,
+       focusNode = null,
        _row = false;
 
   const VSourceCard.row({
@@ -61,8 +63,10 @@ class VSourceCard extends StatelessWidget {
     this.progress,
     this.progressLabel,
     this.progressValueLabel,
+    this.onPressed,
+    this.selected = false,
+    this.focusNode,
   }) : description = null,
-       onPressed = null,
        _row = true;
 
   final VIcons icon;
@@ -100,6 +104,13 @@ class VSourceCard extends StatelessWidget {
   /// Texte au-dessus de la barre (« Mise à jour… ») et pourcentage.
   final String? progressLabel;
   final String? progressValueLabel;
+
+  /// Ligne : source dont le détail est affiché à côté (Sources TV, TV-03),
+  /// sur `surface-2` sans liseré.
+  final bool selected;
+
+  /// Nœud de focus de la ligne quand elle est focalisable ([onPressed]).
+  final FocusNode? focusNode;
 
   final bool _row;
 
@@ -318,7 +329,7 @@ class VSourceCard extends StatelessWidget {
 
     Widget card(bool focused) => DecoratedBox(
       decoration: BoxDecoration(
-        color: focused ? colors.surface2 : colors.surface1,
+        color: focused || selected ? colors.surface2 : colors.surface1,
         borderRadius: radius,
       ),
       position: DecorationPosition.background,
@@ -408,7 +419,23 @@ class VSourceCard extends StatelessWidget {
 
     // Sur TV, la ligne se montre focalisée quand l'une de ses commandes a
     // le focus.
-    final Widget content = tv ? _FocusWithin(builder: card) : card(false);
+    // Ligne focalisable (Sources TV, TV-03) : la ligne entière prend le
+    // focus, sans grandir.
+    final onPressed = this.onPressed;
+    final Widget content = onPressed != null
+        ? VFocusable(
+            onPressed: onPressed,
+            borderRadius: radius,
+            focusScale: 1,
+            showShadow: false,
+            focusNode: focusNode,
+            selected: selected,
+            semanticLabel: title,
+            builder: (context, state) => card(tv && state.highlighted),
+          )
+        : tv
+        ? _FocusWithin(builder: card)
+        : card(false);
     return Semantics(
       container: true,
       child: active
