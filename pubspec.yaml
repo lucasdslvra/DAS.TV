@@ -2,7 +2,7 @@ name: dastv
 description: "dastv : lecteur IPTV « apporte ta playlist » pour Android, iOS, Windows et Linux."
 publish_to: 'none'
 
-version: 1.2.0+4
+version: 2.0.0+5
 
 environment:
   sdk: ^3.14.0

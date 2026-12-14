@@ -1,10 +1,11 @@
 > **DAStv ne fournit aucun contenu.** Ajoutez votre propre playlist M3U ou votre compte Xtream. · *DAStv provides no content: bring your own M3U playlist or Xtream account.*
 
-Nouveau dans la v1.2 : films, séries (épisode suivant automatique) et reprise de la lecture. · *New in v1.2: movies, series (autoplay next episode) and resume playback.*
+Nouveau dans la v2.0 : version Android TV et Fire TV (télécommande, clavier à l'écran), ajout d'une source depuis le téléphone par QR code, vignette flottante sur Android, Direct en catégories sur ordinateur, films et séries ajoutés récemment sur l'Accueil. · *New in v2.0: Android TV and Fire TV version (remote control, on-screen keyboard), add a source from your phone with a QR code, picture-in-picture on Android, Live TV by category on desktop, recently added movies and series on Home.*
 
 | Plateforme | Fichier | Installation |
 | --- | --- | --- |
 | Android 7+ | `dastv-@VERSION@-android-arm64-v8a.apk` (la plupart des téléphones), `-armeabi-v7a` (anciens), `-x86_64` (émulateurs, Chromebook) | Autoriser l'installation depuis cette source. [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions. |
+| Android TV, Fire TV | Les mêmes APK : `-armeabi-v7a` (la plupart des Fire TV Stick), `-arm64-v8a` (box Android TV récentes) | `adb install` ou une app de téléchargement de la TV, après avoir autorisé les sources inconnues. |
 | Windows 10+ | `dastv-@VERSION@-windows-x64-setup.exe` ou `dastv-@VERSION@-windows-x64.zip` (portable) | Sans signature : SmartScreen avertit, « Informations complémentaires » puis « Exécuter quand même ». |
 | Linux | `dastv-@VERSION@-linux-x86_64.tar.gz` | Utilise la libmpv 2 du système : voir `README.txt` dans l'archive. |
 | iOS | `dastv-@VERSION@-ios-unsigned.ipa` | Non signée : à installer avec AltStore, SideStore ou Sideloadly. |

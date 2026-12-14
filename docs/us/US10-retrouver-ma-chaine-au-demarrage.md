@@ -1,6 +1,6 @@
 # US10 — Retrouver ma chaîne en allumant la TV
 
-**Jalon** : J4 · **Version** : v2 · **Priorité** : P2 · **Statut** : À faire
+**Jalon** : J4 · **Version** : v2.1 (reportée le 14/12/2026) · **Priorité** : P2 · **Statut** : À faire
 
 ## Récit
 
