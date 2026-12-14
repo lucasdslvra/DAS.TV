@@ -24,6 +24,7 @@ import '../../vod/presentation/vod_providers.dart';
 import '../domain/player_service.dart';
 import '../domain/screen_mode.dart';
 import 'playback_status_view.dart';
+import 'player_picture_in_picture.dart';
 import 'player_providers.dart';
 import 'remote_keys.dart';
 import 'track_labels.dart';
@@ -46,6 +47,11 @@ const int upNextCountdownSeconds = 10;
 /// Barre de temps : glisser ou toucher pour se déplacer, mémoire tampon en
 /// clair. Les commandes disparaissent après 4 s sans interaction pendant
 /// la lecture. À la fin du film, retour à la fiche.
+///
+/// TV (TV-12, T10) : ni bouton de fermeture ni boutons de transport. ←/→
+/// reculent ou avancent de 10 s, OK met en pause, ↑ donne le focus aux
+/// boutons du haut (« Audio et sous-titres », « Épisodes ») ; une aide
+/// rappelle les touches sous la barre de temps.
 ///
 /// Épisode : « Épisodes » ouvre la liste de la saison en cours. La carte
 /// « Épisode suivant » apparaît [upNextCountdownSeconds] s avant la fin de
@@ -86,10 +92,18 @@ class VodPlayerScreen extends ConsumerStatefulWidget {
   ConsumerState<VodPlayerScreen> createState() => _VodPlayerScreenState();
 }
 
-class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
+class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
+    with PlayerPictureInPicture {
   late final VodPlayerController _controller;
   late final ScreenMode _screenMode;
   final FocusNode _focus = FocusNode(debugLabel: 'lecteur VOD');
+
+  /// Commandes : ↑ donne le focus à leur premier bouton (TV).
+  final FocusNode _controlsNode = FocusNode(
+    debugLabel: 'commandes VOD',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
 
   bool _controlsVisible = true;
   _Panel _panel = _Panel.none;
@@ -118,6 +132,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
     _currentId = widget.movieId ?? widget.episodeId ?? -1;
     _screenMode = ref.read(screenModeProvider);
     unawaited(_screenMode.enterFullscreen());
+    initPictureInPicture();
     // Après la construction : Riverpod refuse une modification pendant le
     // build.
     scheduleMicrotask(() => unawaited(_start()));
@@ -153,7 +168,9 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
   void dispose() {
     _hideTimer?.cancel();
     _countdownTimer?.cancel();
+    disposePictureInPicture();
     if (_windowFullscreen) unawaited(_screenMode.exitFullscreen());
+    _controlsNode.dispose();
     _focus.dispose();
     // Après le démontage : Riverpod refuse une modification pendant le
     // build.
@@ -164,6 +181,12 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
 
   bool get _playing =>
       ref.read(vodPlayerProvider).playback.status == PlaybackStatus.playing;
+
+  /// Vignette fermée : la lecture se met en pause, la position est gardée.
+  @override
+  void onPictureInPictureDismissed() {
+    if (_playing) unawaited(_controller.togglePause());
+  }
 
   void _showControls() {
     if (!_controlsVisible) setState(() => _controlsVisible = true);
@@ -177,9 +200,18 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
     if (!_playing || _panelOpen) return;
     _hideTimer = Timer(VerreMetrics.playerControlsTimeout, () {
       if (mounted && _playing && !_panelOpen) {
+        // TV : les boutons masqués ne gardent pas le focus.
+        if (_controlsNode.hasFocus) _focus.requestFocus();
         setState(() => _controlsVisible = false);
       }
     });
+  }
+
+  /// Cache les commandes tout de suite ; le focus revient à la vidéo.
+  void _hideControls() {
+    _hideTimer?.cancel();
+    if (_controlsNode.hasFocus) _focus.requestFocus();
+    setState(() => _controlsVisible = false);
   }
 
   void _toggleControls() {
@@ -312,6 +344,24 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
     _showControls();
   }
 
+  bool get _tv => FormFactor.of(context) == FormFactor.tv;
+
+  /// TV : ↑ montre les commandes et donne le focus à leur premier bouton.
+  void _focusControls() {
+    _showControls();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final node in _controlsNode.traversalDescendants) {
+        if (node.canRequestFocus) {
+          node.requestFocus();
+          return;
+        }
+      }
+    });
+    // Commandes déjà visibles : rien d'autre ne demande d'image.
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
@@ -340,6 +390,32 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
       }
     }
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    // ↓ cache les commandes (demande du 14/12/2026), ou les montre si elles
+    // sont cachées. Sur TV, ↓ depuis un bouton rend aussi la main à la vidéo.
+    if (key == LogicalKeyboardKey.arrowDown && !_panelOpen && _upNext == null) {
+      final onVideo = FocusManager.instance.primaryFocus == _focus;
+      if (onVideo || (_tv && _controlsNode.hasFocus)) {
+        if (_controlsVisible) {
+          _hideControls();
+        } else {
+          _showControls();
+        }
+        return KeyEventResult.handled;
+      }
+    }
+    if (_tv &&
+        !_panelOpen &&
+        _upNext == null &&
+        FocusManager.instance.primaryFocus == _focus) {
+      if (isRemoteOkKey(key)) {
+        _togglePause();
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.arrowUp) {
+        _focusControls();
+        return KeyEventResult.handled;
+      }
+    }
     if (key == LogicalKeyboardKey.escape) {
       if (_panelOpen) {
         _togglePanel(_panel);
@@ -396,9 +472,22 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
     final l10n = AppLocalizations.of(context);
     final verre = context.verre;
     final desktop = FormFactor.of(context) != FormFactor.mobile;
+    final tv = FormFactor.of(context) == FormFactor.tv;
+    // TV-12 : les boutons de transport laissent la place à ←/→ et OK.
+    final transportButtons = desktop && !tv;
     final state = ref.watch(vodPlayerProvider);
     final service = ref.watch(playerServiceProvider);
     final videoView = ref.watch(playerVideoViewProvider);
+    armPictureInPicture(
+      playing: state.playback.status == PlaybackStatus.playing,
+    );
+    // Vignette : la vidéo seule, sans commandes.
+    if (inPictureInPicture) {
+      return ColoredBox(
+        color: verre.colors.bg,
+        child: videoView(context, service),
+      );
+    }
     final item = state.item;
     if (item == null || item.id != _currentId) {
       // Ouverture en cours : fond noir le temps de lire le film.
@@ -558,14 +647,17 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
         ].join(' · '),
         _ => '',
       },
-      leading: VIconButton(
-        icon: VIcons.down,
-        semanticLabel: l10n.actionClosePlayer,
-        size: iconSize,
-        onPressed: _close,
-      ),
+      // TV : Retour ferme le lecteur.
+      leading: tv
+          ? null
+          : VIconButton(
+              icon: VIcons.down,
+              semanticLabel: l10n.actionClosePlayer,
+              size: iconSize,
+              onPressed: _close,
+            ),
       topActions: [
-        if (desktop)
+        if (desktop && !tv)
           VIconButton(
             icon: VIcons.speaker,
             semanticLabel: state.muted ? l10n.actionUnmute : l10n.actionMute,
@@ -578,15 +670,26 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
               _showControls();
             },
           ),
-        VIconButton(
-          icon: VIcons.cc,
-          semanticLabel: l10n.playerAudioAndSubtitles,
-          variant: _panel == _Panel.tracks
-              ? VIconButtonVariant.primary
-              : VIconButtonVariant.glass,
-          size: iconSize,
-          onPressed: _togglePanel,
-        ),
+        // TV-12 : bouton texte en verre.
+        if (tv)
+          VButton(
+            label: l10n.playerAudioAndSubtitles,
+            variant: _panel == _Panel.tracks
+                ? VButtonVariant.primary
+                : VButtonVariant.glass,
+            size: VButtonSize.small,
+            onPressed: _togglePanel,
+          )
+        else
+          VIconButton(
+            icon: VIcons.cc,
+            semanticLabel: l10n.playerAudioAndSubtitles,
+            variant: _panel == _Panel.tracks
+                ? VIconButtonVariant.primary
+                : VIconButtonVariant.glass,
+            size: iconSize,
+            onPressed: _togglePanel,
+          ),
         if (episode != null)
           VButton(
             label: l10n.playerEpisodes,
@@ -596,7 +699,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
             size: VButtonSize.small,
             onPressed: () => _togglePanel(_Panel.episodes),
           ),
-        if (desktop)
+        if (desktop && !tv)
           VIconButton(
             icon: VIcons.expand,
             semanticLabel: _windowFullscreen
@@ -606,9 +709,11 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
             onPressed: _toggleWindowFullscreen,
           ),
       ],
-      transportActions: desktop ? [back(VIconButtonSize.regular)] : const [],
-      primaryAction: desktop ? pause(VIconButtonSize.large) : null,
-      trailingTransportActions: desktop
+      transportActions: transportButtons
+          ? [back(VIconButtonSize.regular)]
+          : const [],
+      primaryAction: transportButtons ? pause(VIconButtonSize.large) : null,
+      trailingTransportActions: transportButtons
           ? [forward(VIconButtonSize.regular)]
           : const [],
       centerControls: desktop
@@ -624,6 +729,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
               ],
             ),
       status: scrubber,
+      caption: tv ? l10n.playerTvSeekHint : null,
       panel: panel,
       notice: playback.status == PlaybackStatus.reconnecting
           ? VToast(
@@ -668,7 +774,11 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen> {
                     image: true,
                     child: videoView(context, service),
                   ),
-                  controls,
+                  Focus(
+                    focusNode: _controlsNode,
+                    includeSemantics: false,
+                    child: controls,
+                  ),
                   if (_upNext case final next?)
                     PositionedDirectional(
                       end: desktop

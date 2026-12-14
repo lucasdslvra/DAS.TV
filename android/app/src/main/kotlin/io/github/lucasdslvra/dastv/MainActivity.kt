@@ -1,25 +1,112 @@
 package io.github.lucasdslvra.dastv
 
+import android.app.PictureInPictureParams
 import android.app.UiModeManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.os.Build
+import android.util.Rational
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-/// Activité unique. Expose au code Dart la détection Android TV et Fire TV
-/// (T09, ADR 0030) sur le canal `dastv/device`.
+/// Activité unique. Expose au code Dart :
+/// - la détection Android TV et Fire TV (T09, ADR 0030) sur `dastv/device` ;
+/// - la vignette pendant la lecture (T10) sur `dastv/pip`.
 class MainActivity : FlutterActivity() {
+    private var pipChannel: MethodChannel? = null
+
+    /// Vignette armée par le lecteur : quitter l'app y réduit la vidéo.
+    private var autoEnter = false
+
+    /// Activité arrêtée : une sortie de vignette à ce moment est une
+    /// fermeture.
+    private var stopped = false
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
-            .setMethodCallHandler { call, result ->
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isTelevision" -> result.success(isTelevision())
+                else -> result.notImplemented()
+            }
+        }
+        pipChannel = MethodChannel(messenger, PIP_CHANNEL).apply {
+            setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "isTelevision" -> result.success(isTelevision())
+                    "setAutoEnter" -> {
+                        setAutoEnter(call.argument<Boolean>("enabled") == true)
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
+        }
+    }
+
+    private fun pipSupported(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun setAutoEnter(enabled: Boolean) {
+        autoEnter = enabled && pipSupported()
+        // Android 12 et plus : le système passe seul en vignette, avec une
+        // animation fluide ; avant, onUserLeaveHint s'en charge.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && pipSupported()) {
+            setPictureInPictureParams(pipParams(autoEnter))
+        }
+    }
+
+    private fun pipParams(autoEnterEnabled: Boolean): PictureInPictureParams {
+        val builder = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational(16, 9))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setAutoEnterEnabled(autoEnterEnabled)
+            builder.setSeamlessResizeEnabled(true)
+        }
+        return builder.build()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (autoEnter &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
+            !isInPictureInPictureMode
+        ) {
+            try {
+                enterPictureInPictureMode(pipParams(true))
+            } catch (_: IllegalStateException) {
+                // Vignette refusée (réglage du système) : l'app passe en
+                // arrière-plan comme avant.
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        stopped = false
+    }
+
+    override fun onStop() {
+        stopped = true
+        super.onStop()
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration,
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        pipChannel?.invokeMethod(
+            "changed",
+            mapOf(
+                "active" to isInPictureInPictureMode,
+                "dismissed" to (!isInPictureInPictureMode && stopped),
+            ),
+        )
     }
 
     /// Android TV (fonction leanback ou mode d'interface télévision) ou
@@ -34,6 +121,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val CHANNEL = "dastv/device"
+        const val PIP_CHANNEL = "dastv/pip"
         const val FIRE_TV_FEATURE = "amazon.hardware.fire_tv"
     }
 }

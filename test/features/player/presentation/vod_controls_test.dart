@@ -1,4 +1,5 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/widgets/v_button.dart';
 import 'package:dastv/core/design/widgets/v_player_controls.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
@@ -159,6 +160,91 @@ void main() {
         Duration(minutes: 10),
       ]);
       expect(h.service.pauses, 1);
+    });
+
+    testWidgets('TV (TV-12) : ni fermeture ni boutons de transport, aide '
+        'sous la barre ; OK met en pause, ↑ mène à « Audio et sous-titres »', (
+      tester,
+    ) async {
+      final h = _Harness();
+      await h.pump(tester, formFactor: FormFactor.tv);
+      await h.playAt(tester, const Duration(minutes: 10));
+
+      expect(find.bySemanticsLabel('Fermer le lecteur'), findsNothing);
+      expect(find.bySemanticsLabel('Reculer de 10 secondes'), findsNothing);
+      expect(find.bySemanticsLabel('Avancer de 10 secondes'), findsNothing);
+      expect(
+        find.text('← → : ±10 s · maintenir pour aller plus vite'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(VButton, 'Audio et sous-titres'),
+        findsOneWidget,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(h.service.seeks, const [Duration(minutes: 10, seconds: 10)]);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump();
+      expect(h.service.pauses, 1);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(
+        focused.findAncestorWidgetOfExactType<VButton>()?.label,
+        'Audio et sous-titres',
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('↓ cache les commandes, ↓ les remontre ; depuis un bouton '
+        '(TV), ↓ les cache et rend la main à la vidéo', (tester) async {
+      bool visible() =>
+          tester.widget<VPlayerControls>(find.byType(VPlayerControls)).visible;
+      for (final formFactor in [FormFactor.desktop, FormFactor.tv]) {
+        final h = _Harness();
+        await h.pump(tester, formFactor: formFactor);
+        await h.playAt(tester, const Duration(minutes: 10));
+        expect(visible(), isTrue);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(visible(), isFalse, reason: formFactor.name);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(visible(), isTrue, reason: formFactor.name);
+        expect(h.service.seeks, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+      }
+
+      final h = _Harness();
+      await h.pump(tester, formFactor: FormFactor.tv);
+      await h.playAt(tester, const Duration(minutes: 10));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        FocusManager.instance.primaryFocus!.context!
+            .findAncestorWidgetOfExactType<VButton>()
+            ?.label,
+        'Audio et sous-titres',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(visible(), isFalse);
+      expect(
+        FocusManager.instance.primaryFocus!.context!
+            .findAncestorWidgetOfExactType<VButton>(),
+        isNull,
+      );
+      // Les touches de la vidéo marchent de nouveau.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(h.service.seeks, const [Duration(minutes: 10, seconds: 10)]);
     });
 
     testWidgets('télécommande : avance et retour rapides, lecture/pause '

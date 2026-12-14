@@ -107,6 +107,7 @@ final class MediaKitEngine implements PlayerEngine {
     };
     final buffer = media.buffer;
     if (buffer != null) await _applyBuffer(buffer);
+    await _subtitlesOff();
     return _player.open(
       mk.Media(
         media.url.toString(),
@@ -115,6 +116,16 @@ final class MediaKitEngine implements PlayerEngine {
       ),
       play: play,
     );
+  }
+
+  /// Sous-titres désactivés à chaque ouverture : sinon mpv (`sid=auto`)
+  /// affiche la piste que le fichier marque par défaut, alors que media_kit
+  /// annonce la pseudo-piste « auto » et que le panneau coche
+  /// « Désactivés ». Le choix d'une piste reste celui de l'utilisateur.
+  Future<void> _subtitlesOff() async {
+    final platform = _player.platform;
+    if (platform is! mk.NativePlayer) return;
+    await platform.setProperty('sid', 'no');
   }
 
   /// Mémoire tampon de mpv (ADR 0021) : lecture anticipée de [buffer], et

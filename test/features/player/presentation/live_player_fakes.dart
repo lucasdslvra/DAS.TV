@@ -8,6 +8,7 @@ import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/epg/domain/default_guide.dart';
 import 'package:dastv/features/epg/presentation/epg_providers.dart';
 import 'package:dastv/features/player/data/engine_player_service.dart';
+import 'package:dastv/features/player/domain/picture_in_picture.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
 import 'package:dastv/features/player/domain/screen_mode.dart';
 import 'package:dastv/features/player/presentation/player_providers.dart';
@@ -107,6 +108,23 @@ final class FakeScreenMode implements ScreenMode {
   Future<void> exitFullscreen() async => calls.add(false);
 }
 
+/// Vignette du système (T10) : état armé et événements envoyés à la main.
+final class FakePictureInPicture implements PictureInPicture {
+  /// Valeurs successives passées à [setAutoEnter].
+  final List<bool> autoEnter = [];
+  final _events = StreamController<PictureInPictureEvent>.broadcast();
+
+  bool get armed => autoEnter.isNotEmpty && autoEnter.last;
+
+  void emit(PictureInPictureEvent event) => _events.add(event);
+
+  @override
+  Future<void> setAutoEnter(bool enabled) async => autoEnter.add(enabled);
+
+  @override
+  Stream<PictureInPictureEvent> get events => _events.stream;
+}
+
 /// Lecteur réel (`EnginePlayerService`, reconnexion comprise) sur un moteur
 /// et une horloge simulés, et doublures des dépôts.
 final class PlayerTestBed {
@@ -125,6 +143,7 @@ final class PlayerTestBed {
   final favorites = FakeFavorites();
   final settings = FakeSettings();
   final screenMode = FakeScreenMode();
+  final pip = FakePictureInPicture();
 
   /// Guide des programmes, vide par défaut (US04).
   final epg = FakeEpgRepository();
@@ -151,6 +170,9 @@ final class PlayerTestBed {
   /// Images demandées en grand (fiche).
   final List<String?> fullPosterRequests = [];
 
+  /// Images demandées en priorité (fiche ouverte, T10).
+  final List<String?> priorityPosterRequests = [];
+
   /// Heure figée : programmes en cours et progression stables, sans minuterie.
   DateTime now = testNow;
 
@@ -163,6 +185,7 @@ final class PlayerTestBed {
       (context, service) => const SizedBox.expand(),
     ),
     screenModeProvider.overrideWithValue(screenMode),
+    pictureInPictureProvider.overrideWithValue(pip),
     historyRepositoryProvider.overrideWithValue(history),
     favoritesRepositoryProvider.overrideWithValue(favorites),
     settingsRepositoryProvider.overrideWithValue(settings),
@@ -174,9 +197,14 @@ final class PlayerTestBed {
     seriesDetailsRepositoryProvider.overrideWithValue(seriesDetails),
     playbackProgressRepositoryProvider.overrideWithValue(progress),
     seriesImageProvider.overrideWithValue((_) => null),
-    posterImageProvider.overrideWithValue((url, {full = false}) {
+    posterImageProvider.overrideWithValue((
+      url, {
+      full = false,
+      priority = false,
+    }) {
       posterRequests.add(url);
       if (full) fullPosterRequests.add(url);
+      if (full || priority) priorityPosterRequests.add(url);
       return null;
     }),
     movieImageProvider.overrideWithValue((movie) {
@@ -367,6 +395,7 @@ final class ScreenTestBed {
   final favorites = FakeFavorites();
   final settings = FakeSettings();
   final screenMode = FakeScreenMode();
+  final pip = FakePictureInPicture();
 
   /// Guide des programmes, vide par défaut (US04).
   final epg = FakeEpgRepository();
@@ -399,6 +428,9 @@ final class ScreenTestBed {
   /// Images demandées en grand (fiche).
   final List<String?> fullPosterRequests = [];
 
+  /// Images demandées en priorité (fiche ouverte, T10).
+  final List<String?> priorityPosterRequests = [];
+
   /// Heure figée : programmes en cours et progression stables, sans minuterie.
   DateTime now = testNow;
 
@@ -413,6 +445,7 @@ final class ScreenTestBed {
       (context, service) => const SizedBox.expand(),
     ),
     screenModeProvider.overrideWithValue(screenMode),
+    pictureInPictureProvider.overrideWithValue(pip),
     historyRepositoryProvider.overrideWithValue(history),
     favoritesRepositoryProvider.overrideWithValue(favorites),
     settingsRepositoryProvider.overrideWithValue(settings),
@@ -424,9 +457,14 @@ final class ScreenTestBed {
     seriesDetailsRepositoryProvider.overrideWithValue(seriesDetails),
     playbackProgressRepositoryProvider.overrideWithValue(progress),
     seriesImageProvider.overrideWithValue((_) => null),
-    posterImageProvider.overrideWithValue((url, {full = false}) {
+    posterImageProvider.overrideWithValue((
+      url, {
+      full = false,
+      priority = false,
+    }) {
       posterRequests.add(url);
       if (full) fullPosterRequests.add(url);
+      if (full || priority) priorityPosterRequests.add(url);
       return null;
     }),
     movieImageProvider.overrideWithValue((movie) {
