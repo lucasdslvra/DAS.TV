@@ -13,7 +13,13 @@ On Ubuntu 22.04, or without libmpv 2, use the AppImage instead.
 On Fedora, ffmpeg-free cannot decode HEVC. For these streams, install the
 full FFmpeg from RPM Fusion: sudo dnf swap ffmpeg-free ffmpeg --allowerasing
 
-Run: ./dastv
+Install, with an entry in the applications menu (no sudo):
+
+  ./install.sh               install, or update an installed version
+  ./install.sh --uninstall   remove the app, keep your sources and settings
+
+The app goes to ~/.local/opt/dastv: you can then delete this folder.
+To run it without installing: ./dastv
 
 Licence: MIT (LICENSE). Third-party notices: THIRD_PARTY_NOTICES.txt.
 
@@ -26,4 +32,10 @@ Cette archive utilise la libmpv du système. Il faut libmpv 2
 sans libmpv 2, prenez l'AppImage. Sur Fedora, ffmpeg-free ne lit pas le
 HEVC : remplacez-le par le FFmpeg de RPM Fusion (commande ci-dessus).
 
-Lancer : ./dastv
+Installer, avec un raccourci dans le menu des applications (sans sudo) :
+
+  ./install.sh               installe, ou met à jour une version installée
+  ./install.sh --uninstall   retire l'app, garde vos sources et réglages
+
+L'app va dans ~/.local/opt/dastv : vous pouvez ensuite supprimer ce
+dossier. Pour la lancer sans l'installer : ./dastv

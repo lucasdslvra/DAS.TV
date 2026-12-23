@@ -60,7 +60,7 @@ Les binaires sont publiés sur la page [Releases](https://github.com/lucasdslvra
 | Android 7+ | APK par architecture (`arm64-v8a` pour la plupart des téléphones), à installer en autorisant les sources inconnues ; [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions |
 | Android TV, Fire TV | Les mêmes APK : `armeabi-v7a` pour la plupart des Fire TV Stick, `arm64-v8a` pour les box Android TV récentes. À installer par `adb install` ou avec une app de téléchargement de la TV, après avoir autorisé les sources inconnues. Sur Fire TV, une app installée ainsi n'apparaît que dans la bibliothèque d'applis : la sélectionner, bouton Menu, puis « Déplacer » pour la mettre sur l'accueil |
 | Windows 10+ | Installeur (sans droits administrateur) et ZIP portable, non signés : SmartScreen avertit au premier lancement |
-| Linux | tar.gz, qui utilise la libmpv 2 du système (Ubuntu 24.04+, Debian 13+, Fedora) ; une AppImage sans dépendance, pour Ubuntu 22.04 et les autres distributions, viendra plus tard |
+| Linux | tar.gz, qui utilise la libmpv 2 du système (Ubuntu 24.04+, Debian 13+, Fedora) ; une AppImage sans dépendance, pour Ubuntu 22.04 et les autres distributions, viendra plus tard. Les archives publiées après la v2.0.1 contiennent `install.sh` : lancé sans sudo, il installe l'app dans `~/.local/opt/dastv`, ou la met à jour, et crée le raccourci du menu ; `./install.sh --uninstall` la retire |
 | iOS | IPA non signée, à installer avec AltStore, SideStore ou Sideloadly (un guide pas à pas viendra plus tard) |
 
 Chaque release publie `SHA256SUMS.txt` : `sha256sum -c SHA256SUMS.txt --ignore-missing` vérifie les fichiers téléchargés.
