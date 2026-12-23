@@ -9,7 +9,7 @@ Nouveau dans la v2.0 : version Android TV et Fire TV (télécommande, clavier à
 | Android 7+ | `dastv-@VERSION@-android-arm64-v8a.apk` (la plupart des téléphones), `-armeabi-v7a` (anciens), `-x86_64` (émulateurs, Chromebook) | Autoriser l'installation depuis cette source. [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions. |
 | Android TV, Fire TV | Les mêmes APK : `-armeabi-v7a` (la plupart des Fire TV Stick), `-arm64-v8a` (box Android TV récentes) | `adb install` ou une app de téléchargement de la TV, après avoir autorisé les sources inconnues. Sur Fire TV, l'app se trouve dans la bibliothèque d'applis : bouton Menu, puis « Déplacer » pour l'épingler sur l'accueil. |
 | Windows 10+ | `dastv-@VERSION@-windows-x64-setup.exe` ou `dastv-@VERSION@-windows-x64.zip` (portable) | Sans signature : SmartScreen avertit, « Informations complémentaires » puis « Exécuter quand même ». |
-| Linux | `dastv-@VERSION@-linux-x86_64.tar.gz` | Utilise la libmpv 2 du système : voir `README.txt` dans l'archive. |
+| Linux | `dastv-@VERSION@-linux-x86_64.tar.gz` | Extraire l'archive, puis lancer `./install.sh` dans son dossier, sans sudo : il installe l'app, ou la met à jour, et crée le raccourci. Utilise la libmpv 2 du système : voir `README.txt` dans l'archive. |
 | iOS | `dastv-@VERSION@-ios-unsigned.ipa` | Non signée : à installer avec AltStore, SideStore ou Sideloadly. |
 
 Vérifier un fichier : `sha256sum -c SHA256SUMS.txt --ignore-missing`.

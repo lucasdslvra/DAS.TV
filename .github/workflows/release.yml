@@ -293,6 +293,9 @@ jobs:
           mkdir -p "staging/$name" dist
           cp -a "$bundle/." "staging/$name/"
           cp LICENSE THIRD_PARTY_NOTICES.txt "staging/$name/"
+          # Installation dans le dossier de l'utilisateur, avec raccourci.
+          cp packaging/linux/install.sh packaging/linux/dastv.desktop \
+            packaging/linux/dastv.png "staging/$name/"
           sed "s/@VERSION@/$VERSION/" packaging/linux/README-tarball.txt >"staging/$name/README.txt"
           tar -C staging -czf "dist/$name.tar.gz" "$name"
 
