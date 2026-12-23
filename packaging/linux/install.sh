@@ -121,8 +121,8 @@ mkdir -p "$applications"
 refresh_menu
 
 say "DAStv est installé dans $target." "DAStv is installed in $target."
-say "Lancez-le depuis le menu des applications. S'il n'y apparaît pas, fermez votre session et rouvrez-la." \
-  "Start it from the applications menu. If it is not there, log out and back in."
+say "Lancez-le depuis le menu des applications. S'il n'y apparaît pas, ou sans son logo, fermez votre session et rouvrez-la." \
+  "Start it from the applications menu. If it is missing, or shown without its logo, log out and back in."
 
 # Bibliothèques du système que l'archive n'embarque pas. libjvm.so est à part :
 # libdartjni.so, tirée par une dépendance Android, ne sert pas sous Linux.
