@@ -6,7 +6,7 @@ Lecteur IPTV gratuit et open source pour Android, Android TV, Fire TV, iOS, Wind
 
 ## État du projet
 
-La v2.0.1 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android (téléphones, tablettes, Android TV et Fire TV), iOS, Windows et Linux.
+La v2.0.2 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android (téléphones, tablettes, Android TV et Fire TV), iOS, Windows et Linux.
 
 Ce que fait la v2.0 :
 
@@ -38,6 +38,7 @@ Feuille de route :
 | v1.2, publiée | Films et séries, reprise de la lecture |
 | v2.0, publiée | Android TV / Fire TV : navigation à la télécommande, ajout d'une source depuis le téléphone par QR code |
 | v2.0.1, publiée | Fire TV Stick à 1 Go : guide importé bien plus vite, interface et direct plus fluides, bannière du lanceur |
+| v2.0.2, publiée | Linux : script d'installation dans l'archive, avec raccourci et logo dans le menu des applications |
 | v2.1 | Démarrage sur la dernière chaîne (TV) |
 
 L'avancement détaillé est suivi dans [docs/PROGRESS.md](docs/PROGRESS.md).
@@ -60,7 +61,7 @@ Les binaires sont publiés sur la page [Releases](https://github.com/lucasdslvra
 | Android 7+ | APK par architecture (`arm64-v8a` pour la plupart des téléphones), à installer en autorisant les sources inconnues ; [Obtainium](https://github.com/ImranR98/Obtainium) peut suivre les nouvelles versions |
 | Android TV, Fire TV | Les mêmes APK : `armeabi-v7a` pour la plupart des Fire TV Stick, `arm64-v8a` pour les box Android TV récentes. À installer par `adb install` ou avec une app de téléchargement de la TV, après avoir autorisé les sources inconnues. Sur Fire TV, une app installée ainsi n'apparaît que dans la bibliothèque d'applis : la sélectionner, bouton Menu, puis « Déplacer » pour la mettre sur l'accueil |
 | Windows 10+ | Installeur (sans droits administrateur) et ZIP portable, non signés : SmartScreen avertit au premier lancement |
-| Linux | tar.gz, qui utilise la libmpv 2 du système (Ubuntu 24.04+, Debian 13+, Fedora) ; une AppImage sans dépendance, pour Ubuntu 22.04 et les autres distributions, viendra plus tard. Les archives publiées après la v2.0.1 contiennent `install.sh` : lancé sans sudo, il installe l'app dans `~/.local/opt/dastv`, ou la met à jour, et crée le raccourci du menu ; `./install.sh --uninstall` la retire |
+| Linux | tar.gz, qui utilise la libmpv 2 du système (Ubuntu 24.04+, Debian 13+, Fedora) ; une AppImage sans dépendance, pour Ubuntu 22.04 et les autres distributions, viendra plus tard. Depuis la v2.0.2, l'archive contient `install.sh` : lancé sans sudo, il installe l'app dans `~/.local/opt/dastv`, ou la met à jour, et crée le raccourci du menu ; `./install.sh --uninstall` la retire |
 | iOS | IPA non signée, à installer avec AltStore, SideStore ou Sideloadly (un guide pas à pas viendra plus tard) |
 
 Chaque release publie `SHA256SUMS.txt` : `sha256sum -c SHA256SUMS.txt --ignore-missing` vérifie les fichiers téléchargés.
