@@ -114,7 +114,7 @@ Porte : US6 à US8 validées, v1.2 publiée.
 
 ## Jalon 4 — Version TV (v2)
 
-Porte : T09, US09 et T10 validées, v2.0 publiée. Écart validé le 14/12/2026 : US10 passe en v2.1. v2.0.1 (14/12/2026) : T11, optimisations Fire TV Stick à 1 Go.
+Porte : T09, US09 et T10 validées, v2.0 publiée. Écart validé le 14/12/2026 : US10 passe en v2.1. v2.0.1 (14/12/2026) : T11, optimisations Fire TV Stick à 1 Go. v2.0.2 (23/12/2026) : script d'installation Linux dans le tar.gz (T05).
 
 | ID | Titre | Statut | Branche / PR | Notes |
 | --- | --- | --- | --- | --- |
