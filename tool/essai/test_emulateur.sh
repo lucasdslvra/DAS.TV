@@ -9,7 +9,7 @@ set -euo pipefail
 shots=${1:?usage: test_emulateur.sh <dossier>}
 mkdir -p "$shots" build/essai-flux
 tool/essai/flux_de_test.sh build/essai-flux
-python3 -m http.server 8000 --directory build/essai-flux >/dev/null 2>&1 &
+python3 tool/essai/serveur.py build/essai-flux 8000 2>"$shots/serveur.txt" &
 server=$!
 adb logcat -c
 adb logcat '*:I' >"$shots/logcat.txt" &

@@ -93,6 +93,9 @@ class ExoVideoPlayer(
 
     private var id = 0
     private var url: String? = null
+
+    /// Dernier flux ouvert par [player], même arrêté depuis.
+    private var lastUrl: String? = null
     private var live = true
     private var volume = 1f
 
@@ -161,12 +164,15 @@ class ExoVideoPlayer(
         http.setUserAgent(headers["User-Agent"])
         http.setDefaultRequestProperties(headers.filterKeys { it != "User-Agent" })
 
-        // Sous-titres coupés à chaque ouverture, comme avec mpv ; les choix
-        // de pistes de la chaîne précédente sont oubliés.
-        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .clearOverrides()
-            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-            .build()
+        // Nouveau flux : sous-titres coupés, comme avec mpv, et choix de
+        // pistes oubliés. Une reconnexion au même flux les garde.
+        if (target != lastUrl) {
+            lastUrl = target
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                .clearOverrides()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .build()
+        }
         subtitles.setCues(emptyList())
         val start = call.argument<Number>("startMs")?.toLong()
         p.setMediaItem(MediaItem.fromUri(target), start ?: C.TIME_UNSET)
@@ -231,6 +237,7 @@ class ExoVideoPlayer(
         player?.release()
         player = null
         loadSettings = null
+        lastUrl = null
         box.visibility = View.INVISIBLE
     }
 
