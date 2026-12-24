@@ -119,4 +119,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets('TV : aucun texte sous 22 px', (tester) async {
+    setSurface(tester, const Size(1920, 1080));
+    await tester.pumpWidget(
+      verreHarness(
+        VChannelTile(
+          name: 'Canal Nord',
+          title: 'Journal du soir',
+          progress: 0.4,
+          endTime: '20:30',
+          onPressed: () {},
+        ),
+        formFactor: FormFactor.tv,
+      ),
+    );
+    for (final text in ['Journal du soir', '20:30']) {
+      expect(
+        tester.widget<Text>(find.text(text)).style!.fontSize,
+        greaterThanOrEqualTo(22),
+        reason: text,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
 }

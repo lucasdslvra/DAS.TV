@@ -11,7 +11,7 @@ import 'v_icon.dart';
 /// Icône dans une tuile `surface-1`, titre, texte, actions empilées et
 /// note. Centré dans la place disponible et défilable : le texte agrandi à
 /// 200 % ne déborde pas. Sur TV (`.v-tv .v-empty__icon`) : tuile de
-/// 128 px, icône de 58 px.
+/// 128 px, icône de 58 px, textes `tv-*`.
 class VEmptyState extends StatelessWidget {
   const VEmptyState({
     super.key,
@@ -55,7 +55,9 @@ class VEmptyState extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: verre.space.s6),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: prominent
+            maxWidth: tv
+                ? VerreMetrics.emptyMaxWidthTv
+                : prominent
                 ? VerreMetrics.emptyMaxWidthWide
                 : VerreMetrics.emptyMaxWidth,
           ),
@@ -88,8 +90,13 @@ class VEmptyState extends StatelessWidget {
                 child: Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: (prominent ? verre.text.title1 : verre.text.title2)
-                      .copyWith(color: colors.textPrimary),
+                  style:
+                      (tv
+                              ? verre.text.tvTitle
+                              : prominent
+                              ? verre.text.title1
+                              : verre.text.title2)
+                          .copyWith(color: colors.textPrimary),
                 ),
               ),
               if (text != null) ...[
@@ -97,7 +104,9 @@ class VEmptyState extends StatelessWidget {
                 Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: verre.text.body.copyWith(color: colors.textSecondary),
+                  style: (tv ? verre.text.tvBody : verre.text.body).copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
               if (actions.isNotEmpty) ...[
@@ -105,8 +114,10 @@ class VEmptyState extends StatelessWidget {
                   height: VerreMetrics.emptyGap + VerreMetrics.emptyActionsTop,
                 ),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: VerreMetrics.emptyActionsMaxWidth,
+                  constraints: BoxConstraints(
+                    maxWidth: tv
+                        ? VerreMetrics.emptyActionsMaxWidthTv
+                        : VerreMetrics.emptyActionsMaxWidth,
                   ),
                   child: FocusTraversalGroup(
                     child: Column(
@@ -114,8 +125,10 @@ class VEmptyState extends StatelessWidget {
                       children: [
                         for (final (index, action) in actions.indexed) ...[
                           if (index > 0)
-                            const SizedBox(
-                              height: VerreMetrics.emptyActionsGap,
+                            SizedBox(
+                              height: tv
+                                  ? VerreMetrics.emptyActionsGapTv
+                                  : VerreMetrics.emptyActionsGap,
                             ),
                           action,
                         ],
@@ -129,9 +142,8 @@ class VEmptyState extends StatelessWidget {
                 Text(
                   note,
                   textAlign: TextAlign.center,
-                  style: verre.text.footnote.copyWith(
-                    color: colors.textTertiary,
-                  ),
+                  style: (tv ? verre.text.tvCaption : verre.text.footnote)
+                      .copyWith(color: colors.textTertiary),
                 ),
               ],
             ],

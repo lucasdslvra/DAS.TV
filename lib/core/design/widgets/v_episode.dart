@@ -77,7 +77,8 @@ class VEpisode extends StatelessWidget {
       fontWeight: VerreMetrics.episodeTitleWeight,
       color: colors.textPrimary,
     );
-    final metaStyle = verre.text.footnote.copyWith(color: colors.textSecondary);
+    final metaStyle = (tv ? verre.text.tvCaption : verre.text.footnote)
+        .copyWith(color: colors.textSecondary);
     final descStyle = verre.text.body.copyWith(
       fontSize: tv
           ? VerreMetrics.episodeDescFontSizeTv
