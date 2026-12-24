@@ -1,4 +1,6 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
+import 'package:dastv/core/design/widgets/v_button.dart';
 import 'package:dastv/core/design/widgets/v_up_next.dart';
 import 'package:dastv/features/player/domain/player_service.dart';
 import 'package:dastv/features/player/presentation/vod_player_screen.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/tv_app_harness.dart' show focusedLeaf;
 import '../../../core/design/verre_harness.dart';
 import '../../vod/vod_fakes.dart';
 import 'live_player_fakes.dart';
@@ -41,6 +44,8 @@ final class _Harness {
       tester,
       formFactor == FormFactor.mobile
           ? const Size(844, 390)
+          : formFactor == FormFactor.tv
+          ? const Size(1920, 1080)
           : const Size(1440, 900),
     );
     await tester.pumpWidget(
@@ -282,6 +287,66 @@ void main() {
         _duration,
       ));
       await tester.pump(const Duration(seconds: 30));
+    });
+  });
+
+  group('Épisode suivant sur TV', () {
+    setUpAll(loadInter);
+
+    Future<_Harness> card(WidgetTester tester) async {
+      final h = _Harness();
+      await h.pump(tester, formFactor: FormFactor.tv);
+      await h.before(tester, const Duration(seconds: 8));
+      await tester.pump();
+      return h;
+    }
+
+    String? focusedButton() =>
+        focusedLeaf()?.context?.findAncestorWidgetOfExactType<VButton>()?.label;
+
+    testWidgets('dans la zone de sécurité, au-dessus de la barre de temps', (
+      tester,
+    ) async {
+      final h = await card(tester);
+      final rect = tester.getRect(find.byType(VUpNext));
+      expect(rect.width, VerreMetrics.upNextWidthTv);
+      expect(rect.right, 1920 - 96);
+      expect(rect.bottom, lessThan(tester.getRect(find.text('Le départ')).top));
+      await h.dispose(tester);
+    });
+
+    testWidgets('la carte prend le focus : → va sur Annuler sans avancer, '
+        'OK annule et rend la main à la vidéo', (tester) async {
+      final h = await card(tester);
+      expect(focusedButton(), 'Lire maintenant');
+      final seeks = h.service.seeks.length;
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(focusedButton(), 'Annuler');
+      expect(h.service.seeks, hasLength(seeks));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(VUpNext), findsNothing);
+      expect(h.service.opens, hasLength(1));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(h.service.seeks, hasLength(seeks + 1));
+      await h.dispose(tester);
+    });
+
+    testWidgets('OK lance l\'épisode suivant', (tester) async {
+      final h = await card(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump();
+      await tester.pump();
+      expect(h.service.opens, hasLength(2));
+      expect(h.service.opens.last.url.path, '/series/12.mkv');
+      expect(find.byType(VUpNext), findsNothing);
+      await h.dispose(tester);
     });
   });
 }

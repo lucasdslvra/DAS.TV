@@ -105,6 +105,9 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
     skipTraversal: true,
   );
 
+  /// « Lire maintenant » de la carte « Épisode suivant » (TV).
+  final FocusNode _upNextNode = FocusNode(debugLabel: 'épisode suivant');
+
   bool _controlsVisible = true;
   _Panel _panel = _Panel.none;
 
@@ -171,6 +174,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
     disposePictureInPicture();
     if (_windowFullscreen) unawaited(_screenMode.exitFullscreen());
     _controlsNode.dispose();
+    _upNextNode.dispose();
     _focus.dispose();
     // Après le démontage : Riverpod refuse une modification pendant le
     // build.
@@ -255,7 +259,10 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
     final remaining = duration - state.position;
     if (remaining > const Duration(seconds: upNextCountdownSeconds)) {
       _upNextCancelled = false;
-      if (_upNext != null) setState(() => _upNext = null);
+      if (_upNext != null) {
+        _focusVideo();
+        setState(() => _upNext = null);
+      }
       return;
     }
     if (_upNextCancelled) return;
@@ -264,6 +271,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
       upNextCountdownSeconds,
     );
     if (_upNext?.id == next.id && _countdown == seconds) return;
+    if (_upNext == null) _focusUpNext();
     setState(() {
       if (_upNext == null) _panel = _Panel.none;
       _upNext = next;
@@ -285,6 +293,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
       return;
     }
     _countdownTimer?.cancel();
+    _focusUpNext();
     setState(() {
       _upNext = next;
       _countdown = upNextCountdownSeconds;
@@ -300,6 +309,20 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
     });
   }
 
+  /// TV : la carte prend le focus, sinon la vidéo le garde, ←/→ continuent
+  /// d'avancer et ses boutons restent hors d'atteinte de la télécommande.
+  void _focusUpNext() {
+    if (!_tv) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _upNext != null) _upNextNode.requestFocus();
+    });
+  }
+
+  /// Carte retirée : le focus revient à la vidéo.
+  void _focusVideo() {
+    if (_tv) _focus.requestFocus();
+  }
+
   void _playUpNext() {
     final next = _upNext;
     if (next != null) _playEpisode(next);
@@ -309,6 +332,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
     _countdownTimer?.cancel();
     _countdownTimer = null;
     _upNextCancelled = true;
+    _focusVideo();
     setState(() => _upNext = null);
     _showControls();
   }
@@ -317,6 +341,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
     _countdownTimer?.cancel();
     _countdownTimer = null;
     _upNextCancelled = false;
+    if (_upNext != null) _focusVideo();
     setState(() {
       _upNext = null;
       _panel = _Panel.none;
@@ -781,15 +806,19 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
                   ),
                   if (_upNext case final next?)
                     PositionedDirectional(
-                      end: desktop
+                      end: tv
+                          ? verre.space.tv
+                          : desktop
                           ? VerreMetrics.playerInsetsDesktop.right
                           : VerreMetrics.playerInsetsMobile.right,
-                      bottom: desktop
+                      bottom: tv
+                          ? VerreMetrics.upNextBottomTv
+                          : desktop
                           ? VerreMetrics.upNextBottomDesktop
                           : VerreMetrics.upNextBottomMobile,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: VerreMetrics.upNextWidth,
+                        constraints: BoxConstraints(
+                          maxWidth: VUpNext.maxWidthOf(context),
                         ),
                         child: VUpNext(
                           countdownLabel: l10n.upNextCountdown(_countdown),
@@ -798,6 +827,7 @@ class _VodPlayerScreenState extends ConsumerState<VodPlayerScreen>
                           playLabel: l10n.upNextPlayNow,
                           cancelLabel: l10n.actionCancel,
                           autofocus: true,
+                          playFocusNode: _upNextNode,
                           onPlay: _playUpNext,
                           onCancel: _cancelUpNext,
                         ),
