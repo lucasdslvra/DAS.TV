@@ -21,6 +21,7 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.Log
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -110,6 +111,9 @@ class ExoVideoPlayer(
     private var dropped = 0
 
     init {
+        // Le journal de Media3 écrit les exceptions brutes, qui peuvent
+        // contenir l'adresse du flux et ses identifiants (ADR 0002).
+        Log.setLogLevel(Log.LOG_LEVEL_OFF)
         channel.setMethodCallHandler(this)
     }
 

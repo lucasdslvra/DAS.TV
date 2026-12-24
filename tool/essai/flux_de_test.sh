@@ -19,6 +19,6 @@ ffmpeg -v error -y "${image[@]}" "${son[@]}" -map 0 -map 1 -map 2 \
 ffmpeg -v error -y -i direct.ts -map 0:v -map 0:a:0 -c copy -hls_time 4 \
   -hls_playlist_type vod -hls_segment_filename 'seg%03d.ts' hls.m3u8
 mv hls.m3u8 hls
-# Codec qu'ExoPlayer ne lit pas.
+# Son MP2 (chaînes TNT et satellite), sans décodeur sur l'émulateur.
 ffmpeg -v error -y "${image[@]}" -f lavfi -i "sine=frequency=440" -t 60 \
-  -c:v msmpeg4v2 -b:v 3M -c:a mp3 illisible.avi
+  "${h264[@]}" -c:a mp2 mp2.ts

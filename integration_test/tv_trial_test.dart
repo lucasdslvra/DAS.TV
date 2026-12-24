@@ -6,6 +6,7 @@
 // Flux générés par tool/essai/flux_de_test.sh. Les images sont capturées de
 // l'extérieur (`adb screencap`) : la vidéo n'est pas dans l'image de Flutter.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dastv/app/app.dart';
 import 'package:dastv/app/providers.dart';
@@ -42,7 +43,7 @@ $_host/direct.ts
 #EXTINF:-1 group-title="Démo",Atlas Info
 $_host/hls
 #EXTINF:-1 group-title="Démo",Rivage
-$_host/illisible.avi
+$_host/mp2.ts
 ''';
 
 void main() {
@@ -107,7 +108,7 @@ void main() {
       );
     }
 
-    /// Laisse à l'hôte le temps de photographier l'écran.
+    /// Fait photographier l'écran par l'hôte (tool/essai/serveur.py).
     Future<void> capture(String name) async {
       final stats = await service.stats();
       debugPrint(
@@ -115,8 +116,12 @@ void main() {
         '${stats.width}x${stats.height}, ${stats.dropped} perdues, '
         '${stats.memoryMb} Mo',
       );
-      debugPrint('CAPTURE $name');
-      await tester.pump(const Duration(seconds: 6));
+      await tester.runAsync(() async {
+        final client = HttpClient();
+        final request = await client.getUrl(Uri.parse('$_host/capture/$name'));
+        await (await request.close()).drain<void>();
+        client.close();
+      });
     }
 
     await player.start([named('Canal Nord')], 0, appLanguage: 'fr');
@@ -149,7 +154,7 @@ void main() {
     expect(service.engine.active.value, service.exo);
     await capture('hls');
 
-    // Format qu'ExoPlayer refuse : mpv prend le relais tout seul.
+    // Son sans décodeur : mpv prend le relais tout seul.
     await play('Rivage');
     expect(service.engine.active.value, isA<MediaKitEngine>());
     expect(service.state.status, PlaybackStatus.playing);

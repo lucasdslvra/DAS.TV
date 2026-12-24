@@ -2,22 +2,32 @@
 annoncée, au débit réel, avec quelques secondes d'avance), le reste comme des
 fichiers, reprise par plage d'octets comprise.
 
-Usage : serveur.py <dossier> <port>
+`/capture/<nom>` photographie l'écran de l'émulateur.
+
+Usage : serveur.py <dossier> <port> <dossier des captures>
 """
 
 import re
+import subprocess
 import sys
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(sys.argv[1])
+SHOTS = Path(sys.argv[3])
 LIVE_SECONDS = 120
 AHEAD = 5
 
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
+        capture = re.fullmatch(r"/capture/([a-z0-9]+)", self.path)
+        if capture:
+            with (SHOTS / f"{capture[1]}.png").open("wb") as file:
+                subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=file, check=True)
+            self.send_response(204)
+            return self.end_headers()
         path = ROOT / self.path.lstrip("/").split("?")[0]
         if path.parent != ROOT or not path.is_file():
             return self.send_error(404)
