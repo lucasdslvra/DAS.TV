@@ -12,6 +12,7 @@ import 'package:dastv/app/providers.dart';
 import 'package:dastv/app/router.dart';
 import 'package:dastv/core/database/app_database.dart';
 import 'package:dastv/core/database/database_provider.dart';
+import 'package:dastv/core/utils/app_log.dart';
 import 'package:dastv/features/channels/domain/channel.dart';
 import 'package:dastv/features/channels/presentation/channels_providers.dart';
 import 'package:dastv/features/player/data/media_kit_engine.dart';
@@ -83,6 +84,12 @@ void main() {
     Channel named(String name) => channels.firstWhere((c) => c.name == name);
     final service = container.read(playerServiceProvider) as TvPlayerService;
     final player = container.read(livePlayerProvider.notifier);
+    // Journal du test : états, erreurs et mesures.
+    AppLog.debugSink = (level, line) => debugPrint('ESSAI $line');
+    addTearDown(() => AppLog.debugSink = null);
+    service.states.listen(
+      (state) => debugPrint('ESSAI état ${state.status.name}'),
+    );
 
     Future<void> play(String name) async {
       await player.start([named(name)], 0, appLanguage: 'fr');
@@ -95,6 +102,9 @@ void main() {
           break;
         }
       }
+      debugPrint(
+        'ESSAI $name : ${service.state.status.name} à ${service.position}',
+      );
     }
 
     /// Laisse à l'hôte le temps de photographier l'écran.

@@ -12,7 +12,7 @@ tool/essai/flux_de_test.sh build/essai-flux
 python3 -m http.server 8000 --directory build/essai-flux >/dev/null 2>&1 &
 server=$!
 adb logcat -c
-adb logcat -s flutter MediaCodec ExoPlayerImplInternal AndroidRuntime >"$shots/logcat.txt" &
+adb logcat '*:I' >"$shots/logcat.txt" &
 logcat=$!
 trap 'kill $server $logcat 2>/dev/null || true' EXIT
 
