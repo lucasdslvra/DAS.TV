@@ -87,6 +87,7 @@ void main() {
         tester.widget<Text>(find.text('4. La frontière')).style!.fontSize,
         VerreMetrics.episodeTitleFontSizeTv,
       );
+      expect(tester.widget<Text>(find.text('45 min')).style!.fontSize, 24);
       final hasSeparator = tester
           .widgetList<DecoratedBox>(
             find.descendant(

@@ -123,4 +123,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets('TV : aucun texte sous 24 px', (tester) async {
+    setSurface(tester, const Size(1920, 1080));
+    await tester.pumpWidget(
+      verreHarness(
+        const VEmptyState(
+          icon: VIcons.live,
+          title: 'Aucun guide',
+          text: 'Rien pour le moment.',
+          note: 'Aucun contenu fourni.',
+        ),
+        formFactor: FormFactor.tv,
+      ),
+    );
+    for (final text in [
+      'Aucun guide',
+      'Rien pour le moment.',
+      'Aucun contenu fourni.',
+    ]) {
+      expect(
+        tester.widget<Text>(find.text(text)).style!.fontSize,
+        greaterThanOrEqualTo(24),
+        reason: text,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
 }

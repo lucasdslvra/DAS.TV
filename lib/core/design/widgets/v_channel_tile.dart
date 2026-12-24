@@ -14,7 +14,8 @@ import 'v_progress.dart';
 /// et son heure de fin. Sans guide, seule la ligne du nom reste : ni barre
 /// ni heure de fin, sans erreur.
 ///
-/// Largeur 210 px sur PC et TV, 150 px sur mobile (MO-04). Au focus, la
+/// Largeur 210 px sur PC, 150 px sur mobile (MO-04), 300 px sur TV avec des
+/// textes lisibles à 3 m. Au focus, la
 /// tuile grandit (`focus-scale`) et la surface se soulève (`shadow-focus`).
 class VChannelTile extends StatelessWidget {
   const VChannelTile({
@@ -46,15 +47,18 @@ class VChannelTile extends StatelessWidget {
 
   /// Largeur de la tuile selon le format.
   static double widthOf(BuildContext context) =>
-      FormFactor.of(context) == FormFactor.mobile
-      ? VerreMetrics.channelTileWidthMobile
-      : VerreMetrics.channelTileWidth;
+      switch (FormFactor.of(context)) {
+        FormFactor.mobile => VerreMetrics.channelTileWidthMobile,
+        FormFactor.desktop => VerreMetrics.channelTileWidth,
+        FormFactor.tv => VerreMetrics.channelTileWidthTv,
+      };
 
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
-    final mobile = FormFactor.of(context) == FormFactor.mobile;
+    final formFactor = FormFactor.of(context);
+    final tv = formFactor == FormFactor.tv;
     final radius = BorderRadius.circular(verre.radius.lg);
     final title = this.title ?? name;
     return SizedBox(
@@ -87,22 +91,33 @@ class VChannelTile extends StatelessWidget {
                   child: VChannelLogoArt(
                     name: name,
                     image: logo,
-                    fontSize: mobile
-                        ? VerreMetrics.channelTileArtFontSizeMobile
-                        : VerreMetrics.channelTileArtFontSize,
+                    fontSize: switch (formFactor) {
+                      FormFactor.mobile =>
+                        VerreMetrics.channelTileArtFontSizeMobile,
+                      FormFactor.desktop => VerreMetrics.channelTileArtFontSize,
+                      FormFactor.tv => VerreMetrics.channelTileArtFontSizeTv,
+                    },
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: VerreMetrics.channelTileGap),
+            SizedBox(
+              height: tv
+                  ? VerreMetrics.channelTileGapTv
+                  : VerreMetrics.channelTileGap,
+            ),
             ExcludeSemantics(
               child: Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: verre.text.callout.copyWith(
-                  fontSize: VerreMetrics.channelTileTitleFontSize,
-                  height: VerreMetrics.channelTileTitleLineHeight,
+                  fontSize: tv
+                      ? VerreMetrics.channelTileTitleFontSizeTv
+                      : VerreMetrics.channelTileTitleFontSize,
+                  height: tv
+                      ? VerreMetrics.channelTileTitleLineHeightTv
+                      : VerreMetrics.channelTileTitleLineHeight,
                   fontWeight: VerreMetrics.channelTileTitleWeight,
                   color: colors.textPrimary,
                 ),
@@ -119,7 +134,9 @@ class VChannelTile extends StatelessWidget {
                       Text(
                         endTime!,
                         style: verre.text.caption.tabular.copyWith(
-                          fontSize: VerreMetrics.channelTileRowFontSize,
+                          fontSize: tv
+                              ? VerreMetrics.channelTileRowFontSizeTv
+                              : VerreMetrics.channelTileRowFontSize,
                           color: colors.textSecondary,
                         ),
                       ),

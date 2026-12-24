@@ -851,9 +851,11 @@ class _LivePreview extends ConsumerWidget {
                 child: Text(
                   l10n.livePreviewEmpty,
                   textAlign: TextAlign.center,
-                  style: verre.text.body.copyWith(
-                    color: verre.colors.textSecondary,
-                  ),
+                  style:
+                      (FormFactor.of(context) == FormFactor.tv
+                              ? verre.text.tvBody
+                              : verre.text.body)
+                          .copyWith(color: verre.colors.textSecondary),
                 ),
               ),
             ),
