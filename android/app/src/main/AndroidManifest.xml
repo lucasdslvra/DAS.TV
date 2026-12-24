@@ -9,7 +9,7 @@
          URL M3U avec identifiants (ADR 0002) et le coffre ne se déchiffre que
          sur l'appareil qui l'a écrit. -->
     <application
-        android:label="DAStv"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"

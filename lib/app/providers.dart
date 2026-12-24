@@ -24,6 +24,8 @@ import '../features/player/data/android_picture_in_picture.dart';
 import '../features/player/data/media_kit_player_service.dart';
 import '../features/player/data/media_kit_video_view.dart';
 import '../features/player/data/native_screen_mode.dart';
+import '../features/player/data/tv_player_service.dart';
+import '../features/player/data/tv_video_view.dart';
 import '../features/player/presentation/player_providers.dart';
 import '../features/settings/data/directory_image_cache.dart';
 import '../features/settings/data/drift_settings_repository.dart';
@@ -188,15 +190,19 @@ final List<Override> appProviderOverrides = [
     (url) => launchUrl(url, mode: LaunchMode.externalApplication),
   ),
   // Lecteur media_kit unique, créé à la première lecture.
+  // Version d'essai TV : ExoPlayer, avec mpv en secours (T12, ADR 0035).
   playerServiceProvider.overrideWith((ref) {
-    final service = createMediaKitPlayerService(
-      lowEnd: ref.watch(lowEndDeviceProvider),
-    );
+    final lowEnd = ref.watch(lowEndDeviceProvider);
+    final service = tvPlayerTrial
+        ? createTvPlayerService(lowEnd: lowEnd)
+        : createMediaKitPlayerService(lowEnd: lowEnd);
     ref.onDispose(service.dispose);
     return service;
   }),
   playerVideoViewProvider.overrideWithValue(
-    (context, service) => MediaKitVideoView(service: service),
+    (context, service) => service is TvPlayerService
+        ? TvVideoView(service: service)
+        : MediaKitVideoView(service: service),
   ),
   screenModeProvider.overrideWithValue(const NativeScreenMode()),
   // Vignette pendant la lecture : Android seulement (T10).

@@ -21,6 +21,10 @@ fun signingValue(env: String, property: String): String? =
 
 val releaseStoreFile = signingValue("DASTV_KEYSTORE_PATH", "storeFile")
 
+// Version d'essai TV (T12, ADR 0035) : `DASTV_ESSAI=true flutter build apk
+// --dart-define=DASTV_ESSAI=true`. App séparée, installée à côté de DAStv.
+val essai = System.getenv("DASTV_ESSAI") == "true"
+
 android {
     namespace = "io.github.lucasdslvra.dastv"
     compileSdk = flutter.compileSdkVersion
@@ -44,6 +48,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = if (essai) "DAStv Essai" else "DAStv"
+        buildConfigField("boolean", "ESSAI", "$essai")
+        if (essai) applicationIdSuffix = ".essai"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
@@ -74,4 +85,13 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Lecteur ExoPlayer des TV, version d'essai (T12, ADR 0035).
+val media3Version = "1.10.0"
+
+dependencies {
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
 }

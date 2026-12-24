@@ -7,15 +7,20 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import android.os.Bundle
 import android.util.Rational
+import android.view.ViewGroup
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
+import io.flutter.embedding.android.RenderMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /// Activité unique. Expose au code Dart :
 /// - la détection Android TV et Fire TV (T09, ADR 0030) et des appareils
 ///   faibles (T11, ADR 0034) sur `dastv/device` ;
-/// - la vignette pendant la lecture (T10) sur `dastv/pip`.
+/// - la vignette pendant la lecture (T10) sur `dastv/pip` ;
+/// - le lecteur ExoPlayer de la version d'essai TV (T12) sur `dastv/exo`.
 class MainActivity : FlutterActivity() {
     private var pipChannel: MethodChannel? = null
 
@@ -26,9 +31,31 @@ class MainActivity : FlutterActivity() {
     /// fermeture.
     private var stopped = false
 
+    private var exoPlayer: ExoVideoPlayer? = null
+
+    /// Version d'essai (T12) : Flutter se dessine sur une surface
+    /// transparente, au-dessus de la vidéo d'ExoPlayer.
+    override fun getBackgroundMode(): BackgroundMode =
+        if (BuildConfig.ESSAI) BackgroundMode.transparent else super.getBackgroundMode()
+
+    override fun getRenderMode(): RenderMode =
+        if (BuildConfig.ESSAI) RenderMode.surface else super.getRenderMode()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        exoPlayer?.let { findViewById<ViewGroup>(android.R.id.content).addView(it.view, 0) }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        exoPlayer?.dispose()
+        exoPlayer = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        if (BuildConfig.ESSAI) exoPlayer = ExoVideoPlayer(this, messenger)
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "isTelevision" -> result.success(isTelevision())
@@ -91,10 +118,12 @@ class MainActivity : FlutterActivity() {
     override fun onStart() {
         super.onStart()
         stopped = false
+        exoPlayer?.onStart()
     }
 
     override fun onStop() {
         stopped = true
+        exoPlayer?.onStop()
         super.onStop()
     }
 

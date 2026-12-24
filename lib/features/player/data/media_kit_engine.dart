@@ -7,6 +7,7 @@ import '../../../core/network/secret_masker.dart';
 import '../../../core/utils/app_log.dart';
 import '../domain/player_service.dart';
 import 'player_engine.dart';
+import 'player_stats.dart';
 
 /// [PlayerEngine] media_kit (libmpv).
 ///
@@ -168,6 +169,31 @@ final class MediaKitEngine implements PlayerEngine {
     } on Object {
       // Propriété indisponible : rien à journaliser.
     }
+  }
+
+  /// Mesures de la lecture en cours (version d'essai TV, ADR 0035).
+  Future<PlayerStats> stats() async {
+    final platform = _player.platform;
+    if (platform is! mk.NativePlayer) return const PlayerStats(engine: 'mpv');
+    Future<double?> number(String name) async =>
+        double.tryParse(await platform.getProperty(name));
+    final hwdec = await platform.getProperty('hwdec-current');
+    final late = await number('frame-drop-count');
+    final skipped = await number('decoder-frame-drop-count');
+    final cached = await number('demuxer-cache-duration');
+    return PlayerStats(
+      engine: 'mpv',
+      decoder: hwdec.isEmpty || hwdec == 'no' ? 'logiciel' : hwdec,
+      width: _player.state.width,
+      height: _player.state.height,
+      fps: await number('container-fps'),
+      dropped: late == null && skipped == null
+          ? null
+          : ((late ?? 0) + (skipped ?? 0)).round(),
+      buffer: cached == null
+          ? null
+          : Duration(milliseconds: (cached * 1000).round()),
+    );
   }
 
   /// Mémoire tampon de mpv (ADR 0021) : lecture anticipée de [buffer], et
