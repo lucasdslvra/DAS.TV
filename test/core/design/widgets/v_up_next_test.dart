@@ -1,9 +1,13 @@
 import 'package:dastv/core/design/layout/form_factor.dart';
+import 'package:dastv/core/design/theme/verre_metrics.dart';
+import 'package:dastv/core/design/widgets/v_button.dart';
 import 'package:dastv/core/design/widgets/v_up_next.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../verre_harness.dart';
+
+const _play = 'Lire maintenant';
 
 void main() {
   setUpAll(loadInter);
@@ -68,6 +72,39 @@ void main() {
         matching: find.byType(AspectRatio),
       );
       expect(tester.getSize(thumb).width, 240);
+    });
+
+    testWidgets('TV : boutons côte à côte sur une ligne, aucun texte de '
+        'carte sous 24 px', (tester) async {
+      setSurface(tester, const Size(1920, 1080));
+      await tester.pumpWidget(
+        verreHarness(
+          Builder(
+            builder: (context) => ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: VUpNext.maxWidthOf(context),
+              ),
+              child: card(),
+            ),
+          ),
+          formFactor: FormFactor.tv,
+        ),
+      );
+      final play = tester.getRect(find.widgetWithText(VButton, _play));
+      final cancel = tester.getRect(find.widgetWithText(VButton, 'Annuler'));
+      expect(play.height, VerreMetrics.buttonHeightSmTv);
+      expect(cancel.height, VerreMetrics.buttonHeightSmTv);
+      expect(cancel.top, play.top);
+      expect(cancel.left, greaterThan(play.right));
+      for (final text in ['Épisode suivant dans 8 s', 'S1 · É5 — Le col']) {
+        final style = tester.widget<Text>(find.text(text)).style!;
+        expect(style.fontSize, greaterThanOrEqualTo(24), reason: text);
+        expect(
+          tester.getSize(find.text(text)).height,
+          lessThan(style.fontSize! * 2),
+          reason: '$text sur une ligne',
+        );
+      }
     });
   });
 }

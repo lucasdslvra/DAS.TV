@@ -1105,11 +1105,34 @@ abstract final class VerreMetrics {
   static const double optionRadiusTv = 16;
 
   // ---- Épisode suivant (.v-tv .v-upnext)
+  /// Assez large pour le titre et les deux boutons côte à côte, à droite
+  /// de la vignette de 240 px.
+  static const double upNextWidthTv = 760;
+  static const double upNextLineGapTv = 6;
+  static const double upNextActionsTopTv = 16;
+  static const double upNextActionsGapTv = 20;
+
+  /// Au-dessus du transport TV (226 px, posé à 54 px du bas).
+  static const double upNextBottomTv = 304;
   static const double upNextPaddingTv = 18;
   static const double upNextGapTv = 22;
   static const double upNextRadiusTv = 28;
   static const double upNextThumbWidthTv = 240;
   static const double upNextThumbRadiusTv = 16;
+
+  // ---- Tuile de chaîne sur TV : absente du bloc `.v-tv`, textes ramenés
+  // aux tailles des cartes TV (`.v-tv .v-media-card`).
+  static const double channelTileWidthTv = 300;
+  static const double channelTileGapTv = 14;
+  static const double channelTileTitleFontSizeTv = 24;
+  static const double channelTileTitleLineHeightTv = 30 / 24;
+  static const double channelTileRowFontSizeTv = 22;
+  static const double channelTileArtFontSizeTv = 40;
+
+  // ---- État vide sur TV : colonnes à la mesure des textes et boutons TV.
+  static const double emptyMaxWidthTv = 760;
+  static const double emptyActionsMaxWidthTv = 480;
+  static const double emptyActionsGapTv = 18;
 
   // ---- Interrupteur (.v-tv .v-toggle)
   static const double toggleWidthTv = 68;

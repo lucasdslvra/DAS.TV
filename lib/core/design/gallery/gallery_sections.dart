@@ -1452,7 +1452,7 @@ class GalleryUpNextSamples extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: SizedBox(
-                width: VerreMetrics.upNextWidth,
+                width: VUpNext.maxWidthOf(context),
                 child: VUpNext(
                   countdownLabel: l10n.upNextCountdown(8),
                   title: 'S1 · É5 — Le retour',

@@ -14,7 +14,10 @@ import 'v_icon.dart';
 /// Le widget n'a pas d'horloge : la feature fait le compte à rebours et
 /// passe [countdownLabel] (« Épisode suivant dans 8 s »). Toujours sur la
 /// vidéo : texte `on-media`, verre sombre. Sur TV (`.v-tv .v-upnext`) :
-/// marges, vignette et coins agrandis.
+/// marges, vignette et coins agrandis, textes `tv-caption` et
+/// `tv-headline`.
+///
+/// La largeur vient du parent, au plus [maxWidthOf].
 class VUpNext extends StatelessWidget {
   const VUpNext({
     super.key,
@@ -26,6 +29,7 @@ class VUpNext extends StatelessWidget {
     required this.onCancel,
     this.image,
     this.autofocus = false,
+    this.playFocusNode,
   });
 
   /// « Épisode suivant dans 8 s ».
@@ -44,12 +48,25 @@ class VUpNext extends StatelessWidget {
   /// Donne le focus à « Lire maintenant » (clavier, télécommande).
   final bool autofocus;
 
+  /// Nœud de focus de « Lire maintenant », pour que l'écran lui donne le
+  /// focus quand un autre élément l'a déjà ([autofocus] ne suffit pas).
+  final FocusNode? playFocusNode;
+
+  /// Largeur de la carte selon le format.
+  static double maxWidthOf(BuildContext context) =>
+      FormFactor.of(context) == FormFactor.tv
+      ? VerreMetrics.upNextWidthTv
+      : VerreMetrics.upNextWidth;
+
   @override
   Widget build(BuildContext context) {
     final verre = context.verre;
     final colors = verre.colors;
     final image = this.image;
     final tv = FormFactor.of(context) == FormFactor.tv;
+    final actionsGap = tv
+        ? VerreMetrics.upNextActionsGapTv
+        : VerreMetrics.upNextActionsGap;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -112,32 +129,41 @@ class VUpNext extends StatelessWidget {
                   children: [
                     Text(
                       countdownLabel,
-                      style: verre.text.caption.copyWith(
-                        color: colors.onMedia.withValues(
-                          alpha: VerreMetrics.upNextCaptionOpacity,
-                        ),
-                      ),
+                      style: (tv ? verre.text.tvCaption : verre.text.caption)
+                          .copyWith(
+                            color: colors.onMedia.withValues(
+                              alpha: VerreMetrics.upNextCaptionOpacity,
+                            ),
+                          ),
                     ),
-                    const SizedBox(height: VerreMetrics.upNextLineGap),
+                    SizedBox(
+                      height: tv
+                          ? VerreMetrics.upNextLineGapTv
+                          : VerreMetrics.upNextLineGap,
+                    ),
                     Text(
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: verre.text.headline.copyWith(
-                        color: colors.onMedia,
-                      ),
+                      style: (tv ? verre.text.tvHeadline : verre.text.headline)
+                          .copyWith(color: colors.onMedia),
                     ),
-                    const SizedBox(height: VerreMetrics.upNextActionsTop),
+                    SizedBox(
+                      height: tv
+                          ? VerreMetrics.upNextActionsTopTv
+                          : VerreMetrics.upNextActionsTop,
+                    ),
                     FocusTraversalGroup(
                       child: Wrap(
-                        spacing: VerreMetrics.upNextActionsGap,
-                        runSpacing: VerreMetrics.upNextActionsGap,
+                        spacing: actionsGap,
+                        runSpacing: actionsGap,
                         children: [
                           VButton(
                             label: playLabel,
                             icon: VIcons.play,
                             size: VButtonSize.small,
                             autofocus: autofocus,
+                            focusNode: playFocusNode,
                             onPressed: onPlay,
                           ),
                           VButton(
