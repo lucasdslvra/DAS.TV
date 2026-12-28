@@ -439,6 +439,7 @@ final class ScreenTestBed {
     defaultGuideStoreProvider.overrideWithValue(defaultGuide),
     epgImporterProvider.overrideWithValue(epgImporter),
     clockProvider.overrideWithValue(() => now),
+    movieClockProvider.overrideWithValue(() => now),
     minuteProvider.overrideWith((ref) => Stream.value(now)),
     playerServiceProvider.overrideWithValue(service),
     playerVideoViewProvider.overrideWithValue(
