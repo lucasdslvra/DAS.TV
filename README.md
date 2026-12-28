@@ -6,7 +6,7 @@ Lecteur IPTV gratuit et open source pour Android, Android TV, Fire TV, iOS, Wind
 
 ## État du projet
 
-La v2.0.2 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android (téléphones, tablettes, Android TV et Fire TV), iOS, Windows et Linux.
+La v2.0.3 est publiée sur la page [Releases](https://github.com/lucasdslvra/DAS.TV/releases) pour Android (téléphones, tablettes, Android TV et Fire TV), iOS, Windows et Linux.
 
 Ce que fait la v2.0 :
 
@@ -39,6 +39,7 @@ Feuille de route :
 | v2.0, publiée | Android TV / Fire TV : navigation à la télécommande, ajout d'une source depuis le téléphone par QR code |
 | v2.0.1, publiée | Fire TV Stick à 1 Go : guide importé bien plus vite, interface et direct plus fluides, bannière du lanceur |
 | v2.0.2, publiée | Linux : script d'installation dans l'archive, avec raccourci et logo dans le menu des applications |
+| v2.0.3, publiée | Séries : l'épisode suivant proposé dans « Reprendre » ; TV : carte « Épisode suivant » et textes plus lisibles |
 | v2.1 | Démarrage sur la dernière chaîne (TV) |
 
 L'avancement détaillé est suivi dans [docs/PROGRESS.md](docs/PROGRESS.md).
