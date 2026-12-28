@@ -29,6 +29,8 @@ http://vod.example.test/movie/u/p/503.mkv
 http://vod.example.test/series/u/p/901.mkv
 #EXTINF:-1 group-title="Séries",Kilomètre 0 S01E02 - Le col
 http://vod.example.test/series/u/p/902.mkv
+#EXTINF:-1 group-title="Séries",Kilomètre 0 S02E01 - La côte
+http://vod.example.test/series/u/p/911.mkv
 #EXTINF:-1 group-title="Séries | Les Veilleurs",Pilote
 http://vod.example.test/series/u/p/950.mkv
 ''';
@@ -38,6 +40,7 @@ const _nuit = 'http://vod.example.test/movie/u/p/502.mkv';
 const _basse = 'http://vod.example.test/movie/u/p/503.mkv';
 const _depart = 'http://vod.example.test/series/u/p/901.mkv';
 const _col = 'http://vod.example.test/series/u/p/902.mkv';
+const _cote = 'http://vod.example.test/series/u/p/911.mkv';
 const _pilote = 'http://vod.example.test/series/u/p/950.mkv';
 
 const _length = Duration(minutes: 104);
@@ -72,6 +75,16 @@ void main() {
           '${episode.seriesTitle} É${episode.number}',
       },
   ];
+
+  /// Saison, numéro et position de départ de la seule série de la rangée.
+  Future<(int, int, Duration)> upNext() async {
+    final entry = (await progress.watchResume().first).single as ResumeEpisode;
+    return (
+      entry.episode.season,
+      entry.episode.number,
+      entry.progress.position,
+    );
+  }
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
@@ -168,15 +181,63 @@ void main() {
       },
     );
 
-    test('une entrée par série : son épisode entamé le plus récent', () async {
+    test('une entrée par série : son dernier épisode regardé', () async {
       await save(_depart, const Duration(minutes: 20));
       await save(_col, const Duration(minutes: 5), minutes: 1);
       await save(_pilote, const Duration(minutes: 7), minutes: 2);
       expect(await rail(), ['Les Veilleurs É1', 'Kilomètre 0 É2']);
 
-      // L'épisode 2 fini : l'épisode 1, toujours entamé, revient.
+      // L'épisode 2 fini : le suivant, pas l'épisode 1 resté entamé.
       await save(_col, _length, minutes: 3);
-      expect(await rail(), ['Les Veilleurs É1', 'Kilomètre 0 É1']);
+      expect(await rail(), ['Kilomètre 0 É1', 'Les Veilleurs É1']);
+      final first = (await progress.watchResume().first).first;
+      expect((first as ResumeEpisode).episode.season, 2);
+    });
+
+    test('épisode fini : le suivant, du début, jusqu\'au dernier', () async {
+      await save(_depart, _length);
+      expect(await upNext(), (1, 2, Duration.zero));
+      final entry = (await progress.watchResume().first).single;
+      expect(entry.isStarted, isFalse);
+      expect(entry.progress.updatedAt, _start);
+
+      // Vu à 90 % suffit (RG9), et la saison suivante s'enchaîne.
+      await save(_col, const Duration(minutes: 94), minutes: 1);
+      expect(await upNext(), (2, 1, Duration.zero));
+
+      // Dernier épisode disponible fini : la série quitte la rangée.
+      await save(_cote, _length, minutes: 2);
+      expect(await rail(), isEmpty);
+    });
+
+    test('épisode suivant quitté avant 30 s : proposé du début', () async {
+      await save(_depart, _length);
+      await save(_col, const Duration(seconds: 12), minutes: 1);
+      expect(await upNext(), (1, 2, Duration.zero));
+    });
+
+    test('épisode suivant déjà entamé : à sa position ; déjà vu : du '
+        'début', () async {
+      await save(_col, const Duration(minutes: 20));
+      await save(_depart, _length, minutes: 1);
+      expect(await upNext(), (1, 2, const Duration(minutes: 20)));
+      await save(_col, _length, minutes: 2);
+      await save(_depart, _length, minutes: 3);
+      expect(await upNext(), (1, 2, Duration.zero));
+    });
+
+    test('nouvel épisode disponible : la série revient', () async {
+      await save(_pilote, _length);
+      expect(await rail(), isEmpty);
+      await db.customInsert(
+        'INSERT INTO vod_items (source_id, type, stream_url, titre, '
+        'titre_normalise, series_id, saison, episode, position) '
+        "SELECT source_id, type, stream_url || '2', 'Suite', 'suite', "
+        'series_id, saison, episode + 1, position + 1 FROM vod_items '
+        "WHERE stream_url = '$_pilote'",
+        updates: {db.vodItems},
+      );
+      expect(await rail(), ['Les Veilleurs É2']);
     });
 
     test('épisode : titre, affiche et fond de la série', () async {
@@ -241,8 +302,8 @@ void main() {
       )).single;
       final episodes = await repository.watchEpisodes(km.id).first;
       expect(episodes.first.progress, isNull);
-      expect(episodes.last.progress?.position, const Duration(minutes: 5));
-      expect(episodes.last.isResumable, isTrue);
+      expect(episodes[1].progress?.position, const Duration(minutes: 5));
+      expect(episodes[1].isResumable, isTrue);
       expect(episodes.resumeTarget?.number, 2);
     });
   });

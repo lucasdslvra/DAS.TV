@@ -80,33 +80,62 @@ final class DriftPlaybackProgressRepository
   }) {
     final kindFilter = switch (kind) {
       ResumeKind.all => '',
-      ResumeKind.movies => "AND v.type = 'movie' ",
-      ResumeKind.series => "AND v.type = 'episode' ",
+      ResumeKind.movies => "AND w.type = 'movie' ",
+      ResumeKind.series => "AND w.type = 'episode' ",
     };
-    // Entamé (ADR 0029) : 30 s au moins, et moins de 90 % de la durée
-    // quand elle est connue (celle du lecteur, sinon celle du fournisseur).
-    // Le calcul en entiers évite les arrondis : 10 × position < 9 × durée.
+    // `vus` : contenus regardés 30 s au moins, le plus récent de chaque
+    // série au rang 1. Fini (ADR 0029) : 90 % au moins de la durée quand
+    // elle est connue (celle du lecteur, sinon celle du fournisseur). Le
+    // calcul en entiers évite les arrondis : 10 × position >= 9 × durée.
+    //
+    // Un contenu entamé se propose lui-même ; un épisode fini laisse la
+    // place à celui qui le suit, dans l'ordre de `watchEpisodes` ; un film
+    // fini, ou le dernier épisode, ne donne rien. L'épisode suivant n'est
+    // cherché que pour le rang 1.
     return _db
         .customSelect(
+          'WITH vus AS ('
+          'SELECT w.id, w.type, w.series_id, w.saison, w.episode, '
+          'w.position, w.source_id, p.maj_le, '
+          '(coalesce(p.duree_s, w.duree_s, 0) > 0 AND '
+          '10 * p.position_s >= 9 * coalesce(p.duree_s, w.duree_s)) AS fini, '
+          'ROW_NUMBER() OVER (PARTITION BY w.type, '
+          "CASE WHEN w.type = 'episode' THEN w.series_id ELSE w.id END "
+          'ORDER BY p.maj_le DESC, w.position) AS rang '
+          'FROM playback_progress p '
+          'INNER JOIN vod_items w ON w.source_id = p.source_id '
+          'AND w.stream_url = p.stream_url '
+          'INNER JOIN sources s ON s.id = w.source_id '
+          'WHERE s.active = 1 $kindFilter'
+          'AND p.position_s >= ?) '
           'SELECT v.*, s.nom AS source_nom, s.type AS source_type, '
           's.user_agent AS source_ua, s.referer AS source_referer, '
           'p.position_s AS p_position, p.duree_s AS p_duree, '
-          'p.maj_le AS p_maj, d.fond AS film_fond, se.titre AS serie_titre, '
+          'p.maj_le AS p_maj, vus.maj_le AS vu_le, d.fond AS film_fond, '
+          'se.titre AS serie_titre, '
           'se.affiche AS serie_affiche, se.fond AS serie_fond '
-          'FROM playback_progress p '
-          'INNER JOIN vod_items v ON v.source_id = p.source_id '
-          'AND v.stream_url = p.stream_url '
+          'FROM vus '
+          'INNER JOIN vod_items v ON v.id = CASE '
+          'WHEN NOT vus.fini THEN vus.id '
+          "WHEN vus.type = 'episode' THEN ("
+          'SELECT n.id FROM vod_items n '
+          "WHERE n.series_id = vus.series_id AND n.type = 'episode' "
+          'AND (coalesce(n.saison, -1), coalesce(n.episode, -1), n.position) '
+          '> (coalesce(vus.saison, -1), coalesce(vus.episode, -1), '
+          'vus.position) '
+          'ORDER BY n.saison, n.episode, n.position LIMIT 1) END '
           'INNER JOIN sources s ON s.id = v.source_id '
+          'LEFT JOIN playback_progress p ON p.source_id = v.source_id '
+          'AND p.stream_url = v.stream_url '
           'LEFT JOIN vod_details d ON d.source_id = v.source_id '
           'AND d.stream_url = v.stream_url '
           'LEFT JOIN series se ON se.id = v.series_id '
-          "WHERE s.active = 1 AND (v.type = 'movie' OR se.id IS NOT NULL) "
-          '$kindFilter'
-          'AND p.position_s >= ? '
-          'AND (coalesce(p.duree_s, v.duree_s, 0) <= 0 '
-          'OR 10 * p.position_s < 9 * coalesce(p.duree_s, v.duree_s)) '
-          'ORDER BY p.maj_le DESC, v.source_id, v.position',
-          variables: [Variable.withInt(resumeMinimum.inSeconds)],
+          "WHERE vus.rang = 1 AND (v.type = 'movie' OR se.id IS NOT NULL) "
+          'ORDER BY vus.maj_le DESC, vus.source_id, vus.position LIMIT ?',
+          variables: [
+            Variable.withInt(resumeMinimum.inSeconds),
+            Variable.withInt(limit),
+          ],
           readsFrom: {
             _db.playbackProgress,
             _db.vodItems,
@@ -118,16 +147,20 @@ final class DriftPlaybackProgressRepository
         .watch()
         .map((rows) {
           final entries = <ResumeEntry>[];
-          // Une entrée par série : son épisode entamé le plus récent.
-          final seriesSeen = <int>{};
           for (final row in rows) {
-            if (entries.length >= limit) break;
             final item = _db.vodItems.map(row.data);
-            final progress = playbackPositionFromRow(
+            final saved = playbackPositionFromRow(
               row,
               fallbackDuration: item.dureeS,
             );
-            if (progress == null) continue;
+            // Épisode suivant jamais entamé, ou déjà vu : depuis le début.
+            final progress = saved != null && saved.isResumable
+                ? saved
+                : PlaybackPosition(
+                    position: Duration.zero,
+                    duration: saved?.duration ?? _duration(item.dureeS),
+                    updatedAt: row.read<DateTime>('vu_le').toUtc(),
+                  );
             final userAgent = row.readNullable<String>('source_ua');
             final referer = row.readNullable<String>('source_referer');
             if (item.type == VodKind.movie) {
@@ -147,7 +180,7 @@ final class DriftPlaybackProgressRepository
                   backdrop: row.readNullable<String>('film_fond'),
                 ),
               );
-            } else if (seriesSeen.add(item.seriesId ?? -1)) {
+            } else {
               entries.add(
                 ResumeEpisode(
                   episodeFromRow(

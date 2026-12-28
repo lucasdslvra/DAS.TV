@@ -16,12 +16,16 @@ enum ResumeKind {
   series,
 }
 
-/// Contenu entamé de la rangée « Reprendre » (US08) : un film, ou l'épisode
-/// entamé le plus récent d'une série.
+/// Contenu de la rangée « Reprendre » (US08) : un film entamé, ou l'épisode
+/// où en est une série.
 sealed class ResumeEntry {
   const ResumeEntry(this.progress);
 
+  /// Position de départ ; zéro pour un épisode suivant à lancer du début.
   final PlaybackPosition progress;
+
+  /// Faux pour un épisode suivant pas encore entamé.
+  bool get isStarted => progress.position > Duration.zero;
 
   /// Ce que le lecteur relance.
   VodPlayable get item;
@@ -43,7 +47,8 @@ final class ResumeMovie extends ResumeEntry {
   String toString() => 'ResumeMovie(${movie.id}, $progress)';
 }
 
-/// Épisode entamé, le plus récent de sa série.
+/// Dernier épisode regardé d'une série s'il est entamé, sinon celui qui le
+/// suit (ADR 0029).
 final class ResumeEpisode extends ResumeEntry {
   const ResumeEpisode(
     this.episode,
@@ -78,9 +83,10 @@ abstract interface class PlaybackProgressRepository {
   /// Réémise à chaque enregistrement.
   Stream<PlaybackPosition?> watch(ChannelKey key);
 
-  /// Contenus entamés des sources actives, du plus récent au plus ancien,
-  /// au plus [limit] ; une seule entrée par série, son épisode entamé le
-  /// plus récent (US08).
+  /// Contenus à reprendre des sources actives, du plus récemment regardé au
+  /// plus ancien, au plus [limit] (US08). Une seule entrée par série : son
+  /// dernier épisode regardé, ou le suivant s'il est fini ; la série part
+  /// après son dernier épisode disponible.
   Stream<List<ResumeEntry>> watchResume({
     ResumeKind kind = ResumeKind.all,
     int limit = resumeRailLimit,
