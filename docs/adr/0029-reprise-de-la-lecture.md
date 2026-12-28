@@ -20,7 +20,9 @@
   - « Épisode suivant » et la liste « Épisodes » du lecteur partent du début.
 - **Rangée « Reprendre »** (`watchResume`) :
   - Contenus entamés des sources actives, du plus récent au plus ancien (`maj_le`), 20 au plus, masquée si vide.
-  - Une seule carte par série : son épisode entamé le plus récent. Une série dont le dernier épisode est fini montre un épisode plus ancien encore entamé, s'il y en a un.
+  - Une seule carte par série : son dernier épisode regardé (30 s au moins) s'il est entamé, sinon l'épisode qui le suit, saison suivante comprise (demande de l'utilisateur du 28/12/2026 ; avant, la série quittait la rangée ou montrait un épisode plus ancien encore entamé).
+    - L'épisode suivant part du début, sans barre de reprise, ou de sa position s'il est déjà entamé. Déjà vu, il est proposé quand même : c'est le cas d'une série qu'on revoit.
+    - Une série quitte la rangée quand son dernier épisode disponible est fini, et y revient si un nouvel épisode apparaît en base. Pour une série Xtream, les épisodes ne sont relus qu'à l'ouverture de la fiche (RG10).
   - Accueil : films et séries, en tête des rangées. Écran Films : films seuls. Écran Séries : séries seules.
   - Sur les écrans Films et Séries, la rangée est masquée pendant une recherche.
   - Sur PC, la rangée et les chips défilent avec la grille (PC-07, PC-08). La grille vide garde la rangée et les chips au-dessus de l'état vide.
@@ -35,5 +37,5 @@
 **Conséquences**
 
 - Un contenu arrêté avant 30 s ne laisse pas de trace visible, même s'il a une position en base.
-- La rangée lit toutes les positions entamées avant de garder une carte par série ; l'historique d'un utilisateur reste petit (quelques centaines de lignes au plus).
+- La rangée lit toutes les positions avant de garder une carte par série ; l'historique d'un utilisateur reste petit (quelques centaines de lignes au plus).
 - Les cartes Films et Séries de l'Accueil disent « 18 min restantes » là où MO-04 et PC-04 écrivent « 18 min » ; écart listé dans `PROGRESS.md`.

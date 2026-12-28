@@ -85,6 +85,26 @@ void main() {
       expect(h.resumed, [_movie]);
     });
 
+    testWidgets('épisode suivant pas entamé : durée entière, sans barre ni '
+        '« Reprendre à »', (tester) async {
+      final h = HomeScreenHarness();
+      final next = ResumeEpisode(
+        _episode.episode,
+        _at(Duration.zero, const Duration(minutes: 51)),
+      );
+      h.bed.progress.resume = [next];
+      await h.pump(tester, testPlaylist);
+      final card = _cards(tester).single;
+      expect(card.meta, 'S1 · É4 — La frontière');
+      expect(card.trailing, '51 min restantes');
+      expect(card.progress, isNull);
+      expect(card.semanticLabel, isNot(contains('Reprendre à')));
+
+      await tester.tap(find.text('Kilomètre 0'));
+      await tester.pump();
+      expect(h.resumed, [next]);
+    });
+
     testWidgets('mobile : « S1 · É4 » seul', (tester) async {
       final h = HomeScreenHarness();
       h.bed.progress.resume = [_episode];

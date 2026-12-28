@@ -13,7 +13,8 @@ import 'vod_providers.dart';
 /// Rangée « Reprendre » (US08 ; PC-04, PC-07, PC-08, MO-04, MO-07,
 /// MO-08) : une carte média par contenu entamé, du plus récent au plus
 /// ancien. Toucher une carte reprend la lecture à la position enregistrée
-/// (ADR 0029).
+/// (ADR 0029) ; un épisode suivant pas encore entamé part du début, sans
+/// barre de reprise.
 ///
 /// [mixed] : films et séries mêlés (Accueil) ; un film y est annoncé
 /// « Film », et la méta reste affichée sur mobile (MO-04). Sur les écrans
@@ -77,7 +78,7 @@ class ResumeRail extends ConsumerWidget {
         return VMediaCard(
           title: title,
           image: image,
-          progress: progress.fraction,
+          progress: entry.isStarted ? progress.fraction : null,
           meta: showMeta ? meta : null,
           trailing: showMeta ? remaining : null,
           semanticLabel: [
@@ -86,7 +87,7 @@ class ResumeRail extends ConsumerWidget {
               ResumeEpisode(:final episode) => upNextTitle(l10n, episode),
               ResumeMovie() => l10n.resumeKindMovie,
             },
-            resumeAtLabel(l10n, progress),
+            if (entry.isStarted) resumeAtLabel(l10n, progress),
             ?remaining,
           ].join(', '),
           onPressed: () => onResume(entry),
